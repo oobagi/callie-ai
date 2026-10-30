@@ -49,7 +49,8 @@ warning badge ([Onboarding](onboarding.md#saving-and-later-changes)).
 - Each week's result (placed, skipped, draft waiting, nothing fits, failed) shows on the
   schedule page. Today shows "draft waiting" and failures.
 - Fresh drafts are previewed, edited, and approved like any AI draft
-  ([Library](library.md#generate-and-preview)). Approving places it on that week.
+  ([Library](library.md#generate-and-preview)). Approving places it on that week; approving after
+  the week has started places only the days from today on.
 - When a placed week clashes with existing meals, the worker keeps both and the calendar shows
   the clash for the user to resolve ([Calendar placement](library.md#calendar-placement)).
 - Results stay in the app; no notifications in the MVP.

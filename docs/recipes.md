@@ -13,8 +13,9 @@ reviewed status.
 
 **Ingredient catalog** owns shared names, aliases, categories, unit dimensions, and reviewed
 exclusion tags. AI-written recipes may use ingredients that aren't in the catalog: unknown ones
-are auto-created as household-only ingredients with a guessed category, marked as new in the AI
-preview. Users can rename them later.
+are auto-created as household-only ingredients with a guessed category and guessed exclusion
+tags (allergens included). Firm-exclusion checks use those tags, and the AI preview marks each new
+ingredient "new: check allergens". Users can rename them and fix their tags later.
 
 **Equipment** is have or don't have. Recipes that need equipment the household doesn't have are
 excluded from AI shortlists, library-mode picks, and recipe pickers. No capacity limits and no
