@@ -4,19 +4,19 @@ One line per page: `- [Title](path.md) — what it covers`. Keep this file a tab
 
 - [Workflow](workflow.md) — setup, packages, git branches, commits, and PRs
 - [Product](product.md) — purpose, core loop, MVP scope, capacity, deferred features, release bar
-- [Decisions](decisions.md) — rules every feature follows, plus open items
+- [Decisions](decisions.md) — cross-cutting principles, changes from the proposal, open items
 - [Assignment](assignment.md) — course requirements, repository, and final deliverables
 - [Screens](experience.md) — navigation, page list, and empty/loading/conflict states
-- [Onboarding](onboarding.md) — household setup steps, validation, defaults, and later changes
-- [Accounts](accounts.md) — login/signup flows, household ownership, settings, and deletion
+- [Onboarding](onboarding.md) — household setup steps, validation, defaults, and later diet changes
+- [Accounts](accounts.md) — login/signup/reset flows, household ownership, settings, and deletion
 - [Design system](design.md) — visual and interaction rules; values in [design-tokens.json](design-tokens.json)
-- [Library](library.md) — generate/preview/save, saved plans, calendar placement, and edits
-- [Schedules](schedules.md) — repeat rules, recipe modes, rotations, exceptions, and execution
-- [Pantry and shopping](pantry-shopping.md) — optional pantry, shopping math, list identity, and purchases
-- [Prep](prep.md) — cook-day walkthrough, progress, and food-storage rules
-- [Recipes](recipes.md) — recipe records, provenance, versions, and seed content
-- [Data model](data.md) — entities, saved versions vs dated plans, components, and invariants
-- [AI](ai.md) — PydanticAI pipeline, tools, limits, jobs, and provider evaluation
+- [Library](library.md) — generate/preview/save, saved plans, calendar placement and clashes, editing
+- [Schedules](schedules.md) — weekly repeats, fixed/library/fresh modes, rotations, skip/pause, worker
+- [Shopping](shopping.md) — per-plan shopping list: math, checks, edits, and recalculation
+- [Prep](prep.md) — cook-day walkthrough, progress, time warnings, and food-safety warnings
+- [Recipes](recipes.md) — recipe records, equipment, versions, seed pipeline, and storage rules
+- [Data model](data.md) — entities, portions, units, plan history, components, states, and invariants
+- [AI](ai.md) — PydanticAI pipeline and context, tools, limits, edits, and provider evaluation
 - [Architecture](architecture.md) — stack, app layout, worker, deployment, and operations
-- [Build plan](build-plan.md) — build steps with pass checks; foundation first
-- [Acceptance](acceptance.md) — release scenarios and fixtures
+- [Build plan](build-plan.md) — build steps, foundation first
+- [Acceptance](acceptance.md) — end-to-end demo scenarios for release

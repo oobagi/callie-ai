@@ -1,53 +1,64 @@
 # Recipes and seed data
 
-The library is a hybrid: reviewed starter recipes/components plus structured AI drafts saved
-after validation and user acceptance. AI-generated does not mean tested or reviewed, and a
-recipe description is not evidence the dish was cooked or tasted.
+The library is a hybrid: reviewed starter recipes plus AI-written recipes saved after the user
+accepts them. AI-generated does not mean tested or reviewed, and a recipe description is not
+evidence the dish was cooked or tasted.
 
 ## Records
 
-**Recipe** fields: kind (complete dish, reusable component, snack), version, yield and output
-unit, ingredient quantities, component requirements, equipment, ordered/dependent steps,
-category/cuisine tags, dietary/allergen tags, source/provenance, generated/reviewed status.
+**Recipe** fields: kind (complete dish, reusable component, snack), yield and output unit,
+ingredient amounts, component requirements, required equipment, ordered steps with active and
+hands-off minutes, storage rule, category/cuisine tags, dietary/allergen tags, provenance, and
+reviewed status.
 
-**Ingredient catalog** owns canonical names, aliases, units, categories, and reviewed exclusion tags.
+**Ingredient catalog** owns shared names, aliases, categories, unit dimensions, and reviewed
+exclusion tags. AI-written recipes may use ingredients that aren't in the catalog: unknown ones
+are auto-created as household-only ingredients with a guessed category, marked as new in the AI
+preview. Users can rename them later.
+
+**Equipment** is have or don't have. Recipes that need equipment the household doesn't have are
+excluded from AI shortlists, library-mode picks, and recipe pickers. No capacity limits and no
+batch splitting.
 
 **Dietary compatibility:**
 
-- Check exclusions against flattened ingredient/component identities, not model-written labels.
-- Resolve unknown or ambiguous ingredients before claiming compatibility.
+- Exclusions are checked against flattened ingredients ([Data](data.md#invariants)), not
+  model-written labels.
 - An empty tag list is not an "allergen-free" guarantee.
 
-**Provenance:** don't copy arbitrary web recipes. A reference-derived record keeps its
-URL/source, reuse permission where applicable, transformation notes, and reviewer status. Seed
-records are shared reference data, separate from household-private adapted recipes and preferences.
+**Provenance:** don't copy arbitrary web recipes. A reference-derived record keeps its source
+and transformation notes. Seed records are shared reference data, separate from
+household-private recipes.
 
 ## Versions and edits
 
-- Saved plans reference accepted recipe versions. Changing a component (e.g. a sauce) creates a
-  new version and shows which preparations are affected.
-- A household substitution never modifies a shared seed recipe for all users; it creates a
-  private version.
-- Favorites and plan reuse point to stable versions.
+- RecipeVersion is immutable. Editing a seed or saved recipe creates a new household-private
+  version; seeds never change for other households.
+- Meals keep the version they were placed with. New placements and AI picks use the latest
+  version.
+- Favorites point at the recipe and open its latest version.
 
 ## Starter collection
 
-Target after schema design: about 24 complete dishes, 12 reusable components, and 12 simple
-snacks. Not a prerequisite for building. Cover varied cuisines, shared staples, different prep
-methods, and clearly described dietary variants. Ingredients come from canonical recipe requirements.
+48 human-reviewed records: 12 reusable components, 24 complete dishes, and 12 simple snacks.
+Cover varied cuisines, shared staples, different prep methods, and clearly described dietary
+variants. Not a prerequisite for building the engine.
 
-## Seed-content task
+## Seed pipeline
 
-Run only after the import format and its validation are final. Stage and review data before import.
+- Seed data lives in YAML files in the repo: ingredients, equipment, storage rules, and recipes.
+- `load_seed` is an idempotent management command. It runs the validators, loads only records
+  marked `reviewed: true`, and uses `update_or_create` by stable slug, so re-running creates no
+  duplicates. If a reviewed recipe's content changed, it adds a new version instead of editing
+  the old one.
+- **Validators:** unique slugs, valid references, known units, positive amounts and yields, no
+  component cycles, valid step dependencies, a storage rule on every recipe, and no nutrition or
+  price data.
+- **Review:** a person checks each record and sets `reviewed: true`. Git history is the review
+  log. Reviewed means checked, not culinary-tested.
 
-- **Inputs:** finalized schema, ingredient vocabulary, unit rules, component-DAG constraints,
-  storage guidance catalog, sample accepted fixtures, scope targets, provenance policy.
-- **Outputs:** staged records in the import format, canonical ingredient mapping, source and
-  generation provenance, per-record validation results, unresolved questions. No direct
-  production writes and no claim of culinary testing.
-- **Checks:** unique stable IDs, valid foreign keys, numeric units, recipe yields, nonnegative
-  amounts, no component cycles, complete step dependencies, consistent ingredient/allergen tags,
-  no fabricated nutrition/price data, no unsupported storage durations. Re-import creates no
-  duplicates. Human review is a separate step.
+## Storage rules
 
-Storage and reheating guidance: [Prep](prep.md#storage-guidance).
+A reviewed table referenced by recipes: food type, fridge days, freezer days or none, reheat
+note, and source. It loads through `load_seed` and drives the
+[food-safety warning](prep.md#storage-guidance).

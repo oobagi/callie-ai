@@ -1,8 +1,8 @@
 # Screens and navigation
 
-The django-bootstrap5 navigation bar shows Planner, Prep, Recipes, Pantry, Shopping List,
-Schedules, About, and account actions. Planner has three views: Today, Calendar, and Saved plans.
-Visual rules are in the [Design system](design.md).
+The django-bootstrap5 navigation bar shows Planner, Prep, Recipes, Shopping List, Schedules,
+About, and account actions. Planner has three views: Today, Calendar, and Saved plans. Visual
+rules are in the [Design system](design.md).
 
 ## Pages
 
@@ -10,33 +10,34 @@ Visual rules are in the [Design system](design.md).
 | --- | --- | --- |
 | Public landing / About | Explains the service and meal prep; Join/Login. | [Accounts](accounts.md) |
 | Join / Login / reset | Django account forms; then onboarding or the requested authorized page. | [Accounts](accounts.md) |
-| Onboarding | Focused setup steps, progress, editable answers, optional pantry, final review. | [Onboarding](onboarding.md) |
-| Planner: Today | Today's meal timeline, relevant prep tasks, pending draft reviews, shopping status. | |
-| Planner: Calendar | Dated meals/snacks, participants, cook sessions, schedule/swap/remove, repeat settings. | [Library](library.md) |
-| Planner: Saved plans | Searchable library: name, length, defaults, favorites, next scheduled use. | [Library](library.md) |
-| Plan detail | Meals, Schedule, Prep, and Groceries sections; Schedule/Duplicate/Edit/Archive. | [Library](library.md) |
-| Generation / preview | Meal-or-plan request, progress/cancel, preview, Save, Save and schedule, Discard. | [Library](library.md) |
-| Prep | Cook-day sessions, required ingredients/equipment, ordered shared tasks, quantities, saved progress. | [Prep](prep.md) |
-| Recipes | Saved and seed recipes/components; search, favorites, detail, private edits, Schedule. | [Recipes](recipes.md) |
-| Pantry | Have/low/out controls, optional amounts, confirmation dates, review of proposed updates. | [Pantry](pantry-shopping.md) |
-| Shopping | Required/pantry-covered/to-buy quantities, categories, overrides, purchase checks, pantry confirmation. | [Shopping](pantry-shopping.md) |
-| Schedules | Placements, ordered rotation rows and durations, loop, repeat modes, pause/resume, run results. | [Schedules](schedules.md) |
-| Settings | Household and eater preferences, units, timezone, theme, password/account controls, deletion. | [Accounts](accounts.md#settings) |
+| Onboarding | Focused setup steps, progress, editable answers, final review. | [Onboarding](onboarding.md) |
+| Planner: Today | Today's meals, today's prep steps, warnings, "draft waiting" and failed schedule weeks, shopping status. | |
+| Planner: Calendar | Dated meals and snacks, eaters, cook days, clashes, warning badges; place a saved plan or recipe. | [Library](library.md#calendar-placement) |
+| Planner: Saved plans | Searchable library: name, length, favorites, next scheduled use. | [Library](library.md#saved-plans-view) |
+| Plan page | Meals, Prep, and Groceries for a dated plan, saved plan, or draft; manual edits, Ask AI box, Undo, History. Saved plans add Place, Add to schedule, Duplicate, Favorite, Archive. | [Library](library.md#editing) |
+| Generation / preview | Plan request, progress/cancel, preview, Save, Save and schedule, Edit, Discard. | [Library](library.md#generate-and-preview) |
+| Prep | Cook-day walkthrough: equipment, ordered steps to check off, time warnings, saved progress. | [Prep](prep.md) |
+| Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to schedule. | [Recipes](recipes.md) |
+| Shopping List | One list per dated plan: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
+| Schedules | Start day and every N weeks, mode, rotation, pause/resume, Skip, upcoming weeks and results. | [Schedules](schedules.md) |
+| Settings | Household and eater preferences, portion sizes, units, theme, timezone, password, deletion. | [Accounts](accounts.md#settings) |
 
 Recipe and meal details show ingredients/components, per-serving and batch quantities,
-equipment, active/total prep time where known, assembly, storage guidance, and scheduled uses.
-Nutrition and cost totals appear only when backed by real data.
+equipment, active and hands-off time, assembly, storage guidance, and scheduled uses. Nutrition
+and cost totals appear only when backed by real data.
 
 ## Empty, loading, and conflict states
 
 | Situation | Behavior |
 | --- | --- |
-| No saved plan | Offer generation or a saved recipe. Never show an empty schedule as active. |
-| No meals today | Offer date navigation and calendar placement. Viewing does not advance repeat rules. |
-| No pantry | Generate normally and list every required purchase. |
-| Unknown pantry amount | Show "Check pantry"; ask for confirmation before any numeric deduction. |
-| Occupied slot or incompatible recipe | Explain the affected people/dates and the resolution choices. |
+| No saved plan | Offer generation or a recipe. Never show an empty schedule as active. |
+| No meals today | Offer date navigation and calendar placement. |
+| Calendar clash | Keep existing, Replace, or Keep both ([Library](library.md#calendar-placement)). |
+| Meal breaks a diet rule | Warning badge; edit or Ask AI ([Onboarding](onboarding.md#saving-and-later-changes)). |
+| Meal past fridge life | Warning with suggested fixes ([Prep](prep.md#storage-guidance)). |
+| Fresh draft not approved | Today shows "draft waiting" ([Schedules](schedules.md#recipe-modes)). |
+| Stale AI preview | Apply is rejected with "Plan changed, redo the edit." ([Data](data.md#plan-history)). |
+| AI limit reached | Say which limit and when it frees up ([AI](ai.md#limits)). |
 | Unsaved edits | Keep the form on errors; confirm navigation that would discard them. |
-| Provider unavailable or job invalid | Keep accepted state; offer retry or manual/saved-item actions. |
-| Partly completed prep | Keep progress; reconcile affected cooked batches before applying edits. |
+| Provider unavailable or run failed | Keep saved data; offer Retry or manual edits. |
 | Expired session | Return to Login; work already saved to the account is kept. |
