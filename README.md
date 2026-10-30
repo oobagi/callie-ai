@@ -16,13 +16,15 @@ make db                    # start local PostgreSQL in Docker
 
 ## Documentation
 
+Full index with descriptions: [docs/index.md](docs/index.md).
+
 | Area | Pages |
 | --- | --- |
 | Overview | [Product](docs/product.md), [Decisions](docs/decisions.md), [Assignment](docs/assignment.md) |
 | Experience | [Screens](docs/experience.md), [Onboarding](docs/onboarding.md), [Accounts](docs/accounts.md), [Design system](docs/design.md) |
 | Features | [Library](docs/library.md), [Schedules](docs/schedules.md), [Pantry and shopping](docs/pantry-shopping.md), [Prep](docs/prep.md), [Recipes](docs/recipes.md) |
 | Technical | [Data model](docs/data.md), [AI](docs/ai.md), [Architecture](docs/architecture.md) |
-| Delivery | [Build plan](docs/build-plan.md), [Acceptance](docs/acceptance.md) |
+| Delivery | [Build plan](docs/build-plan.md), [Acceptance](docs/acceptance.md), [Workflow](docs/workflow.md) |
 
 ## How it works
 

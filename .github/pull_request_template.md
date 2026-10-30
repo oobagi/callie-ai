@@ -1,10 +1,11 @@
-## What
+## What changed
 
-## Why
+<!-- What's different for the person using the app, and why. Screenshots for UI changes. -->
 
 Closes #
 
-## Testing
+## Checklist
 
-- [ ] `make check` and pre-commit pass
-- [ ] Tests added or updated
+- [ ] CI passes (`make check`, pre-commit, tests)
+- [ ] Tests cover logic that needs them
+- [ ] Docs updated, if this changes how things work
