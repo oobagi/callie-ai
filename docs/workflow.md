@@ -2,7 +2,12 @@
 
 ## Setup
 
-Setup commands are in the [README](../README.md#getting-started).
+```sh
+cp .env.example .env   # first time only
+make setup             # .venv, pinned packages, pre-commit hooks
+make db                # local PostgreSQL in Docker
+make check             # confirm the environment works
+```
 
 - Use the project `.venv`; never install packages globally.
 - To add a package, edit `requirements*.in`, then run `make lock setup`.
