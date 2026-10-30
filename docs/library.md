@@ -76,8 +76,10 @@ favorite behavior.
 
 Dated plans, saved plans, and unsaved drafts all edit the same two ways.
 
-1. **Manual:** on the plan page, change a meal's recipe, servings, eaters, or day/slot, or delete
-   a meal. Changes apply immediately.
+1. **Manual:** on the plan page, change a meal's recipe, servings, eaters, or day/slot, delete a
+   meal, mark a meal frozen (adds a thaw task the day before), or add a cook day (a new batch
+   for the meals that need it). Changes apply immediately. The last two are the
+   [food-safety fixes](prep.md#storage-guidance).
 2. **Ask AI:** a free-text box ("make Tuesday vegetarian", "use tofu instead of chicken", "drop
    Friday's snack"). The run returns a preview of affected meals, prep, and shopping quantities;
    Apply or Discard. This covers swaps, substitutions, and removals. Unrelated meals stay

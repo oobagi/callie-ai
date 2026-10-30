@@ -33,7 +33,7 @@ Django table split may differ as long as these contracts hold.
 | Meal | MealPlan + RecipeVersion; date, meal slot and slot index, eaters (members), servings override, frozen flag. |
 | CookingBatch | MealPlan + RecipeVersion + cook date; computed amount; state. |
 | MealAllocation | Supplying CookingBatch + consumer (a Meal or a downstream CookingBatch); computed amount. |
-| PrepTask | CookingBatch + PrepStep; checked state. |
+| PrepTask | CookingBatch; kind (recipe step or thaw), PrepStep for recipe steps, the frozen meal for thaw; checked state. |
 | ShoppingItem | MealPlan; ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. |
 | PlanChange | MealPlan or PlanTemplate (exactly one); actor, time, summary, source (manual, AI, calendar clash), before-snapshot. |
 | GenerationRun | Household, actor; kind (new plan, plan edit, schedule run), target plan, base revision, request snapshot, state, draft or proposed operations, model, tokens, cost, latency, error summary, cancel flag. |
