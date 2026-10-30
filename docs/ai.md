@@ -11,15 +11,16 @@ ownership, constraints, quantities, and commits ([principles](decisions.md#princ
    reduce waste, budget, variety), owned equipment, cook days and available time, 1-7 days,
    meal/snack coverage, and the user's prompt. Planning goals are always passed.
 2. **Shortlist in code:** retrieve a bounded set of compatible recipes/components, with
-   exclusions and equipment checked in Python. Pass compact summaries and IDs; fetch full
+   exclusions and equipment checked in Python. Pass compact summaries (including fridge days and
+   whether it freezes) and IDs so the plan respects storage limits; fetch full
    instructions only for chosen recipes. Never inject the whole library or history.
 3. **Plan manifest:** the model returns meals (day, slot, recipe ID, eaters), cook days, and
    requests for missing recipes.
 4. **Fill gaps:** generate missing recipes in small bounded chunks. Unknown ingredients become
    household-only ingredients ([Recipes](recipes.md#records)). Hallucinated recipe IDs are never
    silently accepted.
-5. **Calculate:** servings, batches, the component graph, prep order, shopping, and warnings, all
-   in Python.
+5. **Calculate:** servings, batches, the component graph, automatic freezing, prep order,
+   shopping, and warnings, all in Python.
 6. **Validate and preview:** validate the full draft, allow at most one repair retry, then mark
    the run ready. The draft is reviewed as in [Library](library.md#generate-and-preview).
 

@@ -24,10 +24,10 @@ Platform pieces in this step, so later features plug in:
 ## 2. Deterministic planning engine
 
 Shared services with no AI and no pantry: servings from eaters and portion sizes, component graph
-validation, batch amounts and allocations, prep ordering and time totals, metric storage with US
-display, the per-plan shopping list, food-safety and diet warnings, manual edits with snapshots
-and Undo, and calendar clash handling. Build a plan by hand with shared rice/sauce/vegetable
-components and snacks before adding AI.
+validation, batch amounts and allocations, prep ordering and time totals, automatic freezing,
+metric storage with US display, the per-plan shopping list, food-safety and diet warnings, manual
+edits with snapshots and Undo, and calendar clash handling. Build a plan by hand with shared
+rice/sauce/vegetable components and snacks before adding AI.
 
 ## 3. Recipe catalog and seed content
 

@@ -21,12 +21,13 @@ Seven days of planning doesn't mean seven days in the fridge.
 
 - Every recipe references a reviewed [storage rule](recipes.md#storage-rules): fridge days,
   freezer days or none, reheat note, and source.
-- **Food-safety warning:** if a meal falls after its batch's fridge life, the meal shows a
-  warning with suggested fixes:
-  - "Freeze it and add a thaw step," when the storage rule allows freezing. The meal is frozen
-    after cooking and thawed the day before; freezer days still apply.
-  - "Add a cook day," so a later batch supplies the meal.
-- The user can still save without fixing it.
+- **Automatic freezing:** whenever a plan is built or changed, the planner checks each meal
+  against its batch's fridge life. A meal that would be past it is frozen after cooking when its
+  storage rule allows freezing, and a thaw step lands the day before. Freezer days still apply.
+  Previews, plan pages, and prep show it, so a plan is safe as generated.
+- **Can't freeze:** generation sees each recipe's fridge days and plans around them. If a meal
+  that can't be frozen still lands past its fridge life, or a manual edit moves it there, it
+  shows a warning with an "Add a cook day" fix. The user can still save without fixing it.
 - A prompt can't extend a storage limit ([no invented facts](decisions.md#principles)).
 - This is rule-driven content, not personalized medical or nutrition advice.
 

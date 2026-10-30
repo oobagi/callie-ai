@@ -27,8 +27,8 @@ is optional until placement.
 state ([states](data.md#lifecycle-and-deletion)) and allow Cancel. Progress labels name stages
 actually performed. A failed or cancelled run offers Retry.
 
-**Preview:** meals, cook days, shared components, servings, quantities, prep steps, warnings,
-newly created ingredients, and a grocery estimate.
+**Preview:** meals, cook days, shared components, servings, quantities, prep steps (including
+freeze and thaw), warnings, newly created ingredients, and a grocery estimate.
 
 **Actions:** Save, Save and schedule, Edit, Discard.
 
@@ -77,9 +77,9 @@ favorite behavior.
 Dated plans, saved plans, and unsaved drafts all edit the same two ways.
 
 1. **Manual:** on the plan page, change a meal's recipe, servings, eaters, or day/slot, delete a
-   meal, mark a meal frozen (adds a thaw task the day before), or add a cook day (a new batch
-   for the meals that need it). Changes apply immediately. The last two are the
-   [food-safety fixes](prep.md#storage-guidance).
+   meal, or add a cook day (a new batch for the meals that need it). Changes apply immediately.
+   Freezing is automatic; adding a cook day is the [food-safety fix](prep.md#storage-guidance)
+   for meals that can't be frozen.
 2. **Ask AI:** a free-text box ("make Tuesday vegetarian", "use tofu instead of chicken", "drop
    Friday's snack"). The run returns a preview of affected meals, prep, and shopping quantities;
    Apply or Discard. This covers swaps, substitutions, and removals. Unrelated meals stay

@@ -28,7 +28,8 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
   recalculate. Checks and user edits stay on the steps and lines that still exist.
 - **Warn, don't block or rewrite.** Diet conflicts, food-safety limits, and long cook days show
   warnings with suggested fixes. The user can still save, and nothing changes planned meals
-  automatically.
+  automatically. The one automatic step is freezing a meal that would outlast its fridge life;
+  that changes storage, not the meal ([Prep](prep.md#storage-guidance)).
 - **No invented facts.** No unverified nutrition or prices, no AI-invented storage durations, no
   mass↔volume conversions, no "tested" label on untested recipes.
 - **Firm vs soft.** Firm exclusions always apply ([checked on flattened

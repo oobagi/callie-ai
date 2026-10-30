@@ -30,7 +30,7 @@ Django table split may differ as long as these contracts hold.
 | PlanTemplate | Saved plan, or an unsaved AI draft: household, name, 1-7 days, relative cook days, favorite, archived, draft flag, hidden flag for one-recipe plans. |
 | TemplateMeal | PlanTemplate + RecipeVersion; relative day 0-6, meal slot and slot index, eaters, servings override. |
 | MealPlan | Dated plan: household, source PlanTemplate, start date, 1-7 days, cook dates, state, revision number; the ScheduledRun that placed it, if any. |
-| Meal | MealPlan + RecipeVersion; date, meal slot and slot index, eaters (members), servings override, frozen flag. |
+| Meal | MealPlan + RecipeVersion; date, meal slot and slot index, eaters (members), servings override, frozen flag (set by the planner from fridge life). |
 | CookingBatch | MealPlan + RecipeVersion + cook date; computed amount; state. |
 | MealAllocation | Supplying CookingBatch + consumer (a Meal or a downstream CookingBatch); computed amount. |
 | PrepTask | CookingBatch; kind (recipe step or thaw), PrepStep for recipe steps, the frozen meal for thaw; checked state. |

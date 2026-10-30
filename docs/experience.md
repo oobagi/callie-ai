@@ -34,7 +34,7 @@ and cost totals appear only when backed by real data.
 | No meals today | Offer date navigation and calendar placement. |
 | Calendar clash | Keep existing, Replace, or Keep both ([Library](library.md#calendar-placement)). |
 | Meal breaks a diet rule | Warning badge; edit or Ask AI ([Onboarding](onboarding.md#saving-and-later-changes)). |
-| Meal past fridge life | Warning with suggested fixes ([Prep](prep.md#storage-guidance)). |
+| Meal past fridge life | Frozen automatically with a thaw step; if it can't be frozen, a warning with an "Add a cook day" fix ([Prep](prep.md#storage-guidance)). |
 | Fresh draft not approved | Today shows "draft waiting" ([Schedules](schedules.md#recipe-modes)). |
 | Stale AI preview | Apply is rejected with "Plan changed, redo the edit." ([Data](data.md#plan-history)). |
 | AI limit reached | Say which limit and when it frees up ([AI](ai.md#limits)). |
