@@ -1,0 +1,22 @@
+# Local PostgreSQL for development. Matches Cloud SQL's default (PostgreSQL 18).
+name: callie
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: callie
+      POSTGRES_USER: callie
+      POSTGRES_PASSWORD: callie  # local only; real credentials live in deployment config
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U callie -d callie"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:

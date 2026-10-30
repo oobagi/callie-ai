@@ -1,0 +1,13 @@
+# Production dependencies. Run `make lock` after editing.
+Django>=6.1,<6.2
+django-bootstrap5
+gunicorn
+psycopg[binary]
+procrastinate[django]
+django-htmx
+django-allauth
+django-environ
+whitenoise
+django-cotton
+python-dateutil
+pydantic-ai-slim[openai,anthropic]

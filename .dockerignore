@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+
+# Local environment and tooling
+.venv/
+.git/
+.devcontainer/
+.github/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+*.log
+tmp/
+
+# Local data and build output (static files are collected inside the image)
+db.sqlite3*
+staticfiles/
+media/
+
+# Planning and course material
+docs/
+context/
+submission/
+README.md
+AGENTS.md
+compose.yaml
+Makefile
+requirements-dev.*

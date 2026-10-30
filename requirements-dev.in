@@ -1,0 +1,9 @@
+# Dev and test tools, layered on the pinned production set.
+-c requirements.txt
+-r requirements.in
+django-debug-toolbar
+django-browser-reload
+pytest-django
+model-bakery
+ruff
+pre-commit
