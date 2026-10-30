@@ -24,7 +24,7 @@ Full index with descriptions: [docs/index.md](docs/index.md).
 | Experience | [Screens](docs/experience.md), [Onboarding](docs/onboarding.md), [Accounts](docs/accounts.md), [Design system](docs/design.md) |
 | Features | [Library](docs/library.md), [Schedules](docs/schedules.md), [Pantry and shopping](docs/pantry-shopping.md), [Prep](docs/prep.md), [Recipes](docs/recipes.md) |
 | Technical | [Data model](docs/data.md), [AI](docs/ai.md), [Architecture](docs/architecture.md) |
-| Delivery | [Build plan](docs/build-plan.md), [Acceptance](docs/acceptance.md) |
+| Delivery | [Build plan](docs/build-plan.md), [Acceptance](docs/acceptance.md), [Workflow](docs/workflow.md) |
 
 ## How it works
 
