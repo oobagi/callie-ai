@@ -2,35 +2,33 @@
 
 ## Walkthrough
 
-Sessions are grouped by cook day. Each starts with a summary (batches, portions, equipment,
-active/total time), then a guided sequence: gather, prepare shared components, cook, assemble,
-portion, label destinations, and review storage/reheating.
+Sessions are grouped by cook day. Each starts with a summary (batches, servings, equipment,
+active and hands-off time), then ordered steps: shared components, dishes, portioning, labels,
+and storage/reheating notes.
 
-- Shared component work is tracked once, then each assembly use. Cooked rice can supply several
-  meals; show which portions are reserved and which remain.
-- Equipment limits can split work into multiple batches. Cooking time doesn't scale linearly
-  with servings.
-- Each task has a pending/in-progress/completed state and dependencies. Required steps come
-  before the steps and meals that depend on them.
-- Progress survives navigation, logout, and restart. It belongs to the dated plan, so a reused
-  saved plan starts fresh ([Library](library.md#calendar-placement)).
-- Correcting a completed task goes through an explicit review of dependent work.
-- Finishing a batch asks once for actual yield and pantry use. No raw-ingredient inventory edits
-  after each leftover meal ([Pantry](pantry-shopping.md#purchases-cooking-and-edits)).
+- The user checks steps off as they go. Steps that others depend on come first
+  ([Data](data.md#invariants)).
+- Shared component work appears once (one pot of rice), then each meal it feeds with its portion.
+- Each step has active and hands-off minutes. If a cook day's active minutes exceed the
+  household's available time for that day, the day shows a warning.
+- Progress survives navigation, logout, and restart. It belongs to the dated plan, so placing a
+  saved plan again starts fresh ([Library](library.md#calendar-placement)).
+- Batch states follow the checks ([states](data.md#lifecycle-and-deletion)).
 
 ## Storage guidance
 
 Seven days of planning doesn't mean seven days in the fridge.
 
-- Store reviewed guidance per food/preparation type, with its authoritative source. The
-  FoodSafety.gov chart lists 3-4 refrigerated days for several leftovers, including cooked
-  meat/poultry and soups/stews; rules vary by food.
-- Later meals may need another cook session or freezer/thaw handling. Dated storage checks run
-  at calendar placement.
-- Unknown handling rules must be resolved, never filled with AI-invented dates. A prompt can't
-  extend a storage limit.
-- The walkthrough shows reviewed storage/reheat references and labels tied to actual cook times.
+- Every recipe references a reviewed [storage rule](recipes.md#storage-rules): fridge days,
+  freezer days or none, reheat note, and source.
+- **Automatic freezing:** whenever a plan is built or changed, the planner checks each meal
+  against its batch's fridge life. A meal that would be past it is frozen after cooking when its
+  storage rule allows freezing, and a thaw step lands the day before. Freezer days still apply.
+  Previews, plan pages, and prep show it, so a plan is safe as generated.
+- **Can't freeze:** generation sees each recipe's fridge days and plans around them. If a meal
+  that can't be frozen still lands past its fridge life, or a manual edit moves it there, it
+  shows a warning with an "Add a cook day" fix. The user can still save without fixing it.
+- A prompt can't extend a storage limit ([no invented facts](decisions.md#principles)).
 - This is rule-driven content, not personalized medical or nutrition advice.
-- Review cooking/reheating guidance from official sources separately when writing seed steps.
 
 Source: [FoodSafety.gov cold storage chart](https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts).

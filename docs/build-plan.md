@@ -1,91 +1,70 @@
 # Build plan
 
 Foundation first. Steps 1-2 build the shared systems every feature runs on; later steps layer
-features onto them instead of adding one-off plumbing. Each step ends with its pass checks;
-release uses the full [Acceptance](acceptance.md) scenarios. Keep evidence of each check, with
-local and deployed verification recorded separately.
+features onto them instead of adding one-off plumbing. GitHub issues hold each step's checks;
+release uses the [Acceptance](acceptance.md) scenarios.
 
 ## 1. Foundation and persistence
 
 Django project and apps, account flows, household ownership, django-bootstrap5 navigation,
-PostgreSQL, and core versioned models. Include component relationships and
-allocations from the start, with saved patterns separate from dated assignments, batches, and
-progress. Persist resumable onboarding and account settings. Add minimal hand-authored fixtures
-for one complete workflow. Local PostgreSQL is enough; no cloud deployment needed.
+PostgreSQL, and the core models in [Data](data.md): members with portion sizes, recipe versions
+and components, saved and dated plans, meals, batches, allocations, prep tasks, shopping items,
+and plan history. Persist resumable onboarding and account settings, including units and theme.
+Add minimal hand-authored fixtures for one complete workflow. Local PostgreSQL is enough; no
+cloud deployment needed.
 
 Platform pieces in this step, so later features plug in:
 
 - Settings from `.env` (django-environ), local PostgreSQL (`make db`), ruff and pytest config.
-- Service-layer conventions: household-scoped queries, transactions, version checks.
+- Service-layer conventions: household-scoped queries, transactions, revision checks.
 - procrastinate wired up with a smoke-test job and a periodic task.
-- Base layout, navigation, design tokens as CSS variables, htmx, and django-cotton components
-  for the shared controls in [Design](design.md).
-
-**Pass:** signup/login/logout; cross-household reads and writes denied; migrations apply; two app
-processes read the same saved plan; one saved plan has independent dated uses; data survives an
-app restart; the smoke job runs in the worker and its result shows on a page via htmx polling.
+- Base layout, navigation, light and dark design tokens as CSS variables, htmx, and
+  django-cotton components for the shared controls in [Design](design.md).
 
 ## 2. Deterministic planning engine
 
-Shared services for component graph validation, batch yields, group/member allocations,
-dependency ordering, decimal unit arithmetic, pantry reservations, and shopping. Build a plan
-by hand with shared rice/sauce/vegetable components and snacks before adding AI.
-
-**Pass:** no graph cycles, no overspent portions, no double counting, valid meal dates and
-participants, nested exclusions caught, incompatible units kept separate, pinned and prepared
-batches respected.
+Shared services with no AI and no pantry: servings from eaters and portion sizes, component graph
+validation, batch amounts and allocations, prep ordering and time totals, automatic freezing,
+metric storage with US display, the per-plan shopping list, food-safety and diet warnings, manual
+edits with snapshots and Undo, and calendar clash handling. Build a plan by hand with shared
+rice/sauce/vegetable components and snacks before adding AI.
 
 ## 3. Recipe catalog and seed content
 
-Finalize the seed format and validation, then prepare content per the
-[seed-content task](recipes.md#seed-content-task). Stage and review before import. Import is
-repeatable and preserves provenance and immutable versions. Never import unreviewed records just
-to hit a count.
-
-**Pass:** foreign keys, yields, units, constraints, source status, and graph checks; re-import
-creates no duplicates; generated recipes aren't labeled tested.
+Seed YAML format, validators, and the `load_seed` command
+([Seed pipeline](recipes.md#seed-pipeline)). Write and review the 48 starter records and the
+storage-rules table. Load only records marked reviewed; never load unreviewed records to hit a
+count.
 
 ## 4. AI generation and editing
 
-Add PydanticAI and the provider extras: scoped context retrieval, structured drafts, bounded
-jobs, validator errors and repair, preview/apply, stale-version handling, and usage records.
-Run the [provider evaluation](ai.md#provider-evaluation).
-
-**Pass:** 1- and 7-day cases with meals, snacks, and nested components; shared households and
-preference variants; impossible constraints reported; retries and cancellation bounded; old
-plans kept on failure. Compare real request counts, tokens, cost, and latency before fixing limits.
+PydanticAI, built against its test model first: context snapshot with planning goals,
+shortlist, structured drafts, new recipes and household-only ingredients, one repair retry,
+usage limits and timeout, cancel flag, household limits, usage records, and the Ask AI edit
+preview with stale-preview rejection. Then add API keys and run the
+[provider evaluation](ai.md#provider-evaluation) to pick the default model.
 
 ## 5. Product workflow
 
-Responsive onboarding, planner, recipes, optional pantry, shopping, and prep walkthrough, per
-[Screens](experience.md), [Onboarding](onboarding.md), [Accounts](accounts.md),
-[Library](library.md), and [Prep](prep.md). Show change previews, quantity explanations, save
-state, and resumable prep progress. Apply the [Design system](design.md); check responsive
-layout, readable color pairs, keyboard focus, and reduced motion.
-
-**Pass:** skip pantry; confirm approximate stock; generate and save; swap/remove; buy
-ingredients; cook shared components; portion meals; resume after logout/restart; open an old
-recipe/plan version without rewriting it.
+Responsive onboarding, planner (Today, Calendar, Saved plans), the plan page editor, recipes,
+shopping, and prep walkthrough, per [Screens](experience.md), [Onboarding](onboarding.md),
+[Accounts](accounts.md), [Library](library.md), [Shopping](shopping.md), and [Prep](prep.md).
+Apply the [Design system](design.md) in both themes; check responsive layout, readable color
+pairs, keyboard focus, and reduced motion.
 
 ## 6. Recurring schedules
 
-Schedule, ScheduleEntry, ScheduleException, and ScheduledRun; rule controls; fixed/library/fresh
-modes; plan-or-meal targets; timezone and next-occurrence calculation; due-job claims; draft
-acceptance; run history; ordered rotations with repeat-block counts, looping, and occurrence
-exceptions. Reuse the generation services and household budgets. Add Schedules to navigation.
-
-**Pass:** duplicate workers create one occurrence result; fixed mode makes no unneeded AI calls;
-library mode invents no recipes; fresh mode follows the prompt; pause/edit blocks stale writes;
-drafts preserve accepted, pinned, and completed plans; DST, downtime, and provider failure behave
-as specified; repeated page reads don't advance rotations or reset purchases; a single saved
-item can repeat.
+Schedule, ScheduleEntry, and ScheduledRun; a weekly start day with optional every N weeks; a
+looping rotation of saved plans or recipes; Skip and pause/resume; a calculated next occurrence;
+the daily task that places each week 7 days ahead, unique by (schedule, week start); fixed,
+library, and fresh modes; "draft waiting" on Today. Add Schedules to navigation
+([Schedules](schedules.md)).
 
 ## 7. Deployment and handoff
 
-Settle the cloud [open items](decisions.md#open-items) first. Build the nginx/Gunicorn Docker
-image and run the [Full Deployment](architecture.md#deployment): registry, load balancer,
-managed group of 2+ app servers, GCP PostgreSQL, domain/HTTPS, non-secret `/server_info/`.
-
-**Pass:** hosted auth and ownership flows; shared database and sessions; plans persist through
-redeploy; worker recovery; API keys stay secret; health checks; backup/restore procedure;
-instructor repository access; the actual [Final Project Deliverables](assignment.md#final-deliverables) checklist.
+Settle the cloud [open items](decisions.md#open-items) first, including the email provider.
+Build the nginx/Gunicorn Docker image and run the [Full Deployment](architecture.md#deployment):
+registry, load balancer, managed group of 2+ app servers, Cloud SQL with automatic backups,
+domain/HTTPS, non-secret `/server_info/`, and `/healthz/`. Write the deploy script and short
+deploy doc, turn on password-reset email, give the instructor repository access, and check the
+actual [Final Project Deliverables](assignment.md#final-deliverables).

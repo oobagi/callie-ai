@@ -8,34 +8,34 @@
 | Framework | Django 6.1: ORM, templates, sessions; django-allauth for accounts |
 | UI | Django templates, django-bootstrap5 (Bootstrap 5), django-cotton components, htmx (django-htmx), Bootstrap Icons, SortableJS |
 | Database | PostgreSQL 18 via psycopg; Docker Compose locally (`make db`), Cloud SQL in deployment |
-| Jobs | procrastinate (PostgreSQL-backed queue and periodic tasks) |
-| AI | pydantic-ai-slim (OpenAI, Anthropic extras) |
+| Jobs | procrastinate (PostgreSQL-backed queue, locks, and periodic tasks) |
+| AI | pydantic-ai-slim (OpenAI, Anthropic extras); its test model in tests |
 | Serving | Gunicorn behind nginx, WhiteNoise for static files, in a Docker image |
 | Hosting | GCP, the assignment's Full Deployment option |
 | Config | django-environ |
-| Dates | python-dateutil for repeat rules |
+| Dates | python-dateutil for date math |
+| Seed data | YAML files loaded by `load_seed` ([Recipes](recipes.md#seed-pipeline)) |
 
-Unit conversion is a small in-house table (no pint): canonical g, mL, and counts, with Decimal
-factors and per-ingredient densities. Health checks are a plain `/healthz/` view that pings the database.
+Unit conversion is a small in-house table (no pint): stored g, mL, and counts, with Decimal
+factors for US display and no densities ([units](data.md#quantities-and-units)). The health check
+is one plain `/healthz/` view that pings the database.
 
 ## Application layout
 
-One Django project with apps for accounts/households, recipe catalog, planning and prep,
-pantry/shopping, and AI jobs. Domain rules and calculations live in a service layer outside
-views and provider adapters. Reusable template versions stay separate from dated assignments,
-batches, and progress ([Data](data.md)).
+One Django project with apps for accounts/households, recipe catalog and seeds, planning (plans,
+batches, prep, shopping), schedules, and AI jobs. Domain rules and calculations live in a service
+layer outside views and provider adapters. Saved plans stay separate from dated plans
+([Data](data.md)).
 
 ## Jobs and worker
 
-- procrastinate keeps the job queue in PostgreSQL; its worker claims jobs with database locks and
-  runs periodic tasks. The UI polls for progress with htmx. No Redis.
+- procrastinate keeps the job queue in PostgreSQL and handles locking and stalled jobs. The UI
+  polls for progress with htmx. No Redis.
+- AI tasks take a per-household lock, so a household runs one AI job at a time
+  ([AI limits](ai.md#limits)).
 - Long AI calls never hold a user HTTP request or a database transaction open.
-- Recheck ownership and plan version before the final save.
-- On restart, abandoned jobs are recovered or marked failed; never duplicate accepted plans.
-- The same worker claims due schedule occurrences and runs the same job services with occurrence
-  idempotency, timezone handling, rule-version checks, and shared budgets ([Schedules](schedules.md)).
-- Run multiple worker processes only when leasing and idempotency prevent duplicate accepted results.
-- Generation lead time and polling interval are operational config, separate from user repeat controls.
+- Recheck ownership and plan revision before the final save.
+- A daily periodic task places schedule weeks ([Schedules](schedules.md#execution-rules)).
 
 ## Deployment
 
@@ -58,17 +58,18 @@ A Cloud Run + PostgreSQL hybrid doesn't count as Full Deployment.
 
 ## Configuration and operations
 
-- Per-environment settings: database, hosts/HTTPS, trusted origins, email delivery, provider
-  selection, deadlines/budgets, worker polling.
-- Secrets stay out of Git and out of generated PDFs. Provider credentials are server-only; no
-  client-facing endpoint returns passwords, tokens, or raw settings.
-- Migrations run once per release as a single operation, not raced by each server at startup.
-- Back up before destructive changes; keep a documented, tested restore procedure.
-- Liveness and readiness checks.
-- Logs: job IDs, state, attempts, latency, bounded error details. Never passwords, tokens,
-  credentials, full pantry/profile dumps, or unneeded AI content.
-- Define retention for abandoned drafts/jobs before release.
-- Verify password-reset email delivery before exposing that flow in deployment.
+- Per-environment settings: database, hosts/HTTPS, trusted origins, email provider, AI
+  provider/model, AI limits.
+- Secrets live in `.env` locally and in the secret store when deployed. They stay out of Git,
+  generated PDFs, and client code; no endpoint returns passwords, tokens, or raw settings.
+- One deploy script builds and pushes the image, runs migrations once, and rolls out the
+  instance group. A short deploy doc explains it.
+- Cloud SQL automatic backups are on.
+- One `/healthz/` endpoint for the load balancer.
+- Password-reset email goes through a real email provider, chosen in the deployment step
+  ([open items](decisions.md#open-items)).
+- Logs: job IDs, state, latency, bounded error details. Never passwords, tokens, credentials,
+  full profile dumps, or unneeded AI content.
 
 References: [handout](../context/final-project-requirements.pdf),
 [Cloud SQL](https://docs.cloud.google.com/sql/docs/postgres/introduction).

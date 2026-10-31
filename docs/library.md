@@ -1,95 +1,93 @@
 # Library, calendar placement, and edits
 
-Generating, saving, and placing on the calendar are separate actions. A saved item can be reused
-without AI. Each calendar placement has its own dates, prep progress, and purchases.
+The library holds favorite recipes and saved plans. Both can be reused without AI. Generating,
+saving, and placing on the calendar are separate actions ([principles](decisions.md#principles)).
 
 | Object | Meaning |
 | --- | --- |
-| Recipe | Versioned instructions, ingredients/components, output yield, and cooking requirements. |
-| Saved meal | A saved recipe or assembly with default portions and a suggested meal slot. |
-| Saved plan | Reusable 1-7-day pattern with relative day/slot positions and shared prep requirements. |
-| Calendar placement | A dated instance of a saved plan or meal for selected participants. |
-| Prep session | Concrete batches and tasks that supply the dated meals. |
-| Repeat rule | Instructions for future placements or fresh drafts ([Schedules](schedules.md)). |
+| Recipe | Versioned instructions, ingredients/components, yield, and equipment. Favorite it to keep it in the library ([Recipes](recipes.md)). |
+| Saved plan | Reusable 1-7-day plan with relative days, meal slots, eaters, and cook days. |
+| Dated plan | A saved plan or recipe placed on dates. It owns its batches, shopping list, and prep progress. |
+| Schedule | Places saved plans or recipes every week ([Schedules](schedules.md)). |
 
-A saved plan uses Day 1-7, not a particular calendar week. Meal occasions have a slot index so
-multiple snacks stay distinct. Saving a single meal can reuse its recipe version; it never needs
-a separate recipe per person or date.
+A saved plan uses Day 1-7, not a calendar week. Meal slots have an index so several snacks stay
+distinct.
+
+A recipe can go on the calendar or into a schedule directly: pick it, then a date (or schedule)
+and meal slot. Underneath, this creates a 1-day plan with one meal, so recipes and plans share a
+single placement and scheduling path. These one-meal plans don't appear in the Saved plans list.
 
 ## Generate and preview
 
-**Request:** meal or plan, 1-7 days for plans, participants, meal/snack coverage, relative
-cooking days, cooking preferences, and an optional prompt. A prompt can emphasize cuisine,
-ingredient use, simplicity, or repetition; firm exclusions still apply. A date is optional until
-placement. Relative prep days describe how the pattern is cooked; dated storage checks run at
-placement.
+**Request:** 1-7 days, eaters, meal/snack coverage, cook days, and an optional prompt. A prompt
+can emphasize cuisine, ingredients, simplicity, or repetition; firm exclusions still apply. A date
+is optional until placement.
 
-**Job progress:** paid calls start only from an explicit generate action. Show the real
-queued/running/completed/failed state and allow cancel. Progress labels name stages actually
-performed, never verification that hasn't happened. Failure or cancel keeps saved items and the
-active week and offers a bounded retry.
+**Job progress:** paid calls start only from an explicit Generate action. Show the run's real
+state ([states](data.md#lifecycle-and-deletion)) and allow Cancel. Progress labels name stages
+actually performed. A failed or cancelled run offers Retry.
 
-**Preview:** eating pattern, cooking sessions, shared components, portions, quantities, prep
-steps, unresolved conflicts, and estimated groceries. The estimate reserves no pantry stock.
+**Preview:** meals, cook days, shared components, servings, quantities, prep steps (including
+freeze and thaw), warnings, newly created ingredients, and a grocery estimate.
 
 **Actions:** Save, Save and schedule, Edit, Discard.
 
-- Save accepts the version into the household library.
-- Save and schedule saves first, then opens date/participant selection.
-- Neither overwrites an existing placement without review.
-- Drafts look visibly different from saved items, and saved items from scheduled ones.
+- Save adds the draft to Saved plans.
+- Save and schedule saves first, then opens [calendar placement](#calendar-placement).
+- Edit uses the same two ways as any plan ([Editing](#editing)).
+- Discard deletes the draft.
+- Drafts look visibly different from saved plans, and saved plans from dated ones.
 
 ## Saved plans view
 
-- Lists name, length, serving defaults, prep summary, and next scheduled use.
-- Search/filter by name, cuisine, favorites, and compatibility.
+- Lists name, length, servings, cook days, and next scheduled use.
+- Search/filter by name, cuisine, and favorites. Plans that break current restrictions show the
+  warning badge ([Onboarding](onboarding.md#saving-and-later-changes)).
 - Empty library offers Generate plan and a link to Recipes.
 
 Plan detail sections:
 
-- **Meals:** relative days, meal/snack slots, portions, recipe details, component reuse.
-- **Schedule:** calendar placements, repeat settings, links to dated instances.
-- **Prep:** reusable cooking/assembly walkthrough and equipment.
-- **Groceries:** full requirement template, before dated pantry reservations and purchases.
+- **Meals:** relative days, meal/snack slots, eaters, servings, recipe details, component reuse.
+- **Schedule:** dated uses and the schedules that list this plan.
+- **Prep:** cooking and assembly steps and equipment.
+- **Groceries:** full requirement estimate, with no checks.
 
-Actions: Schedule, Duplicate, Edit as new version, Favorite, Archive. Recipes get the same
-private-library and favorite behavior. Saved, draft, scheduled, and archived are independent
-attributes, not one status flag.
+Actions: Place on calendar, Add to schedule, Duplicate, Edit, Favorite, Archive. Editing a saved
+plan changes it in place; dated plans already placed keep their own copy. Recipes get the same
+favorite behavior.
 
 ## Calendar placement
 
-1. Pick the saved version, then a start date (plan) or date/slot (meal), participants, and portions.
-2. Preview the dated meals, concrete batches, pantry reservations, and shopping changes.
-3. On apply, recheck restrictions, equipment, storage rules, and household ownership.
+1. Pick a saved plan and a start date, or a recipe and a date and meal slot.
+2. Preview the dated meals, warnings, and clashes.
+3. Apply. The server rechecks household ownership and creates a dated plan with its own batches,
+   shopping list, and prep progress.
 
-- One dated plan instance covers at most 7 consecutive days; repeats create new instances.
-- If a date/slot is already taken for a participant, offer Keep existing, Replace selected, or
-  another date. Different household groups can have different meals in the same slot.
-- Placement creates fresh batch, task, and purchase state and keeps the source versions. Using
-  one saved plan in two weeks shares no prep tasks or grocery checks.
-- Confirmed pantry stock is reserved across weeks without double allocation.
+- One dated plan covers at most 7 consecutive days.
+- Placing one saved plan twice gives two independent dated plans.
+- **Clashes:** if a meal slot on a date already has a meal, the preview lists each clash with
+  three choices:
+  - **Keep existing:** the new meal isn't placed.
+  - **Replace:** the old meal is removed from its plan as a normal change in that plan's history,
+    so Undo brings it back.
+  - **Keep both:** both meals stay in the slot.
 
 ## Editing
 
-Manual edits: change quantities, move or remove an occurrence, pick a saved replacement. AI
-edits: e.g. "swap Wednesday lunch" or "use tofu instead". Both go through the same services.
-AI changes preview affected meals, batches, portions, prep steps, and shopping deltas before
-acceptance; unrelated accepted meals stay unchanged.
+Dated plans, saved plans, and unsaved drafts all edit the same two ways.
 
-- **Pin** meals to protect them from changes.
-- **Repeated meals:** edits default to This occurrence ([Schedules](schedules.md#exceptions-and-edits)).
-- **Stale edits:** if the accepted plan, constraints, or rule version changed while a job ran,
-  reject or deliberately rebase.
-- **Undo** creates a new accepted version; it doesn't undo purchases or completed cooking.
-- **Dated meal edits** change only that placement. Saving them to the library is a separate
-  action that creates a new saved version.
-- **Saved plan edits** create a new version. Existing placements stay on their accepted version;
-  the user can explicitly preview updating future placements.
-- **Regenerate** produces a candidate draft. The accepted plan and shopping stay intact until the
-  replacement is accepted.
-- **Unschedule** removes future allocations/reservations and recalculates shopping. Completed
-  cooking stays recorded; unused cooked portions stay visible.
-- **Archive** hides an item from normal selection; historical placements keep their snapshots.
-  Active repeat rules must be paused or retargeted before their required item is removed.
-- **Delete** unreferenced drafts with no orphaned children. Referenced versions are retained or
-  protected; deletion never cascades into another accepted week.
+1. **Manual:** on the plan page, change a meal's recipe, servings, eaters, or day/slot, delete a
+   meal, or add a cook day (a new batch for the meals that need it). Changes apply immediately.
+   Freezing is automatic; adding a cook day is the [food-safety fix](prep.md#storage-guidance)
+   for meals that can't be frozen.
+2. **Ask AI:** a free-text box ("make Tuesday vegetarian", "use tofu instead of chicken", "drop
+   Friday's snack"). The run returns a preview of affected meals, prep, and shopping quantities;
+   Apply or Discard. This covers swaps, substitutions, and removals. Unrelated meals stay
+   unchanged ([AI edits](ai.md#edits)).
+
+- **Undo** reverts the last change, and **History** lists every change. An AI preview made
+  before another change landed can't be applied ([Plan history](data.md#plan-history)).
+- Editing a dated plan never changes its source saved plan. **Save to library** copies the dated
+  plan's meals into a new saved plan.
+- **Remove** takes a dated plan off the calendar, with its shopping list and prep.
+- Editing a recipe creates a private version ([Recipes](recipes.md#versions-and-edits)).

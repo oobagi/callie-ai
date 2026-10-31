@@ -8,7 +8,8 @@ shared controls with Django templates, django-bootstrap5, CSS, and JavaScript.
 
 - Green accent (`#34C759`) on mostly neutral surfaces; rounded selection cards; pill buttons,
   inputs, and chips; generous spacing; system font stack.
-- Light and dark themes share layout and hierarchy.
+- Two themes, light and dark, switched with a toggle in Settings (default: light). They share
+  layout and hierarchy.
 - Dark label (`onPrimary`) on bright green actions and selected chips.
 - Selected choices use a green border/fill plus an explicit selected state.
 - Borders show structure; border colors are never text colors. Supporting text stays readable on
@@ -43,5 +44,5 @@ Dimensions are in the tokens. Rules not captured there:
 - Every control has keyboard focus, hover, pressed, selected, loading, error, and disabled states.
 - Press feedback is restrained (selection rows scale slightly; nothing rotates). Honor
   reduced-motion preferences.
-- Check readable color pairs, enlarged text, narrow layouts, and long labels. Content and
+- Check readable color pairs in both themes, enlarged text, narrow layouts, and long labels. Content and
   actions stay available at every supported width.

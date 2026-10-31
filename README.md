@@ -22,7 +22,7 @@ Full index with descriptions: [docs/index.md](docs/index.md).
 | --- | --- |
 | Overview | [Product](docs/product.md), [Decisions](docs/decisions.md), [Assignment](docs/assignment.md) |
 | Experience | [Screens](docs/experience.md), [Onboarding](docs/onboarding.md), [Accounts](docs/accounts.md), [Design system](docs/design.md) |
-| Features | [Library](docs/library.md), [Schedules](docs/schedules.md), [Pantry and shopping](docs/pantry-shopping.md), [Prep](docs/prep.md), [Recipes](docs/recipes.md) |
+| Features | [Library](docs/library.md), [Schedules](docs/schedules.md), [Shopping](docs/shopping.md), [Prep](docs/prep.md), [Recipes](docs/recipes.md) |
 | Technical | [Data model](docs/data.md), [AI](docs/ai.md), [Architecture](docs/architecture.md) |
 | Delivery | [Build plan](docs/build-plan.md), [Acceptance](docs/acceptance.md), [Workflow](docs/workflow.md) |
 
@@ -33,16 +33,16 @@ flowchart TB
     subgraph plan["1 · Plan"]
         direction LR
         A[Sign up] --> B[Household setup] --> C[Generate plan] --> D([Preview])
-        D -- edit --> C
+        D -- edit or Ask AI --> D
     end
     subgraph keep["2 · Save & schedule"]
         direction LR
         E[(Library)] --> F[Calendar]
-        E --> G[Repeat rule] --> F
+        E --> G[Weekly schedule] --> F
     end
     subgraph cook["3 · Cook"]
         direction LR
-        P[Pantry, optional] -.-> H[Shopping list] --> I[Prep walkthrough] --> J[Portioned meals]
+        H[Shopping list] --> I[Prep walkthrough] --> J[Portioned meals]
     end
     plan -- save --> keep
     keep --> cook
@@ -56,7 +56,7 @@ flowchart LR
     subgraph GCP
         LB --> APP["App servers ×2+<br/>nginx → Gunicorn → Django"]
         APP --> DB[("PostgreSQL<br/>Cloud SQL")]
-        W["procrastinate worker<br/>AI jobs · schedules"] --> DB
+        W["procrastinate worker<br/>AI jobs · daily schedule task"] --> DB
     end
     W --> AI[AI provider]
 ```
@@ -83,8 +83,8 @@ sequenceDiagram
     AI-->>Worker: Meals, shared components
     Worker->>Worker: Math + validation in Python
     Worker->>DB: Store draft
-    User->>Web: Preview, then accept
-    Web->>DB: Save new version
+    User->>Web: Preview, then Save
+    Web->>DB: Save plan to library
 ```
 
 The model picks and drafts recipes. Python does all the math and has the final say.
@@ -95,20 +95,21 @@ The model picks and drafts recipes. Python does all the math and has the final s
 flowchart LR
     R["Recipes<br/>rice, teriyaki chicken"]
     SP["Saved plan<br/>Weeknight bowls"]
-    RR["Repeat rule<br/>every other week"]
-    MP["Meal plan<br/>Weeknight bowls, Nov 3-7"]
+    SC["Schedule<br/>every other Monday"]
+    MP["Dated plan<br/>Weeknight bowls, Nov 3-7"]
     B["Cooking batches<br/>1 pot of rice"]
     M["Meals<br/>Mon lunch, Tue dinner, ..."]
     S["Shopping list"]
 
     R -- used in --> SP
     SP -- placed on dates --> MP
-    RR -. places automatically .-> MP
+    SC -. places weekly .-> MP
+    MP --> M
     MP --> B
-    B -- portioned into --> M
+    B -- feeds --> M
     MP --> S
 ```
 
 A saved plan is reusable and has no dates. Each time it goes on the calendar it becomes its own
-meal plan with its own batches, shopping list, and prep progress. Full model in
-[Data model](docs/data.md).
+dated plan with its own batches, shopping list, and prep progress. A single recipe can be placed
+the same way as a 1-day plan. Full model in [Data model](docs/data.md).

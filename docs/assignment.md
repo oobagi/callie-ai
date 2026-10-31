@@ -8,9 +8,9 @@ Proposal (AI batch meal-prep web app) submitted October 27, 2026 and approved:
 
 | Instructor requirement | How it's met |
 | --- | --- |
-| Original domain-specific service | AI batch meal prep with reusable components, pantry-aware planning, and a prep walkthrough. |
+| Original domain-specific service | AI batch meal prep with reusable components, weekly schedules, and a prep walkthrough. |
 | HTML/CSS/JavaScript, Bootstrap, Python/Django | Responsive Django app; django-bootstrap5 navigation and forms. |
-| GitHub Classroom and Codespaces | Course-assigned private repository. |
+| GitHub Classroom and Codespaces | Self-created private GitHub repository with Codespaces config and instructor access ([Repository](#repository)). |
 | Join/Login/Logout/About | Django accounts and required pages ([Accounts](accounts.md)). |
 | Three domain models besides User | Household, Ingredient, Recipe, MealPlan, CookingBatch, and others ([Data](data.md)). |
 | At least two models reference defined domain models | RecipeIngredient references RecipeVersion and Ingredient; RecipeComponent joins recipe versions; CookingBatch references the dated MealPlan and RecipeVersion; allocations reference meals and batches. |
@@ -30,9 +30,10 @@ expects Codespaces and private course repos; give the instructor (`bherringcsuch
 - Final presentation: up to 20 slots in the last two weeks of the semester; format TBD.
 - Final submission: the separate Final Project Deliverables assignment on Canvas.
 
-Before submitting, verify against the actual deliverables assignment: assigned Classroom
-repository and Codespaces, private instructor access, required pages and models, and the Google
-deployment. Confirm the presentation slot and format and prepare a demo of the implemented flow.
-Keep the required AI-code disclosure and record actual verification results.
+Before submitting, verify against the actual deliverables assignment: the self-created private
+repository and Codespaces, instructor access, required pages and models, and the Google
+deployment. Confirm the presentation slot and format and prepare a demo of the implemented flow
+([Acceptance](acceptance.md)). Keep the required AI-code disclosure and record actual
+verification results.
 
 Sources: [source log](../context/SOURCES.md), [handout](../context/final-project-requirements.pdf).
