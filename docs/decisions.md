@@ -49,9 +49,8 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
 
 | Item | Needed by |
 | --- | --- |
-| Private GitHub repo with Codespaces config; instructor access | Start of build |
-| Seed YAML schema and ingredient vocabulary | [Build step 3](build-plan.md) |
-| Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Build step 4](build-plan.md) |
-| Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Build step 7](build-plan.md) (deployment, not to start) |
+| Seed YAML schema and ingredient vocabulary | [Week 1](plan.md#week-1-nov-10-15-foundation) |
+| Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Week 4](plan.md#week-4-nov-30-dec-6-finish-features-and-deploy-for-real) |
+| Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Week 4](plan.md#week-4-nov-30-dec-6-finish-features-and-deploy-for-real); project, billing, and budget alert are set in [Team plan](plan.md#accounts-and-access) |
 | Confirm the redacted `/server_info/` meets the instructor's intent | Final assessment |
-| Final deliverables deadline; presentation slot and format | [Assignment](assignment.md) |
+| Presentation slot and format, if any (deliverables and demo video are due Dec 11) | [Team plan](plan.md#deadlines) |

@@ -1,6 +1,6 @@
 # Callie AI
 
-Callie AI is a meal-prep planner for households, built with Django for my CSCI 565 final project.
+Callie AI is a meal-prep planner for households, built with Django by Jaden Watson and Anwaar Khan for our CSCI 565 final project.
 
 Stack: Python 3.14, Django 6.1, Bootstrap 5, PostgreSQL, PydanticAI.
 
@@ -24,7 +24,7 @@ Full index with descriptions: [docs/index.md](docs/index.md).
 | Experience | [Screens](docs/experience.md), [Onboarding](docs/onboarding.md), [Accounts](docs/accounts.md), [Design system](docs/design.md) |
 | Features | [Library](docs/library.md), [Schedules](docs/schedules.md), [Shopping](docs/shopping.md), [Prep](docs/prep.md), [Recipes](docs/recipes.md) |
 | Technical | [Data model](docs/data.md), [AI](docs/ai.md), [Architecture](docs/architecture.md) |
-| Delivery | [Build plan](docs/build-plan.md), [Acceptance](docs/acceptance.md), [Workflow](docs/workflow.md) |
+| Delivery | [Team plan](docs/plan.md), [Acceptance](docs/acceptance.md), [Workflow](docs/workflow.md) |
 
 ## How it works
 

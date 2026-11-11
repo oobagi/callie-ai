@@ -1,0 +1,181 @@
+# Team plan
+
+The one place to check what's due, who's doing what this week, and how the repo and cloud are
+set up. Jaden Watson and Anwaar Khan. Dates checked on Canvas November 10, 2026.
+
+## Deadlines
+
+| What | Due | Points | Submit |
+| --- | --- | --- | --- |
+| [Final Project Deliverables](https://canvas.csuchico.edu/courses/51501/assignments/829554) | Fri Dec 11, 11:59 p.m. | 165 | Text entry: live site URL and GitHub repo URL. All deployed code on `main`. |
+| [Final Project: Demo Video](https://canvas.csuchico.edu/courses/51501/assignments/829557) | Fri Dec 11, 11:59 p.m. | 20 | Google Drive link, "anyone with the link can view". |
+
+- Both close **Sun Dec 13, 11:59 p.m.** Late work loses 5% per day, and nothing is accepted after
+  the cutoff. Plan for Dec 11.
+- One submission counts for the whole Canvas group. **Canvas still has us in separate groups**
+  (Jaden in Final Project 12, Anwaar in Final Project 18). We need to be in the same group
+  before Dec 11.
+- The demo video is a narrated screen recording of the features, the GCP console deployment
+  settings, and optionally the code.
+- The site must stay up until final grades post, about a week after finals week (around Dec 25).
+- The syllabus mentions up to 20 presentation slots in the last two weeks. No schedule has been
+  posted yet, and the demo video may replace it. Check announcements weekly.
+- Requirements: [handout](../context/final-project-requirements.pdf) and the
+  [requirement map](assignment.md#requirement-map). The final check is [Acceptance](acceptance.md).
+
+## How the build stacks
+
+Each layer only uses the ones above it, so it can be built and tested on its own first.
+
+```mermaid
+flowchart TB
+    F["Foundation<br/>skeleton, accounts, models, layout"] --> E["Planning engine<br/>servings, batches, prep, shopping"]
+    F --> C["Recipe catalog<br/>seed format, loader, recipes"]
+    F --> D["Docker image<br/>nginx, Gunicorn, /healthz/, /server_info/"]
+    E --> AI["AI generation<br/>drafts, validation, preview"]
+    C --> AI
+    E --> UI["Product screens<br/>plan page, calendar, shopping, prep"]
+    C --> UI
+    AI --> UI
+    D --> CL["Full deployment<br/>Cloud SQL, load balancer, HTTPS"]
+    UI --> S["Schedules (stretch)"]
+```
+
+The two of us split by track so we rarely edit the same files:
+
+- **Jaden: data and logic.** Models, the planning engine, the worker, and AI.
+- **Anwaar: screens, content, and deployment.** Layout and pages, seed recipes, Docker, and GCP.
+
+Swap any item that fits the other person better. Just reassign its issue.
+
+## Week by week
+
+Each item is a GitHub issue; the number is the issue. A week is done when its checkpoint works
+on `main`. If a checkpoint slips, cut scope from the next week instead of moving the deadline.
+
+### Week 1: Nov 10-15, foundation
+
+| Jaden | Anwaar |
+| --- | --- |
+| #3 Project skeleton, settings, user model. **Merge first; it unblocks everyone.** | Repo, Codespaces, and GCP access ([Access](#accounts-and-access)) |
+| #5 Accounts, households, service-layer rules | #21 Seed YAML format and ingredient vocabulary (no code needed) |
+| #6 Catalog models | #4 Base layout, design tokens, shared controls (after #3) |
+| #53 Plan models and workflow fixtures | #47 Production Docker image, `/healthz/`, `/server_info/` |
+
+**Checkpoint:** join, log in, and log out work under the Bootstrap navbar; About page exists; all
+core models are migrated with fixtures; the Docker image builds and runs locally.
+
+### Week 2: Nov 16-22, engine and catalog
+
+| Jaden | Anwaar |
+| --- | --- |
+| #14 Metric quantities and US display | #22 Seed validators, #23 `load_seed` command |
+| #15 Component graph validation | #24 Ingredient, equipment, and storage-rule content |
+| #16 Servings, batches, allocations | #34 Recipes pages over the seed data |
+| #54 Prep tasks, ordering, time totals | #33 Onboarding wizard |
+| #18 Per-plan shopping list | Push the image to Artifact Registry and run it once on Cloud Run as a cheap smoke test |
+| #7 procrastinate worker with smoke job | |
+| #56 Hand-built shared-component sample plan | |
+
+**Checkpoint:** a hand-built plan (#56) with shared rice and sauce gives correct batches, prep
+order, and one combined shopping list. Recipes are browsable, and onboarding saves a household.
+
+### Week 3: Nov 23-29, AI and core screens (Thanksgiving, lighter week)
+
+| Jaden | Anwaar |
+| --- | --- |
+| #27 AI run jobs, limits, usage records | #25 Starter components and snacks, #26 starter dishes |
+| #28 Request snapshot and shortlist | #59 Saved plans list and plan page |
+| #57 Plan draft generation | #35 Today and Calendar |
+| #29 Draft validation and repair retry | #38 Shopping List page |
+| #30 Draft preview, save, discard | #39 Prep walkthrough |
+| #20 Calendar placement and clashes | |
+
+**Checkpoint:** generate a plan (PydanticAI test model is fine), save it, place it on the
+calendar, then shop and prep from it.
+
+### Week 4: Nov 30-Dec 6, finish features and deploy for real
+
+| Jaden | Anwaar |
+| --- | --- |
+| #36 Generation request, progress, preview pages | #46 Cloud plan; buy the domain |
+| #19 Manual edits, snapshots, Undo; #37 plan editor and History | #48 Cloud SQL, Artifact Registry, secrets |
+| #60 Calendar placement flow | #49 Load balancer, 2 app servers, HTTPS |
+| #31 Ask AI edits with preview | #50 Deploy script and deploy doc |
+| #32 Provider evaluation; pick the default model | #58 Settings and account deletion |
+| #55 Diet, food-safety, cook-time warnings | #61 Password-reset email |
+
+**Checkpoint:** acceptance scenarios 1-8 pass locally, and the app runs on our domain over HTTPS
+behind the load balancer.
+
+### Week 5: Dec 7-11, polish and submit
+
+| Jaden | Anwaar |
+| --- | --- |
+| Fix bugs from the hosted acceptance run | #40 Accessibility and responsive pass |
+| Schedules #41-#44, **only if week 4's checkpoint passed** | #45 Schedules pages, same condition |
+| Record the feature half of the demo video | #51 Hosted acceptance; record the GCP half of the video |
+
+- **Thu Dec 10:** code freeze. Everything deployed is on `main`.
+- **Fri Dec 11:** submit Deliverables (site URL and repo URL) and the Demo Video link, once each
+  for the group. Review the submission together first.
+
+## Working together
+
+- Never commit to `main`. Branch, open a PR, and squash-merge once CI is green. No approval is
+  required ([Workflow](workflow.md#git)).
+- Tag the other person on any PR that changes models or migrations. Keep only one
+  migration-changing PR open at a time. If yours falls behind, rebase and regenerate the
+  migration instead of adding a merge migration.
+- Assign yourself to an issue before starting it, and tick its checklist as you go. Close it
+  when its PR merges (`Closes #N` in the PR body).
+- Quick check-in twice a week, for example after Monday and Wednesday class: what merged, what's
+  blocked, what's next.
+- Instructions for AI coding agents are in `AGENTS.md`. AI help is disclosed in the approved
+  proposal; keep that disclosure in the final submission.
+
+## Accounts and access
+
+| Thing | Where | Who |
+| --- | --- | --- |
+| GitHub repo | [oobagi/callie-ai](https://github.com/oobagi/callie-ai) (private) | Jaden (admin), Anwaar (write), instructor `bherringcsuchico` (write) |
+| Dev environment | GitHub Codespaces from `.devcontainer`, or local per [Workflow](workflow.md#setup) | Each of us |
+| GCP project | `csci565-jwatson2-f26` (name CSCI565), on Jaden's school account | Jaden (owner), Anwaar (editor) |
+| GCP billing | Jaden's CSCI 565 education credit, $50 | Jaden |
+| Canvas group | Must be one group before Dec 11 | Both |
+
+## Cloud cost
+
+The $50 credit is all we have, so the expensive parts only run near the end.
+
+| Piece | About | When it runs |
+| --- | --- | --- |
+| Cloud Run smoke test | Pennies | Week 2 onward, scale to zero |
+| Load balancer forwarding rule | $0.60/day | From week 4 |
+| 2 small app servers (e2-micro) | $0.40/day | From week 4 |
+| Cloud SQL (smallest PostgreSQL) | $0.30/day | From week 4 |
+| Domain | About $10-15, probably not covered by the credit | Bought in week 4 |
+
+- Full deployment runs about **$1.50 a day**. From Nov 30 to about Dec 25 that's roughly $40, so
+  there's little room for mistakes.
+- A budget alert on the project emails Jaden at 25%, 50%, 75%, 90%, and 100% of $50 actual
+  spend (credits excluded), plus 90% forecast. If it fires early, check for leftover resources.
+- Delete test resources right after using them. Don't create extra VMs or databases.
+- If we run short, Anwaar's own $50 course credit can be linked to the project as the billing
+  account.
+
+## Secrets
+
+- **Local:** each of us copies `.env.example` to `.env`. It's gitignored. Add new variable
+  names (never values) to `.env.example`.
+- **Shared and production:** GCP Secret Manager in `csci565-jwatson2-f26`. The Django secret key,
+  database password, AI provider key, and email provider key live there. Read one with:
+
+  ```sh
+  gcloud secrets versions access latest --secret=NAME --project=csci565-jwatson2-f26
+  ```
+
+- The app servers' service account gets read access to those secrets, and the deploy script
+  loads them into the container's environment.
+- Never put a secret in Git, a PR, an issue, Discord, text messages, or Canvas. If one leaks, add
+  a new version in Secret Manager and revoke the old key at the provider.
