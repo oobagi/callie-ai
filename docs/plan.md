@@ -131,8 +131,7 @@ behind the load balancer.
   when its PR merges (`Closes #N` in the PR body).
 - Quick check-in twice a week, for example after Monday and Wednesday class: what merged, what's
   blocked, what's next.
-- Instructions for AI coding agents are in `AGENTS.md`. AI help is disclosed in the approved
-  proposal; keep that disclosure in the final submission.
+- Instructions for AI coding agents are in `AGENTS.md`.
 
 ## Accounts and access
 
