@@ -40,35 +40,76 @@ flowchart TB
     UI --> S["Schedules (stretch)"]
 ```
 
-## Design and build together
+## Foundations first, then feature projects
 
-Both of us own the design and implementation. We are not splitting permanently into frontend
-and backend roles. Anwaar is comfortable with either and has more frontend experience; Jaden
-wants to work on design. Choose who drives each issue together based on interest and availability.
+Both of us own design and implementation. We agree on the foundations together, then each can
+own a complete feature project from its design spec through implementation and verification.
+There is no permanent frontend/backend split and no required rotation or continuous pairing.
+Pair when a shared decision or blocker benefits from it.
 
-- **Design together:** walk through one user flow in the shared `design/callie.pen` file, including
-  its mobile layout, empty state, loading state, and errors. Discuss changes together; one person
-  edits the file at a time. Keep agreed behavior in the matching `docs/` page.
-- **Build together:** pick one small issue, agree on what working means, then have one person
-  drive the coding agent while the other checks the design, behavior, and generated changes.
-  Swap driver regularly. Each person uses their own coding-tool account and credentials.
-- **Working separately:** claim different issues and branches. One person owns each branch and
-  its migrations; never have two agents edit the same checkout or design file simultaneously.
-- **Review together:** open a PR, let CI run, then walk through the working flow and diff. Ask
-  the other person to review shared models, migrations, and behavior changes. CI is required;
+### 1. Establish the shared systems
+
+- **Application architecture:** project structure, configuration, account and household ownership,
+  service boundaries, migrations, and the conventions for views, forms, and background jobs.
+- **Design system:** tokens, app shell and navigation, responsive layouts, reusable controls,
+  forms, feedback, and empty/loading/error states. Agree on these in `design/callie.pen` and
+  the matching design docs, then implement the shared components in #4.
+- **Data and domain contracts:** catalog and plan models, units, servings, shared components,
+  planning calculations, and the inputs/outputs feature projects consume. Use #56 as the
+  shared sample plan so screens and services work against the same example.
+- **Development and delivery:** reproducible setup, fixtures, CI, worker smoke job, and the
+  production container. Keep cloud rollout on the existing budget and timeline.
+
+**Ready for feature work:** a clean checkout runs, CI passes, the shared shell and controls are
+usable, core models migrate, and the sample plan exercises the planning services. A feature can
+start sooner when its own dependencies and contracts are ready. Do not wait for unrelated
+systems or design every future abstraction before building the first working flow.
+
+### 2. Define a small feature project
+
+Before implementation, give each project one short spec in its existing `docs/` page and link
+it from a parent GitHub issue. Include:
+
+- User goal, scope, and the agreed desktop/mobile design.
+- Happy path plus empty, loading, validation, permission, and error behavior where relevant.
+- Shared components, models, service inputs/outputs, and prerequisites it relies on.
+- Acceptance examples, verification steps, and explicit exclusions.
+
+Agree on the spec together, then assign one owner. That owner builds the complete feature,
+including screens, forms/views, services, and tests as needed, using their coding agent. Break
+it into small PRs when useful. Each person uses their own coding-tool account and credentials.
+
+### 3. Take feature projects as their dependencies become ready
+
+| Project | Existing issues | Ready when |
+| --- | --- | --- |
+| Household onboarding | #33 | Account/household services and shared forms are ready |
+| Recipe browsing | #34 | Catalog models and seed loader are ready |
+| Saved plans and plan detail | #59 | Plan contracts and sample plan are ready |
+| Shopping | #38 | Per-plan shopping service #18 is ready |
+| Prep walkthrough | #39 | Prep task service #54 is ready |
+| Calendar | #20, #35, #60 | Saved-plan and placement contracts are ready |
+| AI plan generation | #27-#30, #36, #57 | Planning engine, catalog, and job contracts are ready |
+| Plan editing and history | #19, #31, #37 | Saved plans and snapshot/undo contracts are ready |
+
+These are feature projects rather than assignments to a particular person. Pick owners together
+based on interest and availability. Two projects can proceed independently when their shared
+contracts are settled; changes to those contracts need coordination first.
+
+### 4. Integrate and review
+
+- One owner per issue and branch. Use separate checkouts for concurrent agents. Keep only one
+  migration-changing PR open at a time.
+- Review the working flow against its design spec and acceptance examples, along with the diff.
+  Ask the other person to review shared model, migration, and contract changes. CI is required;
   GitHub does not require an approval. Merge only after an explicit go-ahead.
-- **Keep the loop small:** design a flow, implement it, try it together, then adjust. Start with
-  onboarding and a hand-built plan, then shopping and prep, then AI generation. Use GitHub issues
-  for the next concrete task rather than assigning entire layers to one person.
-
-The `.pen` file is versioned in Git, so coordinate edits rather than treating it as a live
-multiuser canvas. Share the screen for joint design sessions. If the file is on an unmerged
-branch, use that branch for the session and link its PR from the relevant issue.
+- The `.pen` file is versioned in Git. Coordinate edits and use one editor at a time; share a
+  screen for joint design sessions. Link its branch or PR from the relevant project issue.
 
 ## Week by week
 
 Each item is a GitHub issue; the number is the issue. The columns below group work, not people.
-Choose a driver per issue at each check-in, and pair on design and review. A week is done when its checkpoint works
+Choose a feature owner per project at each check-in; agree on design and shared contracts together. A week is done when its checkpoint works
 on `main`. If a checkpoint slips, cut scope from the next week instead of moving the deadline.
 
 ### Week 1: Nov 10-15, foundation
@@ -157,7 +198,7 @@ behind the load balancer.
 | --- | --- | --- |
 | GitHub repo | [oobagi/callie-ai](https://github.com/oobagi/callie-ai) (private) | Jaden (admin), Anwaar `aakhan10` (write invitation sent Nov 12, acceptance pending), instructor `bherringcsuchico` (write) |
 | Dev environment | GitHub Codespaces from `.devcontainer`, or local per [Workflow](workflow.md#setup) | Each of us |
-| GCP project | `csci565-jwatson2-f26` (name CSCI565), on Jaden's school account | Jaden (owner); Anwaar access pending verification |
+| GCP project | `csci565-jwatson2-f26` (name CSCI565), on Jaden's school account | Jaden (owner); Anwaar (Editor, granted and verified in IAM Nov 12) |
 | GCP billing | Jaden's CSCI 565 education credit, $50 | Jaden |
 | Canvas group | Must be one group before Dec 11 | Both |
 
