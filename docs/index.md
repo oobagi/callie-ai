@@ -18,5 +18,5 @@ One line per page: `- [Title](path.md) — what it covers`. Keep this file a tab
 - [Data model](data.md) — entities, portions, units, plan history, components, states, and invariants
 - [AI](ai.md) — PydanticAI pipeline and context, tools, limits, edits, and provider evaluation
 - [Architecture](architecture.md) — stack, app layout, worker, deployment, and operations
-- [Team plan](plan.md) — deadlines, week-by-week work per person, access, cloud cost, and secrets
+- [Team plan](plan.md) — deadlines, shared design and build workflow, weekly checkpoints, access, cloud cost, and secrets
 - [Acceptance](acceptance.md) — end-to-end demo scenarios for release

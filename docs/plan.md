@@ -1,6 +1,6 @@
 # Team plan
 
-The one place to check what's due, who's doing what this week, and how the repo and cloud are
+The one place to check what's due, what we're building together this week, and how the repo and cloud are
 set up. Jaden Watson and Anwaar Khan. Dates checked on Canvas November 10, 2026.
 
 ## Deadlines
@@ -12,9 +12,8 @@ set up. Jaden Watson and Anwaar Khan. Dates checked on Canvas November 10, 2026.
 
 - Both close **Sun Dec 13, 11:59 p.m.** Late work loses 5% per day, and nothing is accepted after
   the cutoff. Plan for Dec 11.
-- One submission counts for the whole Canvas group. **Canvas still has us in separate groups**
-  (Jaden in Final Project 12, Anwaar in Final Project 18). We need to be in the same group
-  before Dec 11.
+- One submission counts for the whole Canvas group. **Anwaar reported on Nov 11 that Brian added him to the group.**
+  Confirm both names appear in the same Canvas group before submitting.
 - The demo video is a narrated screen recording of the features, the GCP console deployment
   settings, and optionally the code.
 - The site must stay up until final grades post, about a week after finals week (around Dec 25).
@@ -41,21 +40,40 @@ flowchart TB
     UI --> S["Schedules (stretch)"]
 ```
 
-The two of us split by track so we rarely edit the same files:
+## Design and build together
 
-- **Jaden: data and logic.** Models, the planning engine, the worker, and AI.
-- **Anwaar: screens, content, and deployment.** Layout and pages, seed recipes, Docker, and GCP.
+Both of us own the design and implementation. We are not splitting permanently into frontend
+and backend roles. Anwaar is comfortable with either and has more frontend experience; Jaden
+wants to work on design. Choose who drives each issue together based on interest and availability.
 
-Swap any item that fits the other person better. Just reassign its issue.
+- **Design together:** walk through one user flow in the shared `design/callie.pen` file, including
+  its mobile layout, empty state, loading state, and errors. Discuss changes together; one person
+  edits the file at a time. Keep agreed behavior in the matching `docs/` page.
+- **Build together:** pick one small issue, agree on what working means, then have one person
+  drive the coding agent while the other checks the design, behavior, and generated changes.
+  Swap driver regularly. Each person uses their own coding-tool account and credentials.
+- **Working separately:** claim different issues and branches. One person owns each branch and
+  its migrations; never have two agents edit the same checkout or design file simultaneously.
+- **Review together:** open a PR, let CI run, then walk through the working flow and diff. Ask
+  the other person to review shared models, migrations, and behavior changes. CI is required;
+  GitHub does not require an approval. Merge only after an explicit go-ahead.
+- **Keep the loop small:** design a flow, implement it, try it together, then adjust. Start with
+  onboarding and a hand-built plan, then shopping and prep, then AI generation. Use GitHub issues
+  for the next concrete task rather than assigning entire layers to one person.
+
+The `.pen` file is versioned in Git, so coordinate edits rather than treating it as a live
+multiuser canvas. Share the screen for joint design sessions. If the file is on an unmerged
+branch, use that branch for the session and link its PR from the relevant issue.
 
 ## Week by week
 
-Each item is a GitHub issue; the number is the issue. A week is done when its checkpoint works
+Each item is a GitHub issue; the number is the issue. The columns below group work, not people.
+Choose a driver per issue at each check-in, and pair on design and review. A week is done when its checkpoint works
 on `main`. If a checkpoint slips, cut scope from the next week instead of moving the deadline.
 
 ### Week 1: Nov 10-15, foundation
 
-| Jaden | Anwaar |
+| Build and behavior | Experience, content, and release |
 | --- | --- |
 | #3 Project skeleton, settings, user model. **Merge first; it unblocks everyone.** | Repo, Codespaces, and GCP access ([Access](#accounts-and-access)) |
 | #5 Accounts, households, service-layer rules | #21 Seed YAML format and ingredient vocabulary (no code needed) |
@@ -67,7 +85,7 @@ core models are migrated with fixtures; the Docker image builds and runs locally
 
 ### Week 2: Nov 16-22, engine and catalog
 
-| Jaden | Anwaar |
+| Build and behavior | Experience, content, and release |
 | --- | --- |
 | #14 Metric quantities and US display | #22 Seed validators, #23 `load_seed` command |
 | #15 Component graph validation | #24 Ingredient, equipment, and storage-rule content |
@@ -82,7 +100,7 @@ order, and one combined shopping list. Recipes are browsable, and onboarding sav
 
 ### Week 3: Nov 23-29, AI and core screens (Thanksgiving, lighter week)
 
-| Jaden | Anwaar |
+| Build and behavior | Experience, content, and release |
 | --- | --- |
 | #27 AI run jobs, limits, usage records | #25 Starter components and snacks, #26 starter dishes |
 | #28 Request snapshot and shortlist | #59 Saved plans list and plan page |
@@ -96,7 +114,7 @@ calendar, then shop and prep from it.
 
 ### Week 4: Nov 30-Dec 6, finish features and deploy for real
 
-| Jaden | Anwaar |
+| Build and behavior | Experience, content, and release |
 | --- | --- |
 | #36 Generation request, progress, preview pages | #46 Cloud plan; buy the domain |
 | #19 Manual edits, snapshots, Undo; #37 plan editor and History | #48 Cloud SQL, Artifact Registry, secrets |
@@ -110,11 +128,11 @@ behind the load balancer.
 
 ### Week 5: Dec 7-11, polish and submit
 
-| Jaden | Anwaar |
+| Build and behavior | Experience, content, and release |
 | --- | --- |
 | Fix bugs from the hosted acceptance run | #40 Accessibility and responsive pass |
 | Schedules #41-#44, **only if week 4's checkpoint passed** | #45 Schedules pages, same condition |
-| Record the feature half of the demo video | #51 Hosted acceptance; record the GCP half of the video |
+| Together: record the feature half of the demo video | #51 Together: hosted acceptance and the GCP half of the video |
 
 - **Thu Dec 10:** code freeze. Everything deployed is on `main`.
 - **Fri Dec 11:** submit Deliverables (site URL and repo URL) and the Demo Video link, once each
@@ -122,8 +140,8 @@ behind the load balancer.
 
 ## Working together
 
-- Never commit to `main`. Branch, open a PR, and squash-merge once CI is green. No approval is
-  required ([Workflow](workflow.md#git)).
+- Never commit to `main`. Branch, open a PR, and squash-merge once CI is green and the merge
+  has an explicit go-ahead. No GitHub approval is required ([Workflow](workflow.md#git)).
 - Tag the other person on any PR that changes models or migrations. Keep only one
   migration-changing PR open at a time. If yours falls behind, rebase and regenerate the
   migration instead of adding a merge migration.
@@ -137,9 +155,9 @@ behind the load balancer.
 
 | Thing | Where | Who |
 | --- | --- | --- |
-| GitHub repo | [oobagi/callie-ai](https://github.com/oobagi/callie-ai) (private) | Jaden (admin), Anwaar (write), instructor `bherringcsuchico` (write) |
+| GitHub repo | [oobagi/callie-ai](https://github.com/oobagi/callie-ai) (private) | Jaden (admin), Anwaar `aakhan10` (write invitation sent Nov 12, acceptance pending), instructor `bherringcsuchico` (write) |
 | Dev environment | GitHub Codespaces from `.devcontainer`, or local per [Workflow](workflow.md#setup) | Each of us |
-| GCP project | `csci565-jwatson2-f26` (name CSCI565), on Jaden's school account | Jaden (owner), Anwaar (editor) |
+| GCP project | `csci565-jwatson2-f26` (name CSCI565), on Jaden's school account | Jaden (owner); Anwaar access pending verification |
 | GCP billing | Jaden's CSCI 565 education credit, $50 | Jaden |
 | Canvas group | Must be one group before Dec 11 | Both |
 
