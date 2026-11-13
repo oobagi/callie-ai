@@ -27,9 +27,13 @@ The canvas is one board, split into numbered sections from top to bottom:
 
 ## Values not yet in design-tokens.json
 
-The design uses these consistently; add them to the tokens or design them out:
+The design uses these; add them to the tokens or design them out:
 
 - `space-xxs` (2px): gap between a title and its subtitle.
 - `space-row` (20px): horizontal inset of rows and list items inside cards.
+- `radius-sm` (4px) and `radius-md` (8px): small tags and bars. The tokens file dropped them;
+  `radius-xxl` (30px) is unused and can go.
+- `page-gutter-narrow` (360), `page-bottom` (128), `shadow-md`, `static-white`, and
+  `static-white-muted`.
 - Type sizes off the scale: 9 to 11px all-caps labels on calendars and the landing page, and
   56/64px display numbers on Landing and Nutrition.

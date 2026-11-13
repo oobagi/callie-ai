@@ -1,8 +1,13 @@
 # Screens and navigation
 
-The django-bootstrap5 navigation bar shows Planner, Prep, Recipes, Shopping List, Schedules,
-About, and account actions. Planner has three views: Today, Calendar, and Saved plans. Visual
+The navigation bar shows the Callie AI brand (home, the Planner) and, on the right, Shopping List,
+Recipes, and the account menu. There are no section tabs. Planner has three views: Today, Calendar, and Saved plans. Visual
 rules are in the [Design system](design.md).
+
+On phones the Planner header does the same: it opens Shopping List, Recipes, and the
+account menu (Schedules, Nutrition, Household, Settings, About). Prep opens from a cook day, and
+every page below the Planner has a back link on phones and a breadcrumb on desktop. An Ask Callie bar floats at the bottom of every app page,
+except pages with their own bottom actions (recipe, plan preview, new plan, saved plans).
 
 ## Pages
 
