@@ -9,9 +9,12 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
+        exclude: \.pen$
       - id: end-of-file-fixer
+        exclude: \.pen$
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
         args: [--maxkb=1000]
+        exclude: \.pen$
       - id: detect-private-key
