@@ -1,7 +1,7 @@
 # Design file
 
 `callie.pen` is the Callie AI design, opened with [pen.dev](https://pen.dev). Images it uses live
-next to it in `assets/` (mascot) and `research/` (reference screenshots), so keep the folder
+next to it in `assets/` (mascot, equipment icons) and `research/` (reference screenshots), so keep the folder
 together. One person edits at a time; commit the file when you finish a session.
 
 ## Layout
