@@ -80182,26 +80182,25 @@
         {
           "type": "frame",
           "id": "y3y6Ys",
-          "x": 960,
-          "y": 86,
+          "x": 944,
+          "y": 102,
           "name": "Callie Panel",
           "clip": true,
           "width": 480,
-          "height": 814,
+          "height": 782,
           "fill": "$background",
+          "cornerRadius": "$radius-xl",
           "stroke": "$border",
-          "strokeWidth": {
-            "left": 1
-          },
+          "strokeWidth": 1,
           "effect": {
             "type": "shadow",
             "shadowType": "outer",
             "color": "$shadow-md",
             "offset": {
-              "x": -8,
-              "y": 0
+              "x": 0,
+              "y": 8
             },
-            "blur": 24
+            "blur": 32
           },
           "layout": "vertical",
           "children": [
@@ -80661,26 +80660,25 @@
         {
           "type": "frame",
           "id": "QkIeb",
-          "x": 960,
-          "y": 86,
+          "x": 944,
+          "y": 102,
           "name": "Callie Panel",
           "clip": true,
           "width": 480,
-          "height": 814,
+          "height": 782,
           "fill": "$background",
+          "cornerRadius": "$radius-xl",
           "stroke": "$border",
-          "strokeWidth": {
-            "left": 1
-          },
+          "strokeWidth": 1,
           "effect": {
             "type": "shadow",
             "shadowType": "outer",
             "color": "$shadow-md",
             "offset": {
-              "x": -8,
-              "y": 0
+              "x": 0,
+              "y": 8
             },
-            "blur": 24
+            "blur": 32
           },
           "layout": "vertical",
           "children": [
