@@ -79174,19 +79174,6 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "D7Su2g",
-                      "name": "Avatar",
-                      "width": 32,
-                      "height": 32,
-                      "fill": {
-                        "type": "image",
-                        "enabled": true,
-                        "url": "assets/mascot-callie-v3.png",
-                        "mode": "contain"
-                      }
-                    },
-                    {
-                      "type": "frame",
                       "id": "mXzlT",
                       "name": "Column",
                       "width": "fill_container",
@@ -79201,6 +79188,19 @@
                           "gap": "$space-sm",
                           "alignItems": "center",
                           "children": [
+                            {
+                              "type": "frame",
+                              "id": "D7Su2g",
+                              "name": "Avatar",
+                              "width": 24,
+                              "height": 24,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "assets/mascot-callie-v3.png",
+                                "mode": "contain"
+                              }
+                            },
                             {
                               "type": "text",
                               "id": "UbxPG",
