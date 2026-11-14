@@ -10,7 +10,7 @@ accessible label), then the account button, which opens Household, Settings, and
 every page below the Planner has a back link on phones and a breadcrumb on desktop. An Ask Callie bar floats at the bottom of every app page,
 except pages with their own bottom actions (recipe, plan preview, new plan, saved plans). It opens
 the conversation with Callie: each reply shows the steps taken and what changed; asking Callie to undo reverts the turn
-([AI](ai.md#the-agent)). On desktop the conversation opens as a full-height sheet on the right,
+([AI](ai.md#the-agent)). On desktop the conversation opens as a floating panel on the right,
 over the current page; on phones it is a full screen.
 
 ## Pages
