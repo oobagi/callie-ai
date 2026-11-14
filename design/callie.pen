@@ -65592,7 +65592,7 @@
               "fill": "#5F5A52",
               "textGrowth": "fixed-width",
               "width": "fill_container",
-              "content": "A bar at the bottom of each page, except Recipe, New plan, Plan preview and Saved plans, which have their own bottom buttons. Say what you want. Callie makes the change, tells you what changed, and offers Undo. It asks first only before removing a dated plan, removing a firm exclusion, or generating a plan.",
+              "content": "A bar at the bottom of each page, except Recipe, New plan, Plan preview and Saved plans, which have their own bottom buttons. Say what you want. Callie makes the change, tells you what changed, and offers Undo. It asks first only before things Undo can't bring back (removing a dated plan, deleting the account) and before generating a plan.",
               "lineHeight": 1.45,
               "fontFamily": "Inter",
               "fontSize": 21
@@ -73778,7 +73778,7 @@
                       "fill": "#5F5A52",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Only before removing a dated plan, removing a firm exclusion, or generating a plan.",
+                      "content": "Only before removing a dated plan or a firm exclusion, account changes, and generating a plan.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
                       "fontSize": 21,
@@ -77070,7 +77070,7 @@
                       "fill": "#5F5A52",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Ask Callie on every app page, New plan generation and Fresh schedules. A cheap model chats and runs the small tools. A stronger one writes plans and reworks them.",
+                      "content": "Ask Callie on every app page, New plan generation and Fresh schedules. A cheap model chats and runs the small tools. A stronger one writes plans and reworks them. Nobody is charged yet: Settings shows the plan and this week's usage, with no checkout.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
                       "fontSize": 22,
@@ -77469,6 +77469,78 @@
                           "fontWeight": "normal"
                         }
                       ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z1PGVg",
+                      "name": "Row · Delete the account or household",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "O8NVC",
+                          "name": "Key",
+                          "fill": "#1A1A1A",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Delete the account or household",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Inter",
+                          "fontSize": 24,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GFCFp",
+                          "name": "Value",
+                          "fill": "#5F5A52",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "In the app, the confirm step asks for your password. Over MCP, your ChatGPT or Claude confirms.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "W1kCI",
+                      "name": "Row · Change email or password",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jzN0s",
+                          "name": "Key",
+                          "fill": "#1A1A1A",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Change email or password",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Inter",
+                          "fontSize": 24,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fM5Iw",
+                          "name": "Value",
+                          "fill": "#5F5A52",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Callie sends the verification or reset link. A password never goes through the chat.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -77511,78 +77583,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Z1PGVg",
-                      "name": "Row · Deleting the account or household",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 4,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "O8NVC",
-                          "name": "Key",
-                          "fill": "#1A1A1A",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Deleting the account or household",
-                          "lineHeight": 1.3,
-                          "fontFamily": "Inter",
-                          "fontSize": 24,
-                          "fontWeight": "700"
-                        },
-                        {
-                          "type": "text",
-                          "id": "GFCFp",
-                          "name": "Value",
-                          "fill": "#5F5A52",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Stays in Settings, behind your password.",
-                          "lineHeight": 1.45,
-                          "fontFamily": "Inter",
-                          "fontSize": 20,
-                          "fontWeight": "normal"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "W1kCI",
-                      "name": "Row · Email and password",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 4,
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "jzN0s",
-                          "name": "Key",
-                          "fill": "#1A1A1A",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Email and password",
-                          "lineHeight": 1.3,
-                          "fontFamily": "Inter",
-                          "fontSize": 24,
-                          "fontWeight": "700"
-                        },
-                        {
-                          "type": "text",
-                          "id": "fM5Iw",
-                          "name": "Value",
-                          "fill": "#5F5A52",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Stays in Settings.",
-                          "lineHeight": 1.45,
-                          "fontFamily": "Inter",
-                          "fontSize": 20,
-                          "fontWeight": "normal"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "nIsKO",
                       "name": "Row · Anything outside the app",
                       "width": "fill_container",
@@ -77610,6 +77610,78 @@
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "No shell, browser, SQL, cloud or messaging tools.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r86sZ",
+                      "name": "Row · Another household's data",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "S63ud2",
+                          "name": "Key",
+                          "fill": "#1A1A1A",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Another household's data",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Inter",
+                          "fontSize": 24,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zNByD",
+                          "name": "Value",
+                          "fill": "#5F5A52",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "The household always comes from the login, never from the model.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZLjUc",
+                      "name": "Row · Reading or typing a password",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "A5xz2U",
+                          "name": "Key",
+                          "fill": "#1A1A1A",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Reading or typing a password",
+                          "lineHeight": 1.3,
+                          "fontFamily": "Inter",
+                          "fontSize": 24,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "r4dPi",
+                          "name": "Value",
+                          "fill": "#5F5A52",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Passwords stay in the app's own forms and emailed links.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
                           "fontSize": 20,
@@ -78099,7 +78171,7 @@
                       "id": "FDmpw",
                       "name": "Number",
                       "fill": "#7048E8",
-                      "content": "3",
+                      "content": "5",
                       "lineHeight": 1.05,
                       "fontFamily": "Inter",
                       "fontSize": 88,
@@ -78113,7 +78185,7 @@
                       "fill": "#5F5A52",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "actions Callie asks about before running",
+                      "content": "kinds of action Callie asks about before running",
                       "lineHeight": 1.4,
                       "fontFamily": "Inter",
                       "fontSize": 24,
