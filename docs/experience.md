@@ -9,8 +9,9 @@ On phones the Planner header holds the same four links as round icon buttons (ea
 accessible label), then the account button, which opens Household, Settings, and About. Prep opens from a cook day, and
 every page below the Planner has a back link on phones and a breadcrumb on desktop. An Ask Callie bar floats at the bottom of every app page,
 except pages with their own bottom actions (recipe, plan preview, new plan, saved plans). It opens
-the conversation with Callie: each reply shows the steps taken, what changed, and an Undo
-([AI](ai.md#the-agent)).
+the conversation with Callie: each reply shows the steps taken and what changed; asking Callie to undo reverts the turn
+([AI](ai.md#the-agent)). On desktop the conversation opens as a full-height sheet on the right,
+over the current page; on phones it is a full screen.
 
 ## Pages
 

@@ -33,7 +33,9 @@ bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#
   toward the same turn's usage.
 - **A turn is a job.** Each message runs as a procrastinate task. The page polls and shows each
   step in plain words as it lands ("Changed Tuesday dinner to tofu stir-fry"), then the reply.
-- **Undo per turn.** The reply lists what changed, with one Undo for that turn's plan changes.
+- **Undo per turn.** The reply lists what changed. There is no Undo button in the chat; asking
+  Callie to undo ("undo that") calls the undo tool, which reverts that turn's plan changes. The
+  Plan page's Undo and History still work.
 - **Memory.** The conversation is stored per household and trimmed to a bounded window. Facts
   that matter (preferences, exclusions) are saved to the household through tools, never left
   only in the transcript.

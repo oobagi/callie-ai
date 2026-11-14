@@ -79066,7 +79066,7 @@
               "fill": "$text-secondary",
               "textGrowth": "fixed-width",
               "width": 720,
-              "content": "Parts of the Callie conversation: messages, the steps a turn took, what changed with one Undo, and asks-first confirmations. The Ask Callie Dock is the composer.",
+              "content": "Parts of the Callie conversation: messages, the steps a turn took, what changed, and asks-first confirmations. The Ask Callie Dock is the composer.",
               "lineHeight": "$leading-body",
               "fontFamily": "$font-family",
               "fontSize": "$text-body",
@@ -79449,7 +79449,7 @@
               "fill": "$text-secondary",
               "textGrowth": "fixed-width",
               "width": 880,
-              "content": "What changed with one Undo for the turn, and the Confirm / Cancel card for actions that ask first.",
+              "content": "What changed in the turn, and the Confirm / Cancel card for actions that ask first.",
               "lineHeight": "$leading-footnote",
               "fontFamily": "$font-family",
               "fontSize": "$text-footnote",
@@ -79601,6 +79601,12 @@
                       ],
                       "width": "fill_container",
                       "layout": "vertical",
+                      "padding": [
+                        0,
+                        0,
+                        "$space-sm",
+                        0
+                      ],
                       "children": [
                         {
                           "id": "etohF",
@@ -79644,8 +79650,11 @@
                     {
                       "type": "frame",
                       "id": "Fgzli",
+                      "x": 0,
+                      "y": 186,
                       "name": "Footer",
-                      "width": "fill_container",
+                      "enabled": false,
+                      "width": "fill_container(388)",
                       "stroke": "$divider",
                       "strokeWidth": {
                         "top": 1
@@ -79988,7 +79997,13 @@
           "name": "Planner",
           "x": 0,
           "y": 0,
+          "width": 1440,
+          "height": "fit_content",
+          "clip": false,
           "descendants": {
+            "Y2zw9": {
+              "enabled": true
+            },
             "nxUzl": {
               "name": "Dinner Burrito bowl"
             },
@@ -80023,11 +80038,11 @@
           "type": "frame",
           "id": "y3y6Ys",
           "x": 960,
-          "y": 154,
+          "y": 86,
           "name": "Callie Panel",
           "clip": true,
           "width": 480,
-          "height": 746,
+          "height": 814,
           "fill": "$surface",
           "stroke": "$border",
           "strokeWidth": {
@@ -80050,13 +80065,14 @@
               "id": "EvW9a",
               "name": "Panel Header",
               "width": "fill_container",
+              "height": 68,
               "stroke": "$divider",
               "strokeWidth": {
                 "bottom": 1
               },
               "gap": "$space-md",
               "padding": [
-                "$space-lg",
+                0,
                 "$space-xl"
               ],
               "alignItems": "center",
@@ -80555,7 +80571,13 @@
           "name": "Planner",
           "x": 0,
           "y": 0,
+          "width": 1440,
+          "height": "fit_content",
+          "clip": false,
           "descendants": {
+            "Y2zw9": {
+              "enabled": true
+            },
             "L560Dx": {
               "enabled": false
             },
@@ -80568,11 +80590,11 @@
           "type": "frame",
           "id": "QkIeb",
           "x": 960,
-          "y": 154,
+          "y": 86,
           "name": "Callie Panel",
           "clip": true,
           "width": 480,
-          "height": 746,
+          "height": 814,
           "fill": "$surface",
           "stroke": "$border",
           "strokeWidth": {
@@ -80595,13 +80617,14 @@
               "id": "woUKR",
               "name": "Panel Header",
               "width": "fill_container",
+              "height": 68,
               "stroke": "$divider",
               "strokeWidth": {
                 "bottom": 1
               },
               "gap": "$space-md",
               "padding": [
-                "$space-lg",
+                0,
                 "$space-xl"
               ],
               "alignItems": "center",
@@ -80833,6 +80856,13 @@
           "theme": {
             "mode": "dark"
           }
+        },
+        "EvW9a": {
+          "height": 68,
+          "padding": [
+            0,
+            "$space-xl"
+          ]
         }
       }
     },
@@ -80851,6 +80881,13 @@
           "theme": {
             "mode": "dark"
           }
+        },
+        "woUKR": {
+          "height": 68,
+          "padding": [
+            0,
+            "$space-xl"
+          ]
         }
       }
     },

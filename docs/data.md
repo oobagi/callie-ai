@@ -83,8 +83,8 @@ Django table split may differ as long as these contracts hold.
   by Callie or a connected agent, or a calendar Replace) stores a PlanChange with a
   before-snapshot of the plan's meals and cook dates.
 - History lists the changes and who made them. Undo restores the latest snapshot and removes
-  that change, so pressing it again steps further back. Undo on a Callie reply reverts that
-  turn's changes, newest first.
+  that change, so pressing it again steps further back. Asking Callie to undo a reply reverts
+  that turn's changes, newest first.
 - Each change bumps the plan's revision number. Every write carries the revision it was based
   on and is rejected if the revision has moved. A form shows "Plan changed, reload."; an agent
   re-reads the plan and retries.
