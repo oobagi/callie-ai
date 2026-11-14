@@ -93,7 +93,8 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
 1. `git fetch`; list open PRs and their `Locks:` lines; list merged issues.
 2. For each lane, pick its next issue in stage order whose blockers (this page) are merged and
    whose locks are free. Assign it on GitHub and dispatch one agent with the issue, the spec
-   pages it links, and this lane's row from [Lanes](#lanes).
+   pages it links, its frames from [Design screens](#design-screens), and this lane's row from
+   [Lanes](#lanes).
 3. When a PR is green: run the review (rule 13), check the diff stays inside the lane's paths and declared locks, run the
    issue's "Done when" list, and attach evidence to the PR body: test output; for UI,
    screenshots in light and dark at narrow and desktop widths next to the matching
@@ -174,6 +175,33 @@ The only PRs that change models, strictly in this order. One open at a time.
 
 Third-party apps that bring their own tables (#7 procrastinate, #5 allauth, #65 OAuth) hold the
 `settings` and `deps` locks while open.
+
+## Design screens
+
+Every UI issue builds from named frames in `design/callie.pen`. Agents read them with the pencil
+MCP on the copy open in pen.dev (`get_app_state` lists frames; read or export a frame by its node
+ID) and never edit the file (the `design` lock). Each frame's dark copy sits beside it on the
+canvas. Shared controls are on the Callie · Components board. The PR evidence in loop step 3
+puts the app screenshot next to an export of the same frame.
+
+| Issue | Desktop frames | Mobile frames | Key components |
+| --- | --- | --- | --- |
+| #4 Base layout | Landing `CVmAC` | Landing `DpjwC`, Menu `XHcwT` | Navbar `wjcyi`, Account Menu `Xoh36`, Mobile Top Bar `E2v97I` and `/Detail` `zOXRG`, Site Footer `G6h9v`, Button/Primary `a3yBr0`, Secondary `dkxuO`, Ghost `v5MmJ`, Icon `k4xdty`, Input `W370QN`, Chip `J7WEPR`, Selection Row `KKHj2`, Checkbox `eDZDR`, Select `offov`, Alert `ueRW2`, Toast `zW1w7` |
+| #5 Accounts | Log in `i8FiQu`, Reset password `WjrBJ` | Log in `r1hhV7`, Reset password `wRxmS` | Password Field `P4lfF`, Form Error Summary `k8gcIW` |
+| #33 Onboarding | Onboarding · Intro `A6KiCR`, Account `qU8mg`, Household `DebWc`, People `NAzeb`, Goals `pU8Qu`, Meals `HEJIg`, Diet `DMbii`, Allergens `Lf7gE`, Dislikes `NiB4U`, Cuisines `bUUl7`, Cooking `t491Yq`, Repetition `XTRz4`, Review `tp4tC`, Done `gBlQf` | Onboarding · Intro `B4JHD`, Account `Asl0W`, Household `oVxH6`, People `EV6B5`, Goals `hhUuW`, Meals `Z6dQ1`, Diet `IMU7M`, Allergens `QK5Bq`, Dislikes `bggzN`, Cuisines `BUGvE`, Cooking `oy2aM`, Repetition `q3JRps`, Review `Dc7rd`, Done `qZIh3` | Onboarding Header `y3cUfM`, Onboarding Footer `qSxqn`, Mobile Onboarding Footer `Kz9nV`, Progress Bar `tbHBS`, Eater Row `SByHj`, Chip Input `unWbT`, Callie Prompt `uramP` |
+| #34 Recipes | Recipes `j8qlZ`, Recipe `p9cguf` | Recipes `jMRqH`, Recipe `SMxx7` | Recipe Card `uN4xU`, Ingredient Row `tg2W3`, Recipe Step `XoqFZ`, Storage Card `sc36v`, Equipment Item `plQzr`, Search Field `hIOrD` |
+| #35 Planner | Planner `yjZm7`, Planner · Empty `ozp5h` | Planner `M0Fuzq`, Planner · Cook day `tptMY`, Planner · Empty `Fd4k6` | Meal Card `ew0uk`, Calendar Day `L43d9h`, Meal Chip `Ylt9P`, Cook Day Chip `ZZ6sB`, Date Navigator `SiiLX`, Mobile Week Strip `vtC8D`, Mobile Meal Row `gqj0p`, Empty State `HME7l` |
+| #36 Generation | New plan `E1j3SM`, Generating `BVdQl`, Plan preview `rHyHz` | New plan `Su2DB`, Generating `l5yPar`, Plan preview `dbKXj` | Generation Progress `QVz6h` |
+| #37 Plan editor | Plan `IwYgc` | Plan `K0LOfQ` | Edit Bar `D6HZ2`, Meal Slot Row `CvX6R`, History Item `M1LKvi`, Segmented Tabs `Cenlc` |
+| #38 Shopping List | Shopping `qiWZm` | Shopping List `u9RUn` | Shopping Category `d796EX`, Shopping Item `JYde9` |
+| #39 Prep | Prep `HmOXr` | Prep `Tii8Z` | Prep Summary `NOtEn`, Prep Step `b4cGf`, Equipment Tile `MdJSh`, Ingredient Tip `OW0gE` |
+| #45 Schedules | Schedules `LZUGa` | Schedules `f8rAfF` | Schedule Card `d1j6k`, Rotation Item `sntzm` |
+| #58 Settings, #67 Connected agents, #70 Deletion and usage | Settings `yZEE2` | Settings `DXOT3` | Toggle Row `NB6xM`, Number Stepper `pnw4f`, Password Field `P4lfF` |
+| #59 Saved plans | Saved plans `aQ5L6`, Plan `IwYgc` | Saved plans `xuUfK`, Plan `K0LOfQ` | Saved Plan Card `zwR4P`, Search Field `hIOrD` |
+| #60 Placement | Recipe · Clash `kKsYV` | Recipe · Clash `xjquG` | Clash Dialog `BCaI6`, Date Picker `bKMcT`, Meal Slot Picker `iSpvM` |
+| #66 Chat | No full chat frame; build from the components | same | Ask Callie Dock `MwmRn`, Ask AI Box `g1AcEt`, Callie Prompt `uramP` and `/Stacked` `c4nn6`, Mascot/Callie `I4Waxh` |
+| #68 Nutrition | Nutrition `n3Vx1I` | Nutrition `zKaFf` | Macro Bar `I8y8Uv`, Macro Mini `l30TA` |
+| #40 Accessibility | Every frame above, light and dark | same | |
 
 ## Stages
 
