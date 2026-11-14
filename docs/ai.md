@@ -33,6 +33,14 @@ bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#
   toward the same turn's usage.
 - **A turn is a job.** Each message runs as a procrastinate task. The page polls and shows each
   step in plain words as it lands ("Changed Tuesday dinner to tofu stir-fry"), then the reply.
+- **Page context.** Each message carries a small context object from the page: the page type, the
+  IDs on screen (plan, date, meal, recipe, shopping list), and the selected item. The user sees it
+  as a removable chip ([Callie on every page](experience.md#callie-on-every-page)). Python checks
+  every ID against the household before the turn starts, drops any that fail, and passes the rest
+  to the model as hints; the model reads details through the normal read tools, so context never
+  grants access. MCP calls have no page context.
+- **Live page updates.** When a turn finishes, the page gets an htmx event naming what changed
+  (plan, shopping list, schedule) and refreshes those parts.
 - **Undo per turn.** The reply lists what changed. There is no Undo button in the chat; asking
   Callie to undo ("undo that") calls the undo tool, which reverts that turn's plan changes. The
   Plan page's Undo and History still work.

@@ -7,11 +7,28 @@ three views: Today, Calendar, and Saved plans. Visual rules are in the [Design s
 
 On phones the Planner header holds the same four links as round icon buttons (each with an
 accessible label), then the account button, which opens Household, Settings, and About. Prep opens from a cook day, and
-every page below the Planner has a back link on phones and a breadcrumb on desktop. An Ask Callie bar floats at the bottom of every app page,
-except pages with their own bottom actions (recipe, plan preview, new plan, saved plans). It opens
-the conversation with Callie: each reply shows the steps taken and what changed; asking Callie to undo reverts the turn
-([AI](ai.md#the-agent)). On desktop the conversation opens as a floating panel on the right,
-over the current page; on phones it is a full screen.
+every page below the Planner has a back link on phones and a breadcrumb on desktop.
+
+## Callie on every page
+
+Callie is part of every app page, not a separate screen
+([AI](ai.md#the-agent)).
+
+- **Opening it.** An Ask Callie bar floats at the bottom of app pages, except pages with their
+  own bottom actions (recipe, plan preview, new plan, saved plans). Cmd+K (Ctrl+K) opens Callie
+  from any page, including those, and puts the cursor in the message box. Esc minimizes it.
+- **What it knows.** Each message carries what you're looking at: the page and the item you last
+  opened or selected (a plan, a day, a meal, a recipe, a shopping list). It shows as a chip above
+  the message box ("Wed dinner · Shrimp fried rice"); remove the chip to ask without it. "Make
+  this lighter" works on whatever is on screen.
+- **Desktop panel.** Callie opens as a floating panel on the right, over the page. Move it to the
+  left or right side (drag its header or use the move button), or minimize it back into the bar.
+  The panel stays open, minimized, and on its side as you move between pages and after a reload
+  (saved per browser).
+- **Minimized.** The bar shows when Callie is working and when a reply is waiting.
+- **Phones.** Callie opens full screen; back minimizes it to the bar.
+- **Changes show up live.** Each reply shows the steps taken and what changed, and the page
+  behind updates the affected parts without a reload. Asking Callie to undo reverts the turn.
 
 ## Pages
 
