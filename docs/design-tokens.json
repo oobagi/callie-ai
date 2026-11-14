@@ -322,7 +322,32 @@
       "rotationDegrees": 0
     },
     "progressDurationMs": 300,
-    "reducedMotion": "Disable transforms and nonessential transitions"
+    "reducedMotion": "Disable transforms and nonessential transitions; keep the spinner (slowed) and swap the highlight for a static 'Updated' badge",
+    "easing": {
+      "standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "exit": "cubic-bezier(0.4, 0, 1, 1)"
+    },
+    "panel": {
+      "durationMs": 200,
+      "easing": "standard",
+      "offsetPx": 24,
+      "use": "Callie panel open, minimize into the bar, and move between sides"
+    },
+    "enter": {
+      "durationMs": 150,
+      "easing": "standard",
+      "offsetPx": 8,
+      "use": "Callie steps, reply, confirm card, and other content that appears"
+    },
+    "highlight": {
+      "durationMs": 1200,
+      "color": "primaryMuted",
+      "use": "Brief tint on page items a Callie turn changed, fading out"
+    },
+    "spinner": {
+      "durationMs": 800,
+      "use": "Working indicator in steps and the minimized bar"
+    }
   },
   "foundation": "Django templates, Bootstrap, CSS and JavaScript"
 }

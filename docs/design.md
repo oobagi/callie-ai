@@ -61,6 +61,27 @@ means something is wrong, green means done, on the calendar, or running, and gra
 | Active (gray) | The schedule is on and runs on its next date. | Schedule cards. |
 | Saved (gray) | It's in the library. | Meal cards and recipes. |
 
+## Motion
+
+Values are in `motion` in [design-tokens.json](design-tokens.json). Motion explains where
+things come from and what changed; nothing is decorative.
+
+- **No animation library.** CSS transitions and keyframes, htmx swap classes (`htmx-added`,
+  `htmx-settling`), and the View Transitions API through htmx's `transition:true` (baseline in
+  current Chrome, Safari, and Firefox; htmx falls back to a plain swap elsewhere). Only animate
+  `transform` and `opacity`.
+- **Callie panel.** Opens with a slide and fade from its side (`panel`). Minimizing shrinks it
+  into the Ask Callie bar, and moving it slides it to the other side, both as view transitions so
+  the eye follows it.
+- **Turn progress.** Each step fades and rises in as it lands (`enter`), with a spinner on the
+  step in progress; the reply and any confirm card follow the same way.
+- **Live changes.** Page items a turn changed (meal cards, list items, recipe lines) get a
+  `primaryMuted` tint that fades out (`highlight`), so you can see what Callie touched.
+- **Minimized bar.** Spinner while a turn runs; a dot when a reply is waiting.
+- **Reduced motion.** With `prefers-reduced-motion`, no slides or scaling: the panel and content
+  appear in place, the spinner stays (slowed), and changed items show a static "Updated" badge
+  instead of the tint.
+
 ## Interaction and accessibility
 
 - Keep one prominent next action. Footer controls never cover choices or validation messages.
