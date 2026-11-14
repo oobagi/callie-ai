@@ -44,7 +44,7 @@ The in-app agent and the MCP server share one tool set.
 
 | Group | Tools | Rule |
 | --- | --- | --- |
-| Read | Household, members, preferences, equipment; recipes (search, read); calendar and plans; shopping list; prep; schedules; usage left | Bounded results. Predictable context is prefetched instead of spending model turns. |
+| Read | Household, members, preferences, equipment; recipes (search, read); calendar and plans; shopping list; prep; schedules; nutrition estimates (computed, see [Nutrition](nutrition.md)); usage left | Bounded results. Predictable context is prefetched instead of spending model turns. |
 | Plan edits | Change a meal's recipe, servings, eaters, or day/slot; add or delete a meal; add a cook day; substitute an ingredient (creates a private recipe version); create a recipe | Acts now. Carries the plan revision it read; one PlanChange per call. |
 | Library and calendar | Save a draft, rename, duplicate, favorite, archive; place a saved plan or recipe on dates with a clash choice | Acts now. A Replace is undoable in the old plan. |
 | Shopping | Add an item, change an amount, check or uncheck | Acts now. |

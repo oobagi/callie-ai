@@ -87,7 +87,8 @@ page says "estimates".
 
 Intake logging, calorie or macro targets, goals, biometric or BMR calculations, micronutrients,
 fiber, sodium, diet scoring, planning to hit numbers, nutrition on saved plans or drafts, and
-any AI-estimated or user-entered values. Callie can't state nutrition numbers in this release.
+any AI-estimated or user-entered values. Callie can quote these numbers only through a read-only
+`read_nutrition` tool that returns what this page computes; it never estimates its own.
 
 ## Acceptance examples
 

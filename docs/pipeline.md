@@ -8,9 +8,6 @@ own when a PR is green and its evidence is attached. Humans-only tasks are in
 The orchestrator runs on Jaden's Mac, with pen.dev open so agents can read `design/callie.pen`.
 Screenshots come from the `/screenshot` skill there; videos from Playwright's `recordVideo`.
 
-Where this page and an issue's `Blocked by` line disagree, this page wins until the
-[proposed issue edits](#proposed-issue-edits) are applied.
-
 ## Dates
 
 | Date | Milestone | Stage gate |
@@ -88,15 +85,15 @@ Six lanes, fixed for the whole project. Apps are the five from
 
 | Lane | Owns | Issues, in order |
 | --- | --- | --- |
-| **Domain** | `config/` until #3 merges; `accounts/`; all `models.py`, `migrations/`, `fixtures/` in `catalog/`, `planning/`, `schedules/`; `schedules/services/` | #3, #5, #6, #53, #41, #42, #44, #43, #58b, #65 |
-| **Engine** | `planning/services/` (quantities, graph, batches, prep, shopping, warnings, edits, placement) and their tests | #14, #15, #56a, #16, #54, #18, #55, #19, #20, #56 |
+| **Domain** | `config/` until #3 merges; `accounts/`; all `models.py`, `migrations/`, `fixtures/` in `catalog/`, `planning/`, `schedules/`; `schedules/services/` | #3, #5, #6, #53, #41, #42, #44, #43, #70, #65 |
+| **Engine** | `planning/services/` (quantities, graph, batches, prep, shopping, warnings, edits, placement) and their tests | #14, #15, #69, #16, #54, #18, #55, #19, #20, #56 |
 | **Catalog** | `seed/`, `catalog/seed/` (validators), `catalog/management/commands/load_seed.py` | #21, #22, #23, #24, #25, #26 |
 | **UI** (two agents) | `templates/`, `static/`, and each app's `views.py`, `urls.py`, `forms.py`. UI-1 holds `ui-shared`. | UI-1: #4, #34, #59, #37, #36, #66, #40. UI-2: #33, #58, #38, #39, #35, #60, #45, #67 |
-| **AI** | `ai/` (models, run jobs, agent, tools, generation, eval) | #27, #28, #57, #29, #30, #31a, #64, #31b, #32 |
+| **AI** | `ai/` (models, run jobs, agent, tools, generation, eval) | #27, #28, #57, #29, #30, #31, #64, #71, #32 |
 | **Infra** | `settings`, `deps`, `image` locks; worker; cloud | #47, #7, #63, #46, #48, #49, #50, #61, #51 |
 
-- #31a, #31b, #56a, #58b are the proposed splits of #31, #56, #58. If an issue is not split, the
-  first PR says `Refs #N` and the last says `Closes #N`.
+- #69, #70, and #71 are splits of #56, #58, and #31. An issue that still ships in two PRs says
+  `Refs #N` on the first and `Closes #N` on the last.
 - A lane with nothing ready takes gate verification and `chore/sweep-<area>` PRs. Engine and
   Catalog are free from stage 6 and become the verification lanes.
 - #65 changes nginx only through an Infra PR that merges first.
@@ -115,21 +112,21 @@ issue's Result line; a change to one after merge needs a note to every consumer 
 | #14 | `Quantity`, `format_quantity(amount, dimension, units)`, display template tag | #15, #34, all pages with amounts |
 | #15 | `validate_graph(version)`, `flatten(version)`, topological-order helper | #16, #28, #29, #55 |
 | #23 | `manage.py load_seed` (and `--check`) | #26, #28, #34 |
-| #53 | Plan models; `loaddata workflow` fixture | #16, #27, #41, #56a |
-| #56a | `loaddata sample_plan` (inputs only) and a test helper that builds a dated plan from it | every Engine test, UI page work |
+| #53 | Plan models; `loaddata workflow` fixture | #16, #27, #41, #69 |
+| #69 | `loaddata sample_plan` (inputs only) and a test helper that builds a dated plan from it | every Engine test, UI page work |
 | #16 | `rebuild_batches(plan)`, also in memory for saved plans and drafts | #54, #18 |
 | #54 | `rebuild_prep(plan)` | #55, #19, #39 |
 | #18 | `rebuild_shopping(plan)`, `grocery_estimate(template)`, check, edit-amount, add-item services | #19, #38, #57, #59 |
 | #55 | `plan_warnings(plan)` | #35, #37, #39, #57, #59 |
-| #19 | `apply_edit(plan, op, revision, actor)`, `undo(plan)` | #20, #31a, #37 |
-| #20 | `preview_placement(...)`, `apply_placement(preview, choices)`, remove, save to library | #31a, #35, #37, #42, #60 |
+| #19 | `apply_edit(plan, op, revision, actor)`, `undo(plan)` | #20, #31, #37 |
+| #20 | `preview_placement(...)`, `apply_placement(preview, choices)`, remove, save to library | #31, #35, #37, #42, #60 |
 | #7 | Worker, periodic-task registration, htmx polling pattern | #27, #42 |
-| #27 | `GenerationRun`; `start_run(household, kind, request)`; agent factory that returns the test model when `AI_MODEL=test`; run states | #57, #31a, #64, #58b |
+| #27 | `GenerationRun`; `start_run(household, kind, request)`; agent factory that returns the test model when `AI_MODEL=test`; run states | #57, #31, #64, #70 |
 | #28 | `build_snapshot(household, request)`, `shortlist(snapshot)` | #57 |
-| #30 | `draft_preview(run)`, `save_draft(run)`, `discard_draft(run)` | #36, #43, #31a |
-| #31a | Shared tool set (read, plan edits, library and calendar, shopping, household, build a plan, heavy work); turn Undo | #64, #65, #32 |
+| #30 | `draft_preview(run)`, `save_draft(run)`, `discard_draft(run)` | #36, #43, #31 |
+| #31 | Shared tool set (read, plan edits, library and calendar, shopping, household, build a plan, heavy work); turn Undo | #64, #65, #32 |
 | #64 | `Conversation`; `start_turn(conversation, text)`; confirm and cancel | #66 |
-| #41, #42, #44, #43 | `rotation_item`, `next_occurrence`; `place_schedule_weeks(today)`; `skip_week`, `pause`, `resume`; `approve_scheduled_draft(run)` | #45, #31b |
+| #41, #42, #44, #43 | `rotation_item`, `next_occurrence`; `place_schedule_weeks(today)`; `skip_week`, `pause`, `resume`; `approve_scheduled_draft(run)` | #45, #71 |
 | #47 | Production image, `/healthz/`, `/server_info/` | #63, #48 |
 | #63 | Written decision: MCP and OAuth libraries; Gunicorn or a second ASGI process | #65, #48 (image shape) |
 
@@ -159,10 +156,8 @@ merge by. "After" lists the merged issues it needs.
 ### Stage 0: Ready (Sat Nov 14)
 
 - **Waits on humans:** merge PR #62 (issue links point at `main`); Anwaar's setup; answer the
-  [open questions](#open-questions); approve the [proposed issue edits](#proposed-issue-edits)
-  so the orchestrator can apply them.
-- **Gate:** #62 merged; `make setup db check` passes on a fresh clone; issue edits applied or
-  explicitly declined.
+  [open questions](#open-questions).
+- **Gate:** #62 merged; `make setup db check` passes on a fresh clone.
 
 ### Stage 1: Foundation (Mon Nov 16)
 
@@ -198,7 +193,7 @@ merge by. "After" lists the merged issues it needs.
 | 2 | #15 Component graph | Engine | #14, #6 | none |
 | 2 | #23 `load_seed` | Catalog | #22, #6 | none |
 | 3 | #27 AI jobs | AI | #7, #5, #53 | migrations (M5), settings |
-| 3 | #56a Sample-plan fixture | Engine | #53 | none |
+| 3 | #69 Sample-plan fixture | Engine | #53 | none |
 
 - **Parallel and safe:** the train (#6, #53, #27) is serial; Domain pre-builds #53 on a local
   branch while #6 is in review, and AI pre-builds #27 the same way. Everything else touches
@@ -266,13 +261,13 @@ merge by. "After" lists the merged issues it needs.
 | --- | --- | --- | --- | --- |
 | 1 | #37 Plan editor | UI-1 | #59, #20, #55 | none |
 | 1 | #35 Today and Calendar | UI-2 | #4, #20, #55 | none |
-| 1 | #56 Sample plan test | Engine | #55, #20, #56a | none |
+| 1 | #56 Sample plan test | Engine | #55, #20, #69 | none |
 | 1 | #44 Skip and pause | Domain | #42 | none |
 | 2 | #60 Placement flow | UI-2 | #34, #59, #35 | none |
 | 3 | #36 Generation pages | UI-1 | #37, #60, #30 | none |
 
 - **Merge order:** #35, #60, #36 on one side; #37 before #36.
-- **Pull forward here:** #31a (after #20, #27, #30) and #43 (after #42, #30) should be in review
+- **Pull forward here:** #31 (after #20, #27, #30) and #43 (after #42, #30) should be in review
   by Nov 29.
 - **Gate (the Nov 29 date):** on a fresh database with `load_seed`, in the browser, with
   `AI_MODEL=test`: [acceptance](acceptance.md) scenarios 1, 2, 3, 4, 6, 7, and 8 pass locally,
@@ -296,20 +291,20 @@ Two tracks in parallel. They share only the `image` and `settings` locks.
 
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
-| 1 | #31a Callie agent core | AI | #20, #27, #30 | none |
+| 1 | #31 Callie agent core | AI | #20, #27, #30 | none |
 | 1 | #43 Library and fresh modes | Domain | #42, #30 | none |
-| 2 | #64 Chat turns | AI | #27, #31a | migrations (M7) |
-| 2 | #58b Account deletion and Plan usage | Domain | #58, #27, #41 | none |
+| 2 | #64 Chat turns | AI | #27, #31 | migrations (M7) |
+| 2 | #70 Account deletion and Plan usage | Domain | #58, #27, #41 | none |
 | 2 | #45 Schedules pages | UI-2 | #43, #44, #36 | ui-shared (nav), after UI-1 releases it |
-| 3 | #65 MCP server | Domain | #31a, #63, and #64 merged | migrations (M8), settings, deps |
-| 3 | #66 Chat screens | UI-1 | #64, #58b | ui-shared (Ask Callie bar) |
-| 3 | #31b Schedule and account tools | AI | #31a, #44, #58b | none |
-| 3 | #32 Provider evaluation | AI | #30, #31a | settings (default model) |
+| 3 | #65 MCP server | Domain | #31, #63, and #64 merged | migrations (M8), settings, deps |
+| 3 | #66 Chat screens | UI-1 | #64, #70 | ui-shared (Ask Callie bar) |
+| 3 | #71 Schedule and account tools | AI | #31, #44, #70 | none |
+| 3 | #32 Provider evaluation | AI | #30, #31 | settings (default model) |
 | 4 | #67 Connected agents | UI-2 | #58, #65 | none |
 | 1 | #68 Nutrition (Engine PR `Refs`: calculation service) | Engine | #16, #24 | none |
-| 2 | #68 Nutrition (UI PR `Closes`: page, Macro Bar, Macro Mini) | UI-2 | #34, #35, and the Engine PR | none |
+| 2 | #68 Nutrition (UI PR `Closes`: page, Macro Bar, Macro Mini, `read_nutrition` tool) | UI-2 | #34, #35, #31, and the Engine PR | none |
 
-- **Merge order:** #31a, #64, #65 (train M7 then M8); #66 after #64; #67 after #65.
+- **Merge order:** #31, #64, #65 (train M7 then M8); #66 after #64; #67 after #65.
 - **Waits on humans:** before #32, pick how to pay for AI, set the spending cap, and put keys in
   `.env`; to close #32, review the sample recipes and pick the default models; after #32, a yes
   to put the keys in Secret Manager.
@@ -325,7 +320,7 @@ Two tracks in parallel. They share only the `image` and `settings` locks.
 | Order | Issue | Lane | After |
 | --- | --- | --- | --- |
 | 1 | #40 Accessibility pass | UI-1 (UI-2 fixes its own pages) | every UI issue, including #45, #66, #67 |
-| 2 | #51 Hosted acceptance | Infra, with both humans | #50, #61, #32, #40, #56, #31b |
+| 2 | #51 Hosted acceptance | Infra, with both humans | #50, #61, #32, #40, #56, #71 |
 
 - After Dec 7 only #40, #51, and fixes merge. Each is redeployed with `scripts/deploy.sh`.
 - **Waits on humans:** run scenarios 1 to 12 on the live site together; give `bherringcsuchico`
@@ -340,13 +335,13 @@ Two tracks in parallel. They share only the `image` and `settings` locks.
 
 Sixteen serial merges:
 
-#3, #4, #5, #6, #53 (or #15), #16, #54, #55, #57, #29, #30, #31a, #64, #66, #40, #51
+#3, #4, #5, #6, #53 (or #15), #16, #54, #55, #57, #29, #30, #31, #64, #66, #40, #51
 
 - **To Nov 29:** twelve serial merges end at #36 by two routes of equal length: the AI route
   (through #55, #57, #29, #30) and the placement route (through #54, #19, #20, #35, #60). That
   is sixteen days for twelve links: at one merge a day, four days of slack in total. A PR on either route
   that waits more than a day for review eats it.
-- **Nov 30 to Dec 10:** #31a, #64, #66, #40, #51 are five links in eleven days. The cloud chain
+- **Nov 30 to Dec 10:** #31, #64, #66, #40, #51 are five links in eleven days. The cloud chain
   (#48, #49, #50) is short, but waits on the domain, the school gcloud login, and certificate
   issue time.
 - **Scarce resources, in order:** the migration slot (M3 to M5 sit on the path), seed review
@@ -358,7 +353,7 @@ Sixteen serial merges:
 | When | What | Blocks |
 | --- | --- | --- |
 | Now | Merge PR #62; Anwaar's invite, pen.dev, agent; Canvas group | Stage 0 |
-| Now | Approve or decline the proposed issue edits; answer the open questions | Stage 0 |
+| Now | Answer the open questions (defaults apply otherwise) | Stage 0 |
 | Stages 2 and 3 | Review the two seed PRs and set `reviewed: true` | #24; #25 and #26 |
 | Stage 2 | Tunnel approval and a client connection for the spike | #63 |
 | Stage 2 | Cloud choices and email provider | #46 |
@@ -371,60 +366,11 @@ Sixteen serial merges:
 | Stage 7 | Run acceptance on the live site together; instructor confirmations | #51 |
 | Dec 11 | Demo video; Canvas submission | submission |
 
-## Proposed issue edits
+## Issue fixes
 
-Not applied. The orchestrator applies them after a human approves.
-
-### Blockers
-
-| Issue | Now | Proposed | Why |
-| --- | --- | --- | --- |
-| #15 Component graph | #14 | #14, #6 | Takes a `RecipeVersion` and returns `Ingredient` keys; the old queue started it before the catalog models. |
-| #16 Servings and batches | #15 | #15, #53 | Returns `CookingBatch` and `MealAllocation` rows. |
-| #22 Seed validators | #21 | #21, #3 | Needs the `catalog` app and pytest setup; CI skips tests until `manage.py` exists. |
-| #23 `load_seed` | #22 | #22, #6 | Writes catalog rows. |
-| #27 AI jobs | #7 | #7, #5, #53 | `GenerationRun` has a household and a draft `PlanTemplate`; one migration instead of two. |
-| #28 Request snapshot | #5, #23 | #5, #23, #15 | Filters on flattened ingredients. |
-| #57 Plan generation | #27, #28 | #27, #28, #18, #55 | Its calculate step runs batches, prep, shopping, and warnings. |
-| #31 Callie agent | #19, #27 | #20, #27, #30 (and split, below) | Tools place plans, submit drafts for validation, and generate. |
-| #63 MCP spike | #3 | #47, #5 | Must run in the nginx and Gunicorn image and sign a user in. |
-| #34 Recipes pages | #4, #23 | #4, #23, #14 | Amounts follow display units. |
-| #59 Saved plans | #4, #53 | #4, #18, #55 | Shows the grocery estimate, prep, and the warning badge. |
-| #37 Plan editor | #59 | #59, #20, #55 | Calls `apply_edit` and `undo`, Remove, Save to library, and warning fixes. |
-| #35 Today and Calendar | #4, #20 | #4, #20, #55 | Shows warnings. |
-| #39 Prep page | #4, #54 | #4, #54, #55 | Shows the long-cook-day warning. |
-| #36 Generation pages | #37, #60 | #37, #60, #30 | Calls preview, save, and discard. |
-| #42 Schedule placement | #41 | #41, #20, #7 | Places through `apply_placement` from a periodic task. |
-| #43 Library and fresh modes | #42 | #42, #30 | Fresh mode generates a draft and approves it. |
-| #45 Schedules pages | #43, #44 | #43, #44, #36 | A fresh draft is reviewed on the preview page. |
-| #66 Chat screens | #64 | #64, #58b | The delete-account confirm uses the deletion flow. |
-| #40 Accessibility pass | ten UI issues | add #45, #66, #67 | Those pages ship too. |
-| #51 Hosted acceptance | #50, #61 | #50, #61, #32, #40, #56, #31b | It tests every feature on the live site with a real model. |
-| #56 Sample plan | #55, #20 | #55, #20, #56a | Not circular, but the engine's only end-to-end check lands last. See the split. |
-
-### Splits
-
-| Issue | Split | Why |
-| --- | --- | --- |
-| #31 | **#31a** core agent with read, plan-edit, library and calendar, shopping, household, build-a-plan, and heavy-work tools plus turn Undo (after #20, #27, #30). **#31b** schedule and account tools (after #31a, #44, #58b). | Schedule tools need #44 and account deletion needs #58b, both far later than the core. Without the split #64, #65, and #66 wait on schedules. |
-| #56 | **#56a** `sample_plan` fixture (inputs only) and a test helper (after #53). **#56** stays as the full test. Each Engine PR adds its assertions to that test. | Gives Engine and UI realistic data from stage 2 and catches math bugs per PR, not at the end. |
-| #58 | **#58** keeps the Settings fields, units, theme, timezone, and password (after #33). **#58b** account deletion and the Plan usage section (after #58, #27, #41). | Deletion cancels AI jobs and pauses schedules, and usage reads AI run records; none exist when #58 is unblocked today. |
-
-### Text that no longer matches the docs
-
-| Issue | Problem | Proposed |
-| --- | --- | --- |
-| #37 | Asks for an "Ask AI box with preview" and Apply/Discard. [AI](ai.md#the-agent) says Callie acts with no preview, and #31 says it replaces that design. | Drop the Ask AI preview; the Ask Callie bar comes from #66. |
-| #5, #33 | "Login resumes unfinished onboarding" and "logging out midway". [Onboarding](onboarding.md#flow) says setup needs no account, progress is in the server session, and the account is created at the last step. | Reword both to the session flow; #5 ships the signup service, #33 puts onboarding in front of it. |
-| #4 | Nav lists Planner, Prep, Recipes, Shopping List, Schedules, About. [Screens](experience.md) says brand, Shopping List, Recipes, and the account menu, with no section tabs. | Match Screens and `design/callie.pen`. |
-| #27 | "The 21st daily run is refused." [AI limits](ai.md#limits) says 5 plans a week. | "The 6th plan of the week is refused." |
-| #57 | The Nov 29 gate needs a plan generated locally without keys, and PydanticAI's stock test model returns arbitrary IDs that fail validation. | Add to Done when: `AI_MODEL=test` uses a scripted function model that builds a valid manifest from the shortlist. |
-| #65 | Result says "behind the load balancer" and Done when says "scenario 11 passes", but scenario 11 ends with Revoke, which is #67 (blocked by #65). | Verify locally in the production image up to the change and Undo step; the hosted and Revoke checks move to #67 and #51. |
-| #41 | "Household deletion pauses schedules" is deletion behavior. | Move that line to #58b. |
-| #50 | Links "scenario 11" for the redeploy check; that is now scenario 12. Nothing loads the seed in production. | Fix the number; add "deploy runs `load_seed`". |
-| #51 | "Scenarios 1-11". | "Scenarios 1-12". |
-| #56 | Links `plan.md#how-the-build-stacks`, which is gone. | Link this page. |
-| #14 | The template tag "follows the Household units setting", but Household is #5. | The tag reads `display_units` from the template context; #5 supplies it. |
+Applied Nov 13: about 20 blocker corrections, text that contradicted the docs, and three splits:
+#69 sample-plan fixture (from #56), #70 account deletion and Plan usage (from #58), and #71
+Callie schedule and account tools (from #31). The issues' `Blocked by` lines match this page.
 
 ## Open questions
 
@@ -435,8 +381,7 @@ Each has a default the orchestrator uses if nobody answers.
    starting and stopping it.
 2. **Production deploys.** After Dec 6, does each redeploy need a yes? Default: no; deploy after
    each merge to `main`, and a human can roll back.
-3. **Splits.** New issues for #31b, #56a, #58b, or keep three issues and land each in two PRs?
-   Default: new issues.
 
-Settled Nov 13: Nutrition is in (#68); the seed recipes ship as one PR; merges need no human
+Settled Nov 13: Nutrition is in (#68), and Callie reads its computed numbers through a read-only
+tool; the splits are new issues (#69, #70, #71); the seed recipes ship as one PR; merges need no human
 go-ahead; the design token gaps are resolved in `design-tokens.json`.
