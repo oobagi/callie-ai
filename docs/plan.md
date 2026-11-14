@@ -16,6 +16,8 @@ calls, and review what they ship. Edit this page freely.
 
 ## How we run it
 
+One orchestrator runs on Jaden's Mac (it needs pen.dev open to read the design).
+
 1. The orchestrator takes the next unblocked issue from the [queue](#agent-queue).
 2. An agent builds it on a branch and opens a PR (`Closes #N`) with screenshots, a short video,
    and a live link once the site is up.

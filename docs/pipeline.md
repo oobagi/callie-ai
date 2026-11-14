@@ -5,6 +5,9 @@ Jaden and Anwaar make product decisions and review merged work; the orchestrator
 own when a PR is green and its evidence is attached. Humans-only tasks are in
 [Our checklist](plan.md#our-checklist). Every open issue is required; none is stretch.
 
+The orchestrator runs on Jaden's Mac, with pen.dev open so agents can read `design/callie.pen`.
+Screenshots come from the `/screenshot` skill there; videos from Playwright's `recordVideo`.
+
 Where this page and an issue's `Blocked by` line disagree, this page wins until the
 [proposed issue edits](#proposed-issue-edits) are applied.
 
