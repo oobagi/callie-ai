@@ -63,8 +63,9 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
 12. **Research before building.** Before writing code, the agent reads the current official docs
     for every library the issue touches, at the versions pinned in `requirements.txt` (Django,
     django-allauth, htmx, django-cotton, procrastinate, PydanticAI, the MCP SDK, and so on), and
-    looks for the approach those projects and experienced users recommend. Use the official docs
-    and changelogs first, then well-regarded guides; training memory is not a source. Prefer a
+    looks for the approach those projects and experienced users recommend. Look docs up with the
+    Context7 MCP first (connected for Claude and Codex), then the official sites and changelogs,
+    then well-regarded guides; training memory is not a source. Prefer a
     maintained, widely used library or the framework's built-in way over custom code. The PR body
     has a **Sources** section: the links read and one line on why the chosen approach.
 13. **Independent review before merge.** A fresh reviewer agent that did not write the code
