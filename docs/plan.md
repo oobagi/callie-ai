@@ -1,7 +1,7 @@
 # Team plan
 
-Agents build Callie AI from the GitHub issues. We (Jaden and Anwaar) run them, make the calls,
-and approve every merge. Edit this page freely.
+Agents build Callie AI from the GitHub issues. We (Jaden and Anwaar) run them, make the product
+calls, and review what they ship. Edit this page freely.
 
 ## Deadlines
 
@@ -16,13 +16,15 @@ and approve every merge. Edit this page freely.
 
 ## How we run it
 
-1. Take the next unblocked issue from the [queue](#agent-queue) and assign yourself.
-2. An agent builds it on a branch and opens a PR (`Closes #N`).
-3. Try it against `design/callie.pen`. CI must pass.
-4. Say go, and it's squash-merged.
+1. The orchestrator takes the next unblocked issue from the [queue](#agent-queue).
+2. An agent builds it on a branch and opens a PR (`Closes #N`) with screenshots, a short video,
+   and a live link once the site is up.
+3. When CI passes and the "Done when" checks out, it squash-merges on its own.
+4. We review what merged and revert anything we don't like.
 
 - One agent per issue, and one migration PR open at a time.
 - Agents ask before creating cloud resources, spending money, or using real API keys.
+- An issue that fails twice is labeled `needs-human` and skipped, so nothing loops.
 - One person edits `design/callie.pen` at a time. Pull first, commit when done.
 - Check in twice a week: what merged, what's stuck, what's next.
 
@@ -57,17 +59,16 @@ merge order, the gate for each stage, and where it waits on us.
 
 | Stage | By | Issues | Done when |
 | --- | --- | --- | --- |
-| 0 Ready | Nov 14 | PR #62 | Merged; issue fixes approved |
+| 0 Ready | Nov 14 | PR #62 | Merged; issue fixes applied |
 | 1 Foundation | Nov 16 | #3, #4, #5, #7, #14, #21, #22, #47 | App boots, accounts work, worker and image run |
 | 2 Models and catalog | Nov 19 | #6, #15, #23, #24, #27, #33, #46, #53, #63 | Fixtures and seed load; onboarding works |
 | 3 Calculation engine | Nov 22 | #16, #18, #25, #28, #34, #41, #54, #55, #58 | Batches, prep, shopping, and warnings are right |
 | 4 Edit, place, generate | Nov 25 | #19, #20, #26, #29, #30, #38, #39, #42, #57, #59 | A draft generates and saves; plans place and undo |
 | 5 Core flow in the browser | **Nov 29** | #35, #36, #37, #44, #56, #60 | Generate, save, place, shop, and prep work locally |
-| 6 Cloud, Callie, schedules, MCP | **Dec 6** | #31, #32, #43, #45, #48, #49, #50, #61, #64, #65, #66, #67 | Live on our domain over HTTPS |
+| 6 Cloud, Callie, schedules, MCP | **Dec 6** | #31, #32, #43, #45, #48, #49, #50, #61, #64, #65, #66, #67, #68 | Live on our domain over HTTPS |
 | 7 Harden and hand off | **Dec 10** | #40, #51 | Acceptance passes on the live site; code freeze |
 
 - No cloud resources before Nov 30. Submit Dec 11.
-- The longest chain is 16 merges, so we need to approve two to three PRs a day.
 - Several issues have wrong or missing blockers. The fixes wait for our yes in
   [proposed issue edits](pipeline.md#proposed-issue-edits), with
   [open questions](pipeline.md#open-questions) for us.

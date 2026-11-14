@@ -8,6 +8,10 @@
       "fats": "#F0A000",
       "proteins": "#FF383C"
     },
+    "static": {
+      "white": "#FFFFFF",
+      "use": "Stays white in both themes: toggle knobs and labels on photos"
+    },
     "light": {
       "primary": "#34C759",
       "primaryPressed": "#248a3e",
@@ -35,7 +39,8 @@
       "backgroundFade": "rgba(255, 252, 247, 0)",
       "cardMuted": "rgba(0, 0, 0, 0.05)",
       "selectionBackground": "#FFFCF7",
-      "shadowSm": "rgba(0, 0, 0, 0.06)"
+      "shadowSm": "rgba(0, 0, 0, 0.06)",
+      "shadowMd": "rgba(0, 0, 0, 0.12)"
     },
     "dark": {
       "primary": "#34C759",
@@ -64,26 +69,31 @@
       "backgroundFade": "rgba(18, 18, 18, 0)",
       "cardMuted": "rgba(255, 255, 255, 0.05)",
       "selectionBackground": "#252525",
-      "shadowSm": "rgba(0, 0, 0, 0)"
+      "shadowSm": "rgba(0, 0, 0, 0)",
+      "shadowMd": "rgba(0, 0, 0, 0.4)"
     }
   },
   "spacing": {
+    "xxs": 2,
     "xs": 4,
     "sm": 8,
     "md": 12,
     "lg": 16,
     "xl": 24,
     "xxl": 32,
-    "xxxl": 48
+    "xxxl": 48,
+    "row": 20
   },
   "radii": {
+    "sm": 4,
     "lg": 12,
     "xl": 16,
     "full": 9999,
     "roles": {
       "control": "full (buttons, chips, inputs, segmented controls)",
       "card": "xl (cards, panels, dialogs)",
-      "inner": "lg (thumbnails and elements inside a card)"
+      "inner": "lg (thumbnails and elements inside a card)",
+      "bar": "sm (chart bar tops)"
     }
   },
   "layout": {
@@ -96,6 +106,8 @@
       "narrow": "single-column reading and forms: recipe, plan, shopping, schedules, settings, nutrition"
     },
     "desktopGutter": 120,
+    "desktopGutterNarrow": 360,
+    "pageBottom": 128,
     "labelIndent": {
       "input": 24,
       "segmented": 24,
@@ -148,13 +160,21 @@
       "fontSize": 13,
       "lineHeight": 18,
       "fontWeight": "400"
+    },
+    "overline": {
+      "fontSize": 11,
+      "lineHeight": 14,
+      "fontWeight": "700",
+      "letterSpacing": 0.6,
+      "textTransform": "uppercase",
+      "use": "Small labels on calendars and plan previews; compact calendar chips use the size without caps"
     }
   },
   "fontFamily": "Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
   "shadows": {
     "none": "none",
     "sm": "0 2px 8px rgba(0,0,0,0.06)",
-    "md": "0 4px 16px rgba(0,0,0,0.08)"
+    "md": "0 8px 24px rgba(0,0,0,0.12)"
   },
   "components": {
     "button": {

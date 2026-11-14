@@ -41,6 +41,8 @@ much do I make, and what do I need to buy?
   list, and prep progress.
 - Weekly schedules with fixed, library, and fresh modes and a looping rotation of saved plans or
   recipes.
+- Estimated calories and macros per plan, eater, and recipe, computed from sourced ingredient
+  data ([Nutrition](nutrition.md)).
 - Metric or US display units; light and dark themes.
 - Configurable AI provider through PydanticAI ([AI](ai.md)).
 - Green accents, neutral surfaces, rounded selection cards, and pill controls ([Design](design.md)).
@@ -64,8 +66,9 @@ incompatible requirements. Limits are in [AI](ai.md#limits).
 
 - Grocery checkout and delivery, recipe scraping/import, separate member logins
   and invitations, shared ownership, and social login.
-- Intake logging, photo-based meal estimates, biometric calorie calculations, weight coaching,
-  verified nutrition analysis, live grocery prices, and medical diet planning.
+- Intake logging, photo-based meal estimates, biometric calorie calculations, nutrition targets,
+  weight coaching, live grocery prices, and medical diet planning. Nutrition stays an estimate
+  ([Nutrition](nutrition.md#not-included)).
 - Outbound notifications for schedule results.
 
 ## First release is done when

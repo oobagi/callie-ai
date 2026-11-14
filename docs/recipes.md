@@ -11,11 +11,13 @@ ingredient amounts, component requirements, required equipment, ordered steps wi
 hands-off minutes, storage rule, category/cuisine tags, dietary/allergen tags, provenance, and
 reviewed status.
 
-**Ingredient catalog** owns shared names, aliases, categories, unit dimensions, and reviewed
-exclusion tags. AI-written recipes may use ingredients that aren't in the catalog: unknown ones
-are auto-created as household-only ingredients with a guessed category and guessed exclusion
-tags (allergens included). Firm-exclusion checks use those tags, and the AI preview marks each new
-ingredient "new: check allergens". Users can rename them and fix their tags later.
+**Ingredient catalog** owns shared names, aliases, categories, unit dimensions, reviewed
+exclusion tags, and optional reviewed nutrient values with their USDA FoodData Central source
+([Nutrition](nutrition.md#data-source)). AI-written recipes may use ingredients that aren't in
+the catalog: unknown ones are auto-created as household-only ingredients with a guessed category,
+guessed exclusion tags (allergens included), and no nutrient values. Firm-exclusion checks use
+those tags, and the AI preview marks each new ingredient "new: check allergens". Users can rename
+them and fix their tags later.
 
 **Equipment** is have or don't have. Recipes that need equipment the household doesn't have are
 excluded from AI shortlists, library-mode picks, and recipe pickers. No capacity limits and no
@@ -53,8 +55,9 @@ variants. Not a prerequisite for building the engine.
   duplicates. If a reviewed recipe's content changed, it adds a new version instead of editing
   the old one.
 - **Validators:** unique slugs, valid references, known units, positive amounts and yields, no
-  component cycles, valid step dependencies, a storage rule on every recipe, and no nutrition or
-  price data.
+  component cycles, valid step dependencies, a storage rule on every recipe, no price data, and
+  no nutrition on recipes. Ingredient nutrient values need an FDC ID, and a per-mL or per-count
+  value needs the FDC portion weight it came from.
 - **Review:** a person checks each record and sets `reviewed: true`. Git history is the review
   log. Reviewed means checked, not culinary-tested.
 

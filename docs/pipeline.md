@@ -1,8 +1,9 @@
 # Build pipeline
 
 The operating plan for the orchestrator agent that builds Callie AI from the GitHub issues.
-Jaden and Anwaar make product decisions and approve every merge. Humans-only tasks are in
-[Our checklist](plan.md#our-checklist). All 56 open issues are required; none is stretch.
+Jaden and Anwaar make product decisions and review merged work; the orchestrator merges on its
+own when a PR is green and its evidence is attached. Humans-only tasks are in
+[Our checklist](plan.md#our-checklist). Every open issue is required; none is stretch.
 
 Where this page and an issue's `Blocked by` line disagree, this page wins until the
 [proposed issue edits](#proposed-issue-edits) are applied.
@@ -20,7 +21,9 @@ Where this page and an issue's `Blocked by` line disagree, this page wins until 
 
 ## Rules the orchestrator enforces
 
-1. **Human go-ahead for every merge.** CI must pass first. Squash-merge. Never merge on your own.
+1. **Merge on green with evidence.** Squash-merge once CI passes, the diff stays inside the
+   lane's paths and locks, every "Done when" item is checked, and the PR body has the evidence
+   (see [Loop](#loop)). No human go-ahead. Humans review merged work and a revert is a normal PR.
 2. **One migration PR open at a time.** Only the [migration train](#migration-train) changes
    models or migrations. Any other issue that finds it needs a field stops and asks; the field
    ships as its own small train PR by the lane that owns the model.
@@ -51,7 +54,12 @@ Where this page and an issue's `Blocked by` line disagree, this page wins until 
 9. **Pull forward.** An issue from a later stage may start early when its blockers below are
    merged, its lane is idle, and its locks are free. Critical-path PRs get merge priority.
 10. **Stage gates.** Do not start a stage's issues until the previous gate passes, except
-    pull-forwards. The orchestrator runs the gate and posts the evidence; a human confirms it.
+    pull-forwards. The orchestrator runs the gate and posts the evidence in the stage's
+    tracking comment.
+11. **Stop instead of looping.** An issue gets two attempts (an attempt ends when its PR is
+    green or its agent gives up). After the second failure, label it `needs-human`, comment
+    what failed, and move on to other unblocked work. Stop the run when nothing is unblocked
+    or everything left waits on a human (rule 3 or `needs-human`), and post what is waiting.
 
 ### Loop
 
@@ -60,9 +68,12 @@ Where this page and an issue's `Blocked by` line disagree, this page wins until 
    whose locks are free. Assign it on GitHub and dispatch one agent with the issue, the spec
    pages it links, and this lane's row from [Lanes](#lanes).
 3. When a PR is green: check the diff stays inside the lane's paths and declared locks, run the
-   issue's "Done when" list, attach evidence (test output; for UI, screenshots in light and dark
-   at narrow and desktop widths next to the matching `design/callie.pen` screen).
-4. Post a merge request to the humans: PR link, what to try, evidence. Wait for go.
+   issue's "Done when" list, and attach evidence to the PR body: test output; for UI,
+   screenshots in light and dark at narrow and desktop widths next to the matching
+   `design/callie.pen` screen, plus a short screen recording of the flow (both captured with
+   Playwright against the local app); once the site is live, a link to the deployed page.
+4. Squash-merge and post a one-line summary for the humans: PR link, what changed, what to
+   try.
 5. After merge: rebase open branches, release locks, re-run step 2.
 6. Twice a week, post: merged, stuck, next, and days of slack on the critical path.
 
@@ -167,8 +178,6 @@ merge by. "After" lists the merged issues it needs.
   adds PyYAML and `seed/`). Order 2 issues live in four different path sets. #5 and #7 both need
   `settings`, so #7 opens after #5 merges.
 - **Merge order:** #3, #21, then #4, #14, #22, #47 in any order, then #5, then #7.
-- **Waits on humans:** the token gaps in [design/README.md](../design/README.md) (add to
-  `design-tokens.json` or design out) before #4 merges.
 - **Gate:** `runserver` boots on `make db`; `/` and `/about/` render in light and dark; join,
   login, logout, and console-email reset work; another household's ID returns 404 in tests; the
   worker runs the smoke job; the built image answers `/healthz/` with 200; CI green on `main`.
@@ -192,7 +201,8 @@ merge by. "After" lists the merged issues it needs.
   branch while #6 is in review, and AI pre-builds #27 the same way. Everything else touches
   services, seed files, or templates only.
 - **Merge order:** #6, then #53, then #27. Others whenever green.
-- **Waits on humans:** review #24 content and set `reviewed: true` by hand; for #63, approve a
+- **Waits on humans:** review the #24 PR (ingredient, equipment, and storage tables) and set
+  `reviewed: true`; for #63, approve a
   temporary public tunnel and connect a ChatGPT or Claude client; for #46, pick region, Cloud SQL
   size, domain name, email provider, and worker host.
 - **Gate:** `loaddata workflow` and `loaddata sample_plan` load; `load_seed` loads the reviewed
@@ -205,7 +215,7 @@ merge by. "After" lists the merged issues it needs.
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
 | 1 | #16 Servings and batches | Engine | #15, #53 | none |
-| 1 | #25 Starter components | Catalog | #24 | none |
+| 1 | #25 Starter components and #26 Starter dishes, one PR | Catalog | #23, #24 | none |
 | 1 | #28 Request snapshot | AI | #5, #23, #15 | none |
 | 1 | #34 Recipes pages | UI-1 | #4, #23, #14 | none |
 | 1 | #58 Settings (part a: fields, units, theme, timezone, password) | UI-2 | #33 | none |
@@ -217,7 +227,8 @@ merge by. "After" lists the merged issues it needs.
 - **Parallel and safe:** Engine is one serial chain in `planning/services/` (stack #54 and #18
   on #16). The others are in `seed/`, `ai/`, page templates, and `schedules/`.
 - **Merge order:** #16, then #54 and #18, then #55. #41 takes the train slot after #27.
-- **Waits on humans:** review the 24 files from #25.
+- **Waits on humans:** review the one seed-recipes PR (all 48 recipes, closing #25 and #26)
+  and set `reviewed: true`.
 - **Gate:** on the sample plan, one 1,000 g rice batch feeds two meals, raw rice is one shopping
   line, prep order puts rice before the bowls, a meal past fridge life is frozen with a thaw
   task, and the unfreezable meal warns; `/recipes/` lists seeded recipes; Settings switches units
@@ -231,7 +242,6 @@ merge by. "After" lists the merged issues it needs.
 | 1 | #57 Plan generation | AI | #27, #28, #18, #55 | none |
 | 1 | #59 Saved plans and plan page | UI-1 | #4, #18, #55 | none |
 | 1 | #38 Shopping page | UI-2 | #4, #18 | none |
-| 1 | #26 Starter dishes | Catalog | #23, #25 | none |
 | 2 | #20 Calendar placement | Engine | #19 | none |
 | 2 | #29 Draft validation | AI | #57 | none |
 | 2 | #39 Prep page | UI-2 | #4, #54, #55 | none |
@@ -242,7 +252,6 @@ merge by. "After" lists the merged issues it needs.
   and UI-2 work on different pages; a shared control either needs goes through a small UI-1 PR
   first.
 - **Merge order:** #19 then #20; #57, #29, #30; pages whenever green.
-- **Waits on humans:** review the 24 dishes from #26.
 - **Gate:** a test-model 7-day request ends `ready`, previews, and saves to the library (service
   level); placing a saved plan twice gives two dated plans with separate lists; Replace is undone
   from the other plan's history; shopping checks and prep checks survive a restart; fresh
@@ -277,7 +286,7 @@ Two tracks in parallel. They share only the `image` and `settings` locks.
 | --- | --- | --- | --- |
 | 1 | #48 Registry, Cloud SQL, secrets | #46, #47, #63 decision | `gcloud auth login` on the school account; yes per resource |
 | 2 | #49 Load balancer, servers, HTTPS | #48 | domain bought and DNS pointed by Dec 1 (the managed certificate can take a day); yes per resource |
-| 3 | #50 Deploy script and doc | #49 | go-ahead per deploy |
+| 3 | #50 Deploy script and doc | #49 | none |
 | 3 | #61 Reset email | #46, #49 | email provider account; sender DNS records |
 
 **Product track.**
@@ -294,6 +303,8 @@ Two tracks in parallel. They share only the `image` and `settings` locks.
 | 3 | #31b Schedule and account tools | AI | #31a, #44, #58b | none |
 | 3 | #32 Provider evaluation | AI | #30, #31a | settings (default model) |
 | 4 | #67 Connected agents | UI-2 | #58, #65 | none |
+| 1 | #68 Nutrition (Engine PR `Refs`: calculation service) | Engine | #16, #24 | none |
+| 2 | #68 Nutrition (UI PR `Closes`: page, Macro Bar, Macro Mini) | UI-2 | #34, #35, and the Engine PR | none |
 
 - **Merge order:** #31a, #64, #65 (train M7 then M8); #66 after #64; #67 after #65.
 - **Waits on humans:** before #32, pick how to pay for AI, set the spending cap, and put keys in
@@ -324,7 +335,7 @@ Two tracks in parallel. They share only the `image` and `settings` locks.
 
 ## Critical path
 
-Sixteen serial merges, each waiting on a human go-ahead:
+Sixteen serial merges:
 
 #3, #4, #5, #6, #53 (or #15), #16, #54, #55, #57, #29, #30, #31a, #64, #66, #40, #51
 
@@ -335,11 +346,9 @@ Sixteen serial merges, each waiting on a human go-ahead:
 - **Nov 30 to Dec 10:** #31a, #64, #66, #40, #51 are five links in eleven days. The cloud chain
   (#48, #49, #50) is short, but waits on the domain, the school gcloud login, and certificate
   issue time.
-- **Scarce resources, in order:** human merge approvals (about 60 PRs in 27 days, so two to
-  three a day), the migration slot (M3 to M5 sit on the path), seed review (48 recipes by hand),
-  and the UI lane (15 issues).
-- **If the path slips:** keep the order, cut review latency first (approve in two batches a
-  day), and move freed Engine and Catalog agents onto verification so gates take hours, not days.
+- **Scarce resources, in order:** the migration slot (M3 to M5 sit on the path), seed review
+  (two PRs by hand), and the UI lane (16 issues).
+- **If the path slips:** keep the order and move freed Engine and Catalog agents onto verification so gates take hours, not days.
 
 ## Where the pipeline waits on humans
 
@@ -347,9 +356,7 @@ Sixteen serial merges, each waiting on a human go-ahead:
 | --- | --- | --- |
 | Now | Merge PR #62; Anwaar's invite, pen.dev, agent; Canvas group | Stage 0 |
 | Now | Approve or decline the proposed issue edits; answer the open questions | Stage 0 |
-| Every PR | Go-ahead to merge | everything |
-| Stage 1 | Decide the missing design tokens | #4 |
-| Stages 2 to 4 | Review seed content and set `reviewed: true` | #24, #25, #26 |
+| Stages 2 and 3 | Review the two seed PRs and set `reviewed: true` | #24; #25 and #26 |
 | Stage 2 | Tunnel approval and a client connection for the spike | #63 |
 | Stage 2 | Cloud choices and email provider | #46 |
 | By Nov 30 | `gcloud auth login` with the school account | #48 |
@@ -418,23 +425,15 @@ Not applied. The orchestrator applies them after a human approves.
 
 ## Open questions
 
-Answer before stage 1 unless noted. Each has a default the orchestrator uses if nobody answers.
+Each has a default the orchestrator uses if nobody answers.
 
-1. **Nutrition page.** `design/callie.pen` and the phone account menu in
-   [Screens](experience.md) include Nutrition, but no issue builds it and
-   [Decisions](decisions.md#principles) rules out unverified nutrition. Default: leave it out of
-   the nav.
-2. **Seed review.** 48 recipes plus the ingredient, equipment, and storage tables need a person
-   to set `reviewed: true`, and it is not on Our checklist. Who reviews, and can agents draft
-   while a human only reviews? Default: agents draft, one human reviews each PR.
-3. **Spike tunnel (#63).** Connecting ChatGPT or Claude before Nov 30 needs a public HTTPS URL.
+1. **Spike tunnel (#63).** Connecting ChatGPT or Claude before Nov 30 needs a public HTTPS URL.
    Is a temporary free tunnel to a local container acceptable? Default: yes, with a human
    starting and stopping it.
-4. **Production deploys.** Does each redeploy after Dec 6 need its own go-ahead? Default: yes,
-   bundled with the merge approval.
-5. **Splits.** New issues for #31b, #56a, #58b, or keep three issues and land each in two PRs?
+2. **Production deploys.** After Dec 6, does each redeploy need a yes? Default: no; deploy after
+   each merge to `main`, and a human can roll back.
+3. **Splits.** New issues for #31b, #56a, #58b, or keep three issues and land each in two PRs?
    Default: new issues.
-6. **Merge approvals.** The plan needs two to three approvals a day, including over
-   Thanksgiving (Nov 26 to 29). Can either of you approve alone? Default: either one.
-7. **Issue count.** GitHub shows 56 open issues, not 59. If three are missing, add them and the
-   orchestrator will place them.
+
+Settled Nov 13: Nutrition is in (#68); the seed recipes ship as one PR; merges need no human
+go-ahead; the design token gaps are resolved in `design-tokens.json`.

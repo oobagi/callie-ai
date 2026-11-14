@@ -19,7 +19,7 @@ Django table split may differ as long as these contracts hold.
 | --- | --- |
 | Household | Owner User; timezone, display units, theme, planning goals, cook days and available time, owned equipment, onboarding progress. |
 | HouseholdMember | Household; name, portion size, preferences/exclusions. |
-| Ingredient | Name, aliases, category, unit dimension (mass, volume, or count), exclusion tags. Shared catalog, or household-only when created for an AI recipe. |
+| Ingredient | Name, aliases, category, unit dimension (mass, volume, or count), exclusion tags. Shared catalog, or household-only when created for an AI recipe. Optional nutrient values (kcal, carbs, protein, fat per 100 g, 100 mL, or 1 count) with FDC ID and portion weight; shared catalog only ([Nutrition](nutrition.md#data-source)). |
 | Equipment | Shared list of equipment; each household marks what it has. |
 | StorageRule | Reviewed reference: food type, fridge days, freezer days or none, reheat note, source. |
 | Recipe / RecipeVersion | Complete dish, reusable component, or snack; yield, storage rule, required equipment, provenance, owner (none for seeds). Seeds have a stable slug. |
@@ -136,6 +136,7 @@ Favorite, archived, draft, and paused are flags, not states.
 - Prep steps come before dependent steps and before the meals they supply.
 - Firm exclusions apply to flattened ingredients, including nested sauces and components.
 - Quantities are positive decimals in stored metric units, with no conversion across dimensions.
+- Nutrient values exist only on reviewed shared catalog ingredients; AI and users never write them.
 - A schedule places each week at most once.
 - Every write rechecks actor, household, and plan revision at commit, whoever made it.
 - A failed or cancelled generation never writes plan data. An agent turn's writes are each one

@@ -32,8 +32,10 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
   warnings with suggested fixes. The user can still save, and nothing changes planned meals
   automatically. The one automatic step is freezing a meal that would outlast its fridge life;
   that changes storage, not the meal ([Prep](prep.md#storage-guidance)).
-- **No invented facts.** No unverified nutrition or prices, no AI-invented storage durations, no
-  mass↔volume conversions, no "tested" label on untested recipes.
+- **No invented facts.** No prices, no AI-invented storage durations or nutrient values, no
+  mass↔volume conversions of quantities, no "tested" label on untested recipes. Nutrition is
+  shown only as estimates computed from reviewed per-ingredient USDA FoodData Central values
+  ([Nutrition](nutrition.md)).
 - **Firm vs soft.** Firm exclusions always apply ([checked on flattened
   ingredients](data.md#invariants)); soft preferences can be overridden per request.
 - **Provider independence.** PydanticAI with a configurable provider; no automatic fallback to an

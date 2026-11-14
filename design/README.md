@@ -25,15 +25,10 @@ The canvas is one board, split into numbered sections from top to bottom:
   `text-*`, `leading-*`, `weight-*`, `space-*`, `radius-*`.
 - Build screens from the components in section 2 instead of copying layers.
 
-## Values not yet in design-tokens.json
+## Pen-only variable names
 
-The design uses these; add them to the tokens or design them out:
-
-- `space-xxs` (2px): gap between a title and its subtitle.
-- `space-row` (20px): horizontal inset of rows and list items inside cards.
-- `radius-sm` (4px) and `radius-md` (8px): small tags and bars. The tokens file dropped them;
-  `radius-xxl` (30px) is unused and can go.
-- `page-gutter-narrow` (360), `page-bottom` (128), `shadow-md`, `static-white`, and
-  `static-white-muted`.
-- Type sizes off the scale: 9 to 11px all-caps labels on calendars and the landing page, and
-  56/64px display numbers on Landing and Nutrition.
+A few variables are named differently in the pen file than in the tokens: `space-row` is
+`spacing.row`, `page-gutter` and `page-gutter-narrow` are `layout.desktopGutter` and
+`desktopGutterNarrow` (the narrow page column centered at 1440), `page-bottom` is
+`layout.pageBottom` (room for the Ask Callie bar), `static-white` is `colors.static.white`, and
+`text-overline` is `typography.overline`.

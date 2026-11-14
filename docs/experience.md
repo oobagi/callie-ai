@@ -1,11 +1,12 @@
 # Screens and navigation
 
-The navigation bar shows the Callie AI brand (home, the Planner) and, on the right, Shopping List,
-Recipes, and the account menu. There are no section tabs. Planner has three views: Today, Calendar, and Saved plans. Visual
-rules are in the [Design system](design.md).
+The navigation bar shows the Callie AI brand (home, the Planner) and, on the right, labeled links
+to Shopping List, Recipes, Schedules, and Nutrition, then the account menu (Settings, theme, Log
+out). The current section's link is highlighted green. There are no section tabs. Planner has
+three views: Today, Calendar, and Saved plans. Visual rules are in the [Design system](design.md).
 
-On phones the Planner header does the same: it opens Shopping List, Recipes, and the
-account menu (Schedules, Nutrition, Household, Settings, About). Prep opens from a cook day, and
+On phones the Planner header holds the same four links as round icon buttons (each with an
+accessible label), then the account button, which opens Household, Settings, and About. Prep opens from a cook day, and
 every page below the Planner has a back link on phones and a breadcrumb on desktop. An Ask Callie bar floats at the bottom of every app page,
 except pages with their own bottom actions (recipe, plan preview, new plan, saved plans). It opens
 the conversation with Callie: each reply shows the steps taken, what changed, and an Undo
@@ -27,6 +28,7 @@ the conversation with Callie: each reply shows the steps taken, what changed, an
 | Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to schedule. | [Recipes](recipes.md) |
 | Shopping List | One list per dated plan: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
 | Schedules | Start day and every N weeks, mode, rotation, pause/resume, Skip, upcoming weeks and results. | [Schedules](schedules.md) |
+| Nutrition | Per-person daily average, macro split, calories by day, and per-meal totals for a dated week, from USDA ingredient data. | [Nutrition](nutrition.md) |
 | Settings | Household and eater preferences, portion sizes, units, theme, timezone, password, plan and usage, connected agents, deletion. | [Accounts](accounts.md#settings) |
 
 Recipe and meal details show ingredients/components, per-serving and batch quantities,
