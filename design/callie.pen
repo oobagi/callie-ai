@@ -15558,6 +15558,38 @@
                         },
                         {
                           "type": "frame",
+                          "id": "h9oiV",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Shortcut",
+                          "enabled": false,
+                          "height": 24,
+                          "cornerRadius": "$radius-sm",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "gap": "$space-xxs",
+                          "padding": [
+                            0,
+                            "$space-sm"
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "qZtnc",
+                              "name": "Keys",
+                              "fill": "$text-tertiary",
+                              "content": "⌘K",
+                              "lineHeight": "$leading-caption",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-caption",
+                              "fontWeight": "$weight-medium"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
                           "id": "wcoom",
                           "name": "Send",
                           "width": 44,
@@ -47126,6 +47158,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie to change this week…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -47612,6 +47647,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie for a recipe idea…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -48263,6 +48301,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie about this recipe…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -49024,6 +49065,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie about cook day…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -49697,6 +49741,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie to add or swap items…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -50175,6 +50222,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie to find or build a plan…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -51488,6 +51538,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie to change this plan…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -53397,6 +53450,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie to change this draft…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -54306,6 +54362,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie about your schedule…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -56541,6 +56600,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie about your nutrition…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -56665,6 +56727,9 @@
           "descendants": {
             "PYjWo": {
               "content": "Ask Callie to plan your week…"
+            },
+            "h9oiV": {
+              "enabled": true
             }
           }
         }
@@ -80115,6 +80180,361 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "w49sEi",
+          "name": "Page context",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-row",
+          "children": [
+            {
+              "type": "text",
+              "id": "iRnGZ",
+              "name": "Section Title",
+              "fill": "$text-primary",
+              "content": "Page context and minimized",
+              "lineHeight": "$leading-title-3",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-title-3",
+              "fontWeight": "$weight-semibold"
+            },
+            {
+              "type": "text",
+              "id": "gMfMP",
+              "name": "Section Note",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 880,
+              "content": "Callie knows the page you're on. The context chip sits above the composer and can be removed. When the panel is minimized, the Ask Callie Dock shows what Callie is doing, then a dot when a reply is waiting. Desktop docks show the ⌘K hint; mobile docks don't.",
+              "lineHeight": "$leading-footnote",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-footnote",
+              "fontWeight": "$weight-regular"
+            },
+            {
+              "type": "rectangle",
+              "id": "MfH3W",
+              "name": "Rule",
+              "fill": "$border",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "frame",
+              "id": "H1I54",
+              "name": "Context Row",
+              "width": "fill_container",
+              "gap": "$space-xxl",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "pORrt",
+                  "name": "Chips",
+                  "layout": "vertical",
+                  "gap": "$space-md",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "l3zK7",
+                      "name": "Chat/Context Chip",
+                      "reusable": true,
+                      "height": 28,
+                      "fill": "$surface-pressed",
+                      "cornerRadius": "$radius-full",
+                      "gap": "$space-xs",
+                      "padding": [
+                        0,
+                        "$space-sm"
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "tpEa3",
+                          "name": "Icon",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "calendar-days",
+                          "library": "lucide",
+                          "fill": "$text-secondary"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Vw3BP",
+                          "name": "Label",
+                          "fill": "$text-primary",
+                          "content": "Planner · Weeknight bowls",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "$weight-medium"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "vM4gV",
+                          "name": "Remove",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "x",
+                          "library": "lucide",
+                          "fill": "$text-tertiary"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "iBEbk",
+                      "type": "ref",
+                      "ref": "l3zK7",
+                      "name": "Selected item",
+                      "descendants": {
+                        "tpEa3": {
+                          "icon": "mouse-pointer-click"
+                        },
+                        "Vw3BP": {
+                          "content": "Wed dinner · Shrimp fried rice"
+                        }
+                      }
+                    },
+                    {
+                      "id": "NMGNc",
+                      "type": "ref",
+                      "ref": "l3zK7",
+                      "name": "Recipe",
+                      "descendants": {
+                        "tpEa3": {
+                          "icon": "book-open"
+                        },
+                        "Vw3BP": {
+                          "content": "Recipe · Sesame soba noodles"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Yu0ll",
+                  "name": "Docks",
+                  "layout": "vertical",
+                  "gap": "$space-xl",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UkPS0",
+                      "name": "Ask Callie Dock/Status",
+                      "reusable": true,
+                      "width": 560,
+                      "height": 60,
+                      "fill": "$surface",
+                      "cornerRadius": "$radius-full",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "$shadow-md",
+                        "offset": {
+                          "x": 0,
+                          "y": 8
+                        },
+                        "blur": 24
+                      },
+                      "gap": "$space-md",
+                      "padding": [
+                        "$space-sm",
+                        "$space-sm",
+                        "$space-sm",
+                        "$space-md"
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "t3uKg",
+                          "name": "Mascot",
+                          "width": 40,
+                          "height": 40,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "assets/mascot-callie-v3.png",
+                            "mode": "contain"
+                          },
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "BtSkg",
+                              "x": 28,
+                              "y": 0,
+                              "name": "Reply Dot",
+                              "enabled": false,
+                              "fill": "$primary",
+                              "width": 12,
+                              "height": 12,
+                              "stroke": "$surface",
+                              "strokeWidth": 2
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q7JJta",
+                          "name": "Texts",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "UcomZ",
+                              "name": "Status Row",
+                              "gap": "$space-xs",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "aK04C",
+                                  "name": "Status Icon",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "loader-circle",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "GfHfU",
+                                  "name": "Status",
+                                  "fill": "$text-primary",
+                                  "content": "Callie is swapping dinners…",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "ijVop",
+                              "name": "Detail",
+                              "fill": "$text-secondary",
+                              "content": "Step 2 of 3 · Keep browsing, I'll let you know",
+                              "lineHeight": "$leading-caption",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-caption",
+                              "fontWeight": "$weight-regular"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "G5GC9r",
+                          "name": "Open",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "$surface-pressed",
+                          "cornerRadius": "$radius-full",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "eAPwI",
+                              "name": "Icon",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "chevron-up",
+                              "library": "lucide",
+                              "fill": "$text-primary"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "EoWvd",
+                      "type": "ref",
+                      "ref": "UkPS0",
+                      "name": "Reply waiting",
+                      "descendants": {
+                        "BtSkg": {
+                          "enabled": true
+                        },
+                        "aK04C": {
+                          "icon": "circle-check"
+                        },
+                        "GfHfU": {
+                          "content": "Swapped Tue and Thu dinners"
+                        },
+                        "ijVop": {
+                          "content": "Reply waiting · Open to see what changed"
+                        }
+                      }
+                    },
+                    {
+                      "id": "MC48l",
+                      "type": "ref",
+                      "ref": "MwmRn",
+                      "name": "Desktop dock",
+                      "descendants": {
+                        "PYjWo": {
+                          "content": "Ask Callie to change this week…"
+                        },
+                        "h9oiV": {
+                          "enabled": true
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jkkIk",
+                  "name": "Panel Header",
+                  "width": 300,
+                  "layout": "vertical",
+                  "gap": "$space-md",
+                  "children": [
+                    {
+                      "id": "wcDMf",
+                      "type": "ref",
+                      "ref": "w9qNf",
+                      "name": "Desktop panel header",
+                      "width": "fill_container",
+                      "padding": [
+                        "$space-sm",
+                        "$space-lg"
+                      ],
+                      "descendants": {
+                        "RdkTH": {
+                          "icon": "arrow-left-right"
+                        },
+                        "ljUqz": {
+                          "icon": "minus"
+                        }
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "oZ6Lk",
+                      "name": "Caption",
+                      "fill": "$text-secondary",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Desktop panel: Move flips the panel to the other side; Minimize collapses it into the Ask Callie Dock. Mobile keeps Back and More.",
+                      "lineHeight": "$leading-caption",
+                      "fontFamily": "$font-family",
+                      "fontSize": "$text-caption",
+                      "fontWeight": "$weight-regular"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -80216,10 +80636,13 @@
               ],
               "descendants": {
                 "l7JhBK": {
-                  "opacity": 0
+                  "opacity": 1
+                },
+                "RdkTH": {
+                  "icon": "arrow-left-right"
                 },
                 "ljUqz": {
-                  "icon": "x"
+                  "icon": "minus"
                 }
               }
             },
@@ -80291,6 +80714,8 @@
                 ]
               },
               "stroke": "$divider",
+              "layout": "vertical",
+              "gap": "$space-sm",
               "padding": [
                 "$space-md",
                 "$space-xl",
@@ -80298,6 +80723,20 @@
                 "$space-xl"
               ],
               "children": [
+                {
+                  "id": "a1Y0D",
+                  "type": "ref",
+                  "ref": "l3zK7",
+                  "name": "Context Chip",
+                  "descendants": {
+                    "tpEa3": {
+                      "icon": "calendar-days"
+                    },
+                    "Vw3BP": {
+                      "content": "Planner · Weeknight bowls"
+                    }
+                  }
+                },
                 {
                   "id": "l4USM",
                   "type": "ref",
@@ -80419,6 +80858,8 @@
               }
             ]
           },
+          "layout": "vertical",
+          "gap": "$space-sm",
           "padding": [
             "$space-sm",
             "$space-lg",
@@ -80427,12 +80868,26 @@
           ],
           "children": [
             {
+              "id": "Q0Fn0G",
+              "type": "ref",
+              "ref": "l3zK7",
+              "name": "Context Chip",
+              "descendants": {
+                "tpEa3": {
+                  "icon": "calendar-days"
+                },
+                "Vw3BP": {
+                  "content": "Planner · Weeknight bowls"
+                }
+              }
+            },
+            {
               "id": "FDj9m",
               "type": "ref",
               "ref": "MwmRn",
               "name": "Ask Callie",
               "x": 16,
-              "y": 8,
+              "y": 44,
               "width": "fill_container",
               "descendants": {
                 "PYjWo": {
@@ -80586,6 +81041,8 @@
               }
             ]
           },
+          "layout": "vertical",
+          "gap": "$space-sm",
           "padding": [
             "$space-sm",
             "$space-lg",
@@ -80594,12 +81051,23 @@
           ],
           "children": [
             {
+              "id": "JUiMl",
+              "type": "ref",
+              "ref": "l3zK7",
+              "name": "Context Chip",
+              "descendants": {
+                "Vw3BP": {
+                  "content": "Planner · Weeknight bowls"
+                }
+              }
+            },
+            {
               "id": "g45oeF",
               "type": "ref",
               "ref": "MwmRn",
               "name": "Ask Callie",
               "x": 16,
-              "y": 8,
+              "y": 44,
               "width": "fill_container",
               "descendants": {
                 "PYjWo": {
@@ -80694,10 +81162,13 @@
               ],
               "descendants": {
                 "l7JhBK": {
-                  "opacity": 0
+                  "opacity": 1
+                },
+                "RdkTH": {
+                  "icon": "arrow-left-right"
                 },
                 "ljUqz": {
-                  "icon": "x"
+                  "icon": "minus"
                 }
               }
             },
@@ -80807,6 +81278,8 @@
                 ]
               },
               "stroke": "$divider",
+              "layout": "vertical",
+              "gap": "$space-sm",
               "padding": [
                 "$space-md",
                 "$space-xl",
@@ -80814,6 +81287,20 @@
                 "$space-xl"
               ],
               "children": [
+                {
+                  "id": "uAS9u",
+                  "type": "ref",
+                  "ref": "l3zK7",
+                  "name": "Context Chip",
+                  "descendants": {
+                    "tpEa3": {
+                      "icon": "mouse-pointer-click"
+                    },
+                    "Vw3BP": {
+                      "content": "Wed dinner · Shrimp fried rice"
+                    }
+                  }
+                },
                 {
                   "id": "qpm7o",
                   "type": "ref",
@@ -81231,6 +81718,362 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "hri5u",
+      "x": 26180,
+      "y": 21480,
+      "name": "Desktop · Callie · Minimized",
+      "theme": {
+        "mode": "light"
+      },
+      "reusable": true,
+      "clip": true,
+      "width": 1440,
+      "height": 900,
+      "fill": "$background",
+      "cornerRadius": "$radius-lg",
+      "layout": "none",
+      "children": [
+        {
+          "id": "Sjdlo",
+          "type": "ref",
+          "ref": "yjZm7",
+          "name": "Planner",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": "fit_content",
+          "clip": false,
+          "descendants": {
+            "Y2zw9": {
+              "enabled": true
+            },
+            "FIRfI": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "VkV31",
+          "x": 0,
+          "y": 760,
+          "name": "Dock Area",
+          "width": 1440,
+          "height": 140,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "linear",
+            "enabled": true,
+            "rotation": 180,
+            "size": {
+              "height": 1
+            },
+            "colors": [
+              {
+                "color": "$background-fade",
+                "position": 0
+              },
+              {
+                "color": "$background",
+                "position": 0.55
+              },
+              {
+                "color": "$background",
+                "position": 1
+              }
+            ]
+          },
+          "layout": "vertical",
+          "padding": [
+            0,
+            0,
+            39,
+            0
+          ],
+          "justifyContent": "end",
+          "alignItems": "center",
+          "children": [
+            {
+              "id": "tCiRO",
+              "type": "ref",
+              "ref": "UkPS0",
+              "name": "Ask Callie · Working"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "b4eFV",
+      "x": 27720,
+      "y": 21480,
+      "name": "Desktop · Callie · Left",
+      "theme": {
+        "mode": "light"
+      },
+      "reusable": true,
+      "clip": true,
+      "width": 1440,
+      "height": 900,
+      "fill": "$background",
+      "cornerRadius": "$radius-lg",
+      "layout": "none",
+      "children": [
+        {
+          "id": "lMHWR",
+          "type": "ref",
+          "ref": "p9cguf",
+          "name": "Recipe",
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": "fit_content",
+          "clip": false,
+          "descendants": {
+            "eModY": {
+              "enabled": true
+            },
+            "dcCnD": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "j8iYgt",
+          "x": 16,
+          "y": 102,
+          "name": "Callie Panel",
+          "clip": true,
+          "width": 480,
+          "height": 782,
+          "fill": "$background",
+          "cornerRadius": "$radius-xl",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "$shadow-md",
+            "offset": {
+              "x": 0,
+              "y": 8
+            },
+            "blur": 32
+          },
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "cASCv",
+              "type": "ref",
+              "ref": "w9qNf",
+              "name": "Chat Header",
+              "width": "fill_container",
+              "padding": [
+                "$space-sm",
+                "$space-lg"
+              ],
+              "descendants": {
+                "l7JhBK": {
+                  "opacity": 1
+                },
+                "RdkTH": {
+                  "icon": "arrow-left-right"
+                },
+                "ljUqz": {
+                  "icon": "minus"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "zhYPL",
+              "name": "Thread",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": "$background",
+              "layout": "vertical",
+              "gap": "$space-xl",
+              "padding": "$space-xl",
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "GMoPu",
+                  "type": "ref",
+                  "ref": "LYd1e",
+                  "name": "You",
+                  "width": "fill_container",
+                  "descendants": {
+                    "QyRiJ": {
+                      "width": "fit_content"
+                    },
+                    "nkXZS": {
+                      "content": "Make this gluten-free.",
+                      "textGrowth": "auto",
+                      "width": "fit_content(0)"
+                    }
+                  }
+                },
+                {
+                  "id": "h5703u",
+                  "type": "ref",
+                  "ref": "sjMTN",
+                  "name": "Callie",
+                  "width": "fill_container",
+                  "descendants": {
+                    "oACEO": {
+                      "content": "7:04 PM"
+                    },
+                    "P3XXrk/ZxV6L": {
+                      "icon": "circle-check"
+                    },
+                    "P3XXrk/k6uZHh": {
+                      "content": "Checked each ingredient for wheat"
+                    },
+                    "MQ76X/ZxV6L": {
+                      "icon": "circle-check"
+                    },
+                    "MQ76X/k6uZHh": {
+                      "content": "Swapped 2 ingredients in your copy"
+                    },
+                    "kP4tp": {
+                      "content": "Done. Most soba is part wheat and soy sauce has wheat too, so I switched both. Cook time and macros barely move."
+                    },
+                    "FzFhE/etohF/fWR3e": {
+                      "icon": "arrow-right-left"
+                    },
+                    "FzFhE/etohF/d4dLZ6": {
+                      "content": "100% buckwheat soba"
+                    },
+                    "FzFhE/etohF/g7KFrw": {
+                      "content": "Was soba noodles · same 8 oz batch"
+                    },
+                    "FzFhE/PsVgz/d4dLZ6": {
+                      "content": "Tamari"
+                    },
+                    "FzFhE/PsVgz/g7KFrw": {
+                      "content": "Was soy sauce · same 6 tbsp batch"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Qr1tg",
+              "name": "Composer",
+              "width": "fill_container",
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$background-fade",
+                    "position": 0
+                  },
+                  {
+                    "color": "$background",
+                    "position": 0.35
+                  },
+                  {
+                    "color": "$background",
+                    "position": 1
+                  }
+                ]
+              },
+              "stroke": "$divider",
+              "layout": "vertical",
+              "gap": "$space-sm",
+              "padding": [
+                "$space-md",
+                "$space-xl",
+                "$space-xl",
+                "$space-xl"
+              ],
+              "children": [
+                {
+                  "id": "n0u3ef",
+                  "type": "ref",
+                  "ref": "l3zK7",
+                  "name": "Context Chip",
+                  "descendants": {
+                    "tpEa3": {
+                      "icon": "book-open"
+                    },
+                    "Vw3BP": {
+                      "content": "Recipe · Sesame soba noodles"
+                    }
+                  }
+                },
+                {
+                  "id": "M9eXp",
+                  "type": "ref",
+                  "ref": "MwmRn",
+                  "name": "Ask Callie",
+                  "width": "fill_container",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "enabled": false,
+                    "color": "#000000"
+                  },
+                  "descendants": {
+                    "PYjWo": {
+                      "content": "Message Callie…"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Cd8f2",
+      "type": "ref",
+      "ref": "hri5u",
+      "name": "Desktop · Callie · Minimized · Dark",
+      "x": 26180,
+      "y": 23733,
+      "theme": {
+        "mode": "dark"
+      },
+      "descendants": {
+        "Sjdlo": {
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      }
+    },
+    {
+      "id": "JNzEm",
+      "type": "ref",
+      "ref": "b4eFV",
+      "name": "Desktop · Callie · Left · Dark",
+      "x": 27720,
+      "y": 23733,
+      "theme": {
+        "mode": "dark"
+      },
+      "descendants": {
+        "lMHWR": {
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      }
     }
   ],
   "themes": {
