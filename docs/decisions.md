@@ -51,8 +51,8 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
 
 | Item | Needed by |
 | --- | --- |
-| Seed YAML schema and ingredient vocabulary | [Week 1](plan.md#week-1-nov-10-15-foundation) |
-| Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Week 4](plan.md#week-4-nov-30-dec-6-finish-features-and-deploy-for-real) |
-| Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Week 4](plan.md#week-4-nov-30-dec-6-finish-features-and-deploy-for-real); project, billing, and budget alert are set in [Team plan](plan.md#accounts-and-access) |
+| Seed YAML schema and ingredient vocabulary | [Agent queue](plan.md#agent-queue), order 1 |
+| Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Our checklist](plan.md#our-checklist) |
+| Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Our checklist](plan.md#our-checklist); project, billing, and budget alert are set in [Team plan](plan.md#accounts-and-access) |
 | Confirm the redacted `/server_info/` meets the instructor's intent | Final assessment |
 | Presentation slot and format, if any (deliverables and demo video are due Dec 11) | [Team plan](plan.md#deadlines) |

@@ -2,6 +2,9 @@
 
 Callie AI is a meal-prep planner for households, built with Django by Jaden Watson and Anwaar Khan for our CSCI 565 final project.
 
+**Start here: [Team plan](docs/plan.md).** Our checklist, the order agents build in, deadlines,
+and cloud setup.
+
 Stack: Python 3.14, Django 6.1, Bootstrap 5, PostgreSQL, PydanticAI.
 
 ## Getting started
