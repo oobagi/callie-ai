@@ -137,7 +137,7 @@ All values are config, tuned from measured runs.
 - 5 plans per week. New-plan generations, Callie's generate tool, and fresh-mode schedule runs
   count.
 - A weekly Callie budget of $2.00 of model cost for everything else (chat turns and reworks).
-  The UI shows it as a meter, not dollars.
+  Settings shows it as a meter, not dollars; the chat doesn't show usage, only limit messages.
 - The week resets on Monday in the household timezone. The UI shows what's left ("Uses 1 of 5
   plans this week").
 

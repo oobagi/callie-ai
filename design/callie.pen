@@ -79416,6 +79416,131 @@
                           "fontWeight": "$weight-regular"
                         }
                       ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "w9qNf",
+                      "name": "Chat/Header",
+                      "reusable": true,
+                      "width": 390,
+                      "stroke": "$divider",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        "$space-sm",
+                        "$space-md"
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "l7JhBK",
+                          "name": "Left",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$surface",
+                          "cornerRadius": "$radius-full",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "RdkTH",
+                              "name": "Icon",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "chevron-left",
+                              "library": "lucide",
+                              "fill": "$text-primary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "g9RVd",
+                          "name": "Center",
+                          "layout": "vertical",
+                          "gap": "$space-xs",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "v30zya",
+                              "name": "Avatar",
+                              "width": 48,
+                              "height": 48,
+                              "fill": "$surface-pressed",
+                              "cornerRadius": "$radius-full",
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Kq4JD",
+                                  "name": "Mascot",
+                                  "width": 36,
+                                  "height": 36,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/mascot-callie-v3.png",
+                                    "mode": "contain"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cXT4V",
+                              "name": "Name Row",
+                              "gap": 2,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mNKPK",
+                                  "name": "Name",
+                                  "fill": "$text-primary",
+                                  "content": "Callie",
+                                  "lineHeight": "$leading-caption",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-caption",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SzZzj",
+                          "name": "Right",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$surface",
+                          "cornerRadius": "$radius-full",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ljUqz",
+                              "name": "Icon",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "ellipsis",
+                              "library": "lucide",
+                              "fill": "$text-primary"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -80061,94 +80186,23 @@
           "layout": "vertical",
           "children": [
             {
-              "type": "frame",
-              "id": "EvW9a",
-              "name": "Panel Header",
+              "id": "wdZsk",
+              "type": "ref",
+              "ref": "w9qNf",
+              "name": "Chat Header",
               "width": "fill_container",
-              "height": 68,
-              "stroke": "$divider",
-              "strokeWidth": {
-                "bottom": 1
-              },
-              "gap": "$space-md",
               "padding": [
-                0,
-                "$space-xl"
+                "$space-sm",
+                "$space-lg"
               ],
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "Q44c7",
-                  "name": "Avatar",
-                  "width": 40,
-                  "height": 40,
-                  "fill": {
-                    "type": "image",
-                    "enabled": true,
-                    "url": "assets/mascot-callie-v3.png",
-                    "mode": "contain"
-                  }
+              "descendants": {
+                "l7JhBK": {
+                  "opacity": 0
                 },
-                {
-                  "type": "frame",
-                  "id": "s1Qp3",
-                  "name": "Titles",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": "$space-xs",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "DXhQc",
-                      "name": "Name",
-                      "fill": "$text-primary",
-                      "content": "Callie",
-                      "lineHeight": "$leading-callout",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-callout",
-                      "fontWeight": "$weight-bold"
-                    },
-                    {
-                      "id": "ohyT5",
-                      "type": "ref",
-                      "ref": "u66Wl",
-                      "name": "Usage Meter",
-                      "width": "fill_container",
-                      "descendants": {
-                        "GNKfy": {
-                          "width": 180
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "Z34Dvz",
-                  "name": "Close",
-                  "width": 40,
-                  "height": 40,
-                  "fill": "$surface",
-                  "cornerRadius": "$radius-full",
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "dMJgR",
-                      "name": "Icon",
-                      "width": 20,
-                      "height": 20,
-                      "icon": "x",
-                      "library": "lucide",
-                      "fill": "$text-primary"
-                    }
-                  ]
+                "ljUqz": {
+                  "icon": "x"
                 }
-              ]
+              }
             },
             {
               "type": "frame",
@@ -80254,45 +80308,11 @@
           "width": "fill_container"
         },
         {
-          "id": "wi34e",
+          "id": "r56zqM",
           "type": "ref",
-          "ref": "zOXRG",
-          "name": "Top Bar",
-          "width": "fill_container",
-          "descendants": {
-            "rjvQm": {
-              "content": "Callie"
-            },
-            "VkhcS": {
-              "content": "Changes apply right away"
-            }
-          }
-        },
-        {
-          "type": "frame",
-          "id": "pdR8M",
-          "name": "Usage",
-          "width": "fill_container",
-          "padding": [
-            0,
-            "$space-lg",
-            "$space-sm",
-            "$space-lg"
-          ],
-          "children": [
-            {
-              "id": "yQ6ao",
-              "type": "ref",
-              "ref": "u66Wl",
-              "name": "Usage Meter",
-              "width": "fill_container",
-              "descendants": {
-                "GNKfy": {
-                  "width": 100
-                }
-              }
-            }
-          ]
+          "ref": "w9qNf",
+          "name": "Chat Header",
+          "width": "fill_container"
         },
         {
           "type": "frame",
@@ -80394,45 +80414,11 @@
           "width": "fill_container"
         },
         {
-          "id": "h9HDE",
+          "id": "hY5Et",
           "type": "ref",
-          "ref": "zOXRG",
-          "name": "Top Bar",
-          "width": "fill_container",
-          "descendants": {
-            "rjvQm": {
-              "content": "Callie"
-            },
-            "VkhcS": {
-              "content": "Changes apply right away"
-            }
-          }
-        },
-        {
-          "type": "frame",
-          "id": "w6eYO",
-          "name": "Usage",
-          "width": "fill_container",
-          "padding": [
-            0,
-            "$space-lg",
-            "$space-sm",
-            "$space-lg"
-          ],
-          "children": [
-            {
-              "id": "q60wt",
-              "type": "ref",
-              "ref": "u66Wl",
-              "name": "Usage Meter",
-              "width": "fill_container",
-              "descendants": {
-                "GNKfy": {
-                  "width": 100
-                }
-              }
-            }
-          ]
+          "ref": "w9qNf",
+          "name": "Chat Header",
+          "width": "fill_container"
         },
         {
           "type": "frame",
@@ -80613,94 +80599,23 @@
           "layout": "vertical",
           "children": [
             {
-              "type": "frame",
-              "id": "woUKR",
-              "name": "Panel Header",
+              "id": "QOd1Z",
+              "type": "ref",
+              "ref": "w9qNf",
+              "name": "Chat Header",
               "width": "fill_container",
-              "height": 68,
-              "stroke": "$divider",
-              "strokeWidth": {
-                "bottom": 1
-              },
-              "gap": "$space-md",
               "padding": [
-                0,
-                "$space-xl"
+                "$space-sm",
+                "$space-lg"
               ],
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "lNMWp",
-                  "name": "Avatar",
-                  "width": 40,
-                  "height": 40,
-                  "fill": {
-                    "type": "image",
-                    "enabled": true,
-                    "url": "assets/mascot-callie-v3.png",
-                    "mode": "contain"
-                  }
+              "descendants": {
+                "l7JhBK": {
+                  "opacity": 0
                 },
-                {
-                  "type": "frame",
-                  "id": "CZw2r",
-                  "name": "Titles",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": "$space-xs",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "D117Uy",
-                      "name": "Name",
-                      "fill": "$text-primary",
-                      "content": "Callie",
-                      "lineHeight": "$leading-callout",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-callout",
-                      "fontWeight": "$weight-bold"
-                    },
-                    {
-                      "id": "TsfWj",
-                      "type": "ref",
-                      "ref": "u66Wl",
-                      "name": "Usage Meter",
-                      "width": "fill_container",
-                      "descendants": {
-                        "GNKfy": {
-                          "width": 180
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "yH0gZ",
-                  "name": "Close",
-                  "width": 40,
-                  "height": 40,
-                  "fill": "$surface",
-                  "cornerRadius": "$radius-full",
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "bYR9A",
-                      "name": "Icon",
-                      "width": 20,
-                      "height": 20,
-                      "icon": "x",
-                      "library": "lucide",
-                      "fill": "$text-primary"
-                    }
-                  ]
+                "ljUqz": {
+                  "icon": "x"
                 }
-              ]
+              }
             },
             {
               "type": "frame",
@@ -80856,13 +80771,6 @@
           "theme": {
             "mode": "dark"
           }
-        },
-        "EvW9a": {
-          "height": 68,
-          "padding": [
-            0,
-            "$space-xl"
-          ]
         }
       }
     },
@@ -80881,13 +80789,6 @@
           "theme": {
             "mode": "dark"
           }
-        },
-        "woUKR": {
-          "height": 68,
-          "padding": [
-            0,
-            "$space-xl"
-          ]
         }
       }
     },
