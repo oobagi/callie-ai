@@ -79423,10 +79423,30 @@
                       "name": "Chat/Header",
                       "reusable": true,
                       "width": 390,
-                      "stroke": "$divider",
-                      "strokeWidth": {
-                        "bottom": 1
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 0,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "$background-fade",
+                            "position": 0
+                          },
+                          {
+                            "color": "$background",
+                            "position": 0.35
+                          },
+                          {
+                            "color": "$background",
+                            "position": 1
+                          }
+                        ]
                       },
+                      "stroke": "$divider",
                       "padding": [
                         "$space-sm",
                         "$space-md"
@@ -80168,7 +80188,7 @@
           "clip": true,
           "width": 480,
           "height": 814,
-          "fill": "$surface",
+          "fill": "$background",
           "stroke": "$border",
           "strokeWidth": {
             "left": 1
@@ -80248,10 +80268,30 @@
               "id": "iOpiv",
               "name": "Composer",
               "width": "fill_container",
-              "stroke": "$divider",
-              "strokeWidth": {
-                "top": 1
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$background-fade",
+                    "position": 0
+                  },
+                  {
+                    "color": "$background",
+                    "position": 0.35
+                  },
+                  {
+                    "color": "$background",
+                    "position": 1
+                  }
+                ]
               },
+              "stroke": "$divider",
               "padding": [
                 "$space-md",
                 "$space-xl",
@@ -80357,6 +80397,29 @@
           "id": "dOfDH",
           "name": "Composer",
           "width": "fill_container",
+          "fill": {
+            "type": "gradient",
+            "gradientType": "linear",
+            "enabled": true,
+            "rotation": 180,
+            "size": {
+              "height": 1
+            },
+            "colors": [
+              {
+                "color": "$background-fade",
+                "position": 0
+              },
+              {
+                "color": "$background",
+                "position": 0.35
+              },
+              {
+                "color": "$background",
+                "position": 1
+              }
+            ]
+          },
           "padding": [
             "$space-sm",
             "$space-lg",
@@ -80501,6 +80564,29 @@
           "id": "ALSYO",
           "name": "Composer",
           "width": "fill_container",
+          "fill": {
+            "type": "gradient",
+            "gradientType": "linear",
+            "enabled": true,
+            "rotation": 180,
+            "size": {
+              "height": 1
+            },
+            "colors": [
+              {
+                "color": "$background-fade",
+                "position": 0
+              },
+              {
+                "color": "$background",
+                "position": 0.35
+              },
+              {
+                "color": "$background",
+                "position": 1
+              }
+            ]
+          },
           "padding": [
             "$space-sm",
             "$space-lg",
@@ -80581,7 +80667,7 @@
           "clip": true,
           "width": 480,
           "height": 814,
-          "fill": "$surface",
+          "fill": "$background",
           "stroke": "$border",
           "strokeWidth": {
             "left": 1
@@ -80699,10 +80785,30 @@
               "id": "R1KYbx",
               "name": "Composer",
               "width": "fill_container",
-              "stroke": "$divider",
-              "strokeWidth": {
-                "top": 1
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$background-fade",
+                    "position": 0
+                  },
+                  {
+                    "color": "$background",
+                    "position": 0.35
+                  },
+                  {
+                    "color": "$background",
+                    "position": 1
+                  }
+                ]
               },
+              "stroke": "$divider",
               "padding": [
                 "$space-md",
                 "$space-xl",
