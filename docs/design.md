@@ -37,6 +37,30 @@ Dimensions are in the tokens. Rules not captured there:
   only short numeric or onboarding inputs.
 - Loading blocks presses and shows a spinner. Disabled styling keeps labels readable.
 
+## Status pills
+
+Pills are status, never buttons, with at most one per row. Yellow means do something soon, red
+means something is wrong, green means done, on the calendar, or running, and gray is plain info.
+
+| Pill | Means | Shows up |
+| --- | --- | --- |
+| Thaw (yellow) | Meal was frozen after cook day; move it to the fridge the night before. | Planner meal rows, added automatically when a meal falls past its batch's fridge life ([Prep](prep.md#storage-guidance)). |
+| Freezes Wed (gray) | This portion goes in the freezer that day, right after cooking. | Plan preview and plan pages. |
+| Freezes (gray) | The recipe's storage rule allows freezing. | Recipe pages and cards. |
+| 25 min (gray) | Total time, active plus hands-off. | Recipe pages and cards. |
+| 10 min hands-off (gray) | Time you can walk away while it simmers or bakes. | Recipe pages. |
+| 20 min over your limit (yellow) | A cook day runs past the cooking time set in onboarding. | Prep summary. |
+| Clash (red) | A meal breaks a diet or allergen rule, or goes on slots that already have meals. | Calendar meals and plan placement; opening it shows the fix. |
+| Draft (yellow) | A plan Callie made that isn't approved yet. | Saved plans and the planner header. |
+| Draft waiting (yellow) | A schedule made next week's draft and it needs your OK before it goes in your planner. | Schedules and the planner. |
+| Failed (red) | A schedule couldn't make this week's plan; retry or pick one. | Schedules. |
+| In planner (green) | The saved plan is in your planner for specific dates. | Saved plans. |
+| Dated (green) | The plan was made for specific dates. | Saved plans. |
+| Skipped (gray) | This week is skipped in a schedule, so nothing is made. | Schedules. |
+| Fixed rotation (green) | The schedule cycles through saved plans in order. | Schedule cards. |
+| Active (gray) | The schedule is on and runs on its next date. | Schedule cards. |
+| Saved (gray) | It's in the library. | Meal cards and recipes. |
+
 ## Interaction and accessibility
 
 - Keep one prominent next action. Footer controls never cover choices or validation messages.

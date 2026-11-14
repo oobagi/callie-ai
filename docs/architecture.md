@@ -10,6 +10,7 @@
 | Database | PostgreSQL 18 via psycopg; Docker Compose locally (`make db`), Cloud SQL in deployment |
 | Jobs | procrastinate (PostgreSQL-backed queue, locks, and periodic tasks) |
 | AI | pydantic-ai-slim (OpenAI, Anthropic extras); its test model in tests |
+| Agents | MCP server at `/mcp` with OAuth sign-in, sharing Callie's tools ([AI](ai.md#mcp-server)) |
 | Serving | Gunicorn behind nginx, WhiteNoise for static files, in a Docker image |
 | Hosting | GCP, the assignment's Full Deployment option |
 | Config | django-environ |
@@ -31,8 +32,10 @@ layer outside views and provider adapters. Saved plans stay separate from dated 
 
 - procrastinate keeps the job queue in PostgreSQL and handles locking and stalled jobs. The UI
   polls for progress with htmx. No Redis.
-- AI tasks take a per-household lock, so a household runs one AI job at a time
-  ([AI limits](ai.md#limits)).
+- Callie's turns and generation runs are AI tasks. They take a per-household lock, so a
+  household runs one AI job at a time ([AI limits](ai.md#limits)).
+- MCP calls make no model calls, so they run in the web request like any other form post, with
+  a per-token rate limit.
 - Long AI calls never hold a user HTTP request or a database transaction open.
 - Recheck ownership and plan revision before the final save.
 - A daily periodic task places schedule weeks ([Schedules](schedules.md#execution-rules)).
@@ -68,7 +71,7 @@ A Cloud Run + PostgreSQL hybrid doesn't count as Full Deployment.
 - One `/healthz/` endpoint for the load balancer.
 - Password-reset email goes through a real email provider, chosen in the deployment step
   ([open items](decisions.md#open-items)).
-- Logs: job IDs, state, latency, bounded error details. Never passwords, tokens, credentials,
+- Logs: job IDs, state, latency, tool names, bounded error details. Never passwords, tokens, credentials,
   full profile dumps, or unneeded AI content.
 
 References: [handout](../context/final-project-requirements.pdf),

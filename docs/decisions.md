@@ -6,10 +6,11 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
 
 ## Principles
 
-- **The app owns data and math.** AI proposes typed drafts and edit operations; Python retrieves
+- **The app owns data and math.** Callie is an agent that calls typed tools; Python retrieves
   context, checks constraints, calculates quantities, and commits. See [AI](ai.md).
-- **One service layer.** Manual edits, AI edits, and scheduled runs call the same server-side
-  validation and calculation services, with the same authorization rules.
+- **One service layer.** Manual edits, Callie's tools, connected agents (MCP), and scheduled runs
+  call the same server-side validation and calculation services, with the same authorization
+  rules.
 - **Household scoping.** Every read and write derives the household from the signed-in owner.
   See [Accounts](accounts.md#household-ownership).
 - **Components are core.** The component graph, cooking batches, and meal allocations are domain
@@ -21,17 +22,20 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
   and ingredient names are editable display text; two dishes can share a name.
 - **Save is not schedule.** Generating, saving, and placing on the calendar are separate actions.
   Only a dated plan has batches, a shopping list, and prep progress. See [Library](library.md).
-- **Preview AI changes.** AI drafts and AI edits stay previews until the user accepts them. A
-  failed, cancelled, or discarded run never touches saved data. Manual edits apply directly and
-  can be undone.
+- **Callie acts; Undo covers it.** Edits by hand, by Callie, or by a connected agent apply
+  directly and can be undone. Callie asks first only for what Undo can't bring back
+  ([AI](ai.md#tools)). A generated plan is a new draft and stays a preview until Save; a failed,
+  cancelled, or discarded generation never touches saved data.
 - **Edits keep progress.** When a plan changes, its batches, prep steps, and shopping list
   recalculate. Checks and user edits stay on the steps and lines that still exist.
 - **Warn, don't block or rewrite.** Diet conflicts, food-safety limits, and long cook days show
   warnings with suggested fixes. The user can still save, and nothing changes planned meals
   automatically. The one automatic step is freezing a meal that would outlast its fridge life;
   that changes storage, not the meal ([Prep](prep.md#storage-guidance)).
-- **No invented facts.** No unverified nutrition or prices, no AI-invented storage durations, no
-  mass↔volume conversions, no "tested" label on untested recipes.
+- **No invented facts.** No prices, no AI-invented storage durations or nutrient values, no
+  mass↔volume conversions of quantities, no "tested" label on untested recipes. Nutrition is
+  shown only as estimates computed from reviewed per-ingredient USDA FoodData Central values
+  ([Nutrition](nutrition.md)).
 - **Firm vs soft.** Firm exclusions always apply ([checked on flattened
   ingredients](data.md#invariants)); soft preferences can be overridden per request.
 - **Provider independence.** PydanticAI with a configurable provider; no automatic fallback to an
@@ -49,9 +53,8 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
 
 | Item | Needed by |
 | --- | --- |
-| Private GitHub repo with Codespaces config; instructor access | Start of build |
-| Seed YAML schema and ingredient vocabulary | [Build step 3](build-plan.md) |
-| Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Build step 4](build-plan.md) |
-| Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Build step 7](build-plan.md) (deployment, not to start) |
+| Seed YAML schema and ingredient vocabulary | [Agent queue](plan.md#agent-queue), order 1 |
+| Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Our checklist](plan.md#our-checklist) |
+| Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Our checklist](plan.md#our-checklist); project, billing, and budget alert are set in [Team plan](plan.md#accounts-and-cloud) |
 | Confirm the redacted `/server_info/` meets the instructor's intent | Final assessment |
-| Final deliverables deadline; presentation slot and format | [Assignment](assignment.md) |
+| Presentation slot and format, if any (deliverables and demo video are due Dec 11) | [Team plan](plan.md#deadlines) |

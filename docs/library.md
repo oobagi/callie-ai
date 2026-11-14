@@ -80,13 +80,14 @@ Dated plans, saved plans, and unsaved drafts all edit the same two ways.
    meal, or add a cook day (a new batch for the meals that need it). Changes apply immediately.
    Freezing is automatic; adding a cook day is the [food-safety fix](prep.md#storage-guidance)
    for meals that can't be frozen.
-2. **Ask AI:** a free-text box ("make Tuesday vegetarian", "use tofu instead of chicken", "drop
-   Friday's snack"). The run returns a preview of affected meals, prep, and shopping quantities;
-   Apply or Discard. This covers swaps, substitutions, and removals. Unrelated meals stay
-   unchanged ([AI edits](ai.md#edits)).
+2. **Ask Callie:** say it in plain words ("make Tuesday vegetarian", "use tofu instead of
+   chicken", "drop Friday's snack"). Callie makes the change right away and replies with what
+   changed in meals, prep, and shopping, plus an Undo for that turn. Unrelated meals stay
+   unchanged ([the agent](ai.md#the-agent)). A connected agent can make the same edits over
+   [MCP](ai.md#mcp-server).
 
-- **Undo** reverts the last change, and **History** lists every change. An AI preview made
-  before another change landed can't be applied ([Plan history](data.md#plan-history)).
+- **Undo** reverts the last change, and **History** lists every change and who made it (you,
+  Callie, or a connected agent) ([Plan history](data.md#plan-history)).
 - Editing a dated plan never changes its source saved plan. **Save to library** copies the dated
   plan's meals into a new saved plan.
 - **Remove** takes a dated plan off the calendar, with its shopping list and prep.

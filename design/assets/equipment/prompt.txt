@@ -1,0 +1,19 @@
+Use your built-in image generation tool (not code, not SVG, not a script) to create a set of 8 kitchen equipment icons, one image per item, then save each as a PNG in ./assets/equipment/ with the exact file name given.
+
+Items and file names:
+1. large-pot.png: a large stainless steel stock pot with two side handles and a lid
+2. colander.png: a metal colander with perforations and two handles
+3. mixing-bowl.png: a ceramic mixing bowl, cream colored with a soft green rim
+4. skillet.png: a black cast iron skillet
+5. sheet-pan.png: an aluminum rimmed baking sheet pan
+6. chefs-knife.png: a chef's knife with a wooden handle
+7. cutting-board.png: a wooden cutting board with a handle hole
+8. rice-cooker.png: a compact white rice cooker
+
+Style, identical for every icon so they read as one family: the skeuomorphic 3D icon style Airbnb uses for its category and amenity icons. A realistic miniature object rendered like a soft, slightly toy-like 3D model: true materials (brushed steel, enamel, wood grain, cast iron), gentle studio lighting from the upper left, soft highlights, a very subtle contact shadow under the object, three-quarter view from slightly above. One object only, centered, filling about 80 percent of a square canvas. No text, no labels, no props, no food, no hands, no background scene.
+
+Background: fully transparent (PNG with alpha). If the tool cannot output transparency, generate on a pure flat white background instead and say so in your final message. Do not try to fake transparency with a checkerboard.
+
+Size: square, 1024x1024.
+
+After generating, copy the files from wherever the tool saved them into ./assets/equipment/ with the names above. Do not touch any other file in this directory (especially untitled.pen). Finish by listing each file you saved and whether it has a real alpha channel.

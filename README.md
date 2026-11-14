@@ -1,6 +1,9 @@
 # Callie AI
 
-Callie AI is a meal-prep planner for households, built with Django for my CSCI 565 final project.
+Callie AI is a meal-prep planner for households, built with Django by Jaden Watson and Anwaar Khan for our CSCI 565 final project.
+
+**Start here: [Team plan](docs/plan.md).** Our checklist, the order agents build in, deadlines,
+and cloud setup.
 
 Stack: Python 3.14, Django 6.1, Bootstrap 5, PostgreSQL, PydanticAI.
 
@@ -24,7 +27,7 @@ Full index with descriptions: [docs/index.md](docs/index.md).
 | Experience | [Screens](docs/experience.md), [Onboarding](docs/onboarding.md), [Accounts](docs/accounts.md), [Design system](docs/design.md) |
 | Features | [Library](docs/library.md), [Schedules](docs/schedules.md), [Shopping](docs/shopping.md), [Prep](docs/prep.md), [Recipes](docs/recipes.md) |
 | Technical | [Data model](docs/data.md), [AI](docs/ai.md), [Architecture](docs/architecture.md) |
-| Delivery | [Build plan](docs/build-plan.md), [Acceptance](docs/acceptance.md), [Workflow](docs/workflow.md) |
+| Delivery | [Team plan](docs/plan.md), [Acceptance](docs/acceptance.md), [Workflow](docs/workflow.md) |
 
 ## How it works
 
@@ -32,8 +35,8 @@ Full index with descriptions: [docs/index.md](docs/index.md).
 flowchart TB
     subgraph plan["1 · Plan"]
         direction LR
-        A[Sign up] --> B[Household setup] --> C[Generate plan] --> D([Preview])
-        D -- edit or Ask AI --> D
+        A[Household setup] --> B[Create account] --> C[Generate plan] --> D([Preview])
+        D -- edit or ask Callie --> D
     end
     subgraph keep["2 · Save & schedule"]
         direction LR
@@ -59,10 +62,15 @@ flowchart LR
         W["procrastinate worker<br/>AI jobs · daily schedule task"] --> DB
     end
     W --> AI[AI provider]
+    AG["Your own agent<br/>ChatGPT, Claude"] -->|MCP| LB
 ```
 
 All servers and the worker share one database, which also holds sessions and the job queue.
 Long AI calls run in the worker, never inside a web request.
+
+Callie is an agent: it changes plans, shopping, schedules, and settings by calling the same
+Python tools the screens use, and every plan change can be undone. The same tools are open to a
+user's own agent over MCP. Details in [AI](docs/ai.md).
 
 ## Generating a plan
 

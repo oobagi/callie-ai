@@ -1,26 +1,35 @@
 # Screens and navigation
 
-The django-bootstrap5 navigation bar shows Planner, Prep, Recipes, Shopping List, Schedules,
-About, and account actions. Planner has three views: Today, Calendar, and Saved plans. Visual
-rules are in the [Design system](design.md).
+The navigation bar shows the Callie AI brand (home, the Planner) and, on the right, labeled links
+to Shopping List, Recipes, Schedules, and Nutrition, then the account menu (Settings, theme, Log
+out). The current section's link is highlighted green. There are no section tabs. Planner has
+three views: Today, Calendar, and Saved plans. Visual rules are in the [Design system](design.md).
+
+On phones the Planner header holds the same four links as round icon buttons (each with an
+accessible label), then the account button, which opens Household, Settings, and About. Prep opens from a cook day, and
+every page below the Planner has a back link on phones and a breadcrumb on desktop. An Ask Callie bar floats at the bottom of every app page,
+except pages with their own bottom actions (recipe, plan preview, new plan, saved plans). It opens
+the conversation with Callie: each reply shows the steps taken, what changed, and an Undo
+([AI](ai.md#the-agent)).
 
 ## Pages
 
 | Page | Main content and actions | Spec |
 | --- | --- | --- |
-| Public landing / About | Explains the service and meal prep; Join/Login. | [Accounts](accounts.md) |
-| Join / Login / reset | Django account forms; then onboarding or the requested authorized page. | [Accounts](accounts.md) |
-| Onboarding | Focused setup steps, progress, editable answers, final review. | [Onboarding](onboarding.md) |
+| Public landing / About | Explains the service and meal prep; Get started (onboarding) or Login. | [Accounts](accounts.md) |
+| Join / Login / reset | Django account forms. Join is the last onboarding step; Login opens the planner or the requested authorized page. | [Accounts](accounts.md) |
+| Onboarding | Focused setup steps, progress, editable answers, final review, then account creation. | [Onboarding](onboarding.md) |
 | Planner: Today | Today's meals, today's prep steps, warnings, "draft waiting" and failed schedule weeks, shopping status. | |
 | Planner: Calendar | Dated meals and snacks, eaters, cook days, clashes, warning badges; place a saved plan or recipe. | [Library](library.md#calendar-placement) |
 | Planner: Saved plans | Searchable library: name, length, favorites, next scheduled use. | [Library](library.md#saved-plans-view) |
-| Plan page | Meals, Prep, and Groceries for a dated plan, saved plan, or draft; manual edits, Ask AI box, Undo, History. Saved plans add Place, Add to schedule, Duplicate, Favorite, Archive. | [Library](library.md#editing) |
+| Plan page | Meals, Prep, and Groceries for a dated plan, saved plan, or draft; manual edits, Ask Callie, Undo, History. Saved plans add Place, Add to schedule, Duplicate, Favorite, Archive. | [Library](library.md#editing) |
 | Generation / preview | Plan request, progress/cancel, preview, Save, Save and schedule, Edit, Discard. | [Library](library.md#generate-and-preview) |
 | Prep | Cook-day walkthrough: equipment, ordered steps to check off, time warnings, saved progress. | [Prep](prep.md) |
 | Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to schedule. | [Recipes](recipes.md) |
 | Shopping List | One list per dated plan: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
 | Schedules | Start day and every N weeks, mode, rotation, pause/resume, Skip, upcoming weeks and results. | [Schedules](schedules.md) |
-| Settings | Household and eater preferences, portion sizes, units, theme, timezone, password, deletion. | [Accounts](accounts.md#settings) |
+| Nutrition | Per-person daily average, macro split, calories by day, and per-meal totals for a dated week, from USDA ingredient data. | [Nutrition](nutrition.md) |
+| Settings | Household and eater preferences, portion sizes, units, theme, timezone, password, plan and usage, connected agents, deletion. | [Accounts](accounts.md#settings) |
 
 Recipe and meal details show ingredients/components, per-serving and batch quantities,
 equipment, active and hands-off time, assembly, storage guidance, and scheduled uses. Nutrition
@@ -33,10 +42,11 @@ and cost totals appear only when backed by real data.
 | No saved plan | Offer generation or a recipe. Never show an empty schedule as active. |
 | No meals today | Offer date navigation and calendar placement. |
 | Calendar clash | Keep existing, Replace, or Keep both ([Library](library.md#calendar-placement)). |
-| Meal breaks a diet rule | Warning badge; edit or Ask AI ([Onboarding](onboarding.md#saving-and-later-changes)). |
+| Meal breaks a diet rule | Warning badge; edit or ask Callie ([Onboarding](onboarding.md#saving-and-later-changes)). |
 | Meal past fridge life | Frozen automatically with a thaw step; if it can't be frozen, a warning with an "Add a cook day" fix ([Prep](prep.md#storage-guidance)). |
 | Fresh draft not approved | Today shows "draft waiting" ([Schedules](schedules.md#recipe-modes)). |
-| Stale AI preview | Apply is rejected with "Plan changed, redo the edit." ([Data](data.md#plan-history)). |
+| Plan changed mid-turn | Callie re-reads the plan and retries; it never writes over a newer revision ([Data](data.md#plan-history)). |
+| Callie needs a yes | Removing a dated plan or a firm exclusion, generating a plan, deleting the account, and changing the email or password pause with Confirm / Cancel in the chat ([AI](ai.md#tools)). |
 | AI limit reached | Say which limit and when it frees up ([AI](ai.md#limits)). |
 | Unsaved edits | Keep the form on errors; confirm navigation that would discard them. |
 | Provider unavailable or run failed | Keep saved data; offer Retry or manual edits. |

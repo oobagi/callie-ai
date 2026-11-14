@@ -1,7 +1,7 @@
 # Assignment
 
-CSCI 565: Server-Side App Development, Brian Herring. Jaden Watson, individual project.
-Proposal (AI batch meal-prep web app) submitted October 27, 2026 and approved:
+CSCI 565: Server-Side App Development, Brian Herring. Team project: Jaden Watson and Anwaar
+Khan (partnered November 10, 2026; the instructor has been told). Jaden's proposal (AI batch meal-prep web app) submitted October 27, 2026 and approved:
 [PDF](../submission/Jaden%20Watson%20-%20Final%20Project%20Proposal.pdf).
 
 ## Requirement map
@@ -27,13 +27,13 @@ expects Codespaces and private course repos; give the instructor (`bherringcsuch
 
 ## Final deliverables
 
-- Final presentation: up to 20 slots in the last two weeks of the semester; format TBD.
-- Final submission: the separate Final Project Deliverables assignment on Canvas.
+Final Project Deliverables (165 points) and Final Project: Demo Video (20 points) are both due
+Friday, December 11. Dates, submission details, and the Canvas group are in
+[Team plan](plan.md#deadlines).
 
 Before submitting, verify against the actual deliverables assignment: the self-created private
 repository and Codespaces, instructor access, required pages and models, and the Google
-deployment. Confirm the presentation slot and format and prepare a demo of the implemented flow
-([Acceptance](acceptance.md)). Keep the required AI-code disclosure and record actual
+deployment. Run the [Acceptance](acceptance.md) scenarios on the live site. Keep the required AI-code disclosure and record actual
 verification results.
 
 Sources: [source log](../context/SOURCES.md), [handout](../context/final-project-requirements.pdf).

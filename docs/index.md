@@ -13,10 +13,12 @@ One line per page: `- [Title](path.md) — what it covers`. Keep this file a tab
 - [Library](library.md) — generate/preview/save, saved plans, calendar placement and clashes, editing
 - [Schedules](schedules.md) — weekly repeats, fixed/library/fresh modes, rotations, skip/pause, worker
 - [Shopping](shopping.md) — per-plan shopping list: math, checks, edits, and recalculation
+- [Nutrition](nutrition.md): estimated calories and macros per plan, eater, and recipe from USDA ingredient data
 - [Prep](prep.md) — cook-day walkthrough, progress, time warnings, and food-safety warnings
 - [Recipes](recipes.md) — recipe records, equipment, versions, seed pipeline, and storage rules
 - [Data model](data.md) — entities, portions, units, plan history, components, states, and invariants
 - [AI](ai.md) — PydanticAI pipeline and context, tools, limits, edits, and provider evaluation
 - [Architecture](architecture.md) — stack, app layout, worker, deployment, and operations
-- [Build plan](build-plan.md) — build steps, foundation first
+- [Team plan](plan.md) — deadlines, shared design and build workflow, weekly checkpoints, access, cloud cost, and secrets
+- [Build pipeline](pipeline.md): the orchestrator agent's stages, lanes, merge order, gates, and proposed issue fixes
 - [Acceptance](acceptance.md) — end-to-end demo scenarios for release
