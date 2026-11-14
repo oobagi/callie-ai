@@ -199,7 +199,7 @@ puts the app screenshot next to an export of the same frame.
 | #58 Settings, #67 Connected agents, #70 Deletion and usage | Settings `yZEE2` | Settings `DXOT3` | Toggle Row `NB6xM`, Number Stepper `pnw4f`, Password Field `P4lfF` |
 | #59 Saved plans | Saved plans `aQ5L6`, Plan `IwYgc` | Saved plans `xuUfK`, Plan `K0LOfQ` | Saved Plan Card `zwR4P`, Search Field `hIOrD` |
 | #60 Placement | Recipe · Clash `kKsYV` | Recipe · Clash `xjquG` | Clash Dialog `BCaI6`, Date Picker `bKMcT`, Meal Slot Picker `iSpvM` |
-| #66 Chat | Callie `wHKOq`, Callie · Confirm `QdQeO` (right panel over the Planner) | Callie `yvvjX`, Callie · Confirm `kCzL2` | Callie · Chat Components board `VYnPs`: Chat/User Message `LYd1e`, Chat/Callie Message `sjMTN`, Chat/Step `ita9q`, Chat/Change Summary `kazjl`, Chat/Change Row `L9Kmyp`, Chat/Confirm Card `rbEvZ`, Chat/Usage Meter `u66Wl`; limit and failed-turn states on the same board; Ask Callie Dock `MwmRn` |
+| #66 Chat | Callie `wHKOq`, Callie · Confirm `QdQeO` (full-height sheet over the Planner) | Callie `yvvjX`, Callie · Confirm `kCzL2` | Callie · Chat Components board `VYnPs`: Chat/User Message `LYd1e`, Chat/Callie Message `sjMTN`, Chat/Step `ita9q`, Chat/Change Summary `kazjl`, Chat/Change Row `L9Kmyp`, Chat/Confirm Card `rbEvZ`, Chat/Usage Meter `u66Wl`; limit and failed-turn states on the same board; Ask Callie Dock `MwmRn` |
 | #68 Nutrition | Nutrition `n3Vx1I` | Nutrition `zKaFf` | Macro Bar `I8y8Uv`, Macro Mini `l30TA` |
 | #40 Accessibility | Every frame above, light and dark | same | |
 

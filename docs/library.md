@@ -82,7 +82,7 @@ Dated plans, saved plans, and unsaved drafts all edit the same two ways.
    for meals that can't be frozen.
 2. **Ask Callie:** say it in plain words ("make Tuesday vegetarian", "use tofu instead of
    chicken", "drop Friday's snack"). Callie makes the change right away and replies with what
-   changed in meals, prep, and shopping, plus an Undo for that turn. Unrelated meals stay
+   changed in meals, prep, and shopping; "undo that" reverts the turn. Unrelated meals stay
    unchanged ([the agent](ai.md#the-agent)). A connected agent can make the same edits over
    [MCP](ai.md#mcp-server).
 
