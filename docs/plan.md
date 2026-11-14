@@ -29,7 +29,9 @@ One orchestrator runs on Jaden's Mac (it needs pen.dev open to read the design).
 - An issue that fails twice is labeled `needs-human` and skipped, so nothing loops.
 - Agents read the current official docs before building, follow the approach those projects
   recommend, and list their sources in the PR. A second agent reviews every PR before it merges.
-- One person edits `design/callie.pen` at a time. Pull first, commit when done.
+- One person edits `design/callie.pen` at a time, opened from the repo in pen.dev (no other
+  copies). Pull first, commit when done.
+- `main` only accepts PRs whose lint and test checks pass.
 - Check in twice a week: what merged, what's stuck, what's next.
 
 ## Our checklist
