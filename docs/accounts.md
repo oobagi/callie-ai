@@ -10,8 +10,8 @@ map to its views so the assignment's page names work.
 
 | Flow | Behavior |
 | --- | --- |
-| Join | Email/password signup with validation, then household onboarding. |
-| Login | Resume incomplete setup or open the planner. Honor only safe local return paths. |
+| Join | `/join/` opens household onboarding with no account. Its last step, after the review, is the email/password signup with validation ([Onboarding](onboarding.md#flow)). |
+| Login | Open the planner. Honor only safe local return paths. |
 | Logout | CSRF-protected action that ends the server session; returns to the public landing page. Saved prep and shopping progress stay. |
 | Password reset | Included on the live site. Django's expiring, single-use reset tokens, sent by a real email provider chosen in the deployment step ([open items](decisions.md#open-items)); same generic response for unknown emails. |
 | About | Public page describing the service and how meal prep works. |
@@ -33,19 +33,21 @@ to build a mixed-ownership draft.
 ## Settings
 
 Account details, password, household defaults, eater profiles and portion sizes, timezone,
-display units, and theme. Show current values and clear save success/failure.
+display units, theme, and connected agents. Show current values and clear save success/failure.
 
 - **Units:** metric or US. Display only; storage stays metric
   ([units](data.md#quantities-and-units)).
 - **Theme:** a light/dark toggle ([Design](design.md#look)).
 - Changing constraints follows [Onboarding](onboarding.md#saving-and-later-changes).
 - A timezone change affects dates from then on; placed meals keep their dates.
+- **Connected agents:** each MCP client the user approved, its scope (read, or read and write),
+  and when it was last used, with Revoke ([AI](ai.md#mcp-server)).
 
 ## Account deletion
 
 - Requires confirmation and recent authentication.
 - Explain the effect on the household, saved plans/recipes, progress, and schedules.
-- Cancel pending jobs, pause schedules, revoke sessions, then delete household-private records
+- Cancel pending jobs, pause schedules, revoke sessions and connected agents, then delete household-private records
   per their foreign-key policy. Shared seed recipes stay.
 - In-flight work rechecks that its actor and household still exist before saving, so delayed
   jobs cannot recreate deleted data.

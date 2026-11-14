@@ -35,8 +35,10 @@ Django table split may differ as long as these contracts hold.
 | MealAllocation | Supplying CookingBatch + consumer (a Meal or a downstream CookingBatch); computed amount. |
 | PrepTask | CookingBatch; kind (recipe step or thaw), PrepStep for recipe steps, the frozen meal for thaw; checked state. |
 | ShoppingItem | MealPlan; ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. |
-| PlanChange | MealPlan or PlanTemplate (exactly one); actor, time, summary, source (manual, AI, calendar clash), before-snapshot. |
-| GenerationRun | Household, actor; kind (new plan, plan edit, schedule run), target plan, base revision, request snapshot, state, draft or proposed operations, model, tokens, cost, latency, error summary, cancel flag. |
+| PlanChange | MealPlan or PlanTemplate (exactly one); actor, time, summary, source (manual, Callie, connected agent, calendar clash), the run that made it if any, before-snapshot. |
+| GenerationRun | Household, actor; kind (new plan, agent turn, schedule run), conversation for agent turns, request snapshot, state, draft, tool-call log (tool, arguments, result), a pending confirmation if any, models, tokens, cost, latency, error summary, cancel flag. |
+| Conversation | Household; the Callie chat's message history, trimmed to a bounded window. |
+| ConnectedAgent | Household + OAuth client; name, scope (read, or read and write), last used, revoked. |
 | Schedule | Household; name, mode (fixed, library, fresh), start date, every N weeks, paused, fresh-mode request (prompt, days, meals). |
 | ScheduleEntry | Schedule + PlanTemplate; position in the rotation. |
 | ScheduledRun | Schedule + week start (unique together); result (placed, skipped, draft waiting, nothing fits, failed); resulting MealPlan or GenerationRun. |
@@ -77,14 +79,15 @@ Django table split may differ as long as these contracts hold.
 
 ## Plan history
 
-- Dated plans, saved plans, and drafts are edited in place. Each accepted change (manual edit,
-  applied AI edit, or a calendar Replace) stores a PlanChange with a before-snapshot of the plan's
-  meals and cook dates.
-- History lists the changes. Undo restores the latest snapshot and removes that change, so
-  pressing it again steps further back.
-- Each change bumps the plan's revision number. An AI edit preview records the revision it was
-  made from; Apply rejects it if the revision has moved: "Plan changed, redo the edit." Manual
-  edit forms carry the revision too.
+- Dated plans, saved plans, and drafts are edited in place. Each change (a manual edit, a write
+  by Callie or a connected agent, or a calendar Replace) stores a PlanChange with a
+  before-snapshot of the plan's meals and cook dates.
+- History lists the changes and who made them. Undo restores the latest snapshot and removes
+  that change, so pressing it again steps further back. Undo on a Callie reply reverts that
+  turn's changes, newest first.
+- Each change bumps the plan's revision number. Every write carries the revision it was based
+  on and is rejected if the revision has moved. A form shows "Plan changed, reload."; an agent
+  re-reads the plan and retries.
 - After any change, batches, allocations, prep tasks, and shopping lines recalculate
   ([Edits keep progress](decisions.md#principles)).
 
@@ -110,8 +113,10 @@ States:
 
 - **Dated plan:** scheduled → done (all its dates have passed), or removed.
 - **Batch:** not started → in progress → done, following its checked prep tasks.
-- **AI run:** queued → running → ready (draft or edit preview to review) → accepted, discarded,
-  failed, or cancelled.
+- **Generation run:** queued → running → ready (draft to review) → accepted, discarded, failed,
+  or cancelled.
+- **Agent turn:** queued → running → done, failed, or cancelled; it can pause at waiting for
+  confirmation.
 
 Favorite, archived, draft, and paused are flags, not states.
 
@@ -132,5 +137,6 @@ Favorite, archived, draft, and paused are flags, not states.
 - Firm exclusions apply to flattened ingredients, including nested sauces and components.
 - Quantities are positive decimals in stored metric units, with no conversion across dimensions.
 - A schedule places each week at most once.
-- Applying an edit rechecks actor, household, and plan revision at commit.
-- A failed or cancelled run never writes plan data.
+- Every write rechecks actor, household, and plan revision at commit, whoever made it.
+- A failed or cancelled generation never writes plan data. An agent turn's writes are each one
+  transaction, logged on the run; a failed or cancelled turn keeps only writes that fully landed.

@@ -5,10 +5,13 @@ exclusions ([principles](decisions.md#principles)).
 
 ## Flow
 
-Join or sign in, complete setup, review answers, then open the planner.
+From the landing page, start setup (or log in with an existing account). Complete setup, review
+answers, create the account, then open the planner.
 
 - Focused steps with a progress indicator, Back, Continue, and clearly labeled optional steps.
-- Each completed step saves to the account; returning resumes at the first unfinished step.
+- Setup needs no account. Each completed step saves to the server session, so returning in the
+  same browser resumes at the first unfinished step. The last step creates the account and stores
+  every answer on the household.
 - Finishing onboarding never starts paid generation automatically.
 - For one person, create the first eater profile and continue; adding people is optional.
 - Household defaults reduce repeated entry; each profile can override its food requirements and
@@ -29,6 +32,7 @@ Join or sign in, complete setup, review answers, then open the planner.
 | Cooking | Equipment (have or don't have), cook days and available time per day, complexity | Missing equipment excludes recipes ([Recipes](recipes.md#records)); long cook days warn ([Prep](prep.md#walkthrough)). |
 | Repetition and portions | Repeat tolerance, intentional leftovers | Show how portion sizes add up to servings. |
 | Review | Grouped summary with Edit links | Going back keeps answers; unresolved constraints are highlighted before completion. |
+| Account | Name, email, password | Last step, after Review. Creates the user and household and saves every answer ([Accounts](accounts.md#account-flows)). Links to Login for people who already have an account. |
 
 Visible, editable defaults: one eater, portion size 1, breakfast/lunch/dinner, zero snacks,
 system-derived timezone, and metric units. Never infer allergens, equipment, or cooking
@@ -50,7 +54,8 @@ or weight.
 
 ## Saving and later changes
 
-- Store onboarding progress and completion on the household.
+- Before the account exists, progress lives in the server session. Creating the account stores
+  progress and completion on the household.
 - Validate on the server at each save and at completion. Invalid input returns a field-level
   error and keeps the other answers.
 - After setup, Settings offers the same fields. Preference changes apply to future generation.

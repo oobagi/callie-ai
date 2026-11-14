@@ -32,8 +32,8 @@ Full index with descriptions: [docs/index.md](docs/index.md).
 flowchart TB
     subgraph plan["1 · Plan"]
         direction LR
-        A[Sign up] --> B[Household setup] --> C[Generate plan] --> D([Preview])
-        D -- edit or Ask AI --> D
+        A[Household setup] --> B[Create account] --> C[Generate plan] --> D([Preview])
+        D -- edit or ask Callie --> D
     end
     subgraph keep["2 · Save & schedule"]
         direction LR
@@ -59,10 +59,15 @@ flowchart LR
         W["procrastinate worker<br/>AI jobs · daily schedule task"] --> DB
     end
     W --> AI[AI provider]
+    AG["Your own agent<br/>ChatGPT, Claude"] -->|MCP| LB
 ```
 
 All servers and the worker share one database, which also holds sessions and the job queue.
 Long AI calls run in the worker, never inside a web request.
+
+Callie is an agent: it changes plans, shopping, schedules, and settings by calling the same
+Python tools the screens use, and every plan change can be undone. The same tools are open to a
+user's own agent over MCP. Details in [AI](docs/ai.md).
 
 ## Generating a plan
 
