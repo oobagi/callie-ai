@@ -60,6 +60,19 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
     green or its agent gives up). After the second failure, label it `needs-human`, comment
     what failed, and move on to other unblocked work. Stop the run when nothing is unblocked
     or everything left waits on a human (rule 3 or `needs-human`), and post what is waiting.
+12. **Research before building.** Before writing code, the agent reads the current official docs
+    for every library the issue touches, at the versions pinned in `requirements.txt` (Django,
+    django-allauth, htmx, django-cotton, procrastinate, PydanticAI, the MCP SDK, and so on), and
+    looks for the approach those projects and experienced users recommend. Use the official docs
+    and changelogs first, then well-regarded guides; training memory is not a source. Prefer a
+    maintained, widely used library or the framework's built-in way over custom code. The PR body
+    has a **Sources** section: the links read and one line on why the chosen approach.
+13. **Independent review before merge.** A fresh reviewer agent that did not write the code
+    reads the diff, the issue, the linked specs, and the Sources, and checks for correctness,
+    security (household scoping, auth, secrets), and design quality: clear boundaries, services
+    over logic in views, no duplication, names that match the docs, and patterns the library
+    docs recommend. Blocking findings go back to the builder and count toward rule 11's two
+    attempts; the review summary goes in the PR.
 
 ### Loop
 
@@ -67,7 +80,7 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
 2. For each lane, pick its next issue in stage order whose blockers (this page) are merged and
    whose locks are free. Assign it on GitHub and dispatch one agent with the issue, the spec
    pages it links, and this lane's row from [Lanes](#lanes).
-3. When a PR is green: check the diff stays inside the lane's paths and declared locks, run the
+3. When a PR is green: run the review (rule 13), check the diff stays inside the lane's paths and declared locks, run the
    issue's "Done when" list, and attach evidence to the PR body: test output; for UI,
    screenshots in light and dark at narrow and desktop widths next to the matching
    `design/callie.pen` screen, plus a short screen recording of the flow (both captured with

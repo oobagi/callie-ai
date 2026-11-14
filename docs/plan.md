@@ -27,6 +27,8 @@ One orchestrator runs on Jaden's Mac (it needs pen.dev open to read the design).
 - One agent per issue, and one migration PR open at a time.
 - Agents ask before creating cloud resources, spending money, or using real API keys.
 - An issue that fails twice is labeled `needs-human` and skipped, so nothing loops.
+- Agents read the current official docs before building, follow the approach those projects
+  recommend, and list their sources in the PR. A second agent reviews every PR before it merges.
 - One person edits `design/callie.pen` at a time. Pull first, commit when done.
 - Check in twice a week: what merged, what's stuck, what's next.
 
