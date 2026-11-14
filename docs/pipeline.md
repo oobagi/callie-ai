@@ -73,6 +73,19 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
     over logic in views, no duplication, names that match the docs, and patterns the library
     docs recommend. Blocking findings go back to the builder and count toward rule 11's two
     attempts; the review summary goes in the PR.
+14. **Two providers through T3.** Claude and Codex are both connected in T3 Code. The
+    orchestrator dispatches builders and reviewers with T3's `delegate_task`, each in its own
+    worktree, and may use either provider. The reviewer (rule 13) runs on the other provider
+    from the builder, so no model grades its own work.
+
+    | Role | Default | Also fine |
+    | --- | --- | --- |
+    | Orchestrator | Claude Opus 5.5 | |
+    | Builder | Claude Opus 5.5 (medium) | Codex GPT-6.1 Sol |
+    | Reviewer | the other provider, high effort | |
+    | Routine edits (content, renames) | Claude Haiku 5.5 | Codex GPT-6 Luna |
+
+    If one provider is down or out of quota, keep going on the other and note it in the PR.
 
 ### Loop
 
