@@ -51,25 +51,26 @@ and approve every merge. Edit this page freely.
 
 ## Agent queue
 
-Top to bottom. Within a row, anything whose blockers are merged can run.
+One orchestrator agent runs six lanes (Domain, Engine, Catalog, UI, AI, Infra) through the
+issues in stages. The full plan is in [Build pipeline](pipeline.md): what runs in parallel, the
+merge order, the gate for each stage, and where it waits on us.
 
-| | Issues |
-| --- | --- |
-| 1 | #3 Project skeleton, #21 Seed format |
-| 2 | #4 Layout and controls, #14 Quantities, #22 Seed validators, #47 Production image, #63 MCP spike |
-| 3 | #5 Accounts, #7 Worker, #15 Component graph, #23 `load_seed`, #24 Ingredient content |
-| 4 | #6 Catalog models, #16 Servings, #25 Starter components, #27 AI jobs, #28 Request snapshot, #33 Onboarding, #34 Recipes pages |
-| 5 | #18 Shopping list, #26 Starter dishes, #53 Plan models, #54 Prep tasks, #57 Plan generation, #58 Settings |
-| 6 | #19 Edits and Undo, #29 Draft validation, #38 Shopping page, #39 Prep page, #41 Schedule models, #55 Warnings, #59 Saved plans |
-| 7 | #20 Calendar placement, #30 Draft preview, #31 Callie agent, #37 Plan editor, #42 Schedule placement |
-| 8 | #32 Provider evaluation, #35 Calendar page, #43 Schedule modes, #44 Skip and pause, #56 Sample plan, #64 Callie chat, #65 MCP server |
-| 9 | #45 Schedules pages, #60 Placement flow, #66 Chat screens, #67 Connected agents |
-| 10 | #36 Generation pages, #40 Accessibility pass |
+| Stage | By | Issues | Done when |
+| --- | --- | --- | --- |
+| 0 Ready | Nov 14 | PR #62 | Merged; issue fixes approved |
+| 1 Foundation | Nov 16 | #3, #4, #5, #7, #14, #21, #22, #47 | App boots, accounts work, worker and image run |
+| 2 Models and catalog | Nov 19 | #6, #15, #23, #24, #27, #33, #46, #53, #63 | Fixtures and seed load; onboarding works |
+| 3 Calculation engine | Nov 22 | #16, #18, #25, #28, #34, #41, #54, #55, #58 | Batches, prep, shopping, and warnings are right |
+| 4 Edit, place, generate | Nov 25 | #19, #20, #26, #29, #30, #38, #39, #42, #57, #59 | A draft generates and saves; plans place and undo |
+| 5 Core flow in the browser | **Nov 29** | #35, #36, #37, #44, #56, #60 | Generate, save, place, shop, and prep work locally |
+| 6 Cloud, Callie, schedules, MCP | **Dec 6** | #31, #32, #43, #45, #48, #49, #50, #61, #64, #65, #66, #67 | Live on our domain over HTTPS |
+| 7 Harden and hand off | **Dec 10** | #40, #51 | Acceptance passes on the live site; code freeze |
 
-**Cloud, from Nov 30:** #46, #48, #49, #50, #61, then #51.
-
-**Dates:** working locally by Nov 29 · cloud starts Nov 30 · live on our domain by Dec 6 ·
-code freeze Dec 10 · submit Dec 11.
+- No cloud resources before Nov 30. Submit Dec 11.
+- The longest chain is 16 merges, so we need to approve two to three PRs a day.
+- Several issues have wrong or missing blockers. The fixes wait for our yes in
+  [proposed issue edits](pipeline.md#proposed-issue-edits), with
+  [open questions](pipeline.md#open-questions) for us.
 
 ## Accounts and cloud
 

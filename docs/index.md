@@ -19,4 +19,5 @@ One line per page: `- [Title](path.md) — what it covers`. Keep this file a tab
 - [AI](ai.md) — PydanticAI pipeline and context, tools, limits, edits, and provider evaluation
 - [Architecture](architecture.md) — stack, app layout, worker, deployment, and operations
 - [Team plan](plan.md) — deadlines, shared design and build workflow, weekly checkpoints, access, cloud cost, and secrets
+- [Build pipeline](pipeline.md): the orchestrator agent's stages, lanes, merge order, gates, and proposed issue fixes
 - [Acceptance](acceptance.md) — end-to-end demo scenarios for release
