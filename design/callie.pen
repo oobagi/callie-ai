@@ -60933,7 +60933,8 @@
           "content": "Mobile screens shown; desktop has the same pages behind a top nav bar. Follow the arrows for the main paths. The small arrows under a screen list its other exits.",
           "lineHeight": 1.4,
           "fontFamily": "Inter",
-          "fontSize": 30
+          "fontSize": 30,
+          "fontWeight": "normal"
         },
         {
           "type": "rectangle",
@@ -64122,7 +64123,8 @@
               "content": "Public pitch: cook once, eat all week.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64146,7 +64148,8 @@
               "content": "Email and password. Resumes unfinished setup, otherwise opens the Planner.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -64183,7 +64186,8 @@
               "content": "Emails a single-use reset link, then back to Log in.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64207,7 +64211,8 @@
               "content": "Callie says hello: ten quick steps.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64231,7 +64236,8 @@
               "content": "Name, time zone, metric or US units.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64255,7 +64261,8 @@
               "content": "Eaters and a portion size each (1 = standard serving).",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64279,7 +64286,8 @@
               "content": "Optional: save time, cook less, cut waste, budget, variety.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64303,7 +64311,8 @@
               "content": "Which meals to plan, plus 0 to 3 snacks.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64327,7 +64336,8 @@
               "content": "Eating patterns, each marked Must or Prefer.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64351,7 +64361,8 @@
               "content": "Never-use foods, per person or for everyone.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64375,7 +64386,8 @@
               "content": "Optional. Avoided when practical.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64399,7 +64411,8 @@
               "content": "Optional. Steers recipe picks.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64423,7 +64436,8 @@
               "content": "Equipment, cook days and time, complexity.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64447,7 +64461,8 @@
               "content": "How often a meal can repeat; planned leftovers.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64471,7 +64486,8 @@
               "content": "Grouped summary with Edit links. Flags anything unresolved.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -64508,7 +64524,8 @@
               "content": "Email and password come last, so the answers get saved.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64532,7 +64549,8 @@
               "content": "Setup is saved. Nothing is generated yet.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64556,7 +64574,8 @@
               "content": "Home. Week strip, today's meals, what's next, what to buy.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -64632,7 +64651,8 @@
               "content": "Same screen on a cook day: prep tasks and total time.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64656,7 +64676,8 @@
               "content": "Same screen with nothing planned.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64680,7 +64701,8 @@
               "content": "One list per dated plan. Check off, edit amounts, add your own.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64704,7 +64726,8 @@
               "content": "Cook-day walkthrough. Ordered steps to check off; tap an ingredient for its amount.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64728,7 +64751,8 @@
               "content": "Seed and private recipes. Search, filter, favorite.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -64765,7 +64789,8 @@
               "content": "Ingredients (each and batch), steps, storage.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -64802,7 +64827,8 @@
               "content": "Placing onto taken slots: Keep existing, Replace, or Keep both.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -64839,7 +64865,8 @@
               "content": "Full-screen account menu.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -64902,7 +64929,8 @@
               "content": "Weekly rotation: plans take turns. Pause or skip a week.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -64952,7 +64980,8 @@
               "content": "Calories and macros per person, only where data exists.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -64976,7 +65005,8 @@
               "content": "Every onboarding answer, editable. Theme, password, delete account.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -65000,7 +65030,8 @@
               "content": "Prompt, dates, meals, cook days, who's eating.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -65024,7 +65055,8 @@
               "content": "Real job stages. Cancel any time.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -65061,7 +65093,8 @@
               "content": "The AI draft: meals, prep, groceries.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -65111,7 +65144,8 @@
               "content": "Library of reusable plans. No dates until placed.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -65148,7 +65182,8 @@
               "content": "One plan's Meals, Prep, Groceries. Undo and History.",
               "lineHeight": 1.35,
               "fontFamily": "Inter",
-              "fontSize": 19
+              "fontSize": 19,
+              "fontWeight": "normal"
             },
             {
               "type": "text",
@@ -65586,7 +65621,8 @@
               "content": "A bar at the bottom of each page, except Recipe, New plan, Plan preview and Saved plans, which have their own bottom buttons. Say what you want. Callie makes the change, tells you what changed, and offers Undo. It asks first only before things Undo can't bring back (removing a dated plan, deleting the account) and before generating a plan.",
               "lineHeight": 1.45,
               "fontFamily": "Inter",
-              "fontSize": 21
+              "fontSize": 21,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -65632,7 +65668,8 @@
               "content": "Every page below the Planner has a back arrow on phones and a breadcrumb on desktop. An expired session returns to Log in; saved work is kept.",
               "lineHeight": 1.45,
               "fontFamily": "Inter",
-              "fontSize": 21
+              "fontSize": 21,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -65678,7 +65715,8 @@
               "content": "Same pages. A top bar holds the brand (home, the Planner), Shopping List, Recipes and the account menu. The Planner adds a Calendar view for placing plans and fixing clashes.",
               "lineHeight": 1.45,
               "fontFamily": "Inter",
-              "fontSize": 21
+              "fontSize": 21,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -65724,7 +65762,8 @@
               "content": "Decided: Landing offers Get started or Log in. Onboarding runs with no account, and the last step creates one before the Planner opens. Until then the answers live in the server session, so resuming works in the same browser. The docs now say the same.",
               "lineHeight": 1.45,
               "fontFamily": "Inter",
-              "fontSize": 21
+              "fontSize": 21,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -65770,7 +65809,8 @@
               "content": "Generating, saving and placing are three separate actions. A saved plan has no dates. Placing it (or a single recipe) on the calendar makes a dated copy with its own shopping list and prep progress, so later edits on either side never touch the other.",
               "lineHeight": 1.45,
               "fontFamily": "Inter",
-              "fontSize": 21
+              "fontSize": 21,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -65816,7 +65856,8 @@
               "content": "A daily job places each scheduled week 7 days ahead. Fixed and Library modes need no AI. Fresh mode makes a draft you must approve.",
               "lineHeight": 1.45,
               "fontFamily": "Inter",
-              "fontSize": 21
+              "fontSize": 21,
+              "fontWeight": "normal"
             }
           ]
         }
@@ -65868,7 +65909,8 @@
               "content": "One loop: plan a week, keep it, cook it. The other sheets zoom into parts of this. Source: README.md and docs/ in callie-ai.",
               "lineHeight": 1.4,
               "fontFamily": "Inter",
-              "fontSize": 30
+              "fontSize": 30,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -65921,7 +65963,8 @@
                   "content": "Three stages. Nothing moves to the next stage on its own: generating, saving and placing are separate actions.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -66026,7 +66069,8 @@
                               "content": "Email and password. One owner per household.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -66117,7 +66161,8 @@
                               "content": "People, portions, diet, allergens, equipment, cook days. Reused for every plan.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -66208,7 +66253,8 @@
                               "content": "1 to 7 days from a prompt. Runs as a background job.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -66299,7 +66345,8 @@
                               "content": "Edit by hand or ask Callie, as many times as needed.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -66402,7 +66449,8 @@
                               "content": "The draft becomes a saved plan in the library. No dates yet.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -66493,7 +66541,8 @@
                               "content": "Pick a start date. Makes a dated copy of the plan.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -66584,7 +66633,8 @@
                               "content": "A weekly schedule places plans for you, 7 days ahead.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -66687,7 +66737,8 @@
                               "content": "Everything the week's batches need, merged into one list.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -66778,7 +66829,8 @@
                               "content": "Cook-day steps in order, checked off as you go.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -66869,7 +66921,8 @@
                               "content": "Reheat through the week. Frozen ones get a thaw step.",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
-                              "fontSize": 20
+                              "fontSize": 20,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -66930,7 +66983,8 @@
                   "content": "Favorite, archived, draft and paused are flags you toggle, not states.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -66973,7 +67027,8 @@
                       "content": "Done once all its dates have passed. Removing keeps its history.",
                       "lineHeight": 1.4,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -67126,7 +67181,8 @@
                       "content": "Follows the prep tasks you check off.",
                       "lineHeight": 1.4,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -67278,7 +67334,8 @@
                       "content": "Ready means a draft is waiting for review.",
                       "lineHeight": 1.4,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -67577,7 +67634,8 @@
                       "content": "One result per schedule per week. Today shows draft waiting and failed.",
                       "lineHeight": 1.4,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -67847,7 +67905,8 @@
                       "content": "The model picks and drafts recipes. Python does all the math, checks every constraint, and decides what gets saved.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 22
+                      "fontSize": 22,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -67882,7 +67941,8 @@
                       "content": "A prompt can bend a preference. It can't override an allergy, a Must diet, or a storage limit.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 22
+                      "fontSize": 22,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -67917,7 +67977,8 @@
                       "content": "When a plan changes, batches, prep and shopping recalculate. Checks and edited amounts stay on lines that still exist.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 22
+                      "fontSize": 22,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -67961,7 +68022,8 @@
                       "content": "The household comes from the logged-in session. Every recipe, plan and batch ID is rechecked against it.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 22
+                      "fontSize": 22,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -67996,7 +68058,8 @@
                       "content": "Failed or cancelled AI runs discard partial drafts. Saved data stays as it was.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 22
+                      "fontSize": 22,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68031,7 +68094,8 @@
                       "content": "Paid AI calls start only from an explicit Generate, a message to Callie, or a Fresh schedule you set up.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 22
+                      "fontSize": 22,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -68087,7 +68151,8 @@
               "content": "Recipes go into saved plans. A saved plan placed on dates becomes a dated plan, and everything you shop, cook and check off hangs off that. Source: docs/data.md.",
               "lineHeight": 1.4,
               "fontFamily": "Inter",
-              "fontSize": 30
+              "fontSize": 30,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -68140,7 +68205,8 @@
                   "content": "Example values from the docs. Arrows read left to right: what feeds what.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -68206,7 +68272,8 @@
                       "content": "drafts a plan from your prompt",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68264,7 +68331,8 @@
                       "content": "rice, teriyaki chicken",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68322,7 +68390,8 @@
                       "content": "Weeknight bowls, days 1 to 5",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68380,7 +68449,8 @@
                       "content": "every other Monday",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68438,7 +68508,8 @@
                       "content": "Weeknight bowls, Nov 3 to 7",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68496,7 +68567,8 @@
                       "content": "Mon lunch, Tue dinner, ...",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68554,7 +68626,8 @@
                       "content": "1 pot of rice, cooked Sunday",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68612,7 +68685,8 @@
                       "content": "raw rice counted once",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -68670,7 +68744,8 @@
                       "content": "rinse, simmer, portion, thaw",
                       "lineHeight": 1.3,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -69334,7 +69409,8 @@
                   "content": "Private records belong to one household. Reference data is shared and read-only.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -69413,7 +69489,8 @@
                           "content": "Django login. Owns exactly one Household.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69448,7 +69525,8 @@
                           "content": "Time zone, units, theme, planning goals, cook days and time, owned equipment, onboarding progress.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69483,7 +69561,8 @@
                           "content": "An eater profile, not a login. Name, portion size, preferences and exclusions.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -69557,7 +69636,8 @@
                           "content": "Name, aliases, category, unit dimension (mass, volume or count), exclusion tags. Household-only when made for an AI recipe.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69592,7 +69672,8 @@
                           "content": "Shared list. Each household marks what it has.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69627,7 +69708,8 @@
                           "content": "Fridge days, freezer days or none, reheat note, source.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -69701,7 +69783,8 @@
                           "content": "A dish, component or snack. Versions are immutable, so an edit never rewrites a placed meal.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69736,7 +69819,8 @@
                           "content": "Version + ingredient, with a decimal amount and unit.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69771,7 +69855,8 @@
                           "content": "A version that needs another version (a bowl needs rice). No cycles, 4 levels deep at most.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69806,7 +69891,8 @@
                           "content": "Ordered step with dependencies, active and hands-off minutes.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69841,7 +69927,8 @@
                           "content": "Household + recipe.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -69915,7 +70002,8 @@
                           "content": "A saved plan, or an unsaved AI draft (draft flag). 1 to 7 relative days, cook days, favorite, archived.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -69950,7 +70038,8 @@
                           "content": "Template + recipe version. Day 0 to 6, meal slot, eaters, servings override.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -70033,7 +70122,8 @@
                           "content": "Source template, start date, cook dates, state, revision number.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70068,7 +70158,8 @@
                           "content": "Plan + recipe version on a date and slot. Eaters, servings override, frozen flag.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70103,7 +70194,8 @@
                           "content": "Plan + recipe version + cook date. Computed amount, state.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70138,7 +70230,8 @@
                           "content": "Which batch supplies which meal (or downstream batch), and how much.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70173,7 +70266,8 @@
                           "content": "One per batch step, or a thaw. Checked state.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70208,7 +70302,8 @@
                           "content": "Plan + ingredient. Computed amount, your amount, checked.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -70282,7 +70377,8 @@
                           "content": "Mode (fixed, library, fresh), start date, every N weeks, paused, fresh-mode prompt.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70317,7 +70413,8 @@
                           "content": "Schedule + saved plan, position in the rotation.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70352,7 +70449,8 @@
                           "content": "One per schedule per week. The result, plus the plan or AI run it made.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -70426,7 +70524,8 @@
                           "content": "One AI job: a plan generation, a Callie turn, or a schedule run. State, draft, tool-call log, tokens, cost, latency.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70461,7 +70560,8 @@
                           "content": "One change: who made it (you, Callie, or a connected agent), when, and a before-snapshot for Undo.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70496,7 +70596,8 @@
                           "content": "The chat with Callie for one household, trimmed to a bounded window.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70531,7 +70632,8 @@
                           "content": "An MCP client the user approved: name, scope (read, or read and write), last used, revoked.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -70605,7 +70707,8 @@
                           "content": "Servings = the sum of the eaters' portion sizes (1 standard, 0.5 small, 1.5 big) unless overridden. Amounts = per-serving amounts × servings.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70640,7 +70743,8 @@
                           "content": "Stored metric as decimals: grams, millilitres, counts. Metric or US is display only. No mass-to-volume conversion.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70675,7 +70779,8 @@
                           "content": "One batch per recipe version per cook date. Meals needing 600 g and 400 g of rice make one 1,000 g batch.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -70710,7 +70815,8 @@
                           "content": "Every change bumps the plan's revision. A write based on an old revision is rejected, whoever made it.",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -70768,7 +70874,8 @@
               "content": "Eight flows cover almost everything the app does. Each numbered step says who does the work. Source: docs/ai.md, library.md, schedules.md, shopping.md, prep.md.",
               "lineHeight": 1.4,
               "fontFamily": "Inter",
-              "fontSize": 30
+              "fontSize": 30,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -70821,7 +70928,8 @@
                   "content": "The model picks and drafts. Python does the math and has the final say. Long AI calls run in the worker, never inside a web request.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -71088,7 +71196,8 @@
                       "content": "Days, eaters, meals, cook days and an optional prompt, from the New plan screen.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -71191,7 +71300,8 @@
                       "content": "Creates a GenerationRun (queued) and returns a progress page that polls for state.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -71294,7 +71404,8 @@
                       "content": "Takes the per-household lock: one AI job per household at a time.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -71397,7 +71508,8 @@
                       "content": "Members, portions, firm exclusions, preferences, goals, equipment, cook days, the prompt.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -71500,7 +71612,8 @@
                       "content": "Up to 40 compatible recipes. Exclusions and equipment are checked in code.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -71603,7 +71716,8 @@
                       "content": "Returns meals (day, slot, recipe, eaters), cook days, and requests for missing recipes.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -71695,7 +71809,8 @@
                       "content": "Writes missing recipes in small chunks, 12 new ones at most. Unknown recipe IDs are rejected.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -71798,7 +71913,8 @@
                       "content": "Servings, batches, component graph, automatic freezing, prep order, shopping, warnings.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -71901,7 +72017,8 @@
                       "content": "Checks the whole draft. One repair retry, then the run is ready or failed.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -72004,7 +72121,8 @@
                       "content": "A PlanTemplate with the draft flag set. Run state becomes ready.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -72107,7 +72225,8 @@
                       "content": "Meals, cook days, prep, warnings, grocery estimate. Edit by hand or ask Callie.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -72210,7 +72329,8 @@
                       "content": "Clears the draft flag. Or Save and schedule, or Discard, which deletes it.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -72267,7 +72387,8 @@
                   "content": "Works the same for a saved plan and for a single recipe (a hidden 1-day plan).",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -72345,7 +72466,8 @@
                       "content": "A saved plan and a start date, or a recipe with a date and meal slot.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -72436,7 +72558,8 @@
                       "content": "Dated meals, warnings, and any slots that are already taken.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -72527,7 +72650,8 @@
                       "content": "Per clash: Keep existing, Replace (undoable in the old plan), or Keep both.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -72618,7 +72742,8 @@
                       "content": "The server rechecks household ownership, then creates the dated plan.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -72709,7 +72834,8 @@
                       "content": "Its own meals, batches, shopping list and prep tasks. It now shows on Planner, Shopping List and Prep.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -72766,7 +72892,8 @@
                   "content": "Dated plans, saved plans and drafts all edit the same way, whoever makes the change: you, Callie, or your own agent.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -72844,7 +72971,8 @@
                       "content": "By hand: a meal's recipe, servings, eaters or slot, delete a meal, add a cook day. Or ask Callie in plain words.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -72935,7 +73063,8 @@
                       "content": "Python validates every write: ownership, IDs, firm exclusions, and the revision it was based on. A write on an old revision is rejected.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -73026,7 +73155,8 @@
                       "content": "A PlanChange with a before-snapshot and who made it: you, Callie, or a connected agent. The plan's revision goes up by one.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -73117,7 +73247,8 @@
                       "content": "Batches, allocations, prep tasks and shopping lines. Checks stay on lines that still exist.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -73208,7 +73339,8 @@
                       "content": "Restores the latest snapshot. Press again to step further back. History lists every change.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -74499,7 +74631,8 @@
                   "content": "A schedule places plans every week, or every N weeks, without you asking.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -74589,7 +74722,8 @@
                       "content": "Every day, in the household's time zone. It looks at the week that starts 7 days from now.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -74692,7 +74826,8 @@
                       "content": "A ScheduledRun, unique by schedule and week start, so a week can never be placed twice.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -74795,7 +74930,8 @@
                       "content": "Fixed: rotation item k mod n. Library: the least recently placed favorite that fits. Fresh: an AI draft from the saved prompt.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -74898,7 +75034,8 @@
                       "content": "Fixed and Library place a dated plan. Fresh waits for your approval; if the week starts first, nothing lands.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75001,7 +75138,8 @@
                       "content": "placed, skipped, draft waiting, nothing fits, or failed. Clashes keep both for you to resolve.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -75058,7 +75196,8 @@
                   "content": "One list per dated plan. No pantry, no prices.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -75136,7 +75275,8 @@
                       "content": "Each cooking batch in the dated plan expands into ingredients once.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75227,7 +75367,8 @@
                       "content": "Rice made by the rice batch isn't bought again for the bowls that use it.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75318,7 +75459,8 @@
                       "content": "Same ingredient and same unit dimension become one line. Incompatible units stay separate.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75409,7 +75551,8 @@
                       "content": "By ingredient category, in the household's display units.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75500,7 +75643,8 @@
                       "content": "When the plan changes, checks and edited amounts stay. Items you added always stay.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -75557,7 +75701,8 @@
                   "content": "Prep progress belongs to the dated plan, so placing a saved plan again starts fresh.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -75635,7 +75780,8 @@
                       "content": "A summary first: batches, servings, equipment, active and hands-off time.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75726,7 +75872,8 @@
                       "content": "Shared components first (one pot of rice), then dishes, portioning and storage notes.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75817,7 +75964,8 @@
                       "content": "Progress is saved as you go and survives navigation, logout and restarts.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75908,7 +76056,8 @@
                       "content": "not started, in progress, done, driven by the checked tasks.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -75999,7 +76148,8 @@
                       "content": "A meal past its fridge life is frozen, with a thaw step the day before. If it can't freeze: a warning with an Add a cook day fix.",
                       "lineHeight": 1.45,
                       "fontFamily": "Inter",
-                      "fontSize": 21
+                      "fontSize": 21,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -76055,7 +76205,8 @@
               "content": "Django on Google Cloud. Every server and the worker share one PostgreSQL database, which also holds sessions and the job queue. Source: README.md, docs/architecture.md, docs/ai.md.",
               "lineHeight": 1.4,
               "fontFamily": "Inter",
-              "fontSize": 30
+              "fontSize": 30,
+              "fontWeight": "normal"
             }
           ]
         },
@@ -76108,7 +76259,8 @@
                   "content": "Long AI calls run in the worker, never inside a web request. No Redis. Your own agent comes in through the same load balancer.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -76201,7 +76353,8 @@
                       "content": "Server-rendered pages. htmx polls for job progress.",
                       "lineHeight": 1.35,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -76259,7 +76412,8 @@
                       "content": "HTTPS on a registered domain. Checks /healthz/.",
                       "lineHeight": 1.35,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -76317,7 +76471,8 @@
                       "content": "nginx → Gunicorn → Django. Static files via WhiteNoise.",
                       "lineHeight": 1.35,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -76375,7 +76530,8 @@
                       "content": "App data, sessions and the job queue. Backups on.",
                       "lineHeight": 1.35,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -76433,7 +76589,8 @@
                       "content": "Callie's turns, plan generation, the daily schedule task.",
                       "lineHeight": 1.35,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -76491,7 +76648,8 @@
                       "content": "OpenAI or Anthropic, through PydanticAI.",
                       "lineHeight": 1.35,
                       "fontFamily": "Inter",
-                      "fontSize": 20
+                      "fontSize": 20,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -77735,7 +77893,8 @@
                   "content": "All config values, tuned from measured runs. Over a limit, the run stops with a clear message.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 24
+                  "fontSize": 24,
+                  "fontWeight": "normal"
                 }
               ]
             },
@@ -78223,7 +78382,8 @@
                   "content": "Sized for a $20/month plan. Plans run on a model around $2 in / $10 out per million tokens (GPT-6.1 Sol or Claude Sonnet 5.5): about $2.40 a month at typical run sizes, about $10 if every run hits its caps. Chat runs on the cheapest tier (GPT-6 Luna or Claude Haiku 5.5), a fraction of a cent per turn, and the weekly budget adds at most $8.70 a month. Worst case stays under $20. Estimates from 2026-11-13; replace with measured tokens after the provider evaluation. The week resets Monday in the household time zone.",
                   "lineHeight": 1.45,
                   "fontFamily": "Inter",
-                  "fontSize": 22
+                  "fontSize": 22,
+                  "fontWeight": "normal"
                 }
               ]
             }
@@ -78328,7 +78488,8 @@
                           "content": "Python 3.14, Django 6.1",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78363,7 +78524,8 @@
                           "content": "django-allauth: email login, reset, rate limits",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78398,7 +78560,8 @@
                           "content": "Django templates, Bootstrap 5, django-cotton components, htmx",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78433,7 +78596,8 @@
                           "content": "procrastinate: queue, locks and periodic tasks in PostgreSQL",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78468,7 +78632,8 @@
                           "content": "PydanticAI agent with typed tools, provider-neutral; its test model in tests",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -78525,7 +78690,8 @@
                           "content": "Docker with nginx and Gunicorn, pushed to Google's registry",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78560,7 +78726,8 @@
                           "content": "Managed instance group, at least two app servers",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78595,7 +78762,8 @@
                           "content": "Cloud SQL PostgreSQL 18; Docker Compose locally",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78630,7 +78798,8 @@
                           "content": "One script: build, push, migrate once, roll out",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -78687,7 +78856,8 @@
                           "content": ".env locally, secret store when deployed. Never in Git or client code",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78722,7 +78892,8 @@
                           "content": "Shows an allowlist of non-secret values only",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78757,7 +78928,8 @@
                           "content": "Stored in the database, secure cookies, HTTPS",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78792,7 +78964,8 @@
                           "content": "Job IDs, state, latency. Never passwords, tokens or profile dumps",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -78827,9 +79000,2187 @@
                           "content": "OAuth sign-in, read or read-and-write scope, revoke in Settings",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 20
+                          "fontSize": 20,
+                          "fontWeight": "normal"
                         }
                       ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "VYnPs",
+      "x": 3120,
+      "y": 2852,
+      "name": "Callie · Chat Components",
+      "theme": {
+        "mode": "light"
+      },
+      "width": 1440,
+      "fill": "$background",
+      "layout": "vertical",
+      "gap": 56,
+      "padding": 64,
+      "children": [
+        {
+          "type": "frame",
+          "id": "AiRjA",
+          "name": "Header",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-sm",
+          "children": [
+            {
+              "type": "text",
+              "id": "KRzrl",
+              "name": "Eyebrow",
+              "fill": "$accent-text",
+              "content": "CALLIE AI · DESIGN SYSTEM",
+              "lineHeight": "$leading-caption",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-caption",
+              "fontWeight": "$weight-semibold",
+              "letterSpacing": 1.2
+            },
+            {
+              "type": "text",
+              "id": "IPdkR",
+              "name": "Title",
+              "fill": "$text-primary",
+              "content": "Chat components",
+              "lineHeight": "$leading-hero-title",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-hero-title",
+              "fontWeight": "$weight-bold"
+            },
+            {
+              "type": "text",
+              "id": "SygLH",
+              "name": "Intro",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 720,
+              "content": "Parts of the Callie conversation: messages, the steps a turn took, what changed with one Undo, and asks-first confirmations. The Ask Callie Dock is the composer.",
+              "lineHeight": "$leading-body",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-body",
+              "fontWeight": "$weight-regular"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "s9t1I5",
+          "name": "Messages",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-row",
+          "children": [
+            {
+              "type": "text",
+              "id": "FkscZ",
+              "name": "Section Title",
+              "fill": "$text-primary",
+              "content": "Messages",
+              "lineHeight": "$leading-title-3",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-title-3",
+              "fontWeight": "$weight-semibold"
+            },
+            {
+              "type": "text",
+              "id": "DBqkQ",
+              "name": "Section Note",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 880,
+              "content": "A user message, Callie's reply with the steps it took, and the usage meter shown at the top of the chat.",
+              "lineHeight": "$leading-footnote",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-footnote",
+              "fontWeight": "$weight-regular"
+            },
+            {
+              "type": "rectangle",
+              "id": "oHI0h",
+              "name": "Rule",
+              "fill": "$border",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "frame",
+              "id": "RHmYq",
+              "name": "Messages Row",
+              "width": "fill_container",
+              "gap": "$space-xxl",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LYd1e",
+                  "name": "Chat/User Message",
+                  "reusable": true,
+                  "width": 400,
+                  "justifyContent": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QyRiJ",
+                      "name": "Bubble",
+                      "width": 300,
+                      "fill": "$primary-muted",
+                      "cornerRadius": [
+                        "$radius-xl",
+                        "$radius-xl",
+                        "$radius-sm",
+                        "$radius-xl"
+                      ],
+                      "layout": "vertical",
+                      "padding": [
+                        "$space-md",
+                        "$space-lg"
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nkXZS",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Swap Tuesday and Thursday dinners. I'm home late on Tuesday.",
+                          "lineHeight": "$leading-callout",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sjMTN",
+                  "name": "Chat/Callie Message",
+                  "reusable": true,
+                  "width": 432,
+                  "gap": "$space-md",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "D7Su2g",
+                      "name": "Avatar",
+                      "width": 32,
+                      "height": 32,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "assets/mascot-callie-v3.png",
+                        "mode": "contain"
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mXzlT",
+                      "name": "Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-md",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ftN9a",
+                          "name": "Name Row",
+                          "height": 32,
+                          "gap": "$space-sm",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "UbxPG",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "content": "Callie",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "oACEO",
+                              "name": "Time",
+                              "fill": "$text-secondary",
+                              "content": "6:42 PM",
+                              "lineHeight": "$leading-caption",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-caption",
+                              "fontWeight": "$weight-regular"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OdpZk",
+                          "name": "Steps",
+                          "slot": [
+                            "ita9q"
+                          ],
+                          "width": "fill_container",
+                          "fill": "$surface-pressed",
+                          "cornerRadius": "$radius-lg",
+                          "layout": "vertical",
+                          "gap": "$space-sm",
+                          "padding": [
+                            "$space-md",
+                            "$space-lg"
+                          ],
+                          "children": [
+                            {
+                              "id": "P3XXrk",
+                              "type": "ref",
+                              "ref": "ita9q",
+                              "name": "Step 1",
+                              "width": "fill_container",
+                              "descendants": {
+                                "ZxV6L": {
+                                  "icon": "circle-check"
+                                },
+                                "k6uZHh": {
+                                  "content": "Read this week's plan"
+                                }
+                              }
+                            },
+                            {
+                              "id": "MQ76X",
+                              "type": "ref",
+                              "ref": "ita9q",
+                              "name": "Step 2",
+                              "width": "fill_container",
+                              "descendants": {
+                                "ZxV6L": {
+                                  "icon": "circle-check"
+                                },
+                                "k6uZHh": {
+                                  "content": "Swapped Tue and Thu dinners"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "kP4tp",
+                          "name": "Reply",
+                          "fill": "$text-primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Done. Both still fit Sunday's cook day, so nothing else changed.",
+                          "lineHeight": "$leading-callout",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-regular"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YvFez",
+                          "name": "Attachment",
+                          "slot": [
+                            "kazjl",
+                            "rbEvZ"
+                          ],
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "FzFhE",
+                              "type": "ref",
+                              "ref": "kazjl",
+                              "name": "What changed",
+                              "width": "fill_container"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EnQmJ",
+                  "name": "Parts",
+                  "layout": "vertical",
+                  "gap": "$space-xxl",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ita9q",
+                      "name": "Chat/Step",
+                      "reusable": true,
+                      "width": 360,
+                      "gap": "$space-sm",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "uV6qK",
+                          "name": "Icon Wrap",
+                          "height": 20,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ZxV6L",
+                              "name": "Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "circle-check",
+                              "library": "lucide",
+                              "fill": "$accent-text"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "k6uZHh",
+                          "name": "Text",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Swapped Tue and Thu dinners",
+                          "lineHeight": "$leading-footnote",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-footnote",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u66Wl",
+                      "name": "Chat/Usage Meter",
+                      "reusable": true,
+                      "width": 360,
+                      "gap": "$space-md",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "EHTRg",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "content": "This week",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "$weight-semibold"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NUHt5",
+                          "name": "Bar",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": 6,
+                          "fill": "$skeleton",
+                          "cornerRadius": "$radius-full",
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": "$radius-full",
+                              "id": "GNKfy",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Used",
+                              "fill": "$primary",
+                              "width": 64,
+                              "height": 6
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "XveYs",
+                          "name": "Value",
+                          "fill": "$text-secondary",
+                          "content": "70% left · 4 plans left",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "jxB83",
+          "name": "Turn results",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-row",
+          "children": [
+            {
+              "type": "text",
+              "id": "it8ie",
+              "name": "Section Title",
+              "fill": "$text-primary",
+              "content": "Turn results",
+              "lineHeight": "$leading-title-3",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-title-3",
+              "fontWeight": "$weight-semibold"
+            },
+            {
+              "type": "text",
+              "id": "PBb6y",
+              "name": "Section Note",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 880,
+              "content": "What changed with one Undo for the turn, and the Confirm / Cancel card for actions that ask first.",
+              "lineHeight": "$leading-footnote",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-footnote",
+              "fontWeight": "$weight-regular"
+            },
+            {
+              "type": "rectangle",
+              "id": "UZGjY",
+              "name": "Rule",
+              "fill": "$border",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "frame",
+              "id": "lnwD2",
+              "name": "Turn Row",
+              "width": "fill_container",
+              "gap": "$space-xxl",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "L9Kmyp",
+                  "name": "Chat/Change Row",
+                  "reusable": true,
+                  "width": 360,
+                  "gap": "$space-md",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rfdu7",
+                      "name": "Tile",
+                      "width": 32,
+                      "height": 32,
+                      "fill": "$card-muted",
+                      "cornerRadius": "$radius-lg",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "fWR3e",
+                          "name": "Icon",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "arrow-right-left",
+                          "library": "lucide",
+                          "fill": "$text-primary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ot3Lu",
+                      "name": "Texts",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-xxs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "d4dLZ6",
+                          "name": "Title",
+                          "fill": "$text-primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Tue dinner · Burrito bowl",
+                          "lineHeight": "$leading-footnote",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-footnote",
+                          "fontWeight": "$weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "g7KFrw",
+                          "name": "Detail",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Was Sesame soba",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kazjl",
+                  "name": "Chat/Change Summary",
+                  "reusable": true,
+                  "clip": true,
+                  "width": 388,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-xl",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "eSn3O",
+                      "name": "Header",
+                      "width": "fill_container",
+                      "padding": [
+                        "$space-lg",
+                        "$space-row",
+                        "$space-sm",
+                        "$space-row"
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XZAMk",
+                          "name": "Title",
+                          "fill": "$text-secondary",
+                          "content": "WHAT CHANGED",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "$weight-bold",
+                          "letterSpacing": 0.8
+                        },
+                        {
+                          "type": "text",
+                          "id": "yfjCW",
+                          "name": "Count",
+                          "fill": "$text-secondary",
+                          "content": "2 changes",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h0ffo5",
+                      "name": "Rows",
+                      "slot": [
+                        "L9Kmyp"
+                      ],
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "etohF",
+                          "type": "ref",
+                          "ref": "L9Kmyp",
+                          "name": "Change 1",
+                          "width": "fill_container",
+                          "padding": [
+                            "$space-lg",
+                            "$space-row"
+                          ]
+                        },
+                        {
+                          "id": "PsVgz",
+                          "type": "ref",
+                          "ref": "L9Kmyp",
+                          "name": "Change 2",
+                          "width": "fill_container",
+                          "padding": [
+                            "$space-lg",
+                            "$space-row"
+                          ],
+                          "stroke": "$divider",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "descendants": {
+                            "fWR3e": {
+                              "icon": "arrow-right-left"
+                            },
+                            "d4dLZ6": {
+                              "content": "Thu dinner · Sesame soba"
+                            },
+                            "g7KFrw": {
+                              "content": "Was Burrito bowl"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Fgzli",
+                      "name": "Footer",
+                      "width": "fill_container",
+                      "stroke": "$divider",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": "$space-md",
+                      "padding": [
+                        "$space-sm",
+                        "$space-sm",
+                        "$space-sm",
+                        "$space-row"
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "T4AYw",
+                          "name": "Note",
+                          "fill": "$text-secondary",
+                          "content": "Undo reverts this turn",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "$weight-regular"
+                        },
+                        {
+                          "id": "Yo85l",
+                          "type": "ref",
+                          "ref": "dkxuO",
+                          "name": "Undo",
+                          "height": 40,
+                          "padding": [
+                            0,
+                            "$space-lg"
+                          ],
+                          "descendants": {
+                            "HJe0q": {
+                              "enabled": true,
+                              "icon": "undo-2",
+                              "width": 18,
+                              "height": 18
+                            },
+                            "Z798Hi": {
+                              "content": "Undo",
+                              "fontSize": "$text-footnote",
+                              "lineHeight": "$leading-footnote"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rbEvZ",
+                  "name": "Chat/Confirm Card",
+                  "reusable": true,
+                  "width": 388,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-xl",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": "$space-md",
+                  "padding": "$space-lg",
+                  "children": [
+                    {
+                      "id": "v7w5Z",
+                      "type": "ref",
+                      "ref": "hFBQo",
+                      "name": "Status",
+                      "fill": "$warning-muted",
+                      "descendants": {
+                        "Ti1M9": {
+                          "icon": "hand",
+                          "fill": "$text-primary"
+                        },
+                        "yUx9K": {
+                          "content": "Needs your OK",
+                          "fill": "$text-primary"
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YECma",
+                      "name": "Texts",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SihcA",
+                          "name": "Title",
+                          "fill": "$text-primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Generate a plan for Nov 23-29?",
+                          "lineHeight": "$leading-callout",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "TffJa",
+                          "name": "Body",
+                          "fill": "$text-secondary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Uses 1 of this week's 5 plans. You'll have 3 left.",
+                          "lineHeight": "$leading-footnote",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-footnote",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "b7i1c",
+                      "type": "ref",
+                      "ref": "P4lfF",
+                      "name": "Password",
+                      "width": "fill_container(0)",
+                      "enabled": false,
+                      "descendants": {
+                        "ymbxa": {
+                          "content": "Your password"
+                        },
+                        "rJx6T": {
+                          "content": "Typed here, never sent to Callie."
+                        }
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fzLSy",
+                      "name": "Actions",
+                      "width": "fill_container",
+                      "gap": "$space-sm",
+                      "children": [
+                        {
+                          "id": "bHFsP",
+                          "type": "ref",
+                          "ref": "dkxuO",
+                          "name": "Cancel",
+                          "width": "fill_container",
+                          "height": 48,
+                          "padding": [
+                            0,
+                            "$space-xl"
+                          ],
+                          "descendants": {
+                            "Z798Hi": {
+                              "content": "Cancel",
+                              "fontSize": "$text-callout",
+                              "lineHeight": "$leading-callout"
+                            }
+                          }
+                        },
+                        {
+                          "id": "EWDqJ",
+                          "type": "ref",
+                          "ref": "a3yBr0",
+                          "name": "Confirm",
+                          "width": "fill_container",
+                          "height": 48,
+                          "padding": [
+                            0,
+                            "$space-xl"
+                          ],
+                          "descendants": {
+                            "Qyskc": {
+                              "content": "Confirm",
+                              "fontSize": "$text-callout",
+                              "lineHeight": "$leading-callout"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "UD4jD",
+          "name": "States",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-row",
+          "children": [
+            {
+              "type": "text",
+              "id": "V7UFu",
+              "name": "Section Title",
+              "fill": "$text-primary",
+              "content": "States",
+              "lineHeight": "$leading-title-3",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-title-3",
+              "fontWeight": "$weight-semibold"
+            },
+            {
+              "type": "text",
+              "id": "C3WcsH",
+              "name": "Section Note",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 880,
+              "content": "Examples, not new components: the delete-account confirm asks for the password in the app's own form; limits say which one and when it frees up; a failed turn lists what landed and offers Retry.",
+              "lineHeight": "$leading-footnote",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-footnote",
+              "fontWeight": "$weight-regular"
+            },
+            {
+              "type": "rectangle",
+              "id": "Rz7ce",
+              "name": "Rule",
+              "fill": "$border",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "frame",
+              "id": "v0add",
+              "name": "States Row",
+              "width": "fill_container",
+              "gap": "$space-xxl",
+              "children": [
+                {
+                  "id": "y00Goo",
+                  "type": "ref",
+                  "ref": "rbEvZ",
+                  "name": "Confirm · Delete account",
+                  "descendants": {
+                    "SihcA": {
+                      "content": "Delete your account?"
+                    },
+                    "TffJa": {
+                      "content": "This removes your household, plans, and recipes. Enter your password to confirm."
+                    },
+                    "b7i1c": {
+                      "enabled": true
+                    },
+                    "EWDqJ": {
+                      "fill": "$error"
+                    },
+                    "EWDqJ/Qyskc": {
+                      "content": "Delete account",
+                      "fill": "$text-inverse"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "A0keGm",
+                  "name": "Notices",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-xl",
+                  "children": [
+                    {
+                      "id": "H1pSE",
+                      "type": "ref",
+                      "ref": "ueRW2",
+                      "name": "Limit reached",
+                      "fill": "$error-muted",
+                      "descendants": {
+                        "LYA9i": {
+                          "icon": "gauge"
+                        },
+                        "nwSi8": {
+                          "content": "You've used this week's 5 plans"
+                        },
+                        "W0Uvk9": {
+                          "content": "Plans free up Monday, Nov 23. Chat and edits still work."
+                        },
+                        "OixFy": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "LTTev",
+                      "type": "ref",
+                      "ref": "ueRW2",
+                      "name": "Turn failed",
+                      "fill": "$error-muted",
+                      "descendants": {
+                        "LYA9i": {
+                          "icon": "circle-alert"
+                        },
+                        "nwSi8": {
+                          "content": "Callie stopped after 1 change"
+                        },
+                        "W0Uvk9": {
+                          "content": "Moved Burrito bowl to Tuesday. Moving Sesame soba didn't finish."
+                        },
+                        "OixFy/Z798Hi": {
+                          "content": "Retry"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "wHKOq",
+      "x": 23100,
+      "y": 21480,
+      "name": "Desktop · Callie",
+      "theme": {
+        "mode": "light"
+      },
+      "reusable": true,
+      "clip": true,
+      "width": 1440,
+      "height": 900,
+      "fill": "$background",
+      "cornerRadius": "$radius-lg",
+      "layout": "none",
+      "children": [
+        {
+          "id": "cfnuw",
+          "type": "ref",
+          "ref": "yjZm7",
+          "name": "Planner",
+          "x": 0,
+          "y": 0,
+          "descendants": {
+            "nxUzl": {
+              "name": "Dinner Burrito bowl"
+            },
+            "nxUzl/r5Esd": {
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                "mode": "cover"
+              }
+            },
+            "nxUzl/LHj3W": {
+              "content": "Burrito bowl"
+            },
+            "sv5tt/r5Esd": {
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
+                "mode": "cover"
+              }
+            },
+            "sv5tt/LHj3W": {
+              "content": "Sesame soba"
+            },
+            "FIRfI": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "y3y6Ys",
+          "x": 960,
+          "y": 154,
+          "name": "Callie Panel",
+          "clip": true,
+          "width": 480,
+          "height": 746,
+          "fill": "$surface",
+          "stroke": "$border",
+          "strokeWidth": {
+            "left": 1
+          },
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "$shadow-md",
+            "offset": {
+              "x": -8,
+              "y": 0
+            },
+            "blur": 24
+          },
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "EvW9a",
+              "name": "Panel Header",
+              "width": "fill_container",
+              "stroke": "$divider",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "gap": "$space-md",
+              "padding": [
+                "$space-lg",
+                "$space-xl"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Q44c7",
+                  "name": "Avatar",
+                  "width": 40,
+                  "height": 40,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "assets/mascot-callie-v3.png",
+                    "mode": "contain"
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "s1Qp3",
+                  "name": "Titles",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "DXhQc",
+                      "name": "Name",
+                      "fill": "$text-primary",
+                      "content": "Callie",
+                      "lineHeight": "$leading-callout",
+                      "fontFamily": "$font-family",
+                      "fontSize": "$text-callout",
+                      "fontWeight": "$weight-bold"
+                    },
+                    {
+                      "id": "ohyT5",
+                      "type": "ref",
+                      "ref": "u66Wl",
+                      "name": "Usage Meter",
+                      "width": "fill_container",
+                      "descendants": {
+                        "GNKfy": {
+                          "width": 180
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Z34Dvz",
+                  "name": "Close",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-full",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "dMJgR",
+                      "name": "Icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "x",
+                      "library": "lucide",
+                      "fill": "$text-primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "P3LnYg",
+              "name": "Thread",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": "$background",
+              "layout": "vertical",
+              "gap": "$space-xl",
+              "padding": "$space-xl",
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "eJ5HI",
+                  "type": "ref",
+                  "ref": "LYd1e",
+                  "name": "You",
+                  "width": "fill_container",
+                  "descendants": {
+                    "QyRiJ": {
+                      "width": "fit_content"
+                    },
+                    "nkXZS": {
+                      "content": "Swap Tuesday and Thursday dinners.",
+                      "textGrowth": "auto",
+                      "width": "fit_content(0)"
+                    }
+                  }
+                },
+                {
+                  "id": "ivM8f",
+                  "type": "ref",
+                  "ref": "sjMTN",
+                  "name": "Callie",
+                  "width": "fill_container"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iOpiv",
+              "name": "Composer",
+              "width": "fill_container",
+              "stroke": "$divider",
+              "strokeWidth": {
+                "top": 1
+              },
+              "padding": [
+                "$space-md",
+                "$space-xl",
+                "$space-xl",
+                "$space-xl"
+              ],
+              "children": [
+                {
+                  "id": "l4USM",
+                  "type": "ref",
+                  "ref": "MwmRn",
+                  "name": "Ask Callie",
+                  "width": "fill_container",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "enabled": false,
+                    "color": "#000000"
+                  },
+                  "descendants": {
+                    "PYjWo": {
+                      "content": "Message Callie…"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "yvvjX",
+      "x": 9400,
+      "y": 9600,
+      "name": "Mobile · Callie",
+      "theme": {
+        "mode": "light"
+      },
+      "reusable": true,
+      "clip": true,
+      "width": 390,
+      "height": 844,
+      "fill": "$background",
+      "cornerRadius": 48,
+      "layout": "vertical",
+      "children": [
+        {
+          "id": "o7tn4b",
+          "type": "ref",
+          "ref": "lrAwV",
+          "name": "Status Bar",
+          "width": "fill_container"
+        },
+        {
+          "id": "wi34e",
+          "type": "ref",
+          "ref": "zOXRG",
+          "name": "Top Bar",
+          "width": "fill_container",
+          "descendants": {
+            "rjvQm": {
+              "content": "Callie"
+            },
+            "VkhcS": {
+              "content": "Changes apply right away"
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "pdR8M",
+          "name": "Usage",
+          "width": "fill_container",
+          "padding": [
+            0,
+            "$space-lg",
+            "$space-sm",
+            "$space-lg"
+          ],
+          "children": [
+            {
+              "id": "yQ6ao",
+              "type": "ref",
+              "ref": "u66Wl",
+              "name": "Usage Meter",
+              "width": "fill_container",
+              "descendants": {
+                "GNKfy": {
+                  "width": 100
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "e3vEX",
+          "name": "Thread",
+          "clip": true,
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-lg",
+          "padding": "$space-lg",
+          "justifyContent": "end",
+          "children": [
+            {
+              "id": "Y7CLmQ",
+              "type": "ref",
+              "ref": "LYd1e",
+              "name": "You",
+              "width": "fill_container",
+              "descendants": {
+                "QyRiJ": {
+                  "width": "fit_content"
+                },
+                "nkXZS": {
+                  "content": "Swap Tuesday and Thursday dinners.",
+                  "textGrowth": "auto",
+                  "width": "fit_content(0)"
+                }
+              }
+            },
+            {
+              "id": "G261JD",
+              "type": "ref",
+              "ref": "sjMTN",
+              "name": "Callie",
+              "width": "fill_container"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "dOfDH",
+          "name": "Composer",
+          "width": "fill_container",
+          "padding": [
+            "$space-sm",
+            "$space-lg",
+            "$space-md",
+            "$space-lg"
+          ],
+          "children": [
+            {
+              "id": "FDj9m",
+              "type": "ref",
+              "ref": "MwmRn",
+              "name": "Ask Callie",
+              "x": 16,
+              "y": 8,
+              "width": "fill_container",
+              "descendants": {
+                "PYjWo": {
+                  "content": "Message Callie…"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "kyEKN",
+          "type": "ref",
+          "ref": "Ltmx8",
+          "name": "Safari Bar",
+          "width": "fill_container"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "kCzL2",
+      "x": 9870,
+      "y": 9600,
+      "name": "Mobile · Callie · Confirm",
+      "theme": {
+        "mode": "light"
+      },
+      "reusable": true,
+      "clip": true,
+      "width": 390,
+      "height": 844,
+      "fill": "$background",
+      "cornerRadius": 48,
+      "layout": "vertical",
+      "children": [
+        {
+          "id": "MRPov",
+          "type": "ref",
+          "ref": "lrAwV",
+          "name": "Status Bar",
+          "width": "fill_container"
+        },
+        {
+          "id": "h9HDE",
+          "type": "ref",
+          "ref": "zOXRG",
+          "name": "Top Bar",
+          "width": "fill_container",
+          "descendants": {
+            "rjvQm": {
+              "content": "Callie"
+            },
+            "VkhcS": {
+              "content": "Changes apply right away"
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "w6eYO",
+          "name": "Usage",
+          "width": "fill_container",
+          "padding": [
+            0,
+            "$space-lg",
+            "$space-sm",
+            "$space-lg"
+          ],
+          "children": [
+            {
+              "id": "q60wt",
+              "type": "ref",
+              "ref": "u66Wl",
+              "name": "Usage Meter",
+              "width": "fill_container",
+              "descendants": {
+                "GNKfy": {
+                  "width": 100
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fWrbY",
+          "name": "Thread",
+          "clip": true,
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-lg",
+          "padding": "$space-lg",
+          "justifyContent": "end",
+          "children": [
+            {
+              "id": "Okfce",
+              "type": "ref",
+              "ref": "LYd1e",
+              "name": "You",
+              "width": "fill_container",
+              "descendants": {
+                "QyRiJ": {
+                  "width": "fit_content"
+                },
+                "nkXZS": {
+                  "content": "Plan next week with lighter dinners.",
+                  "textGrowth": "auto",
+                  "width": "fit_content(0)"
+                }
+              }
+            },
+            {
+              "id": "vEnUK",
+              "type": "ref",
+              "ref": "sjMTN",
+              "name": "Callie",
+              "width": "fill_container",
+              "descendants": {
+                "oACEO": {
+                  "content": "6:51 PM"
+                },
+                "P3XXrk/ZxV6L": {
+                  "icon": "circle-check"
+                },
+                "P3XXrk/k6uZHh": {
+                  "content": "Read your household and cook days"
+                },
+                "MQ76X/ZxV6L": {
+                  "icon": "circle-pause",
+                  "fill": "$text-secondary"
+                },
+                "MQ76X/k6uZHh": {
+                  "content": "Waiting for your OK to generate",
+                  "fill": "$text-primary"
+                },
+                "kP4tp": {
+                  "content": "Sure, I'll draft Nov 23-29 with lighter dinners. Generating uses one of this week's plans, so I need your OK first."
+                },
+                "YvFez": {
+                  "type": "frame",
+                  "id": "L0psIo",
+                  "name": "Attachment",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "o1nRj",
+                      "type": "ref",
+                      "ref": "rbEvZ",
+                      "name": "Confirm",
+                      "width": "fill_container"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ALSYO",
+          "name": "Composer",
+          "width": "fill_container",
+          "padding": [
+            "$space-sm",
+            "$space-lg",
+            "$space-md",
+            "$space-lg"
+          ],
+          "children": [
+            {
+              "id": "g45oeF",
+              "type": "ref",
+              "ref": "MwmRn",
+              "name": "Ask Callie",
+              "x": 16,
+              "y": 8,
+              "width": "fill_container",
+              "descendants": {
+                "PYjWo": {
+                  "content": "Message Callie…"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "ptjS0",
+          "type": "ref",
+          "ref": "Ltmx8",
+          "name": "Safari Bar",
+          "width": "fill_container"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "QdQeO",
+      "x": 24640,
+      "y": 21480,
+      "name": "Desktop · Callie · Confirm",
+      "theme": {
+        "mode": "light"
+      },
+      "reusable": true,
+      "clip": true,
+      "width": 1440,
+      "height": 900,
+      "fill": "$background",
+      "cornerRadius": "$radius-lg",
+      "layout": "none",
+      "children": [
+        {
+          "id": "urerv",
+          "type": "ref",
+          "ref": "yjZm7",
+          "name": "Planner",
+          "x": 0,
+          "y": 0,
+          "descendants": {
+            "L560Dx": {
+              "enabled": false
+            },
+            "FIRfI": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "QkIeb",
+          "x": 960,
+          "y": 154,
+          "name": "Callie Panel",
+          "clip": true,
+          "width": 480,
+          "height": 746,
+          "fill": "$surface",
+          "stroke": "$border",
+          "strokeWidth": {
+            "left": 1
+          },
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "$shadow-md",
+            "offset": {
+              "x": -8,
+              "y": 0
+            },
+            "blur": 24
+          },
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "woUKR",
+              "name": "Panel Header",
+              "width": "fill_container",
+              "stroke": "$divider",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "gap": "$space-md",
+              "padding": [
+                "$space-lg",
+                "$space-xl"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "lNMWp",
+                  "name": "Avatar",
+                  "width": 40,
+                  "height": 40,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "assets/mascot-callie-v3.png",
+                    "mode": "contain"
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "CZw2r",
+                  "name": "Titles",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-xs",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "D117Uy",
+                      "name": "Name",
+                      "fill": "$text-primary",
+                      "content": "Callie",
+                      "lineHeight": "$leading-callout",
+                      "fontFamily": "$font-family",
+                      "fontSize": "$text-callout",
+                      "fontWeight": "$weight-bold"
+                    },
+                    {
+                      "id": "TsfWj",
+                      "type": "ref",
+                      "ref": "u66Wl",
+                      "name": "Usage Meter",
+                      "width": "fill_container",
+                      "descendants": {
+                        "GNKfy": {
+                          "width": 180
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yH0gZ",
+                  "name": "Close",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-full",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "bYR9A",
+                      "name": "Icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "x",
+                      "library": "lucide",
+                      "fill": "$text-primary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "w4J7gv",
+              "name": "Thread",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": "$background",
+              "layout": "vertical",
+              "gap": "$space-xl",
+              "padding": "$space-xl",
+              "justifyContent": "end",
+              "children": [
+                {
+                  "id": "QkkTI",
+                  "type": "ref",
+                  "ref": "LYd1e",
+                  "name": "You",
+                  "width": "fill_container",
+                  "descendants": {
+                    "QyRiJ": {
+                      "width": "fit_content"
+                    },
+                    "nkXZS": {
+                      "content": "Plan next week with lighter dinners.",
+                      "textGrowth": "auto",
+                      "width": "fit_content(0)"
+                    }
+                  }
+                },
+                {
+                  "id": "dywc0",
+                  "type": "ref",
+                  "ref": "sjMTN",
+                  "name": "Callie",
+                  "width": "fill_container",
+                  "descendants": {
+                    "oACEO": {
+                      "content": "6:51 PM"
+                    },
+                    "P3XXrk/ZxV6L": {
+                      "icon": "circle-check"
+                    },
+                    "P3XXrk/k6uZHh": {
+                      "content": "Read your household and cook days"
+                    },
+                    "MQ76X/ZxV6L": {
+                      "icon": "circle-pause",
+                      "fill": "$text-secondary"
+                    },
+                    "MQ76X/k6uZHh": {
+                      "content": "Waiting for your OK to generate",
+                      "fill": "$text-primary"
+                    },
+                    "kP4tp": {
+                      "content": "Sure, I'll draft Nov 23-29 with lighter dinners. Generating uses one of this week's plans, so I need your OK first."
+                    },
+                    "YvFez": {
+                      "type": "frame",
+                      "id": "a8poI",
+                      "name": "Attachment",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "id": "H7RWy",
+                          "type": "ref",
+                          "ref": "rbEvZ",
+                          "name": "Confirm",
+                          "width": "fill_container"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "R1KYbx",
+              "name": "Composer",
+              "width": "fill_container",
+              "stroke": "$divider",
+              "strokeWidth": {
+                "top": 1
+              },
+              "padding": [
+                "$space-md",
+                "$space-xl",
+                "$space-xl",
+                "$space-xl"
+              ],
+              "children": [
+                {
+                  "id": "qpm7o",
+                  "type": "ref",
+                  "ref": "MwmRn",
+                  "name": "Ask Callie",
+                  "width": "fill_container",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "enabled": false,
+                    "color": "#000000"
+                  },
+                  "descendants": {
+                    "PYjWo": {
+                      "content": "Message Callie…"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JJRkH",
+      "type": "ref",
+      "ref": "yvvjX",
+      "name": "Mobile · Callie · Dark",
+      "x": 9400,
+      "y": 10564,
+      "theme": {
+        "mode": "dark"
+      }
+    },
+    {
+      "id": "i3qQuz",
+      "type": "ref",
+      "ref": "kCzL2",
+      "name": "Mobile · Callie · Confirm · Dark",
+      "x": 9870,
+      "y": 10564,
+      "theme": {
+        "mode": "dark"
+      }
+    },
+    {
+      "id": "dFkuF",
+      "type": "ref",
+      "ref": "wHKOq",
+      "name": "Desktop · Callie · Dark",
+      "x": 23100,
+      "y": 23733,
+      "theme": {
+        "mode": "dark"
+      },
+      "descendants": {
+        "cfnuw": {
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      }
+    },
+    {
+      "id": "G6ASnc",
+      "type": "ref",
+      "ref": "QdQeO",
+      "name": "Desktop · Callie · Confirm · Dark",
+      "x": 24640,
+      "y": 23733,
+      "theme": {
+        "mode": "dark"
+      },
+      "descendants": {
+        "urerv": {
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      }
+    },
+    {
+      "type": "frame",
+      "id": "Ou6sY",
+      "x": 4680,
+      "y": 2852,
+      "name": "Callie · Chat Components · Dark",
+      "theme": {
+        "mode": "dark"
+      },
+      "width": 1440,
+      "fill": "$background",
+      "layout": "vertical",
+      "gap": 56,
+      "padding": 64,
+      "children": [
+        {
+          "type": "frame",
+          "id": "y5rRB",
+          "name": "Header",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-sm",
+          "children": [
+            {
+              "type": "text",
+              "id": "mbuMN",
+              "name": "Eyebrow",
+              "fill": "$accent-text",
+              "content": "CALLIE AI · DESIGN SYSTEM",
+              "lineHeight": "$leading-caption",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-caption",
+              "fontWeight": "$weight-semibold",
+              "letterSpacing": 1.2
+            },
+            {
+              "type": "text",
+              "id": "EgPeA",
+              "name": "Title",
+              "fill": "$text-primary",
+              "content": "Chat components",
+              "lineHeight": "$leading-hero-title",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-hero-title",
+              "fontWeight": "$weight-bold"
+            },
+            {
+              "type": "text",
+              "id": "YKDyN",
+              "name": "Intro",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 720,
+              "content": "Parts of the Callie conversation: messages, the steps a turn took, what changed with one Undo, and asks-first confirmations. The Ask Callie Dock is the composer.",
+              "lineHeight": "$leading-body",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-body",
+              "fontWeight": "$weight-regular"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "gF5Hr",
+          "name": "Messages",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-row",
+          "children": [
+            {
+              "type": "text",
+              "id": "sIYKw",
+              "name": "Section Title",
+              "fill": "$text-primary",
+              "content": "Messages",
+              "lineHeight": "$leading-title-3",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-title-3",
+              "fontWeight": "$weight-semibold"
+            },
+            {
+              "type": "text",
+              "id": "VBQUn",
+              "name": "Section Note",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 880,
+              "content": "A user message, Callie's reply with the steps it took, and the usage meter shown at the top of the chat.",
+              "lineHeight": "$leading-footnote",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-footnote",
+              "fontWeight": "$weight-regular"
+            },
+            {
+              "type": "rectangle",
+              "id": "lt2vw",
+              "name": "Rule",
+              "fill": "$border",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "frame",
+              "id": "I6ahlc",
+              "name": "Messages Row",
+              "width": "fill_container",
+              "gap": "$space-xxl",
+              "children": [
+                {
+                  "id": "W93pe",
+                  "type": "ref",
+                  "ref": "LYd1e"
+                },
+                {
+                  "id": "EthLD",
+                  "type": "ref",
+                  "ref": "sjMTN"
+                },
+                {
+                  "type": "frame",
+                  "id": "P66ea",
+                  "name": "Parts",
+                  "layout": "vertical",
+                  "gap": "$space-xxl",
+                  "children": [
+                    {
+                      "id": "Blyi2",
+                      "type": "ref",
+                      "ref": "ita9q"
+                    },
+                    {
+                      "id": "utUoX",
+                      "type": "ref",
+                      "ref": "u66Wl"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Vi6xz",
+          "name": "Turn results",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-row",
+          "children": [
+            {
+              "type": "text",
+              "id": "U29B57",
+              "name": "Section Title",
+              "fill": "$text-primary",
+              "content": "Turn results",
+              "lineHeight": "$leading-title-3",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-title-3",
+              "fontWeight": "$weight-semibold"
+            },
+            {
+              "type": "text",
+              "id": "zm4AX",
+              "name": "Section Note",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 880,
+              "content": "What changed with one Undo for the turn, and the Confirm / Cancel card for actions that ask first.",
+              "lineHeight": "$leading-footnote",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-footnote",
+              "fontWeight": "$weight-regular"
+            },
+            {
+              "type": "rectangle",
+              "id": "LGcpx",
+              "name": "Rule",
+              "fill": "$border",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "frame",
+              "id": "Y9POXy",
+              "name": "Turn Row",
+              "width": "fill_container",
+              "gap": "$space-xxl",
+              "children": [
+                {
+                  "id": "rdEJC",
+                  "type": "ref",
+                  "ref": "L9Kmyp"
+                },
+                {
+                  "id": "OX5xi",
+                  "type": "ref",
+                  "ref": "kazjl"
+                },
+                {
+                  "id": "yVz9I",
+                  "type": "ref",
+                  "ref": "rbEvZ"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "QXuL8",
+          "name": "States",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-row",
+          "children": [
+            {
+              "type": "text",
+              "id": "yi5At",
+              "name": "Section Title",
+              "fill": "$text-primary",
+              "content": "States",
+              "lineHeight": "$leading-title-3",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-title-3",
+              "fontWeight": "$weight-semibold"
+            },
+            {
+              "type": "text",
+              "id": "hN1j2",
+              "name": "Section Note",
+              "fill": "$text-secondary",
+              "textGrowth": "fixed-width",
+              "width": 880,
+              "content": "Examples, not new components: the delete-account confirm asks for the password in the app's own form; limits say which one and when it frees up; a failed turn lists what landed and offers Retry.",
+              "lineHeight": "$leading-footnote",
+              "fontFamily": "$font-family",
+              "fontSize": "$text-footnote",
+              "fontWeight": "$weight-regular"
+            },
+            {
+              "type": "rectangle",
+              "id": "WMcZv",
+              "name": "Rule",
+              "fill": "$border",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "frame",
+              "id": "wsGh1",
+              "name": "States Row",
+              "width": "fill_container",
+              "gap": "$space-xxl",
+              "children": [
+                {
+                  "id": "LaWrh",
+                  "type": "ref",
+                  "ref": "rbEvZ",
+                  "name": "Confirm · Delete account",
+                  "descendants": {
+                    "SihcA": {
+                      "content": "Delete your account?"
+                    },
+                    "TffJa": {
+                      "content": "This removes your household, plans, and recipes. Enter your password to confirm."
+                    },
+                    "b7i1c": {
+                      "enabled": true
+                    },
+                    "EWDqJ": {
+                      "fill": "$error"
+                    },
+                    "EWDqJ/Qyskc": {
+                      "content": "Delete account",
+                      "fill": "$text-inverse"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "LtIHK",
+                  "name": "Notices",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-xl",
+                  "children": [
+                    {
+                      "id": "EBnQ8",
+                      "type": "ref",
+                      "ref": "ueRW2",
+                      "name": "Limit reached",
+                      "fill": "$error-muted",
+                      "descendants": {
+                        "LYA9i": {
+                          "icon": "gauge"
+                        },
+                        "nwSi8": {
+                          "content": "You've used this week's 5 plans"
+                        },
+                        "W0Uvk9": {
+                          "content": "Plans free up Monday, Nov 23. Chat and edits still work."
+                        },
+                        "OixFy": {
+                          "enabled": false
+                        }
+                      }
+                    },
+                    {
+                      "id": "woaJr",
+                      "type": "ref",
+                      "ref": "ueRW2",
+                      "name": "Turn failed",
+                      "fill": "$error-muted",
+                      "descendants": {
+                        "LYA9i": {
+                          "icon": "circle-alert"
+                        },
+                        "nwSi8": {
+                          "content": "Callie stopped after 1 change"
+                        },
+                        "W0Uvk9": {
+                          "content": "Moved Burrito bowl to Tuesday. Moving Sesame soba didn't finish."
+                        },
+                        "OixFy/Z798Hi": {
+                          "content": "Retry"
+                        }
+                      }
                     }
                   ]
                 }
