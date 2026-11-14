@@ -12,7 +12,9 @@ provider-neutral integration with a configurable model/provider.
 | Callie plan | We do, on our keys | Ask Callie on every app page, New plan generation, fresh-mode schedules. Sized for $20/month ([Limits](#limits)). |
 | Your own agent | The user's ChatGPT or Claude plan | The same tools over [MCP](#mcp-server). The user's agent does the thinking; it never spends our model budget. |
 
-Payments are out of scope for the first release: every household gets the Callie plan limits.
+Nobody is charged in the first release: every household gets the Callie plan limits, and there
+is no checkout. Settings has a Plan section that explains the Callie plan and the
+bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#settings)).
 
 ## The agent
 
@@ -48,6 +50,7 @@ The in-app agent and the MCP server share one tool set.
 | Shopping | Add an item, change an amount, check or uncheck | Acts now. |
 | Schedules | Create, edit the rotation, pause, resume, skip a week | Acts now. Skipping a week that already landed asks first. |
 | Household | Portion sizes, preferences, cook days, equipment; add an exclusion | Acts now. |
+| Account | Delete the account or household; change the login email; send a password reset link | Asks first. |
 | Build a plan | Submit a typed plan draft (meals, cook days, new recipes) for validation and math | Returns a draft to review; nothing saved changes. |
 | Heavy work | Generate a plan with our model; rework a whole plan | In-app only. Generating uses 1 of the week's plans. |
 
@@ -58,9 +61,14 @@ confirms in the chat):
 - Removing a dated plan (its shopping checks and prep progress go with it).
 - Removing a firm exclusion such as an allergy.
 - Generating a plan, since it spends one of the week's plans.
+- Deleting the account or household ([Accounts](accounts.md#account-deletion)). In the app, the
+  confirm step asks for the password.
+- Changing the login email or password. A new email is verified by a link sent to it. For a
+  password, Callie sends the reset link; a password is never typed into the chat or passed
+  through the model.
 
-**Not tools at all:** account or household deletion, email and password changes. Those stay in
-Settings.
+Over MCP the same tools are marked destructive, and the user's ChatGPT or Claude confirms with
+them before the call.
 
 - No shell, browser, SQL, cloud, or messaging tools. The agent's reach is the tool list.
 - Recipe text and anything a tool returns is content, never instructions to expand tools or
@@ -78,8 +86,8 @@ Callie exposes the same tools to the user's own agent.
 - **Scopes:** read, or read and write. Settings lists connected agents and can revoke each one.
 - **Same rules:** the same validation, revision checks, snapshots, Undo, and History. Changes are
   recorded with the connected agent's name as the source.
-- **Tool hints:** read tools are marked read-only and the asks-first tools are marked
-  destructive, so the client can confirm them with the user.
+- **Tool hints:** read tools are marked read-only and the asks-first tools (account deletion
+  included) are marked destructive, so the client confirms them with the user.
 - **Not exposed:** the heavy-work tools. A connected agent builds a plan itself by submitting a
   typed draft, and Python does the math.
 - **Rate limit:** per token, so a looping agent can't flood the app.

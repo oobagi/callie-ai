@@ -36,6 +36,9 @@ flowchart TB
     E --> UI["Product screens<br/>plan page, calendar, shopping, prep"]
     C --> UI
     AI --> UI
+    E --> AG["Callie agent<br/>tools, chat, MCP server"]
+    AI --> AG
+    AG --> UI
     D --> CL["Full deployment<br/>Cloud SQL, load balancer, HTTPS"]
     UI --> S["Schedules (stretch)"]
 ```
@@ -90,7 +93,9 @@ it into small PRs when useful. Each person uses their own coding-tool account an
 | Prep walkthrough | #39 | Prep task service #54 is ready |
 | Calendar | #20, #35, #60 | Saved-plan and placement contracts are ready |
 | AI plan generation | #27-#30, #36, #57 | Planning engine, catalog, and job contracts are ready |
-| Plan editing and history | #19, #31, #37 | Saved plans and snapshot/undo contracts are ready |
+| Plan editing and history | #19, #37 | Saved plans and snapshot/undo contracts are ready |
+| Callie agent | #31, #64, #66 | Edit services, snapshot/undo, and AI run jobs are ready ([AI](ai.md#the-agent)) |
+| MCP server (your own agent) | #63, #65, #67 | Callie's tool set and Settings are ready ([AI](ai.md#mcp-server)) |
 
 These are feature projects rather than assignments to a particular person. Pick owners together
 based on interest and availability. Two projects can proceed independently when their shared
@@ -149,6 +154,7 @@ order, and one combined shopping list. Recipes are browsable, and onboarding sav
 | #29 Draft validation and repair retry | #38 Shopping List page |
 | #30 Draft preview, save, discard | #39 Prep walkthrough |
 | #20 Calendar placement and clashes | |
+| #63 MCP spike: OAuth and `/mcp` under Gunicorn | |
 
 **Checkpoint:** generate a plan (PydanticAI test model is fine), save it, place it on the
 calendar, then shop and prep from it.
@@ -160,9 +166,10 @@ calendar, then shop and prep from it.
 | #36 Generation request, progress, preview pages | #46 Cloud plan; buy the domain |
 | #19 Manual edits, snapshots, Undo; #37 plan editor and History | #48 Cloud SQL, Artifact Registry, secrets |
 | #60 Calendar placement flow | #49 Load balancer, 2 app servers, HTTPS |
-| #31 Ask AI edits with preview | #50 Deploy script and deploy doc |
-| #32 Provider evaluation; pick the default model | #58 Settings and account deletion |
+| #31 Callie agent: shared tools, direct edits, turn Undo (was Ask AI edits with preview) | #50 Deploy script and deploy doc |
+| #32 Provider evaluation; pick the two default models | #58 Settings and account deletion, plus the Plan section (no checkout) |
 | #55 Diet, food-safety, cook-time warnings | #61 Password-reset email |
+| #64 Callie chat turns, steps, confirm prompts | #66 Callie chat screens |
 
 **Checkpoint:** acceptance scenarios 1-8 pass locally, and the app runs on our domain over HTTPS
 behind the load balancer.
@@ -172,6 +179,7 @@ behind the load balancer.
 | Build and behavior | Experience, content, and release |
 | --- | --- |
 | Fix bugs from the hosted acceptance run | #40 Accessibility and responsive pass |
+| #65 MCP server: OAuth sign-in, shared tools, rate limit | #67 Connected agents in Settings |
 | Schedules #41-#44, **only if week 4's checkpoint passed** | #45 Schedules pages, same condition |
 | Together: record the feature half of the demo video | #51 Together: hosted acceptance and the GCP half of the video |
 

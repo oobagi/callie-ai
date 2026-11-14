@@ -33,19 +33,26 @@ to build a mixed-ownership draft.
 ## Settings
 
 Account details, password, household defaults, eater profiles and portion sizes, timezone,
-display units, theme, and connected agents. Show current values and clear save success/failure.
+display units, theme, plan, and connected agents. Show current values and clear save
+success/failure.
 
 - **Units:** metric or US. Display only; storage stays metric
   ([units](data.md#quantities-and-units)).
 - **Theme:** a light/dark toggle ([Design](design.md#look)).
 - Changing constraints follows [Onboarding](onboarding.md#saving-and-later-changes).
 - A timezone change affects dates from then on; placed meals keep their dates.
+- **Plan:** what the Callie plan includes ($20/month sizing), this week's usage (plans left and
+  the Callie meter), and the bring-your-own-agent option. No checkout; nobody is charged in the
+  first release ([AI](ai.md#two-ways-in)).
 - **Connected agents:** each MCP client the user approved, its scope (read, or read and write),
   and when it was last used, with Revoke ([AI](ai.md#mcp-server)).
 
 ## Account deletion
 
 - Requires confirmation and recent authentication.
+- Callie or a connected agent can start it when asked; it always asks first
+  ([AI](ai.md#tools)). In the app the confirm step asks for the password; over MCP the user's
+  own agent confirms.
 - Explain the effect on the household, saved plans/recipes, progress, and schedules.
 - Cancel pending jobs, pause schedules, revoke sessions and connected agents, then delete household-private records
   per their foreign-key policy. Shared seed recipes stay.

@@ -27,7 +27,7 @@ the conversation with Callie: each reply shows the steps taken, what changed, an
 | Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to schedule. | [Recipes](recipes.md) |
 | Shopping List | One list per dated plan: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
 | Schedules | Start day and every N weeks, mode, rotation, pause/resume, Skip, upcoming weeks and results. | [Schedules](schedules.md) |
-| Settings | Household and eater preferences, portion sizes, units, theme, timezone, password, connected agents, deletion. | [Accounts](accounts.md#settings) |
+| Settings | Household and eater preferences, portion sizes, units, theme, timezone, password, plan and usage, connected agents, deletion. | [Accounts](accounts.md#settings) |
 
 Recipe and meal details show ingredients/components, per-serving and batch quantities,
 equipment, active and hands-off time, assembly, storage guidance, and scheduled uses. Nutrition
@@ -44,7 +44,7 @@ and cost totals appear only when backed by real data.
 | Meal past fridge life | Frozen automatically with a thaw step; if it can't be frozen, a warning with an "Add a cook day" fix ([Prep](prep.md#storage-guidance)). |
 | Fresh draft not approved | Today shows "draft waiting" ([Schedules](schedules.md#recipe-modes)). |
 | Plan changed mid-turn | Callie re-reads the plan and retries; it never writes over a newer revision ([Data](data.md#plan-history)). |
-| Callie needs a yes | Removing a dated plan, removing a firm exclusion, or generating a plan pauses with Confirm / Cancel in the chat ([AI](ai.md#tools)). |
+| Callie needs a yes | Removing a dated plan or a firm exclusion, generating a plan, deleting the account, and changing the email or password pause with Confirm / Cancel in the chat ([AI](ai.md#tools)). |
 | AI limit reached | Say which limit and when it frees up ([AI](ai.md#limits)). |
 | Unsaved edits | Keep the form on errors; confirm navigation that would discard them. |
 | Provider unavailable or run failed | Keep saved data; offer Retry or manual edits. |
