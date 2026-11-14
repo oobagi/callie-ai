@@ -60,14 +60,13 @@ Top to bottom. Within a row, anything whose blockers are merged can run.
 | 3 | #5 Accounts, #7 Worker, #15 Component graph, #23 `load_seed`, #24 Ingredient content |
 | 4 | #6 Catalog models, #16 Servings, #25 Starter components, #27 AI jobs, #28 Request snapshot, #33 Onboarding, #34 Recipes pages |
 | 5 | #18 Shopping list, #26 Starter dishes, #53 Plan models, #54 Prep tasks, #57 Plan generation, #58 Settings |
-| 6 | #19 Edits and Undo, #29 Draft validation, #38 Shopping page, #39 Prep page, #55 Warnings, #59 Saved plans |
-| 7 | #20 Calendar placement, #30 Draft preview, #31 Callie agent, #37 Plan editor |
-| 8 | #32 Provider evaluation, #35 Calendar page, #56 Sample plan, #64 Callie chat, #65 MCP server |
-| 9 | #60 Placement flow, #66 Chat screens, #67 Connected agents |
+| 6 | #19 Edits and Undo, #29 Draft validation, #38 Shopping page, #39 Prep page, #41 Schedule models, #55 Warnings, #59 Saved plans |
+| 7 | #20 Calendar placement, #30 Draft preview, #31 Callie agent, #37 Plan editor, #42 Schedule placement |
+| 8 | #32 Provider evaluation, #35 Calendar page, #43 Schedule modes, #44 Skip and pause, #56 Sample plan, #64 Callie chat, #65 MCP server |
+| 9 | #45 Schedules pages, #60 Placement flow, #66 Chat screens, #67 Connected agents |
 | 10 | #36 Generation pages, #40 Accessibility pass |
 
-- **Cloud, from Nov 30:** #46, #48, #49, #50, #61, then #51.
-- **Stretch:** Schedules #41-#45.
+**Cloud, from Nov 30:** #46, #48, #49, #50, #61, then #51.
 
 **Dates:** working locally by Nov 29 · cloud starts Nov 30 · live on our domain by Dec 6 ·
 code freeze Dec 10 · submit Dec 11.
