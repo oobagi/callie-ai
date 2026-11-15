@@ -40,7 +40,10 @@ bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#
   to the model as hints; the model reads details through the normal read tools, so context never
   grants access. MCP calls have no page context.
 - **Live page updates.** When a turn finishes, the page gets an htmx event naming what changed
-  (plan, shopping list, schedule) and refreshes those parts.
+  (plan, shopping list, schedule) and refreshes those parts. A part with a form being edited is
+  not swapped; it shows the live-update banner with Refresh instead.
+- **Across pages.** The turn runs in the worker, not the page, so navigating mid-turn is safe: the
+  panel on the next page reads the conversation and resumes showing the running turn.
 - **Undo per turn.** The reply lists what changed. There is no Undo button in the chat; asking
   Callie to undo ("undo that") calls the undo tool, which reverts that turn's plan changes. The
   Plan page's Undo and History still work.
