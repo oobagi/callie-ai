@@ -186,7 +186,7 @@ Nine lanes. Only 5 builders run at once (rule 15), so lanes take turns. Apps are
 - Splits change PR shape only. #69, #70, and #71 were split from #56, #58, and #31. These ship
   in two PRs: #31a/#31b, #32a/#32b, #65a/#65b, #66a/#66b, #68e/#68u, #70d/#70u, and the service
   PRs Refs 34 (Catalog) and Refs 59 (Engine) ahead of the #34 and #59 pages. The first PR says
-  `Refs #N`, the last says `Closes #N`. #31b also closes #68, since it ships `read_nutrition`.
+  `Refs #N`, the last says `Closes #N`. #31b says `Refs #68` (it ships `read_nutrition`); #68u closes #68.
 - #4b (`Refs #4`) takes `ui-shared` once so later pages don't. Capture tooling is an Infra-App
   PR with no issue.
 - #65 lives in `accounts/models.py` (ConnectedAgent), `accounts/views.py` and
@@ -469,11 +469,11 @@ The agent posts the exact commands, with the cost of each line, before each yes 
 | 1 | #68e Nutrition service (`Refs #68`) | Engine | #16, #24 | none |
 | 1 | `/mcp` nginx route (`Refs #65`) | Infra-App | #47, #63 | image |
 | 1 | CI e2e job | Infra-App | capture tooling | deps-tooling |
-| 2 | #31b Callie tools (`Closes #31`, `Closes #68`) | AI | #31a, #68e | none |
+| 2 | #31b Callie tools (`Closes #31`, `Refs #68`) | AI | #31a, #68e | none |
 | 2 | #64 Chat turns | AI | #27, #31a | migrations (M7) |
 | 2 | #70d Deletion service (`Refs #70`) | Domain | #27, #41 | none |
 | 2 | #45 Schedules pages | UI-2 | #43, #44, #36 | none |
-| 2 | #68u Nutrition page (`Refs #68`) | UI-3 | #34, #35, #68e | none |
+| 2 | #68u Nutrition page (`Closes #68`) | UI-3 | #34, #35, #68e | none |
 | 3 | #65a OAuth and ConnectedAgent (`Refs #65`) | Domain | #63, #64 | migrations (M8), settings, deps-reqs |
 | 3 | #66a Chat panel (`Refs #66`) | UI-1 | #64 | ui-shared |
 | 3 | #71 Schedule and account tools | AI | #31, #43, #44, #70 | none |
