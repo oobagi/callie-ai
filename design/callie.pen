@@ -86474,10 +86474,10 @@
                           "icon": "copy"
                         },
                         "nwSi8": {
-                          "content": "You're editing a private copy"
+                          "content": "Editing a starter recipe"
                         },
                         "W0Uvk9": {
-                          "content": "Sesame soba noodles is a starter recipe. Saving makes a version only your household sees. Meals already placed keep the old one."
+                          "content": "Your changes save as your own version. Meals you already planned keep the original."
                         },
                         "OixFy": {
                           "enabled": false
@@ -86986,19 +86986,6 @@
                       }
                     },
                     {
-                      "type": "text",
-                      "id": "rQrFj",
-                      "name": "Note",
-                      "fill": "$text-secondary",
-                      "textGrowth": "fixed-width",
-                      "width": "fill_container",
-                      "content": "Nutrition and the shopping list update from these amounts. Storage and reheating notes come from the ingredients.",
-                      "lineHeight": "$leading-footnote",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-footnote",
-                      "fontWeight": "$weight-regular"
-                    },
-                    {
                       "type": "frame",
                       "id": "dJMy9",
                       "name": "Actions",
@@ -87032,7 +87019,7 @@
                           ],
                           "descendants": {
                             "Qyskc": {
-                              "content": "Save private copy",
+                              "content": "Save",
                               "fontSize": "$text-callout",
                               "lineHeight": "$leading-callout"
                             }
@@ -87111,10 +87098,10 @@
                       "icon": "copy"
                     },
                     "nwSi8": {
-                      "content": "You're editing a private copy"
+                      "content": "Editing a starter recipe"
                     },
                     "W0Uvk9": {
-                      "content": "Sesame soba noodles is a starter recipe. Saving makes a version only your household sees. Meals already placed keep the old one."
+                      "content": "Your changes save as your own version. Meals you already planned keep the original."
                     },
                     "OixFy": {
                       "enabled": false
@@ -87622,19 +87609,6 @@
                       "enabled": false
                     }
                   }
-                },
-                {
-                  "type": "text",
-                  "id": "YhIS2",
-                  "name": "Note",
-                  "fill": "$text-secondary",
-                  "textGrowth": "fixed-width",
-                  "width": "fill_container",
-                  "content": "Nutrition and the shopping list update from these amounts. Storage and reheating notes come from the ingredients.",
-                  "lineHeight": "$leading-footnote",
-                  "fontFamily": "$font-family",
-                  "fontSize": "$text-footnote",
-                  "fontWeight": "$weight-regular"
                 }
               ]
             },
@@ -87694,7 +87668,7 @@
                   "width": "fill_container",
                   "descendants": {
                     "Qyskc": {
-                      "content": "Save private copy"
+                      "content": "Save"
                     }
                   }
                 }
