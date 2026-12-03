@@ -36,7 +36,8 @@ design, and the Mac must stay awake).
 - **Checkpoints, not gates.** Work starts as soon as its blockers merge. Each stage's checks
   run when its issues are in, and anything that fails becomes a bug issue with a severity
   ([Bug policy](pipeline.md#bug-policy)).
-- One agent per issue, and one migration PR open at a time.
+- One agent per issue (small issues in the same lane can share one PR), and one migration PR
+  open at a time.
 - Agents ask before creating cloud resources, spending money, or using real API keys.
 - An issue that fails twice is labeled `needs-human` and skipped, so nothing loops.
 - Agents read the current official docs before building, follow the approach those projects

@@ -67,8 +67,11 @@ is the buffer for failures, not room for new scope.
    - `cloud` has one holder at a time. Every cloud script sets
      `CLOUDSDK_ACTIVE_CONFIG_NAME=csci565`.
 
-5. **One agent per issue**, in its own worktree, on `<type>/<issue>-<short-desc>`. PR title and
-   body follow [Workflow](workflow.md#git); body says `Closes #N`.
+5. **One agent per issue or bundle**, in its own worktree, on `<type>/<issue>-<short-desc>`. PR
+   title and body follow [Workflow](workflow.md#git); body says `Closes #N`. To keep PR count
+   low, bundle small issues into one PR when they share a lane and locks, all their blockers
+   have merged, neither changes models or migrations, and the combined diff stays reviewable
+   (about 800 lines). The body closes each issue and checks each `Done when` separately.
 6. **Stacking.** A lane may build its next issue on a branch stacked on its own open PR, as a
    draft PR. Drafts merge in order. A stacked migration issue stays a local branch (no PR) until
    the migration PR ahead of it merges, then it rebases and regenerates its migration.
