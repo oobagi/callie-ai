@@ -44,9 +44,9 @@ bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#
   not swapped; it shows the live-update banner with Refresh instead.
 - **Across pages.** The turn runs in the worker, not the page, so navigating mid-turn is safe: the
   panel on the next page reads the conversation and resumes showing the running turn.
-- **Undo per turn.** The reply lists what changed. There is no Undo button in the chat; asking
-  Callie to undo ("undo that") calls the undo tool, which reverts that turn's plan changes. The
-  Plan page's Undo and History still work.
+- **Undo per turn.** The reply lists what changed, with one Undo button that reverts that turn's
+  plan changes. Asking Callie to undo ("undo that") calls the same undo tool. The Plan page's
+  Undo and History still work. Changed items are tinted with an "Updated" badge on the page.
 - **Memory.** The conversation is stored per household and trimmed to a bounded window. Facts
   that matter (preferences, exclusions) are saved to the household through tools, never left
   only in the transcript.

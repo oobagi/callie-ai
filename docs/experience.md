@@ -15,11 +15,11 @@ pages inside a section have a back link on phones and a breadcrumb on desktop.
 Callie is part of every app page, not a separate screen
 ([AI](ai.md#the-agent)).
 
-- **Opening it.** An Ask Callie bar floats at the bottom of app pages, except pages with their
-  own bottom actions (recipe, plan preview, new plan, saved plans). Cmd+K (Ctrl+K) opens Callie
-  from any page, including those, and puts the cursor in the message box. On phones, where there
-  is no shortcut, those pages show a Callie button in the top bar instead. Esc closes an open
-  dialog or menu first; otherwise it minimizes Callie.
+- **Opening it.** An Ask Callie bar floats at the bottom of every signed-in page, on phone and
+  desktop. Page actions sit in the page, never in a bottom bar. Cmd+K (Ctrl+K) opens Callie and
+  puts the cursor in the message box. Esc closes an open dialog or menu first; otherwise it
+  minimizes Callie. While Callie works in the background the bar shows its progress, and a dot
+  when a reply or plan is ready.
 - **What it knows.** Each message carries what you're looking at: the page and the item you last
   opened or selected (a plan, a day, a meal, a recipe, a shopping list). It shows as a chip above
   the message box ("Wed dinner · Shrimp fried rice"); remove the chip to ask without it. "Make
