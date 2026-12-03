@@ -970,10 +970,7 @@
                               "strokeWidth": 1,
                               "layout": "vertical",
                               "gap": "$space-xs",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "text",
@@ -1040,10 +1037,7 @@
                               "cornerRadius": "$radius-xl",
                               "stroke": "$border",
                               "strokeWidth": 1,
-                              "padding": [
-                                "$space-lg",
-                                "$space-xl"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "text",
@@ -1139,7 +1133,7 @@
                       },
                       "stroke": "$border",
                       "padding": [
-                        "$space-row",
+                        "$space-lg",
                         0
                       ],
                       "justifyContent": "center",
@@ -1160,7 +1154,7 @@
                               "height": 48,
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "descendants": {
                                 "m7Ac3e": {
@@ -1565,9 +1559,7 @@
                           "gap": "$space-sm",
                           "padding": [
                             0,
-                            10,
-                            0,
-                            "$space-md"
+                            "$space-lg"
                           ],
                           "alignItems": "center",
                           "children": [
@@ -1631,7 +1623,7 @@
                       "gap": 14,
                       "padding": [
                         0,
-                        14
+                        "$space-lg"
                       ],
                       "alignItems": "center",
                       "children": [
@@ -1816,7 +1808,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -1853,7 +1845,7 @@
                           "height": 40,
                           "padding": [
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -5642,7 +5634,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Z798Hi": {
@@ -6077,12 +6069,7 @@
                           "name": "Header",
                           "width": "fill_container",
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row",
-                            "$space-sm",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "children": [
                             {
                               "type": "frame",
@@ -6153,10 +6140,7 @@
                           "width": "fill_container",
                           "stroke": "$divider",
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6222,10 +6206,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6291,10 +6272,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6360,10 +6338,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6429,10 +6404,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6498,10 +6470,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6567,10 +6536,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6636,10 +6602,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6705,10 +6668,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6774,10 +6734,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6843,10 +6800,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6912,10 +6866,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -6981,10 +6932,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -7050,10 +6998,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -7119,10 +7064,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -7185,10 +7127,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -7311,7 +7250,7 @@
                           "height": 40,
                           "padding": [
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Z798Hi": {
@@ -7808,10 +7747,7 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "gap": "$space-lg",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -7874,7 +7810,7 @@
                               "width": "fill_container",
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "children": [
                                 {
@@ -7900,10 +7836,7 @@
                               "cornerRadius": "$radius-xl",
                               "stroke": "$border",
                               "strokeWidth": 1,
-                              "padding": [
-                                "$space-lg",
-                                "$space-xl"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "text",
@@ -7927,7 +7860,7 @@
                               "width": "fill_container",
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "children": [
                                 {
@@ -8125,12 +8058,7 @@
                                   "ref": "tjS7V",
                                   "name": "Cilantro",
                                   "height": "fit_content",
-                                  "padding": [
-                                    "$space-sm",
-                                    "$space-md",
-                                    "$space-sm",
-                                    "$space-lg"
-                                  ],
+                                  "padding": "$space-lg",
                                   "fill": "$surface",
                                   "stroke": "$border",
                                   "strokeWidth": 1,
@@ -8146,12 +8074,7 @@
                                   "ref": "tjS7V",
                                   "name": "Mushrooms",
                                   "height": "fit_content",
-                                  "padding": [
-                                    "$space-sm",
-                                    "$space-md",
-                                    "$space-sm",
-                                    "$space-lg"
-                                  ],
+                                  "padding": "$space-lg",
                                   "fill": "$surface",
                                   "stroke": "$border",
                                   "strokeWidth": 1,
@@ -8176,10 +8099,7 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "gap": "$space-lg",
-                          "padding": [
-                            "$space-md",
-                            "$space-lg"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -8311,10 +8231,7 @@
                           "strokeWidth": 1,
                           "layout": "vertical",
                           "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "children": [
                             {
                               "type": "frame",
@@ -8537,7 +8454,7 @@
                               "height": 40,
                               "padding": [
                                 0,
-                                "$space-row"
+                                "$space-lg"
                               ],
                               "descendants": {
                                 "Z798Hi": {
@@ -10832,12 +10749,7 @@
                       "strokeWidth": 1,
                       "layout": "vertical",
                       "gap": "$space-xxs",
-                      "padding": [
-                        "$space-sm",
-                        "$space-sm",
-                        "$space-md",
-                        "$space-sm"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "rectangle",
@@ -11960,7 +11872,7 @@
                                     0,
                                     0,
                                     0,
-                                    "$space-row"
+                                    "$space-lg"
                                   ],
                                   "alignItems": "center",
                                   "children": [
@@ -12011,7 +11923,7 @@
                                     0,
                                     0,
                                     0,
-                                    "$space-row"
+                                    "$space-lg"
                                   ],
                                   "alignItems": "center",
                                   "children": [
@@ -12063,10 +11975,7 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "gap": "$space-lg",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "children": [
                             {
                               "id": "dxQQy",
@@ -12374,12 +12283,7 @@
                           "name": "Shopping Category",
                           "reusable": true,
                           "width": "fill_container",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row",
-                            "$space-sm",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "justifyContent": "space_between",
                           "children": [
                             {
@@ -12418,10 +12322,7 @@
                             "top": 1
                           },
                           "gap": "$space-lg",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -12562,10 +12463,7 @@
                           "name": "Add Item",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -12670,12 +12568,7 @@
                               "name": "Ingredient Header",
                               "width": "fill_container",
                               "gap": "$space-lg",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row",
-                                "$space-sm",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "text",
@@ -13054,10 +12947,7 @@
                                 "blur": 24
                               },
                               "gap": "$space-sm",
-                              "padding": [
-                                "$space-xs",
-                                "$space-md"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -13234,12 +13124,7 @@
                               "id": "faZlo",
                               "name": "Head",
                               "width": "fill_container",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row",
-                                "$space-sm",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "text",
@@ -13261,10 +13146,7 @@
                               "name": "Fridge",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -13313,10 +13195,7 @@
                                 "top": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -13365,10 +13244,7 @@
                                 "top": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -13416,12 +13292,7 @@
                               "strokeWidth": {
                                 "top": 1
                               },
-                              "padding": [
-                                "$space-md",
-                                "$space-row",
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "text",
@@ -13628,10 +13499,7 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "gap": "$space-lg",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -13778,10 +13646,7 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -13829,12 +13694,7 @@
                           "id": "SyPAt",
                           "name": "Head",
                           "width": "fill_container",
-                          "padding": [
-                            "$space-md",
-                            "$space-row",
-                            "$space-xs",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "children": [
                             {
                               "type": "text",
@@ -13856,10 +13716,7 @@
                           "reusable": true,
                           "width": "fill_container",
                           "gap": "$space-lg",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "children": [
                             {
                               "type": "frame",
@@ -14157,7 +14014,7 @@
                                   "height": 40,
                                   "padding": [
                                     0,
-                                    "$space-row"
+                                    "$space-lg"
                                   ],
                                   "descendants": {
                                     "Z798Hi": {
@@ -14298,12 +14155,7 @@
                               "id": "sPWqW",
                               "name": "Head",
                               "width": "fill_container",
-                              "padding": [
-                                "$space-md",
-                                "$space-row",
-                                "$space-sm",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "justifyContent": "space_between",
                               "children": [
                                 {
@@ -14337,10 +14189,7 @@
                               "reusable": true,
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-lg"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -14480,10 +14329,10 @@
                                   "name": "NEEDS YOU",
                                   "width": "fill_container",
                                   "padding": [
-                                    "$space-sm",
-                                    "$space-row",
+                                    "$space-lg",
+                                    "$space-lg",
                                     0,
-                                    "$space-row"
+                                    "$space-lg"
                                   ],
                                   "justifyContent": "space_between",
                                   "alignItems": "end",
@@ -14520,10 +14369,7 @@
                                       "name": "Draft Dec 7–11",
                                       "width": "fill_container",
                                       "gap": "$space-lg",
-                                      "padding": [
-                                        "$space-md",
-                                        "$space-lg"
-                                      ],
+                                      "padding": "$space-lg",
                                       "alignItems": "center",
                                       "children": [
                                         {
@@ -14640,10 +14486,7 @@
                                       "name": "Failed Dec 14–18",
                                       "width": "fill_container",
                                       "gap": "$space-lg",
-                                      "padding": [
-                                        "$space-md",
-                                        "$space-lg"
-                                      ],
+                                      "padding": "$space-lg",
                                       "alignItems": "center",
                                       "children": [
                                         {
@@ -14772,10 +14615,10 @@
                                   "name": "COMING UP",
                                   "width": "fill_container",
                                   "padding": [
-                                    "$space-sm",
-                                    "$space-row",
+                                    "$space-lg",
+                                    "$space-lg",
                                     0,
-                                    "$space-row"
+                                    "$space-lg"
                                   ],
                                   "justifyContent": "space_between",
                                   "alignItems": "end",
@@ -14813,10 +14656,7 @@
                                       "name": "Row",
                                       "width": "fill_container",
                                       "gap": "$space-lg",
-                                      "padding": [
-                                        "$space-md",
-                                        "$space-lg"
-                                      ],
+                                      "padding": "$space-lg",
                                       "alignItems": "center",
                                       "children": [
                                         {
@@ -14910,10 +14750,7 @@
                                       "name": "Row",
                                       "width": "fill_container",
                                       "gap": "$space-lg",
-                                      "padding": [
-                                        "$space-md",
-                                        "$space-lg"
-                                      ],
+                                      "padding": "$space-lg",
                                       "alignItems": "center",
                                       "children": [
                                         {
@@ -15683,7 +15520,7 @@
                           "height": 40,
                           "padding": [
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "m7Ac3e": {
@@ -15763,7 +15600,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -15918,7 +15755,7 @@
                               "height": 48,
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "descendants": {
                                 "Z798Hi": {
@@ -15936,7 +15773,7 @@
                               "height": 48,
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "descendants": {
                                 "Qyskc": {
@@ -16049,7 +15886,7 @@
               "gap": "$space-md",
               "padding": [
                 0,
-                "$space-md"
+                "$space-lg"
               ],
               "alignItems": "center",
               "children": [
@@ -16150,12 +15987,7 @@
               "stroke": "$border",
               "layout": "vertical",
               "gap": "$space-sm",
-              "padding": [
-                "$space-xl",
-                "$space-lg",
-                "$space-row",
-                "$space-lg"
-              ],
+              "padding": "$space-lg",
               "children": [
                 {
                   "id": "d2YgQi",
@@ -16194,9 +16026,9 @@
               "strokeWidth": 1,
               "gap": "$space-md",
               "padding": [
-                "$space-md",
                 "$space-lg",
-                "$space-md",
+                "$space-lg",
+                "$space-lg",
                 0
               ],
               "alignItems": "center",
@@ -16212,7 +16044,7 @@
                     0,
                     0,
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -16303,10 +16135,7 @@
                 "bottom": 1
               },
               "gap": "$space-lg",
-              "padding": [
-                "$space-lg",
-                "$space-row"
-              ],
+              "padding": "$space-lg",
               "alignItems": "center",
               "children": [
                 {
@@ -16411,7 +16240,7 @@
               "gap": "$space-md",
               "padding": [
                 0,
-                "$space-md"
+                "$space-lg"
               ],
               "alignItems": "center",
               "children": [
@@ -16649,10 +16478,10 @@
               "fill": "$background",
               "layout": "vertical",
               "padding": [
-                6,
-                14,
+                "$space-lg",
+                "$space-lg",
                 0,
-                14
+                "$space-lg"
               ],
               "children": [
                 {
@@ -18095,10 +17924,10 @@
                   "name": "Later label",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -18226,9 +18055,7 @@
                   "width": "fill_container",
                   "gap": "$space-md",
                   "padding": [
-                    "$space-md",
-                    0,
-                    "$space-xs",
+                    "$space-lg",
                     0
                   ],
                   "alignItems": "center",
@@ -18787,7 +18614,7 @@
                       "height": 48,
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "descendants": {
                         "ePlN6": {
@@ -18811,10 +18638,10 @@
                   "name": "Later label",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -19165,8 +18992,6 @@
                       "width": "fill_container",
                       "padding": [
                         "$space-lg",
-                        0,
-                        "$space-sm",
                         0
                       ],
                       "descendants": {
@@ -19286,8 +19111,6 @@
                       "width": "fill_container",
                       "padding": [
                         "$space-lg",
-                        0,
-                        "$space-sm",
                         0
                       ],
                       "descendants": {
@@ -19356,8 +19179,6 @@
                       "width": "fill_container",
                       "padding": [
                         "$space-lg",
-                        0,
-                        "$space-sm",
                         0
                       ],
                       "descendants": {
@@ -20424,7 +20245,7 @@
                   "name": "Day Wrap",
                   "width": "fill_container",
                   "padding": [
-                    "$space-xs",
+                    "$space-lg",
                     "$space-lg",
                     0,
                     "$space-lg"
@@ -20534,7 +20355,7 @@
                   "name": "Day 2 Wrap",
                   "width": "fill_container",
                   "padding": [
-                    "$space-xs",
+                    "$space-lg",
                     "$space-lg",
                     0,
                     "$space-lg"
@@ -21087,7 +20908,7 @@
                       "height": 48,
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "descendants": {
                         "HJe0q": {
@@ -21602,7 +21423,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -21639,7 +21460,7 @@
                           "height": 40,
                           "padding": [
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -22256,12 +22077,7 @@
                           "name": "Header",
                           "width": "fill_container",
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row",
-                            "$space-sm",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "children": [
                             {
                               "type": "frame",
@@ -22332,10 +22148,7 @@
                           "width": "fill_container",
                           "stroke": "$divider",
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22401,10 +22214,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22470,10 +22280,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22539,10 +22346,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22608,10 +22412,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22677,10 +22478,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22746,10 +22544,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22815,10 +22610,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22884,10 +22676,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -22953,10 +22742,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -23022,10 +22808,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -23091,10 +22874,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -23160,10 +22940,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -23229,10 +23006,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -23298,10 +23072,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -23364,10 +23135,7 @@
                             "top": 1
                           },
                           "gap": "$space-xl",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -24690,10 +24458,7 @@
                           "name": "Add Item",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -24798,12 +24563,7 @@
                               "name": "Ingredient Header",
                               "width": "fill_container",
                               "gap": "$space-lg",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row",
-                                "$space-sm",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "text",
@@ -25161,10 +24921,7 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -25212,12 +24969,7 @@
                           "id": "sBDgt",
                           "name": "Head",
                           "width": "fill_container",
-                          "padding": [
-                            "$space-md",
-                            "$space-row",
-                            "$space-xs",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "children": [
                             {
                               "type": "text",
@@ -25472,12 +25224,7 @@
                               "id": "jrLzH",
                               "name": "Head",
                               "width": "fill_container",
-                              "padding": [
-                                "$space-md",
-                                "$space-row",
-                                "$space-sm",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "justifyContent": "space_between",
                               "children": [
                                 {
@@ -25569,10 +25316,10 @@
                                   "name": "NEEDS YOU",
                                   "width": "fill_container",
                                   "padding": [
-                                    "$space-sm",
-                                    "$space-row",
+                                    "$space-lg",
+                                    "$space-lg",
                                     0,
-                                    "$space-row"
+                                    "$space-lg"
                                   ],
                                   "justifyContent": "space_between",
                                   "alignItems": "end",
@@ -25609,10 +25356,7 @@
                                       "name": "Draft Dec 7–11",
                                       "width": "fill_container",
                                       "gap": "$space-lg",
-                                      "padding": [
-                                        "$space-md",
-                                        "$space-lg"
-                                      ],
+                                      "padding": "$space-lg",
                                       "alignItems": "center",
                                       "children": [
                                         {
@@ -25728,10 +25472,7 @@
                                       "name": "Failed Dec 14–18",
                                       "width": "fill_container",
                                       "gap": "$space-lg",
-                                      "padding": [
-                                        "$space-md",
-                                        "$space-lg"
-                                      ],
+                                      "padding": "$space-lg",
                                       "alignItems": "center",
                                       "children": [
                                         {
@@ -25859,10 +25600,10 @@
                                   "name": "COMING UP",
                                   "width": "fill_container",
                                   "padding": [
-                                    "$space-sm",
-                                    "$space-row",
+                                    "$space-lg",
+                                    "$space-lg",
                                     0,
-                                    "$space-row"
+                                    "$space-lg"
                                   ],
                                   "justifyContent": "space_between",
                                   "alignItems": "end",
@@ -25900,10 +25641,7 @@
                                       "name": "Row",
                                       "width": "fill_container",
                                       "gap": "$space-lg",
-                                      "padding": [
-                                        "$space-md",
-                                        "$space-lg"
-                                      ],
+                                      "padding": "$space-lg",
                                       "alignItems": "center",
                                       "children": [
                                         {
@@ -25996,10 +25734,7 @@
                                       "name": "Row",
                                       "width": "fill_container",
                                       "gap": "$space-lg",
-                                      "padding": [
-                                        "$space-md",
-                                        "$space-lg"
-                                      ],
+                                      "padding": "$space-lg",
                                       "alignItems": "center",
                                       "children": [
                                         {
@@ -27124,7 +26859,7 @@
                           "name": "Label Wrap",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -27352,10 +27087,7 @@
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-lg"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -27827,10 +27559,7 @@
                   "cornerRadius": "$radius-xl",
                   "stroke": "$border",
                   "strokeWidth": 1,
-                  "padding": [
-                    "$space-md",
-                    "$space-row"
-                  ],
+                  "padding": "$space-lg",
                   "justifyContent": "space_between",
                   "alignItems": "center",
                   "children": [
@@ -28159,7 +27888,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-row"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -28196,10 +27925,7 @@
                           "strokeWidth": {
                             "bottom": 1
                           },
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
@@ -28241,10 +27967,7 @@
                           "id": "qRTiP",
                           "name": "Low-carb",
                           "width": "fill_container",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
@@ -28444,7 +28167,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -28802,7 +28525,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-md"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -29347,7 +29070,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-md"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -29599,7 +29322,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-row"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -29827,12 +29550,7 @@
                           "strokeWidth": {
                             "bottom": 1
                           },
-                          "padding": [
-                            "$space-sm",
-                            "$space-sm",
-                            "$space-sm",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
@@ -29865,12 +29583,7 @@
                           "id": "YRqKZ",
                           "name": "Sunday",
                           "width": "fill_container",
-                          "padding": [
-                            "$space-sm",
-                            "$space-sm",
-                            "$space-sm",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
@@ -29917,7 +29630,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -30305,7 +30018,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-row"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -30344,10 +30057,7 @@
                           "name": "Household",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30402,10 +30112,7 @@
                           "name": "People",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30460,10 +30167,7 @@
                           "name": "Meals",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30520,10 +30224,10 @@
                       "name": "Food Heading",
                       "width": "fill_container",
                       "padding": [
-                        "$space-md",
-                        "$space-row",
+                        "$space-lg",
+                        "$space-lg",
                         0,
-                        "$space-row"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -30562,10 +30266,7 @@
                           "name": "Diet",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30620,10 +30321,7 @@
                           "name": "Allergens",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30714,10 +30412,7 @@
                           "name": "Dislikes",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30772,10 +30467,7 @@
                           "name": "Cuisines",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30832,10 +30524,10 @@
                       "name": "Cooking Heading",
                       "width": "fill_container",
                       "padding": [
-                        "$space-md",
-                        "$space-row",
+                        "$space-lg",
+                        "$space-lg",
                         0,
-                        "$space-row"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -30874,10 +30566,7 @@
                           "name": "Cooking",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30932,10 +30621,7 @@
                           "name": "Goals",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -30990,10 +30676,7 @@
                           "name": "Repeats",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-md",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -31505,7 +31188,7 @@
                               "name": "Label Wrap",
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "children": [
                                 {
@@ -31738,10 +31421,7 @@
                           "stroke": "$border",
                           "strokeWidth": 1,
                           "gap": "$space-lg",
-                          "padding": [
-                            "$space-md",
-                            "$space-lg"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -32220,10 +31900,7 @@
                       "cornerRadius": "$radius-xl",
                       "stroke": "$border",
                       "strokeWidth": 1,
-                      "padding": [
-                        "$space-md",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "justifyContent": "space_between",
                       "alignItems": "center",
                       "children": [
@@ -32549,7 +32226,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -32586,10 +32263,7 @@
                               "strokeWidth": {
                                 "bottom": 1
                               },
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "justifyContent": "space_between",
                               "alignItems": "center",
                               "children": [
@@ -32631,10 +32305,7 @@
                               "id": "uUbsx",
                               "name": "Low-carb",
                               "width": "fill_container",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "justifyContent": "space_between",
                               "alignItems": "center",
                               "children": [
@@ -32841,7 +32512,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -33196,7 +32867,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-md"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -33731,7 +33402,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-md"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -33967,7 +33638,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -34195,12 +33866,7 @@
                               "strokeWidth": {
                                 "bottom": 1
                               },
-                              "padding": [
-                                "$space-sm",
-                                "$space-sm",
-                                "$space-sm",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "justifyContent": "space_between",
                               "alignItems": "center",
                               "children": [
@@ -34233,12 +33899,7 @@
                               "id": "eTnWE",
                               "name": "Sunday",
                               "width": "fill_container",
-                              "padding": [
-                                "$space-sm",
-                                "$space-sm",
-                                "$space-sm",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "justifyContent": "space_between",
                               "alignItems": "center",
                               "children": [
@@ -34285,7 +33946,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -34687,7 +34348,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -34726,10 +34387,7 @@
                               "name": "Household",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -34784,10 +34442,7 @@
                               "name": "People",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -34842,10 +34497,7 @@
                               "name": "Meals",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -34902,10 +34554,10 @@
                           "name": "Food Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -34944,10 +34596,7 @@
                               "name": "Diet",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -35002,10 +34651,7 @@
                               "name": "Allergens",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -35096,10 +34742,7 @@
                               "name": "Dislikes",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -35154,10 +34797,7 @@
                               "name": "Cuisines",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -35214,10 +34854,10 @@
                           "name": "Cooking Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -35256,10 +34896,7 @@
                               "name": "Cooking",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -35314,10 +34951,7 @@
                               "name": "Goals",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -35372,10 +35006,7 @@
                               "name": "Repeats",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-md",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -38638,12 +38269,7 @@
                       "name": "Head",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row",
-                        "$space-sm",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "text",
@@ -38697,10 +38323,7 @@
                       "ref": "tg2W3",
                       "name": "Soba noodles",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": 0,
                       "descendants": {
@@ -38731,10 +38354,7 @@
                       "ref": "tg2W3",
                       "name": "Edamame, shelled",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": {
                         "top": 1
@@ -38767,10 +38387,7 @@
                       "ref": "tg2W3",
                       "name": "Cucumber",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": {
                         "top": 1
@@ -38803,10 +38420,7 @@
                       "ref": "tg2W3",
                       "name": "Sesame dressing",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": {
                         "top": 1
@@ -38839,10 +38453,7 @@
                       "ref": "tg2W3",
                       "name": "Green onions",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": {
                         "top": 1
@@ -38929,7 +38540,7 @@
                   "width": "fill_container",
                   "padding": [
                     0,
-                    "$space-xl"
+                    "$space-lg"
                   ],
                   "height": 48,
                   "descendants": {
@@ -38954,7 +38565,7 @@
                   "width": "fill_container",
                   "padding": [
                     0,
-                    "$space-xl"
+                    "$space-lg"
                   ],
                   "height": 48,
                   "descendants": {
@@ -39303,7 +38914,7 @@
                   "height": 48,
                   "padding": [
                     0,
-                    "$space-xl"
+                    "$space-lg"
                   ],
                   "descendants": {
                     "ePlN6": {
@@ -39453,10 +39064,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -39517,10 +39125,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -39581,10 +39186,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -39641,10 +39243,7 @@
                       "name": "Eating",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -39763,7 +39362,7 @@
                       "height": 48,
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "descendants": {
                         "ePlN6": {
@@ -40102,7 +39701,7 @@
                       "height": 48,
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "descendants": {
                         "m7Ac3e": {
@@ -40458,7 +40057,7 @@
                   "height": 48,
                   "padding": [
                     0,
-                    "$space-xl"
+                    "$space-lg"
                   ],
                   "descendants": {
                     "Z798Hi": {
@@ -40477,7 +40076,7 @@
                   "height": 48,
                   "padding": [
                     0,
-                    "$space-xl"
+                    "$space-lg"
                   ],
                   "descendants": {
                     "Qyskc": {
@@ -40633,10 +40232,10 @@
                   "name": "WEEK BY WEEK",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -40687,10 +40286,7 @@
                       "fill": "$primary-muted",
                       "cornerRadius": "$radius-lg",
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-lg"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -40774,10 +40370,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-lg"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -40861,10 +40454,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-lg"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -40948,10 +40538,7 @@
                       "name": "In 3 weeks",
                       "width": "fill_container",
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-lg"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41037,10 +40624,10 @@
                   "name": "ROTATION",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -41092,10 +40679,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41157,10 +40741,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41218,10 +40799,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41394,10 +40972,10 @@
                   "name": "HOUSEHOLD",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -41438,10 +41016,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41490,10 +41065,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41538,10 +41110,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41588,10 +41157,10 @@
                   "name": "PEOPLE",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -41632,10 +41201,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41680,10 +41246,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41730,10 +41293,10 @@
                   "name": "FOOD",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -41774,10 +41337,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41826,10 +41386,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41878,10 +41435,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41926,10 +41480,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -41976,10 +41527,10 @@
                   "name": "COOKING",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -42020,10 +41571,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42068,10 +41616,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42118,10 +41663,10 @@
                   "name": "ACCOUNT",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -42162,10 +41707,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42214,10 +41756,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42251,10 +41790,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42301,10 +41837,10 @@
                   "name": "PLAN AND USAGE",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -42345,10 +41881,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42398,10 +41931,7 @@
                       },
                       "layout": "vertical",
                       "gap": "$space-sm",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "frame",
@@ -42482,10 +42012,7 @@
                       },
                       "layout": "vertical",
                       "gap": "$space-sm",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "frame",
@@ -42561,10 +42088,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42611,10 +42135,10 @@
                   "name": "CONNECTED AGENTS",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "end",
@@ -42655,10 +42179,7 @@
                         "bottom": 1
                       },
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42742,10 +42263,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -42843,10 +42361,7 @@
                       "name": "Row",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -43833,12 +43348,7 @@
                       "id": "R3uxPl",
                       "name": "Head",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-row",
-                        "$space-row",
-                        "$space-sm",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "text",
@@ -43859,10 +43369,7 @@
                       "name": "Overnight oats",
                       "width": "fill_container",
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -43915,10 +43422,7 @@
                         "top": 1
                       },
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -43971,10 +43475,7 @@
                         "top": 1
                       },
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -44027,10 +43528,7 @@
                         "top": 1
                       },
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -44083,10 +43581,7 @@
                         "top": 1
                       },
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -45814,12 +45309,7 @@
                       "name": "Head",
                       "width": "fill_container",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row",
-                        "$space-sm",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "text",
@@ -45873,10 +45363,7 @@
                       "ref": "tg2W3",
                       "name": "Soba noodles",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": 0,
                       "descendants": {
@@ -45907,10 +45394,7 @@
                       "ref": "tg2W3",
                       "name": "Edamame, shelled",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": {
                         "top": 1
@@ -45943,10 +45427,7 @@
                       "ref": "tg2W3",
                       "name": "Cucumber",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": {
                         "top": 1
@@ -45979,10 +45460,7 @@
                       "ref": "tg2W3",
                       "name": "Sesame dressing",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": {
                         "top": 1
@@ -46015,10 +45493,7 @@
                       "ref": "tg2W3",
                       "name": "Green onions",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "gap": "$space-md",
                       "strokeWidth": {
                         "top": 1
@@ -46105,7 +45580,7 @@
                   "width": "fill_container",
                   "padding": [
                     0,
-                    "$space-xl"
+                    "$space-lg"
                   ],
                   "height": 48,
                   "descendants": {
@@ -46130,7 +45605,7 @@
                   "width": "fill_container",
                   "padding": [
                     0,
-                    "$space-xl"
+                    "$space-lg"
                   ],
                   "height": 48,
                   "descendants": {
@@ -47680,7 +47155,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "justifyContent": "space_between",
                           "alignItems": "center",
@@ -48136,10 +47611,10 @@
                           "name": "Next Heading Wrap",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -48356,7 +47831,7 @@
                                     0,
                                     0,
                                     0,
-                                    18
+                                    "$space-lg"
                                   ],
                                   "children": [
                                     {
@@ -48383,7 +47858,7 @@
                               "height": 48,
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "descendants": {
                                 "Z798Hi": {
@@ -49160,7 +48635,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -49178,7 +48653,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Z798Hi": {
@@ -49231,9 +48706,9 @@
                   "width": "fill_container",
                   "padding": [
                     "$space-lg",
-                    "$space-row",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -49267,12 +48742,7 @@
                       "name": "Ingredient Header",
                       "width": "fill_container",
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row",
-                        "$space-sm",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "text",
@@ -49398,9 +48868,9 @@
                   "width": "fill_container",
                   "padding": [
                     "$space-lg",
-                    "$space-row",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -49496,9 +48966,9 @@
                   "width": "fill_container",
                   "padding": [
                     "$space-lg",
-                    "$space-row",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -49717,10 +49187,10 @@
                           "name": "Steps Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -50852,10 +50322,10 @@
                   "name": "Bought Heading",
                   "width": "fill_container",
                   "padding": [
-                    "$space-sm",
-                    "$space-row",
+                    "$space-lg",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "justifyContent": "space_between",
                   "alignItems": "center",
@@ -51840,7 +51310,7 @@
                           "name": "Tuesday Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
+                            "$space-lg",
                             "$space-lg",
                             0,
                             "$space-lg"
@@ -51939,7 +51409,7 @@
                           "name": "Wednesday Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
+                            "$space-lg",
                             "$space-lg",
                             0,
                             "$space-lg"
@@ -52038,7 +51508,7 @@
                           "name": "Thursday Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
+                            "$space-lg",
                             "$space-lg",
                             0,
                             "$space-lg"
@@ -52137,7 +51607,7 @@
                           "name": "Friday Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
+                            "$space-lg",
                             "$space-lg",
                             0,
                             "$space-lg"
@@ -52296,10 +51766,7 @@
                               "name": "Cook day",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -52348,10 +51815,7 @@
                                 "top": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -52400,10 +51864,7 @@
                                 "top": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -52452,10 +51913,7 @@
                                 "top": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -52502,7 +51960,7 @@
                           "name": "History Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
+                            "$space-lg",
                             "$space-lg",
                             0,
                             "$space-lg"
@@ -52605,7 +52063,7 @@
                           "name": "Ingredients Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
+                            "$space-lg",
                             "$space-lg",
                             0,
                             "$space-lg"
@@ -52844,10 +52302,7 @@
                               "strokeWidth": {
                                 "top": 1
                               },
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "justifyContent": "space_between",
                               "alignItems": "center",
                               "children": [
@@ -52882,7 +52337,7 @@
                           "name": "Equipment Heading",
                           "width": "fill_container",
                           "padding": [
-                            "$space-md",
+                            "$space-lg",
                             "$space-lg",
                             0,
                             "$space-lg"
@@ -53187,10 +52642,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -53251,10 +52703,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -53315,10 +52764,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -53375,10 +52821,7 @@
                           "name": "Eating",
                           "width": "fill_container",
                           "gap": "$space-md",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -53464,7 +52907,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "ePlN6": {
@@ -53735,7 +53178,7 @@
                       "height": 48,
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "descendants": {
                         "m7Ac3e": {
@@ -55623,10 +55066,10 @@
                               "name": "ROTATION",
                               "width": "fill_container",
                               "padding": [
-                                "$space-sm",
-                                "$space-row",
+                                "$space-lg",
+                                "$space-lg",
                                 0,
-                                "$space-row"
+                                "$space-lg"
                               ],
                               "justifyContent": "space_between",
                               "alignItems": "end",
@@ -55737,10 +55180,10 @@
                               "name": "Label Wrap",
                               "width": "fill_container",
                               "padding": [
-                                "$space-sm",
-                                "$space-row",
+                                "$space-lg",
+                                "$space-lg",
                                 0,
-                                "$space-row"
+                                "$space-lg"
                               ],
                               "children": [
                                 {
@@ -55928,10 +55371,10 @@
                           "name": "HOUSEHOLD",
                           "width": "fill_container",
                           "padding": [
-                            "$space-sm",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "justifyContent": "space_between",
                           "alignItems": "end",
@@ -55972,10 +55415,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56024,10 +55464,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56072,10 +55509,7 @@
                               "name": "Row",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56122,10 +55556,10 @@
                           "name": "PEOPLE",
                           "width": "fill_container",
                           "padding": [
-                            "$space-sm",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "justifyContent": "space_between",
                           "alignItems": "end",
@@ -56166,10 +55600,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56214,10 +55645,7 @@
                               "name": "Row",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56264,10 +55692,10 @@
                           "name": "FOOD",
                           "width": "fill_container",
                           "padding": [
-                            "$space-sm",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "justifyContent": "space_between",
                           "alignItems": "end",
@@ -56308,10 +55736,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56360,10 +55785,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56412,10 +55834,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56460,10 +55879,7 @@
                               "name": "Row",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56510,10 +55926,10 @@
                           "name": "COOKING",
                           "width": "fill_container",
                           "padding": [
-                            "$space-sm",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "justifyContent": "space_between",
                           "alignItems": "end",
@@ -56554,10 +55970,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56602,10 +56015,7 @@
                               "name": "Row",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56652,10 +56062,10 @@
                           "name": "ACCOUNT",
                           "width": "fill_container",
                           "padding": [
-                            "$space-sm",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "justifyContent": "space_between",
                           "alignItems": "end",
@@ -56696,10 +56106,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56748,10 +56155,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56785,10 +56189,7 @@
                               "name": "Row",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56835,10 +56236,10 @@
                           "name": "PLAN AND USAGE",
                           "width": "fill_container",
                           "padding": [
-                            "$space-sm",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "justifyContent": "space_between",
                           "alignItems": "end",
@@ -56879,10 +56280,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -56932,10 +56330,7 @@
                               },
                               "layout": "vertical",
                               "gap": "$space-sm",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "frame",
@@ -57016,10 +56411,7 @@
                               },
                               "layout": "vertical",
                               "gap": "$space-sm",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "type": "frame",
@@ -57095,10 +56487,7 @@
                               "name": "Row",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -57145,10 +56534,10 @@
                           "name": "CONNECTED AGENTS",
                           "width": "fill_container",
                           "padding": [
-                            "$space-sm",
-                            "$space-row",
+                            "$space-lg",
+                            "$space-lg",
                             0,
-                            "$space-row"
+                            "$space-lg"
                           ],
                           "justifyContent": "space_between",
                           "alignItems": "end",
@@ -57189,10 +56578,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -57276,10 +56662,7 @@
                               "name": "Row",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -57377,10 +56760,7 @@
                               "name": "Row",
                               "width": "fill_container",
                               "gap": "$space-md",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -58349,12 +57729,7 @@
                       "id": "xBxZL",
                       "name": "Head",
                       "width": "fill_container",
-                      "padding": [
-                        "$space-row",
-                        "$space-xl",
-                        "$space-sm",
-                        "$space-xl"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "text",
@@ -58375,10 +57750,7 @@
                       "name": "Overnight oats",
                       "width": "fill_container",
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-xl"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -58431,10 +57803,7 @@
                         "top": 1
                       },
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-xl"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -58487,10 +57856,7 @@
                         "top": 1
                       },
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-xl"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -58543,10 +57909,7 @@
                         "top": 1
                       },
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-xl"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -58599,10 +57962,7 @@
                         "top": 1
                       },
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-md",
-                        "$space-xl"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
@@ -60389,7 +59749,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -60407,7 +59767,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Z798Hi": {
@@ -60460,9 +59820,9 @@
                   "width": "fill_container",
                   "padding": [
                     "$space-lg",
-                    "$space-row",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -60496,12 +59856,7 @@
                       "name": "Ingredient Header",
                       "width": "fill_container",
                       "gap": "$space-lg",
-                      "padding": [
-                        "$space-lg",
-                        "$space-row",
-                        "$space-sm",
-                        "$space-row"
-                      ],
+                      "padding": "$space-lg",
                       "children": [
                         {
                           "type": "text",
@@ -60627,9 +59982,9 @@
                   "width": "fill_container",
                   "padding": [
                     "$space-lg",
-                    "$space-row",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -60725,9 +60080,9 @@
                   "width": "fill_container",
                   "padding": [
                     "$space-lg",
-                    "$space-row",
+                    "$space-lg",
                     0,
-                    "$space-row"
+                    "$space-lg"
                   ],
                   "children": [
                     {
@@ -61010,7 +60365,7 @@
               "layout": "vertical",
               "gap": 16,
               "padding": [
-                16,
+                "$space-lg",
                 0,
                 0,
                 0
@@ -61120,7 +60475,7 @@
               "layout": "vertical",
               "gap": 16,
               "padding": [
-                16,
+                "$space-lg",
                 0,
                 0,
                 0
@@ -61241,7 +60596,7 @@
               "layout": "vertical",
               "gap": 16,
               "padding": [
-                16,
+                "$space-lg",
                 0,
                 0,
                 0
@@ -61362,7 +60717,7 @@
               "layout": "vertical",
               "gap": 16,
               "padding": [
-                16,
+                "$space-lg",
                 0,
                 0,
                 0
@@ -61483,7 +60838,7 @@
               "layout": "vertical",
               "gap": 16,
               "padding": [
-                16,
+                "$space-lg",
                 0,
                 0,
                 0
@@ -81267,10 +80622,7 @@
                             "$radius-xl"
                           ],
                           "layout": "vertical",
-                          "padding": [
-                            "$space-md",
-                            "$space-lg"
-                          ],
+                          "padding": "$space-lg",
                           "children": [
                             {
                               "type": "text",
@@ -81362,10 +80714,7 @@
                               "cornerRadius": "$radius-lg",
                               "layout": "vertical",
                               "gap": "$space-sm",
-                              "padding": [
-                                "$space-md",
-                                "$space-lg"
-                              ],
+                              "padding": "$space-lg",
                               "children": [
                                 {
                                   "id": "P3XXrk",
@@ -81572,10 +80921,7 @@
                             ]
                           },
                           "stroke": "$divider",
-                          "padding": [
-                            "$space-sm",
-                            "$space-md"
-                          ],
+                          "padding": "$space-lg",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
@@ -81828,12 +81174,7 @@
                           "id": "eSn3O",
                           "name": "Header",
                           "width": "fill_container",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row",
-                            "$space-sm",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "justifyContent": "space_between",
                           "alignItems": "center",
                           "children": [
@@ -81884,10 +81225,7 @@
                               "ref": "L9Kmyp",
                               "name": "Change 1",
                               "width": "fill_container",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ]
+                              "padding": "$space-lg"
                             },
                             {
                               "id": "PsVgz",
@@ -81895,10 +81233,7 @@
                               "ref": "L9Kmyp",
                               "name": "Change 2",
                               "width": "fill_container",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "stroke": "$divider",
                               "strokeWidth": {
                                 "top": 1
@@ -82077,7 +81412,7 @@
                               "height": 48,
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "descendants": {
                                 "Z798Hi": {
@@ -82096,7 +81431,7 @@
                               "height": 48,
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "descendants": {
                                 "Qyskc": {
@@ -82564,10 +81899,7 @@
                           "ref": "w9qNf",
                           "name": "Desktop panel header",
                           "width": "fill_container",
-                          "padding": [
-                            "$space-sm",
-                            "$space-lg"
-                          ],
+                          "padding": "$space-lg",
                           "descendants": {
                             "RdkTH": {
                               "icon": "arrow-left-right"
@@ -82690,10 +82022,7 @@
                   "ref": "w9qNf",
                   "name": "Chat Header",
                   "width": "fill_container",
-                  "padding": [
-                    "$space-sm",
-                    "$space-lg"
-                  ],
+                  "padding": "$space-lg",
                   "descendants": {
                     "l7JhBK": {
                       "opacity": 1
@@ -82776,12 +82105,7 @@
                   "stroke": "$divider",
                   "layout": "vertical",
                   "gap": "$space-sm",
-                  "padding": [
-                    "$space-md",
-                    "$space-xl",
-                    "$space-xl",
-                    "$space-xl"
-                  ],
+                  "padding": "$space-lg",
                   "children": [
                     {
                       "id": "a1Y0D",
@@ -82920,12 +82244,7 @@
               },
               "layout": "vertical",
               "gap": "$space-sm",
-              "padding": [
-                "$space-sm",
-                "$space-lg",
-                "$space-md",
-                "$space-lg"
-              ],
+              "padding": "$space-lg",
               "children": [
                 {
                   "id": "Q0Fn0G",
@@ -82947,7 +82266,7 @@
                   "ref": "MwmRn",
                   "name": "Ask Callie",
                   "x": 16,
-                  "y": 44,
+                  "y": 52,
                   "width": "fill_container",
                   "descendants": {
                     "PYjWo": {
@@ -83103,12 +82422,7 @@
               },
               "layout": "vertical",
               "gap": "$space-sm",
-              "padding": [
-                "$space-sm",
-                "$space-lg",
-                "$space-md",
-                "$space-lg"
-              ],
+              "padding": "$space-lg",
               "children": [
                 {
                   "id": "JUiMl",
@@ -83127,7 +82441,7 @@
                   "ref": "MwmRn",
                   "name": "Ask Callie",
                   "x": 16,
-                  "y": 44,
+                  "y": 52,
                   "width": "fill_container",
                   "descendants": {
                     "PYjWo": {
@@ -83213,10 +82527,7 @@
                   "ref": "w9qNf",
                   "name": "Chat Header",
                   "width": "fill_container",
-                  "padding": [
-                    "$space-sm",
-                    "$space-lg"
-                  ],
+                  "padding": "$space-lg",
                   "descendants": {
                     "l7JhBK": {
                       "opacity": 1
@@ -83337,12 +82648,7 @@
                   "stroke": "$divider",
                   "layout": "vertical",
                   "gap": "$space-sm",
-                  "padding": [
-                    "$space-md",
-                    "$space-xl",
-                    "$space-xl",
-                    "$space-xl"
-                  ],
+                  "padding": "$space-lg",
                   "children": [
                     {
                       "id": "uAS9u",
@@ -83930,10 +83236,7 @@
                   "ref": "w9qNf",
                   "name": "Chat Header",
                   "width": "fill_container",
-                  "padding": [
-                    "$space-sm",
-                    "$space-lg"
-                  ],
+                  "padding": "$space-lg",
                   "descendants": {
                     "l7JhBK": {
                       "opacity": 1
@@ -84051,12 +83354,7 @@
                   "stroke": "$divider",
                   "layout": "vertical",
                   "gap": "$space-sm",
-                  "padding": [
-                    "$space-md",
-                    "$space-xl",
-                    "$space-xl",
-                    "$space-xl"
-                  ],
+                  "padding": "$space-lg",
                   "children": [
                     {
                       "id": "n0u3ef",
@@ -84910,7 +84208,7 @@
                               "width": "fill_container",
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "children": [
                                 {
@@ -84977,7 +84275,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -85064,7 +84362,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -85134,10 +84432,7 @@
                               "name": "Add",
                               "width": "fill_container",
                               "gap": "$space-sm",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -85210,7 +84505,7 @@
                           "height": 52,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -85319,7 +84614,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -85386,7 +84681,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -85473,7 +84768,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -85543,10 +84838,7 @@
                           "name": "Add",
                           "width": "fill_container",
                           "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -85803,7 +85095,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -85821,7 +85113,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Z798Hi": {
@@ -86150,7 +85442,7 @@
                           "height": 48,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -86514,7 +85806,7 @@
                               "width": "fill_container",
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "children": [
                                 {
@@ -86569,7 +85861,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -86956,7 +86248,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -87266,7 +86558,7 @@
                           "height": 52,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "descendants": {
                             "Qyskc": {
@@ -87397,7 +86689,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -87452,7 +86744,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -87839,7 +87131,7 @@
                       "width": "fill_container",
                       "padding": [
                         0,
-                        "$space-xl"
+                        "$space-lg"
                       ],
                       "children": [
                         {
@@ -88547,7 +87839,7 @@
                           "height": 52,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "fill": "$error",
                           "descendants": {
@@ -89214,12 +88506,7 @@
                       "fill": "$primary-muted",
                       "cornerRadius": "$radius-xl",
                       "gap": "$space-md",
-                      "padding": [
-                        "$space-md",
-                        "$space-md",
-                        "$space-md",
-                        "$space-lg"
-                      ],
+                      "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {

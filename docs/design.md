@@ -33,8 +33,10 @@ Dimensions are in the tokens. Rules not captured there:
 - Button variants share geometry. Primary: green fill. Secondary: surface fill with a 1 px
   border. Ghost: transparent with a readable accent label.
 - Icon-only buttons are square at the button height (62/48/40 for lg/md/sm).
-- Inputs, search fields, and editable list rows use 16 px (`space-lg`) padding on every side;
-  labels, hints, and errors indent 16 px to line up with the text.
+- Padding is even: 16 px (`space-lg`) on every side for inputs, rows, cards, banners, bubbles,
+  and buttons. Labels, hints, and errors indent 16 px to line up with the text. Only pill-shaped
+  chips, badges, and bars keep extra side padding so text clears the rounded ends; page margins
+  and the calendar's narrow day columns are layout, not component padding.
 - Inputs always have a visible label and an error message slot. Text is start-aligned; center
   only short numeric or onboarding inputs.
 - Loading blocks presses and shows a spinner. Disabled styling keeps labels readable.
