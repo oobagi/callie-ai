@@ -33,6 +33,8 @@ Dimensions are in the tokens. Rules not captured there:
 - Button variants share geometry. Primary: green fill. Secondary: surface fill with a 1 px
   border. Ghost: transparent with a readable accent label.
 - Icon-only buttons are square at the button height (62/48/40 for lg/md/sm).
+- Inputs, search fields, and editable list rows use 16 px (`space-lg`) padding on every side;
+  labels, hints, and errors indent 16 px to line up with the text.
 - Inputs always have a visible label and an error message slot. Text is start-aligned; center
   only short numeric or onboarding inputs.
 - Loading blocks presses and shows a spinner. Disabled styling keeps labels readable.
