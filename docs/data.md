@@ -18,7 +18,7 @@ Django table split may differ as long as these contracts hold.
 | Entity | Purpose and relationships |
 | --- | --- |
 | Household | Owner User; timezone, display units, theme, planning goals, cook days and available time, owned equipment, onboarding progress. |
-| HouseholdMember | Household; name, portion size, preferences/exclusions. |
+| HouseholdMember | Household; name, portion size, preferences/exclusions; `is_owner` (the account holder's own profile, exactly one per household). |
 | Ingredient | Name, aliases, category, unit dimension (mass, volume, or count), exclusion tags. Shared catalog, or household-only when created for an AI recipe. Optional nutrient values (kcal, carbs, protein, fat per 100 g, 100 mL, or 1 count) with FDC ID and portion weight; shared catalog only ([Nutrition](nutrition.md#data-source)). |
 | Equipment | Shared list of equipment; each household marks what it has. |
 | StorageRule | Reviewed reference: food type, fridge days, freezer days or none, reheat note, source. |

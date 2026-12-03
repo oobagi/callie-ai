@@ -13,7 +13,8 @@ answers, create the account, then open the planner.
   same browser resumes at the first unfinished step. The last step creates the account and stores
   every answer on the household.
 - Finishing onboarding never starts paid generation automatically.
-- For one person, create the first eater profile and continue; adding people is optional.
+- For one person, create the first eater profile and continue; adding people is optional. The
+  first profile is the account holder ("You", `is_owner`).
 - Household defaults reduce repeated entry; each profile can override its food requirements and
   has its own portion size.
 
