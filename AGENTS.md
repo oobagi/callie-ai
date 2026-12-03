@@ -51,4 +51,8 @@ Django meal-prep planner, built by AI agents from GitHub issues. Humans (Jaden, 
   screenshots come from the one shared server (the `capture` lock).
 - **Ask a human first** before creating cloud resources, spending money, exposing a server
   publicly, or using real AI keys. Until #32, use `AI_MODEL=test`.
-- **Writing:** plain American English, no em dashes, in UI copy, docs, and PRs.
+- **Writing** (PRs, issues, comments, docs, UI copy): short and plain, like a teammate's
+  note. Lead with the point. Short sentences, everyday words, American spelling, no em dashes.
+  Say each thing once. No filler ("This PR...", "comprehensive", "robust", "seamless",
+  "leverage", "ensure"), no restating the issue, no summary at the end. If a section has
+  nothing to say, write "None."

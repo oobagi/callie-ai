@@ -1,5 +1,6 @@
 <!--
-Fill every section. Keep it short: a human should know in 10 seconds whether this is good.
+Fill every section. A human should know in 10 seconds whether this is good.
+Write like a teammate's note: short, plain, no filler, each thing said once (see AGENTS.md).
 Status: keep exactly one option. Builders start at "In progress"; the orchestrator sets it after review.
 -->
 
