@@ -46294,17 +46294,171 @@
                   }
                 },
                 {
-                  "id": "L560Dx",
+                  "id": "A1Ojc",
                   "type": "ref",
-                  "ref": "ueRW2",
-                  "name": "Draft Waiting",
+                  "ref": "uramP",
+                  "name": "Callie Summary",
                   "width": "fill_container",
+                  "alignItems": "center",
+                  "gap": "$space-md",
                   "descendants": {
-                    "nwSi8": {
-                      "content": "Next week's draft is ready"
+                    "daXFL": {
+                      "width": 48,
+                      "height": 48
                     },
-                    "W0Uvk9": {
-                      "content": "Review it before Monday so the shopping list can update."
+                    "MdTN4": {
+                      "width": "fit_content",
+                      "padding": [
+                        "$space-md",
+                        "$space-lg"
+                      ]
+                    },
+                    "YzMK8": {
+                      "type": "frame",
+                      "id": "lWmmN",
+                      "name": "Summary",
+                      "gap": "$space-xs",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "uzQCQ",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "No cooking today.",
+                          "lineHeight": "$leading-callout",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-regular"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zTyjp",
+                          "name": "Underlined",
+                          "stroke": "$accent-text",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ZvKmV",
+                              "name": "Link",
+                              "fill": "$accent-text",
+                              "content": "13 items",
+                              "lineHeight": "$leading-callout",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-callout",
+                              "fontWeight": "$weight-semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "qfqg4",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "to buy before",
+                          "lineHeight": "$leading-callout",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-regular"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oQAU4",
+                          "name": "Group",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "EuRFV",
+                              "name": "Underlined",
+                              "stroke": "$accent-text",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "qposV",
+                                  "name": "Link",
+                                  "fill": "$accent-text",
+                                  "content": "Sunday's cook day",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "n3k8Tl",
+                              "name": "Text",
+                              "fill": "$text-primary",
+                              "content": ".",
+                              "lineHeight": "$leading-callout",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-callout",
+                              "fontWeight": "$weight-regular"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "LF5TD",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "Next week's draft is",
+                          "lineHeight": "$leading-callout",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-regular"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RSvh8",
+                          "name": "Group",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jhOYj",
+                              "name": "Underlined",
+                              "stroke": "$accent-text",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "d70vby",
+                                  "name": "Link",
+                                  "fill": "$accent-text",
+                                  "content": "ready to review",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "F88vn",
+                              "name": "Text",
+                              "fill": "$text-primary",
+                              "content": ".",
+                              "lineHeight": "$leading-callout",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-callout",
+                              "fontWeight": "$weight-regular"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "cp4NR": {
+                      "y": 15
                     }
                   }
                 },
@@ -47367,147 +47521,6 @@
                           ]
                         },
                         {
-                          "id": "swX34",
-                          "type": "ref",
-                          "ref": "uramP",
-                          "name": "Callie Summary",
-                          "width": "fill_container",
-                          "gap": "$space-md",
-                          "alignItems": "start",
-                          "descendants": {
-                            "daXFL": {
-                              "width": 48,
-                              "height": 48
-                            },
-                            "MdTN4": {
-                              "width": "fit_content",
-                              "padding": [
-                                "$space-md",
-                                "$space-lg"
-                              ]
-                            },
-                            "YzMK8": {
-                              "type": "frame",
-                              "id": "cQ0ox",
-                              "name": "Summary",
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "hoBNX",
-                                  "name": "Line 1",
-                                  "gap": "$space-xs",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "PgU6E",
-                                      "name": "Text",
-                                      "fill": "$text-primary",
-                                      "content": "No cooking today.",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-regular"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "ZzTR1",
-                                      "name": "Underlined",
-                                      "stroke": "$accent-text",
-                                      "strokeWidth": {
-                                        "bottom": 1
-                                      },
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "a9vnbj",
-                                          "name": "Link",
-                                          "fill": "$accent-text",
-                                          "content": "13 items",
-                                          "lineHeight": "$leading-callout",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-callout",
-                                          "fontWeight": "$weight-semibold"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "nqQnF",
-                                      "name": "Text",
-                                      "fill": "$text-primary",
-                                      "content": "to",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-regular"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "UWwze",
-                                  "name": "Line 2",
-                                  "gap": "$space-xs",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "wmZtn",
-                                      "name": "Text",
-                                      "fill": "$text-primary",
-                                      "content": "buy before",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-regular"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "LqKzI",
-                                      "name": "Group",
-                                      "children": [
-                                        {
-                                          "type": "frame",
-                                          "id": "VU7cd",
-                                          "name": "Underlined",
-                                          "stroke": "$accent-text",
-                                          "strokeWidth": {
-                                            "bottom": 1
-                                          },
-                                          "children": [
-                                            {
-                                              "type": "text",
-                                              "id": "g4HFW",
-                                              "name": "Link",
-                                              "fill": "$accent-text",
-                                              "content": "Sunday's cook day",
-                                              "lineHeight": "$leading-callout",
-                                              "fontFamily": "$font-family",
-                                              "fontSize": "$text-callout",
-                                              "fontWeight": "$weight-semibold"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "r4GhKb",
-                                          "name": "Text",
-                                          "fill": "$text-primary",
-                                          "content": ".",
-                                          "lineHeight": "$leading-callout",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-callout",
-                                          "fontWeight": "$weight-regular"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        },
-                        {
                           "type": "frame",
                           "id": "ZgtJY",
                           "name": "Meals",
@@ -47695,7 +47708,7 @@
                               "id": "u0h9d",
                               "name": "See everyone",
                               "fill": "$accent-text",
-                              "content": "See everyone",
+                              "content": "Details",
                               "lineHeight": "$leading-footnote",
                               "fontFamily": "$font-family",
                               "fontSize": "$text-footnote",
@@ -47704,37 +47717,425 @@
                           ]
                         },
                         {
-                          "id": "w0Icf",
-                          "type": "ref",
-                          "ref": "I8y8Uv",
-                          "name": "Macro Bar",
+                          "type": "frame",
+                          "id": "xFeD9",
+                          "name": "Household Nutrition",
                           "width": "fill_container",
-                          "descendants": {
-                            "HBePw": {
-                              "content": "1,780 kcal"
+                          "fill": "$surface",
+                          "cornerRadius": "$radius-xl",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": "$space-lg",
+                          "padding": "$space-row",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "F2i1G",
+                              "name": "Eater You",
+                              "width": "fill_container",
+                              "gap": "$space-md",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "fkkRY",
+                                  "name": "Avatar",
+                                  "width": 28,
+                                  "height": 28,
+                                  "fill": "$primary-muted",
+                                  "cornerRadius": 14,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Y2ridP",
+                                      "name": "I",
+                                      "fill": "$text-primary",
+                                      "content": "J",
+                                      "lineHeight": "$leading-caption",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-caption",
+                                      "fontWeight": "$weight-bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "U4ywL",
+                                  "name": "Body",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$space-sm",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "N2Wst",
+                                      "name": "Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "end",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "cW6Zt",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "You",
+                                          "lineHeight": "$leading-callout",
+                                          "fontFamily": "$font-family",
+                                          "fontSize": "$text-callout",
+                                          "fontWeight": "$weight-semibold"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Wmtih",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "1,780 kcal",
+                                          "lineHeight": "$leading-callout",
+                                          "fontFamily": "$font-family",
+                                          "fontSize": "$text-callout",
+                                          "fontWeight": "$weight-semibold"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "KA66Z",
+                                      "name": "Bar",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 8,
+                                      "cornerRadius": "$radius-full",
+                                      "gap": "$space-xxs",
+                                      "children": [
+                                        {
+                                          "type": "rectangle",
+                                          "id": "Z3Wh6c",
+                                          "name": "Carbs",
+                                          "fill": "$macro-carbs",
+                                          "width": 150,
+                                          "height": 8
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "UHSDH",
+                                          "name": "Protein",
+                                          "fill": "$macro-proteins",
+                                          "width": 85,
+                                          "height": 8
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "KR8JZ",
+                                          "name": "Fat",
+                                          "fill": "$macro-fats",
+                                          "width": "fill_container",
+                                          "height": 8
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "vwY5r",
+                                      "name": "Grams",
+                                      "gap": "$space-md",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "uv5k7",
+                                          "name": "Carbs",
+                                          "gap": "$space-xs",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "U2jolJ",
+                                              "name": "Dot",
+                                              "fill": "$macro-carbs",
+                                              "width": 8,
+                                              "height": 8
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "s7Xz9C",
+                                              "name": "Text",
+                                              "fill": "$text-secondary",
+                                              "content": "Carbs 210 g",
+                                              "lineHeight": "$leading-footnote",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-footnote",
+                                              "fontWeight": "$weight-regular"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "JaxlQ",
+                                          "name": "Protein",
+                                          "gap": "$space-xs",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "s9qCB",
+                                              "name": "Dot",
+                                              "fill": "$macro-proteins",
+                                              "width": 8,
+                                              "height": 8
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "J0xOXI",
+                                              "name": "Text",
+                                              "fill": "$text-secondary",
+                                              "content": "Protein 118 g",
+                                              "lineHeight": "$leading-footnote",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-footnote",
+                                              "fontWeight": "$weight-regular"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Ibc6R",
+                                          "name": "Fat",
+                                          "gap": "$space-xs",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "C37WL6",
+                                              "name": "Dot",
+                                              "fill": "$macro-fats",
+                                              "width": 8,
+                                              "height": 8
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "rGROa",
+                                              "name": "Text",
+                                              "fill": "$text-secondary",
+                                              "content": "Fat 52 g",
+                                              "lineHeight": "$leading-footnote",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-footnote",
+                                              "fontWeight": "$weight-regular"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             },
-                            "G27ium": {
-                              "content": "today, for you"
-                            },
-                            "MD2uI": {
-                              "width": 178
-                            },
-                            "U9lH8": {
-                              "width": 107
-                            },
-                            "awXUG": {
-                              "width": "fill_container"
-                            },
-                            "Kx5kZ": {
-                              "content": "Carbs 210 g"
-                            },
-                            "Q1L4x": {
-                              "content": "Protein 118 g"
-                            },
-                            "A39RDX": {
-                              "content": "Fat 52 g"
+                            {
+                              "type": "frame",
+                              "id": "yGEuV",
+                              "name": "Eater Ava",
+                              "width": "fill_container",
+                              "gap": "$space-md",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "DdKvx",
+                                  "name": "Avatar",
+                                  "width": 28,
+                                  "height": 28,
+                                  "fill": "$warning-muted",
+                                  "cornerRadius": 14,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "XAykG",
+                                      "name": "I",
+                                      "fill": "$text-primary",
+                                      "content": "A",
+                                      "lineHeight": "$leading-caption",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-caption",
+                                      "fontWeight": "$weight-bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "hVk4N",
+                                  "name": "Body",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$space-sm",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "j6hEIf",
+                                      "name": "Head",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "end",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "aAVMM",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "Ava",
+                                          "lineHeight": "$leading-callout",
+                                          "fontFamily": "$font-family",
+                                          "fontSize": "$text-callout",
+                                          "fontWeight": "$weight-semibold"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "MJ3Ej",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "1,335 kcal",
+                                          "lineHeight": "$leading-callout",
+                                          "fontFamily": "$font-family",
+                                          "fontSize": "$text-callout",
+                                          "fontWeight": "$weight-semibold"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "bzh52",
+                                      "name": "Bar",
+                                      "clip": true,
+                                      "width": "fill_container",
+                                      "height": 8,
+                                      "cornerRadius": "$radius-full",
+                                      "gap": "$space-xxs",
+                                      "children": [
+                                        {
+                                          "type": "rectangle",
+                                          "id": "WuhK6",
+                                          "name": "Carbs",
+                                          "fill": "$macro-carbs",
+                                          "width": 150,
+                                          "height": 8
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "KJF2y",
+                                          "name": "Protein",
+                                          "fill": "$macro-proteins",
+                                          "width": 85,
+                                          "height": 8
+                                        },
+                                        {
+                                          "type": "rectangle",
+                                          "id": "mlVhg",
+                                          "name": "Fat",
+                                          "fill": "$macro-fats",
+                                          "width": "fill_container",
+                                          "height": 8
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "jZk2X",
+                                      "name": "Grams",
+                                      "gap": "$space-md",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "jTCCP",
+                                          "name": "Carbs",
+                                          "gap": "$space-xs",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "nLVIL",
+                                              "name": "Dot",
+                                              "fill": "$macro-carbs",
+                                              "width": 8,
+                                              "height": 8
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "vxcan",
+                                              "name": "Text",
+                                              "fill": "$text-secondary",
+                                              "content": "Carbs 158 g",
+                                              "lineHeight": "$leading-footnote",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-footnote",
+                                              "fontWeight": "$weight-regular"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "FFGwS",
+                                          "name": "Protein",
+                                          "gap": "$space-xs",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "NNM1P",
+                                              "name": "Dot",
+                                              "fill": "$macro-proteins",
+                                              "width": 8,
+                                              "height": 8
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "uAVIT",
+                                              "name": "Text",
+                                              "fill": "$text-secondary",
+                                              "content": "Protein 89 g",
+                                              "lineHeight": "$leading-footnote",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-footnote",
+                                              "fontWeight": "$weight-regular"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "C7oqB",
+                                          "name": "Fat",
+                                          "gap": "$space-xs",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "e20OzP",
+                                              "name": "Dot",
+                                              "fill": "$macro-fats",
+                                              "width": 8,
+                                              "height": 8
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "svUg7",
+                                              "name": "Text",
+                                              "fill": "$text-secondary",
+                                              "content": "Fat 39 g",
+                                              "lineHeight": "$leading-footnote",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-footnote",
+                                              "fontWeight": "$weight-regular"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
-                          }
+                          ]
                         },
                         {
                           "type": "frame",
@@ -82782,9 +83183,6 @@
               "descendants": {
                 "Y2zw9": {
                   "enabled": true
-                },
-                "L560Dx": {
-                  "enabled": false
                 },
                 "FIRfI": {
                   "enabled": false

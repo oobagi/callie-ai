@@ -44,7 +44,7 @@ Callie is part of every app page, not a separate screen
 | Public landing / About | Explains the service and meal prep; Get started (onboarding) or Login. | [Accounts](accounts.md) |
 | Join / Login / reset | Django account forms. Join is the last onboarding step; Login opens the planner or the requested authorized page. | [Accounts](accounts.md) |
 | Onboarding | Focused setup steps, progress, editable answers, final review, then account creation. | [Onboarding](onboarding.md) |
-| Planner: Today | A Callie Summary line (today's cooking, items left to buy before the next cook day), today's meals, today's prep steps, warnings, "draft waiting" and failed schedule weeks. Desktop adds today's nutrition for you and the next cook day. | |
+| Planner: Today | A Callie Summary line under the page header (today's cooking, items left to buy before the next cook day, a waiting draft or failed schedule week, as links), today's meals, today's prep steps, and warnings. Desktop adds today's nutrition per eater and the next cook day. | |
 | Planner: Calendar | Dated meals and snacks, eaters, cook days, clashes, warning badges; place a saved plan or recipe. | [Library](library.md#calendar-placement) |
 | Planner: Saved plans | Searchable library: name, length, favorites, next scheduled use. | [Library](library.md#saved-plans-view) |
 | Plan page | Meals, Prep, and Groceries for a dated plan, saved plan, or draft; manual edits, Ask Callie, Undo, History. Saved plans add Place, Add to schedule, Duplicate, Favorite, Archive. | [Library](library.md#editing) |

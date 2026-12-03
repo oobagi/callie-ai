@@ -35,9 +35,10 @@ Desktop and Mobile "Nutrition" screens in `design/callie.pen`.
 
 The same numbers appear elsewhere through two shared controls:
 
-- **Macro Bar** (desktop): on a recipe page, kcal and grams per serving; on Planner Today's side
-  panel, today's totals for the account holder's own profile ("today, for you", scaled by their
-  portion), with a See everyone link to the Nutrition page.
+- **Macro Bar** (desktop): on a recipe page, kcal and grams per serving; Planner Today's side
+  panel shows "Today's nutrition" with one row per eater on today's meals (the account holder's
+  own profile first, as "You"): kcal, a split bar, and carbs, protein, and fat grams, each
+  scaled by that eater's portion. A Details link opens the Nutrition page.
 - **Macro Mini** (phone): kcal and C/P/F grams on Planner meal rows, per standard serving.
 
 Both are hidden, not zeroed, when the recipe or day has no data.
