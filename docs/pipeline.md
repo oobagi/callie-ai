@@ -162,6 +162,8 @@ is the buffer for failures, not room for new scope.
    test output; for UI, screenshots in light and dark at 390 and 1440 wide next to the matching
    frame export, plus a short screen recording of the flow (rule 16); once the site is live, a
    link to the deployed page.
+   Then set the PR's Status line ([template](../.github/pull_request_template.md)) to Ready,
+   Needs a human, or Blocked.
 4. Squash-merge and post a one-line summary for the humans: PR link, what changed, what to
    try.
 5. After merge: rebase open branches, release locks, run any checkpoint whose issues are now

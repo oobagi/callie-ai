@@ -36,6 +36,8 @@ Django meal-prep planner, built by AI agents from GitHub issues. Humans (Jaden, 
 
 ## Rules for everyone
 
+- **PR body:** fill [the PR template](.github/pull_request_template.md) exactly. The Status line
+  at the top tells a human at a glance whether the PR is good.
 - **Git:** one branch per PR, never commit to `main`, merges are squash only, never
   force-push `main`, never use `--no-verify` or `--admin`.
 - **The repo is public:** no keys, passwords, tokens, real emails, or personal data in code,

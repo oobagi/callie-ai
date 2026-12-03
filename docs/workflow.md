@@ -19,5 +19,5 @@ make check             # confirm the environment works
 - Branches: `<type>/<issue>-<short-desc>`, e.g. `feat/12-household-onboarding`.
 - Commits and PR titles: `<type>(<scope>): <summary> (#<issue>)`, lowercase, imperative, max 72 chars. Scope is optional, e.g. `feat(onboarding): add household setup (#12)`. Types: feat, fix, refactor, docs, test, chore, ci, build.
 - Commit body (optional): why, not what.
-- One concern per PR. The body follows the template: what changed for the user, then what you verified and what you didn't.
+- One concern per PR (or one bundle, see [pipeline rule 5](pipeline.md#rules-the-orchestrator-enforces)). The body follows [the PR template](../.github/pull_request_template.md) exactly: a Status line at the top, then what changed for the user, how to try it, each "Done when" item, the checks table, screenshots for UI, and what was not verified.
 - Cleanup reviews land as a `chore/sweep-<area>` PR with Bugs, Efficiency, and DRY sections.
