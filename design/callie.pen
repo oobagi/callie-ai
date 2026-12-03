@@ -17715,10 +17715,12 @@
                       "strokeWidth": 0,
                       "descendants": {
                         "SoEnO": {
-                          "content": "Mon"
+                          "content": "Mon",
+                          "fill": "$text-tertiary"
                         },
                         "D8ZC1q": {
-                          "content": "16"
+                          "content": "16",
+                          "fill": "$text-tertiary"
                         },
                         "v2Yigv": {
                           "enabled": false
@@ -17727,6 +17729,7 @@
                           "type": "frame",
                           "id": "AM7fh",
                           "name": "Meals",
+                          "opacity": 0.5,
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 8,
@@ -17794,10 +17797,12 @@
                       },
                       "descendants": {
                         "SoEnO": {
-                          "content": "Tue"
+                          "content": "Tue",
+                          "fill": "$text-tertiary"
                         },
                         "D8ZC1q": {
-                          "content": "17"
+                          "content": "17",
+                          "fill": "$text-tertiary"
                         },
                         "v2Yigv": {
                           "enabled": false
@@ -17806,6 +17811,7 @@
                           "type": "frame",
                           "id": "qf0mh",
                           "name": "Meals",
+                          "opacity": 0.5,
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 8,
@@ -24195,10 +24201,12 @@
                       "strokeWidth": 0,
                       "descendants": {
                         "SoEnO": {
-                          "content": "Mon"
+                          "content": "Mon",
+                          "fill": "$text-tertiary"
                         },
                         "D8ZC1q": {
-                          "content": "16"
+                          "content": "16",
+                          "fill": "$text-tertiary"
                         },
                         "v2Yigv": {
                           "enabled": false
@@ -24207,6 +24215,7 @@
                           "type": "frame",
                           "id": "hsK4M",
                           "name": "Meals",
+                          "opacity": 0.5,
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 8,
@@ -24274,10 +24283,12 @@
                       },
                       "descendants": {
                         "SoEnO": {
-                          "content": "Tue"
+                          "content": "Tue",
+                          "fill": "$text-tertiary"
                         },
                         "D8ZC1q": {
-                          "content": "17"
+                          "content": "17",
+                          "fill": "$text-tertiary"
                         },
                         "v2Yigv": {
                           "enabled": false
@@ -24286,6 +24297,7 @@
                           "type": "frame",
                           "id": "AYCWi",
                           "name": "Meals",
+                          "opacity": 0.5,
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 8,
@@ -26679,7 +26691,15 @@
                   "type": "ref",
                   "ref": "vtC8D",
                   "name": "Week",
-                  "width": "fill_container"
+                  "width": "fill_container",
+                  "descendants": {
+                    "K71Dm": {
+                      "opacity": 0.4
+                    },
+                    "vJyj7": {
+                      "opacity": 0.4
+                    }
+                  }
                 },
                 {
                   "type": "frame",
@@ -45799,7 +45819,7 @@
                                   "type": "text",
                                   "id": "uCGC7",
                                   "name": "Day",
-                                  "fill": "$text-secondary",
+                                  "fill": "$text-tertiary",
                                   "content": "Mon",
                                   "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
@@ -45810,7 +45830,7 @@
                                   "type": "text",
                                   "id": "N6ovh",
                                   "name": "Number",
-                                  "fill": "$text-secondary",
+                                  "fill": "$text-tertiary",
                                   "content": "16",
                                   "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
@@ -45823,6 +45843,7 @@
                               "type": "frame",
                               "id": "uKlyL",
                               "name": "Meals",
+                              "opacity": 0.5,
                               "width": "fill_container",
                               "layout": "vertical",
                               "gap": "$space-sm",
@@ -45960,7 +45981,7 @@
                                   "type": "text",
                                   "id": "Zm0ss",
                                   "name": "Day",
-                                  "fill": "$text-secondary",
+                                  "fill": "$text-tertiary",
                                   "content": "Tue",
                                   "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
@@ -45971,7 +45992,7 @@
                                   "type": "text",
                                   "id": "YSbvQ",
                                   "name": "Number",
-                                  "fill": "$text-secondary",
+                                  "fill": "$text-tertiary",
                                   "content": "17",
                                   "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
@@ -45984,6 +46005,7 @@
                               "type": "frame",
                               "id": "y1nx92",
                               "name": "Meals",
+                              "opacity": 0.5,
                               "width": "fill_container",
                               "layout": "vertical",
                               "gap": "$space-sm",
