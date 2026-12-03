@@ -1,13 +1,14 @@
 # Screens and navigation
 
-The navigation bar shows the Callie AI brand (home, the Planner) and, on the right, labeled links
-to Shopping List, Recipes, Schedules, and Nutrition, then the account menu (Settings, theme, Log
-out). The current section's link is highlighted green. There are no section tabs. Planner has
-three views: Today, Calendar, and Saved plans. Visual rules are in the [Design system](design.md).
+On desktop, a left sidebar holds the Callie logo, then Planner, Shopping, Recipes, Schedules, and
+Nutrition, with the account avatar at the bottom (Settings, theme, Log out). The current section is
+highlighted green. Signed-out pages keep a top bar. Planner has three views: Today, Calendar, and
+Saved plans. Visual rules are in the [Design system](design.md).
 
-On phones the Planner header holds the same four links as round icon buttons (each with an
-accessible label), then the account button, which opens Household, Settings, and About. Prep opens from a cook day, and
-every page below the Planner has a back link on phones and a breadcrumb on desktop.
+On phones, the five sections are top-level pages. Each has a menu button at the top left that opens
+the Menu: the same five sections, then an account row to Settings and Log out. Planner and
+Nutrition put previous and next week buttons at the top right. Prep opens from a cook day, and
+pages inside a section have a back link on phones and a breadcrumb on desktop.
 
 ## Callie on every page
 
