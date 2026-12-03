@@ -6590,7 +6590,7 @@
                     {
                       "type": "frame",
                       "id": "wjcyi",
-                      "name": "Navbar",
+                      "name": "Navbar (signed out)",
                       "reusable": true,
                       "width": "fill_container",
                       "height": 68,
@@ -6661,7 +6661,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "ohZZg",
+                          "id": "wTL4v",
                           "name": "Account",
                           "gap": "$space-sm",
                           "justifyContent": "end",
@@ -6669,14 +6669,10 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "qzjFU",
-                              "name": "Shopping",
+                              "id": "A4SB3m",
+                              "name": "Log in",
                               "height": 40,
-                              "fill": "$surface",
                               "cornerRadius": "$radius-full",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "gap": "$space-sm",
                               "padding": [
                                 0,
                                 "$space-lg"
@@ -6684,165 +6680,40 @@
                               "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "icon",
-                                  "id": "d3gaa",
-                                  "name": "Icon",
-                                  "width": 18,
-                                  "height": 18,
-                                  "icon": "shopping-basket",
-                                  "library": "lucide",
-                                  "fill": "$text-secondary"
-                                },
-                                {
                                   "type": "text",
-                                  "id": "Fjc1T",
-                                  "name": "Label",
-                                  "fill": "$text-primary",
-                                  "content": "Shopping list",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "LAPfe",
-                              "name": "Recipes",
-                              "height": 40,
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-full",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "gap": "$space-sm",
-                              "padding": [
-                                0,
-                                "$space-lg"
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "yB9kQ",
-                                  "name": "Icon",
-                                  "width": 18,
-                                  "height": 18,
-                                  "icon": "book-open",
-                                  "library": "lucide",
-                                  "fill": "$text-secondary"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "rwH02",
-                                  "name": "Label",
-                                  "fill": "$text-primary",
-                                  "content": "Recipes",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "B4Fao",
-                              "name": "Schedules",
-                              "height": 40,
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-full",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "gap": "$space-sm",
-                              "padding": [
-                                0,
-                                "$space-lg"
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "AUtMw",
-                                  "name": "Icon",
-                                  "width": 18,
-                                  "height": 18,
-                                  "icon": "calendar-clock",
-                                  "library": "lucide",
-                                  "fill": "$text-secondary"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "AVXH5",
-                                  "name": "Label",
-                                  "fill": "$text-primary",
-                                  "content": "Schedules",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "UwB4k",
-                              "name": "Nutrition",
-                              "height": 40,
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-full",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "gap": "$space-sm",
-                              "padding": [
-                                0,
-                                "$space-lg"
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "mnPfQ",
-                                  "name": "Icon",
-                                  "width": 18,
-                                  "height": 18,
-                                  "icon": "chart-pie",
-                                  "library": "lucide",
-                                  "fill": "$text-secondary"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "eAA0B",
-                                  "name": "Label",
-                                  "fill": "$text-primary",
-                                  "content": "Nutrition",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "jUp7T",
-                              "name": "Avatar",
-                              "width": 40,
-                              "height": 40,
-                              "fill": "$primary-muted",
-                              "cornerRadius": "$radius-full",
-                              "justifyContent": "center",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "crGYj",
-                                  "name": "Initial",
+                                  "id": "td9XT",
+                                  "name": "Log in Label",
                                   "fill": "$accent-text",
-                                  "content": "J",
-                                  "lineHeight": "$leading-callout",
+                                  "content": "Log in",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "t6IPhi",
+                              "name": "Get started",
+                              "height": 40,
+                              "fill": "$primary",
+                              "cornerRadius": "$radius-full",
+                              "padding": [
+                                0,
+                                "$space-lg"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "kFP6C",
+                                  "name": "Get started Label",
+                                  "fill": "$on-primary",
+                                  "content": "Get started",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
                                   "fontWeight": "$weight-bold"
                                 }
                               ]
@@ -11004,116 +10875,6 @@
                       "lineHeight": "$leading-callout"
                     }
                   }
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "Tm208",
-              "name": "Mobile Context Banner",
-              "reusable": true,
-              "width": 358,
-              "fill": "$surface",
-              "cornerRadius": "$radius-xl",
-              "stroke": "$border",
-              "strokeWidth": 1,
-              "gap": "$space-md",
-              "padding": [
-                "$space-lg",
-                "$space-lg",
-                "$space-lg",
-                0
-              ],
-              "alignItems": "center",
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "OfJsz",
-                  "name": "Text",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": "$space-xxs",
-                  "padding": [
-                    0,
-                    0,
-                    0,
-                    "$space-lg"
-                  ],
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "h56sTj",
-                      "name": "Overline",
-                      "fill": "$text-secondary",
-                      "content": "THIS WEEK",
-                      "lineHeight": "$leading-caption",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-caption",
-                      "fontWeight": "$weight-bold",
-                      "letterSpacing": 0.6
-                    },
-                    {
-                      "type": "text",
-                      "id": "elMhT",
-                      "name": "Title",
-                      "fill": "$text-primary",
-                      "textGrowth": "fixed-width",
-                      "width": "fill_container",
-                      "content": "Weeknight bowls",
-                      "lineHeight": "$leading-callout",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-callout",
-                      "fontWeight": "$weight-semibold"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "d3YBo",
-                      "x": 16,
-                      "y": 59,
-                      "name": "Progress",
-                      "enabled": false,
-                      "width": "fill_container(266)",
-                      "height": 4,
-                      "fill": "$skeleton",
-                      "cornerRadius": "$radius-full",
-                      "children": [
-                        {
-                          "type": "rectangle",
-                          "cornerRadius": "$radius-full",
-                          "id": "Utk5O",
-                          "name": "Fill",
-                          "fill": "$primary",
-                          "width": 72,
-                          "height": 6
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "EWkKi",
-                  "name": "Action",
-                  "width": 40,
-                  "height": 40,
-                  "fill": "$surface",
-                  "cornerRadius": "$radius-full",
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "z84kUV",
-                      "name": "Icon",
-                      "width": 20,
-                      "height": 20,
-                      "icon": "bookmark",
-                      "library": "lucide",
-                      "fill": "$text-primary"
-                    }
-                  ]
                 }
               ]
             },
@@ -62777,65 +62538,7 @@
               "ref": "wjcyi",
               "name": "Navbar",
               "width": "fill_container",
-              "stroke": "#00000000",
-              "descendants": {
-                "ohZZg": {
-                  "type": "frame",
-                  "id": "mfQqm",
-                  "name": "Account",
-                  "width": 220,
-                  "gap": 8,
-                  "justifyContent": "end",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "Q62JQN",
-                      "name": "Log in",
-                      "cornerRadius": "$radius-full",
-                      "padding": [
-                        10,
-                        16
-                      ],
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "Wmpyl",
-                          "name": "Label",
-                          "fill": "$accent-text",
-                          "content": "Log in",
-                          "fontFamily": "$font-family",
-                          "fontSize": 15,
-                          "fontWeight": "700"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "g6KAJ",
-                      "name": "Get started",
-                      "fill": "$primary",
-                      "cornerRadius": "$radius-full",
-                      "padding": [
-                        10,
-                        18
-                      ],
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "l5S2KG",
-                          "name": "Label",
-                          "fill": "$on-primary",
-                          "content": "Get started",
-                          "fontFamily": "$font-family",
-                          "fontSize": 15,
-                          "fontWeight": "700"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              }
+              "stroke": "#00000000"
             },
             {
               "type": "frame",
@@ -68252,42 +67955,7 @@
               "ref": "wjcyi",
               "name": "Navbar",
               "width": "fill_container",
-              "stroke": "#00000000",
-              "descendants": {
-                "ohZZg": {
-                  "type": "frame",
-                  "id": "oZdpJ",
-                  "name": "Account",
-                  "width": 220,
-                  "gap": 8,
-                  "justifyContent": "end",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "D0A1e",
-                      "name": "Create an account",
-                      "cornerRadius": "$radius-full",
-                      "padding": [
-                        10,
-                        16
-                      ],
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "OHQ4s",
-                          "name": "Label",
-                          "fill": "$accent-text",
-                          "content": "Create an account",
-                          "fontFamily": "$font-family",
-                          "fontSize": 15,
-                          "fontWeight": "700"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              }
+              "stroke": "#00000000"
             },
             {
               "type": "frame",
@@ -68475,42 +68143,7 @@
               "ref": "wjcyi",
               "name": "Navbar",
               "width": "fill_container",
-              "stroke": "#00000000",
-              "descendants": {
-                "ohZZg": {
-                  "type": "frame",
-                  "id": "If3a0",
-                  "name": "Account",
-                  "width": 220,
-                  "gap": 8,
-                  "justifyContent": "end",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "XYIAI",
-                      "name": "Log in",
-                      "cornerRadius": "$radius-full",
-                      "padding": [
-                        10,
-                        16
-                      ],
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "W8zIH",
-                          "name": "Label",
-                          "fill": "$accent-text",
-                          "content": "Log in",
-                          "fontFamily": "$font-family",
-                          "fontSize": 15,
-                          "fontWeight": "700"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              }
+              "stroke": "#00000000"
             },
             {
               "type": "frame",
