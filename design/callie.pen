@@ -7114,6 +7114,7 @@
                           "type": "frame",
                           "id": "i7IQIf",
                           "name": "Tab",
+                          "clip": true,
                           "width": 240,
                           "height": 34,
                           "fill": "$surface",
@@ -7148,8 +7149,9 @@
                               "id": "KDCzX",
                               "name": "Title",
                               "fill": "$text-primary",
-                              "textGrowth": "fixed-width",
+                              "textGrowth": "fixed-width-height",
                               "width": "fill_container",
+                              "height": 16,
                               "content": "Planner · Callie AI",
                               "lineHeight": "$leading-caption",
                               "fontFamily": "$font-family",
@@ -10958,6 +10960,39 @@
                       "fontFamily": "$font-family",
                       "fontSize": "$text-callout",
                       "fontWeight": "$weight-semibold"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p8p36c",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Who",
+                      "enabled": false,
+                      "gap": "$space-xs",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "U8sJvI",
+                          "name": "Icon",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "user",
+                          "library": "lucide",
+                          "fill": "$text-secondary"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SUhT4",
+                          "name": "Label",
+                          "fill": "$text-secondary",
+                          "content": "Just you",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -16736,7 +16771,10 @@
                             {
                               "type": "frame",
                               "id": "iR6wv",
-                              "name": "Eaters",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Who",
+                              "enabled": false,
                               "gap": "$space-xs",
                               "alignItems": "center",
                               "children": [
@@ -16744,9 +16782,9 @@
                                   "type": "icon",
                                   "id": "PegLC",
                                   "name": "Icon",
-                                  "width": 16,
-                                  "height": 16,
-                                  "icon": "users",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "user",
                                   "library": "lucide",
                                   "fill": "$text-secondary"
                                 },
@@ -16755,10 +16793,10 @@
                                   "id": "U2YYwe",
                                   "name": "Label",
                                   "fill": "$text-secondary",
-                                  "content": "Jaden, Anwaar",
-                                  "lineHeight": "$leading-footnote",
+                                  "content": "Just you",
+                                  "lineHeight": "$leading-caption",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
+                                  "fontSize": "$text-caption",
                                   "fontWeight": "$weight-regular"
                                 }
                               ]
@@ -17316,6 +17354,39 @@
                           "fontFamily": "$font-family",
                           "fontSize": "$text-footnote",
                           "fontWeight": "$weight-semibold"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rxLqB",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Who",
+                          "enabled": false,
+                          "gap": "$space-xs",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "hJniu",
+                              "name": "Icon",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "user",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "n3Rjn",
+                              "name": "Label",
+                              "fill": "$text-secondary",
+                              "content": "Just you",
+                              "lineHeight": "$leading-caption",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-caption",
+                              "fontWeight": "$weight-regular"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -17630,6 +17701,39 @@
                               "fontFamily": "$font-family",
                               "fontSize": "$text-caption",
                               "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sjYZH",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Who",
+                              "enabled": false,
+                              "gap": "$space-xs",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ogbwP",
+                                  "name": "Icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "user",
+                                  "library": "lucide",
+                                  "fill": "$text-secondary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "V3pLP",
+                                  "name": "Label",
+                                  "fill": "$text-secondary",
+                                  "content": "Just you",
+                                  "lineHeight": "$leading-caption",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-caption",
+                                  "fontWeight": "$weight-regular"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -20041,15 +20145,57 @@
                                   "fontWeight": "$weight-semibold"
                                 },
                                 {
-                                  "type": "text",
-                                  "id": "ZdJAL",
-                                  "name": "Meta",
-                                  "fill": "$text-secondary",
-                                  "content": "Jaden, Anwaar · 2 servings · uses shared rice",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-regular"
+                                  "type": "frame",
+                                  "id": "t7Th23",
+                                  "name": "Meta line",
+                                  "gap": "$space-sm",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "s1tBhW",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Who",
+                                      "enabled": false,
+                                      "gap": "$space-xs",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "avfCC",
+                                          "name": "Icon",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "user",
+                                          "library": "lucide",
+                                          "fill": "$text-secondary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "RlFsP",
+                                          "name": "Label",
+                                          "fill": "$text-secondary",
+                                          "content": "Just you",
+                                          "lineHeight": "$leading-caption",
+                                          "fontFamily": "$font-family",
+                                          "fontSize": "$text-caption",
+                                          "fontWeight": "$weight-regular"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ZdJAL",
+                                      "name": "Meta",
+                                      "fill": "$text-secondary",
+                                      "content": "2 servings · uses shared rice",
+                                      "lineHeight": "$leading-footnote",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-footnote",
+                                      "fontWeight": "$weight-regular"
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -20119,7 +20265,7 @@
                               "content": "Sesame soba noodles"
                             },
                             "ZdJAL": {
-                              "content": "Everyone · 2 servings"
+                              "content": "2 servings"
                             }
                           }
                         },
@@ -20136,8 +20282,11 @@
                             "zJYMI": {
                               "content": "Edamame"
                             },
+                            "s1tBhW": {
+                              "enabled": true
+                            },
                             "ZdJAL": {
-                              "content": "Jaden · 1 serving"
+                              "content": "1 serving"
                             }
                           }
                         },
@@ -27403,13 +27552,14 @@
                           "id": "UGdPS",
                           "name": "Meta",
                           "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": "$space-xs",
                           "padding": [
                             "$space-xs",
                             0,
                             0,
                             0
                           ],
-                          "alignItems": "center",
                           "children": [
                             {
                               "type": "text",
@@ -27426,61 +27576,31 @@
                             },
                             {
                               "type": "frame",
-                              "id": "QpWmw",
-                              "name": "Eaters",
-                              "gap": -6,
+                              "id": "sXcKI",
+                              "name": "Who",
+                              "gap": "$space-xs",
+                              "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "U9i2X",
-                                  "name": "Eater J",
-                                  "width": 28,
-                                  "height": 28,
-                                  "fill": "$primary-muted",
-                                  "cornerRadius": 14,
-                                  "stroke": "$surface",
-                                  "strokeWidth": 2,
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "I28JwM",
-                                      "name": "I",
-                                      "fill": "$text-primary",
-                                      "content": "J",
-                                      "lineHeight": "$leading-caption",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-caption",
-                                      "fontWeight": "$weight-bold"
-                                    }
-                                  ]
+                                  "type": "icon",
+                                  "id": "X2mdP",
+                                  "name": "Icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "user",
+                                  "library": "lucide",
+                                  "fill": "$text-secondary"
                                 },
                                 {
-                                  "type": "frame",
-                                  "id": "KpppB",
-                                  "name": "Eater A",
-                                  "width": 28,
-                                  "height": 28,
-                                  "fill": "$warning-muted",
-                                  "cornerRadius": 14,
-                                  "stroke": "$surface",
-                                  "strokeWidth": 2,
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "b8v3M",
-                                      "name": "I",
-                                      "fill": "$text-primary",
-                                      "content": "A",
-                                      "lineHeight": "$leading-caption",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-caption",
-                                      "fontWeight": "$weight-bold"
-                                    }
-                                  ]
+                                  "type": "text",
+                                  "id": "dp6xl",
+                                  "name": "Label",
+                                  "fill": "$text-secondary",
+                                  "content": "Just you",
+                                  "lineHeight": "$leading-caption",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-caption",
+                                  "fontWeight": "$weight-regular"
                                 }
                               ]
                             }
@@ -28613,6 +28733,9 @@
                         },
                         "FpJkc": {
                           "content": "Soba noodle salad"
+                        },
+                        "p8p36c": {
+                          "enabled": true
                         },
                         "fyUNd": {
                           "icon": "ellipsis",
@@ -30807,6 +30930,9 @@
                         },
                         "FpJkc": {
                           "content": "Teriyaki chicken rice bowl"
+                        },
+                        "p8p36c": {
+                          "enabled": true
                         }
                       }
                     },
@@ -31923,7 +32049,8 @@
                   "id": "nkEUq",
                   "name": "Actions",
                   "width": "fill_container",
-                  "gap": "$space-md",
+                  "layout": "vertical",
+                  "gap": "$space-sm",
                   "children": [
                     {
                       "id": "djUyJ",
@@ -34069,6 +34196,12 @@
                         },
                         "FpJkc": {
                           "content": "Teriyaki chicken rice bowl"
+                        },
+                        "p8p36c": {
+                          "enabled": true
+                        },
+                        "SUhT4": {
+                          "content": "Ava only"
                         }
                       }
                     },
@@ -49152,6 +49285,9 @@
                         },
                         "FpJkc": {
                           "content": "Teriyaki chicken rice bowl"
+                        },
+                        "p8p36c": {
+                          "enabled": true
                         }
                       }
                     },
@@ -49597,6 +49733,9 @@
                             },
                             "FpJkc": {
                               "content": "Teriyaki chicken rice bowl"
+                            },
+                            "p8p36c": {
+                              "enabled": true
                             }
                           }
                         },
@@ -49765,659 +49904,6 @@
                   "enabled": false
                 }
               }
-            }
-          ]
-        },
-        {
-          "type": "text",
-          "id": "ZVeHx",
-          "x": 1470,
-          "y": 4942,
-          "name": "Row label · From: Plan → Schedule tab (saved plan)",
-          "fill": "#8E8E93",
-          "textGrowth": "fixed-width",
-          "width": 440,
-          "content": "From: Plan → Schedule tab (saved plan)",
-          "fontFamily": "Inter",
-          "fontSize": 24,
-          "fontWeight": "600"
-        },
-        {
-          "type": "frame",
-          "id": "W8N01F",
-          "x": 1470,
-          "y": 5010,
-          "name": "Mobile · Plan · Schedule tab",
-          "theme": {},
-          "reusable": true,
-          "clip": true,
-          "width": 390,
-          "height": 844,
-          "fill": "$background",
-          "cornerRadius": 48,
-          "layout": "vertical",
-          "children": [
-            {
-              "id": "zHg8k",
-              "type": "ref",
-              "ref": "lrAwV",
-              "name": "Status Bar",
-              "width": "fill_container"
-            },
-            {
-              "id": "K2SP3",
-              "type": "ref",
-              "ref": "zOXRG",
-              "name": "Top Bar",
-              "width": "fill_container",
-              "descendants": {
-                "rjvQm": {
-                  "content": "Weeknight bowls"
-                },
-                "VkhcS": {
-                  "content": "5 days"
-                },
-                "T5hLmN": {
-                  "width": 32,
-                  "height": 32
-                },
-                "yYAgE": {
-                  "type": "frame",
-                  "id": "RQDho",
-                  "name": "Actions",
-                  "gap": 8,
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "CSiVL",
-                      "name": "Undo",
-                      "width": 40,
-                      "height": 40,
-                      "fill": "$surface",
-                      "cornerRadius": "$radius-full",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "paQ1H",
-                          "name": "Icon",
-                          "width": 20,
-                          "height": 20,
-                          "icon": "undo-2",
-                          "library": "lucide",
-                          "fill": "$text-primary"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "yEGG4",
-                      "name": "More",
-                      "width": 40,
-                      "height": 40,
-                      "fill": "$surface",
-                      "cornerRadius": "$radius-full",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "TZHLZ",
-                          "name": "Icon",
-                          "width": 20,
-                          "height": 20,
-                          "icon": "ellipsis",
-                          "library": "lucide",
-                          "fill": "$text-primary"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "type": "frame",
-              "id": "oO71A",
-              "name": "Content",
-              "clip": true,
-              "width": "fill_container",
-              "height": "fill_container",
-              "layout": "vertical",
-              "gap": "$space-md",
-              "padding": [
-                "$space-lg",
-                "$space-lg",
-                "$space-xl",
-                "$space-lg"
-              ],
-              "children": [
-                {
-                  "id": "RnAYa",
-                  "type": "ref",
-                  "ref": "a3yBr0",
-                  "name": "Place",
-                  "width": "fill_container",
-                  "height": 48,
-                  "descendants": {
-                    "ePlN6": {
-                      "icon": "calendar-plus",
-                      "width": 20,
-                      "height": 20,
-                      "enabled": true
-                    },
-                    "Qyskc": {
-                      "content": "Place",
-                      "fontSize": "$text-callout",
-                      "lineHeight": "$leading-callout"
-                    }
-                  }
-                },
-                {
-                  "type": "frame",
-                  "id": "KNn77",
-                  "name": "Plan Tabs",
-                  "width": "fill_container",
-                  "height": 44,
-                  "fill": "$surface-pressed",
-                  "cornerRadius": "$radius-full",
-                  "padding": "$space-xs",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "pHqKi",
-                      "name": "Tab Meals",
-                      "width": "fill_container",
-                      "height": "fill_container",
-                      "cornerRadius": "$radius-full",
-                      "padding": [
-                        "$space-sm",
-                        "$space-xs"
-                      ],
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "o7Kdu",
-                          "name": "Label",
-                          "fill": "$text-secondary",
-                          "content": "Meals",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-medium"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "gZuPX",
-                      "name": "Tab Schedule",
-                      "width": "fill_container",
-                      "height": "fill_container",
-                      "fill": "$surface",
-                      "cornerRadius": "$radius-full",
-                      "effect": {
-                        "type": "shadow",
-                        "shadowType": "outer",
-                        "color": "$shadow-sm",
-                        "offset": {
-                          "x": 0,
-                          "y": 1
-                        },
-                        "blur": 4
-                      },
-                      "padding": [
-                        "$space-sm",
-                        "$space-xs"
-                      ],
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "GUfrR",
-                          "name": "Label",
-                          "fill": "$text-primary",
-                          "content": "Schedule",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-semibold"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "SnJFY",
-                      "name": "Tab Prep",
-                      "width": "fill_container",
-                      "height": "fill_container",
-                      "cornerRadius": "$radius-full",
-                      "padding": [
-                        "$space-sm",
-                        "$space-xs"
-                      ],
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "UTu52",
-                          "name": "Label",
-                          "fill": "$text-secondary",
-                          "content": "Prep",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-medium"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "qCLyN",
-                      "name": "Tab Groceries",
-                      "width": "fill_container",
-                      "height": "fill_container",
-                      "cornerRadius": "$radius-full",
-                      "padding": [
-                        "$space-sm",
-                        "$space-xs"
-                      ],
-                      "justifyContent": "center",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "E4TNu",
-                          "name": "Label",
-                          "fill": "$text-secondary",
-                          "content": "Groceries",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-medium"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "k5Qrh",
-                  "name": "IN YOUR PLANNER Wrap",
-                  "width": "fill_container",
-                  "padding": [
-                    "$space-sm",
-                    "$space-lg",
-                    0,
-                    "$space-lg"
-                  ],
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "x0VUS",
-                      "name": "Overline",
-                      "fill": "$text-secondary",
-                      "content": "IN YOUR PLANNER",
-                      "lineHeight": "$leading-caption",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-caption",
-                      "fontWeight": "$weight-bold",
-                      "letterSpacing": 0.8
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "KUsly",
-                  "name": "Dated uses",
-                  "clip": true,
-                  "width": "fill_container",
-                  "fill": "$surface",
-                  "cornerRadius": "$radius-xl",
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "layout": "vertical",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "Q09QI",
-                      "name": "Mon, Nov 16 – Fri, Nov 20",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "gap": "$space-md",
-                      "padding": "$space-lg",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "PmAxr",
-                          "name": "Text",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 2,
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "bjwxw",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Mon, Nov 16 – Fri, Nov 20",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-semibold"
-                            },
-                            {
-                              "type": "text",
-                              "id": "jtnXI",
-                              "name": "Sub",
-                              "fill": "$text-secondary",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Placed by Weeknight rotation",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-regular"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "jI291",
-                          "name": "Pill In planner",
-                          "fill": "$primary-muted",
-                          "cornerRadius": "$radius-full",
-                          "padding": [
-                            "$space-xs",
-                            "$space-md"
-                          ],
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "YqZwE",
-                              "name": "Label",
-                              "fill": "$accent-text",
-                              "content": "In planner",
-                              "lineHeight": "$leading-caption",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-caption",
-                              "fontWeight": "$weight-semibold"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "zTj8u",
-                      "name": "Mon, Oct 26 – Fri, Oct 30",
-                      "width": "fill_container",
-                      "gap": "$space-md",
-                      "padding": "$space-lg",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "enswV",
-                          "name": "Text",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 2,
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "aieLW",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Mon, Oct 26 – Fri, Oct 30",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-semibold"
-                            },
-                            {
-                              "type": "text",
-                              "id": "uzTxR",
-                              "name": "Sub",
-                              "fill": "$text-secondary",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Placed by you",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-regular"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "XhZAn",
-                          "name": "Meta",
-                          "fill": "$text-secondary",
-                          "content": "Done",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-regular"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "xpNRV",
-                  "name": "SCHEDULES Wrap",
-                  "width": "fill_container",
-                  "padding": [
-                    "$space-sm",
-                    "$space-lg",
-                    0,
-                    "$space-lg"
-                  ],
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "Es9sJ",
-                      "name": "Overline",
-                      "fill": "$text-secondary",
-                      "content": "SCHEDULES",
-                      "lineHeight": "$leading-caption",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-caption",
-                      "fontWeight": "$weight-bold",
-                      "letterSpacing": 0.8
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "zUcuV",
-                  "name": "Schedules",
-                  "clip": true,
-                  "width": "fill_container",
-                  "fill": "$surface",
-                  "cornerRadius": "$radius-xl",
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "layout": "vertical",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "cBRj3",
-                      "name": "Weeknight rotation",
-                      "width": "fill_container",
-                      "gap": "$space-md",
-                      "padding": "$space-lg",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "oUApc",
-                          "name": "Text",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 2,
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "KD9Sd",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Weeknight rotation",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-semibold"
-                            },
-                            {
-                              "type": "text",
-                              "id": "L1mci4",
-                              "name": "Sub",
-                              "fill": "$text-secondary",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Every Monday · 1st of 3 plans · Next: Mon, Dec 14",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-regular"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "yENm3",
-                          "name": "Pill Active",
-                          "fill": "$surface-pressed",
-                          "cornerRadius": "$radius-full",
-                          "padding": [
-                            "$space-xs",
-                            "$space-md"
-                          ],
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "r92MT",
-                              "name": "Label",
-                              "fill": "$text-secondary",
-                              "content": "Active",
-                              "lineHeight": "$leading-caption",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-caption",
-                              "fontWeight": "$weight-semibold"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "icon",
-                          "id": "kcovg",
-                          "name": "Chevron",
-                          "width": 20,
-                          "height": 20,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$text-tertiary"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "id": "M9NFi7",
-                  "type": "ref",
-                  "ref": "dkxuO",
-                  "name": "Add to schedule",
-                  "width": "fill_container",
-                  "height": 48,
-                  "descendants": {
-                    "HJe0q": {
-                      "enabled": true,
-                      "icon": "calendar-sync",
-                      "width": 18,
-                      "height": 18
-                    },
-                    "Z798Hi": {
-                      "content": "Add to schedule",
-                      "fontSize": "$text-callout",
-                      "lineHeight": "$leading-callout"
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "yQrRD",
-              "layoutPosition": "absolute",
-              "x": 0,
-              "y": 638,
-              "name": "Dock fade",
-              "width": 390,
-              "height": 120,
-              "fill": {
-                "type": "gradient",
-                "gradientType": "linear",
-                "enabled": true,
-                "rotation": 180,
-                "size": {
-                  "height": 1
-                },
-                "colors": [
-                  {
-                    "color": "$background-fade",
-                    "position": 0
-                  },
-                  {
-                    "color": "$background",
-                    "position": 0.7
-                  }
-                ]
-              }
-            },
-            {
-              "id": "JTSpb",
-              "type": "ref",
-              "ref": "MwmRn",
-              "name": "Ask Callie",
-              "layoutPosition": "absolute",
-              "x": 16,
-              "y": 686,
-              "width": 358,
-              "descendants": {
-                "PYjWo": {
-                  "content": "Ask Callie about this plan…"
-                }
-              }
-            },
-            {
-              "id": "F5RkYD",
-              "type": "ref",
-              "ref": "Ltmx8",
-              "name": "Safari Bar",
-              "width": "fill_container"
             }
           ]
         },
@@ -54305,7 +53791,8 @@
                   "id": "V9R84",
                   "name": "Actions",
                   "width": "fill_container",
-                  "gap": "$space-md",
+                  "layout": "vertical",
+                  "gap": "$space-sm",
                   "children": [
                     {
                       "id": "AxlE6",
@@ -54613,17 +54100,6 @@
           "ref": "L3De2",
           "name": "Mobile · Plan · Dated · Menu · Dark",
           "x": 980,
-          "y": 5974,
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "id": "OObO0",
-          "type": "ref",
-          "ref": "W8N01F",
-          "name": "Mobile · Plan · Schedule tab · Dark",
-          "x": 1470,
           "y": 5974,
           "theme": {
             "mode": "dark"
@@ -55570,6 +55046,9 @@
                                     },
                                     "LHj3W": {
                                       "content": "Teriyaki bowl"
+                                    },
+                                    "sjYZH": {
+                                      "enabled": true
                                     }
                                   }
                                 },
@@ -56293,6 +55772,9 @@
                                     },
                                     "FpJkc": {
                                       "content": "Teriyaki chicken rice bowl"
+                                    },
+                                    "p8p36c": {
+                                      "enabled": true
                                     },
                                     "fyUNd": {
                                       "icon": "ellipsis",
@@ -60959,6 +60441,9 @@
                                     },
                                     "FpJkc": {
                                       "content": "Teriyaki chicken rice bowl"
+                                    },
+                                    "p8p36c": {
+                                      "enabled": true
                                     }
                                   }
                                 },
@@ -62839,6 +62324,12 @@
                                     },
                                     "LHj3W": {
                                       "content": "Teriyaki bowl"
+                                    },
+                                    "sjYZH": {
+                                      "enabled": true
+                                    },
+                                    "V3pLP": {
+                                      "content": "Ava only"
                                     }
                                   }
                                 },
@@ -80706,6 +80197,9 @@
                                     },
                                     "LHj3W": {
                                       "content": "Teriyaki bowl"
+                                    },
+                                    "sjYZH": {
+                                      "enabled": true
                                     }
                                   }
                                 },
@@ -82614,6 +82108,9 @@
                                     },
                                     "FpJkc": {
                                       "content": "Teriyaki chicken rice bowl"
+                                    },
+                                    "p8p36c": {
+                                      "enabled": true
                                     }
                                   }
                                 },
@@ -83279,1044 +82776,6 @@
               "layoutPosition": "absolute",
               "x": 484,
               "y": 1598,
-              "descendants": {
-                "PYjWo": {
-                  "content": "Ask Callie to change this plan…"
-                },
-                "h9oiV": {
-                  "enabled": true
-                }
-              }
-            }
-          ]
-        },
-        {
-          "type": "text",
-          "id": "hopaB",
-          "x": 4560,
-          "y": 7660,
-          "name": "Row label · From: Plan → Schedule tab (saved plan)",
-          "fill": "#8E8E93",
-          "content": "From: Plan → Schedule tab (saved plan)",
-          "fontFamily": "Inter",
-          "fontSize": 24,
-          "fontWeight": "600"
-        },
-        {
-          "type": "frame",
-          "id": "KNoNc",
-          "x": 4560,
-          "y": 7710,
-          "name": "Desktop · Plan · Schedule tab",
-          "theme": {},
-          "reusable": true,
-          "clip": true,
-          "width": 1440,
-          "fill": "$background",
-          "cornerRadius": "$radius-lg",
-          "layout": "vertical",
-          "children": [
-            {
-              "id": "f5C0VM",
-              "type": "ref",
-              "ref": "G7kTDT",
-              "name": "Browser Chrome",
-              "width": "fill_container",
-              "descendants": {
-                "KDCzX": {
-                  "content": "Weeknight bowls"
-                },
-                "ifHJ5": {
-                  "content": "callie.app/plans/weeknight-bowls"
-                }
-              }
-            },
-            {
-              "type": "frame",
-              "id": "WqwKp",
-              "name": "Body",
-              "width": "fill_container",
-              "children": [
-                {
-                  "id": "YW1ID",
-                  "type": "ref",
-                  "ref": "MonSm",
-                  "name": "Sidebar",
-                  "height": "fill_container",
-                  "descendants": {
-                    "x7fV42": {
-                      "width": 40,
-                      "height": 40
-                    }
-                  }
-                },
-                {
-                  "type": "frame",
-                  "id": "BNRzY",
-                  "name": "Main",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": "$space-lg",
-                  "padding": [
-                    "$space-xl",
-                    "$page-gutter-app",
-                    "$page-bottom",
-                    "$page-gutter-app"
-                  ],
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "BPIEZ",
-                      "name": "Breadcrumb",
-                      "gap": "$space-sm",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "GLHvG",
-                          "name": "Link",
-                          "fill": "$text-secondary",
-                          "content": "Saved plans",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-medium"
-                        },
-                        {
-                          "type": "text",
-                          "id": "Z5qKM",
-                          "name": "Pipe",
-                          "opacity": 0.5,
-                          "fill": "$text-tertiary",
-                          "content": "/",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-regular"
-                        },
-                        {
-                          "type": "text",
-                          "id": "qkF4m",
-                          "name": "Current",
-                          "fill": "$text-primary",
-                          "content": "Weeknight bowls",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-semibold"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "am0O4",
-                      "type": "ref",
-                      "ref": "SG8ZU",
-                      "name": "Page Header",
-                      "descendants": {
-                        "Ddv06": {
-                          "content": "Weeknight bowls"
-                        },
-                        "nfGzt": {
-                          "content": "5 days"
-                        },
-                        "vwfAi": {
-                          "type": "frame",
-                          "id": "KVYEz",
-                          "name": "Actions",
-                          "gap": "$space-md",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "id": "HEt3N",
-                              "type": "ref",
-                              "ref": "dkxuO",
-                              "name": "Undo",
-                              "height": 48,
-                              "padding": [
-                                0,
-                                "$space-xl"
-                              ],
-                              "descendants": {
-                                "HJe0q": {
-                                  "enabled": true,
-                                  "icon": "undo-2",
-                                  "width": 18,
-                                  "height": 18
-                                },
-                                "Z798Hi": {
-                                  "content": "Undo",
-                                  "fontSize": "$text-callout",
-                                  "lineHeight": "$leading-callout"
-                                }
-                              }
-                            },
-                            {
-                              "id": "a2CJhx",
-                              "type": "ref",
-                              "ref": "k4xdty",
-                              "name": "More",
-                              "width": 48,
-                              "height": 48,
-                              "descendants": {
-                                "evIl2": {
-                                  "icon": "ellipsis",
-                                  "width": 20,
-                                  "height": 20
-                                }
-                              }
-                            },
-                            {
-                              "id": "jfiP1",
-                              "type": "ref",
-                              "ref": "a3yBr0",
-                              "name": "Place on calendar",
-                              "height": 48,
-                              "padding": [
-                                0,
-                                "$space-lg"
-                              ],
-                              "descendants": {
-                                "ePlN6": {
-                                  "enabled": true,
-                                  "icon": "calendar-plus"
-                                },
-                                "Qyskc": {
-                                  "content": "Place",
-                                  "fontSize": "$text-callout",
-                                  "lineHeight": "$leading-callout"
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    {
-                      "type": "frame",
-                      "id": "h20yB",
-                      "name": "Plan Tabs",
-                      "height": 44,
-                      "fill": "$surface-pressed",
-                      "cornerRadius": "$radius-full",
-                      "padding": "$space-xs",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "HaR4x",
-                          "name": "Tab Meals",
-                          "height": "fill_container",
-                          "cornerRadius": "$radius-full",
-                          "padding": [
-                            "$space-sm",
-                            "$space-lg"
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "GvoKd",
-                              "name": "Label",
-                              "fill": "$text-secondary",
-                              "content": "Meals",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-medium"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "aNlxV",
-                          "name": "Tab Schedule",
-                          "height": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-full",
-                          "effect": {
-                            "type": "shadow",
-                            "shadowType": "outer",
-                            "color": "$shadow-sm",
-                            "offset": {
-                              "x": 0,
-                              "y": 1
-                            },
-                            "blur": 4
-                          },
-                          "padding": [
-                            "$space-sm",
-                            "$space-lg"
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "I9Lq6A",
-                              "name": "Label",
-                              "fill": "$text-primary",
-                              "content": "Schedule",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-semibold"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "cygsc",
-                          "name": "Tab Prep",
-                          "height": "fill_container",
-                          "cornerRadius": "$radius-full",
-                          "padding": [
-                            "$space-sm",
-                            "$space-lg"
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "iXJAU",
-                              "name": "Label",
-                              "fill": "$text-secondary",
-                              "content": "Prep",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-medium"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "kVlWJ",
-                          "name": "Tab Groceries",
-                          "height": "fill_container",
-                          "cornerRadius": "$radius-full",
-                          "padding": [
-                            "$space-sm",
-                            "$space-lg"
-                          ],
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "Xl2Rj",
-                              "name": "Label",
-                              "fill": "$text-secondary",
-                              "content": "Groceries",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-medium"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "e2UDkH",
-                      "name": "Columns",
-                      "width": "fill_container",
-                      "gap": "$space-xxl",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "hVmHR",
-                          "name": "Schedule",
-                          "width": 768,
-                          "layout": "vertical",
-                          "gap": "$space-sm",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "bxSK2",
-                              "name": "In your planner Heading",
-                              "width": "fill_container",
-                              "height": 40,
-                              "padding": [
-                                0,
-                                "$space-lg"
-                              ],
-                              "justifyContent": "space_between",
-                              "alignItems": "end",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "bycoa",
-                                  "name": "Day",
-                                  "fill": "$text-primary",
-                                  "content": "In your planner",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": 14,
-                                  "fontWeight": "$weight-bold"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "iaXGU",
-                                  "name": "Meta",
-                                  "fill": "$text-secondary",
-                                  "content": "Dated uses",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-regular"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "lAZUC",
-                              "name": "Dated uses",
-                              "clip": true,
-                              "width": "fill_container",
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-xl",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "E8yex",
-                                  "name": "Mon, Nov 16 – Fri, Nov 20",
-                                  "width": "fill_container",
-                                  "stroke": "$border",
-                                  "strokeWidth": {
-                                    "bottom": 1
-                                  },
-                                  "gap": "$space-md",
-                                  "padding": "$space-lg",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "SLZuo",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 2,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "sP2SK",
-                                          "name": "Title",
-                                          "fill": "$text-primary",
-                                          "content": "Mon, Nov 16 – Fri, Nov 20",
-                                          "lineHeight": "$leading-body",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-body",
-                                          "fontWeight": "$weight-semibold"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "d9tnZ",
-                                          "name": "Sub",
-                                          "fill": "$text-secondary",
-                                          "content": "Placed by Weeknight rotation",
-                                          "lineHeight": "$leading-footnote",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-footnote",
-                                          "fontWeight": "$weight-regular"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "iNzZ8",
-                                      "name": "Pill In planner",
-                                      "fill": "$primary-muted",
-                                      "cornerRadius": "$radius-full",
-                                      "padding": [
-                                        "$space-xs",
-                                        "$space-md"
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "w74vN",
-                                          "name": "Label",
-                                          "fill": "$accent-text",
-                                          "content": "In planner",
-                                          "lineHeight": "$leading-caption",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-caption",
-                                          "fontWeight": "$weight-semibold"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "Uzxyz",
-                                  "name": "Mon, Oct 26 – Fri, Oct 30",
-                                  "width": "fill_container",
-                                  "gap": "$space-md",
-                                  "padding": "$space-lg",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "tECzB",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 2,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "P6dhm",
-                                          "name": "Title",
-                                          "fill": "$text-primary",
-                                          "content": "Mon, Oct 26 – Fri, Oct 30",
-                                          "lineHeight": "$leading-body",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-body",
-                                          "fontWeight": "$weight-semibold"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "zNSAv",
-                                          "name": "Sub",
-                                          "fill": "$text-secondary",
-                                          "content": "Placed by you",
-                                          "lineHeight": "$leading-footnote",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-footnote",
-                                          "fontWeight": "$weight-regular"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "SAar8",
-                                      "name": "Meta",
-                                      "fill": "$text-secondary",
-                                      "content": "Done",
-                                      "lineHeight": "$leading-footnote",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-footnote",
-                                      "fontWeight": "$weight-regular"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "XGjrd",
-                              "name": "Spacer",
-                              "width": "fill_container",
-                              "height": 16
-                            },
-                            {
-                              "type": "frame",
-                              "id": "T0aPX6",
-                              "name": "Schedules Heading",
-                              "width": "fill_container",
-                              "height": 40,
-                              "padding": [
-                                0,
-                                "$space-lg"
-                              ],
-                              "justifyContent": "space_between",
-                              "alignItems": "end",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "v0lGgz",
-                                  "name": "Day",
-                                  "fill": "$text-primary",
-                                  "content": "Schedules",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": 14,
-                                  "fontWeight": "$weight-bold"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "WXa9s",
-                                  "name": "Meta",
-                                  "fill": "$text-secondary",
-                                  "content": "Lists this plan",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-regular"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "dZ73k",
-                              "name": "Schedules",
-                              "clip": true,
-                              "width": "fill_container",
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-xl",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "c6RpF",
-                                  "name": "Weeknight rotation",
-                                  "width": "fill_container",
-                                  "gap": "$space-md",
-                                  "padding": "$space-lg",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "d7lPgw",
-                                      "name": "Text",
-                                      "width": "fill_container",
-                                      "layout": "vertical",
-                                      "gap": 2,
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "KYMN3",
-                                          "name": "Title",
-                                          "fill": "$text-primary",
-                                          "content": "Weeknight rotation",
-                                          "lineHeight": "$leading-body",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-body",
-                                          "fontWeight": "$weight-semibold"
-                                        },
-                                        {
-                                          "type": "text",
-                                          "id": "nFP13",
-                                          "name": "Sub",
-                                          "fill": "$text-secondary",
-                                          "content": "Every Monday · 1st of 3 plans · Next: Mon, Dec 14",
-                                          "lineHeight": "$leading-footnote",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-footnote",
-                                          "fontWeight": "$weight-regular"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "w5tRr",
-                                      "name": "Pill Active",
-                                      "fill": "$surface-pressed",
-                                      "cornerRadius": "$radius-full",
-                                      "padding": [
-                                        "$space-xs",
-                                        "$space-md"
-                                      ],
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "Rssfn",
-                                          "name": "Label",
-                                          "fill": "$text-secondary",
-                                          "content": "Active",
-                                          "lineHeight": "$leading-caption",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-caption",
-                                          "fontWeight": "$weight-semibold"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "icon",
-                                      "id": "P0QjSF",
-                                      "name": "Chevron",
-                                      "width": 20,
-                                      "height": 20,
-                                      "icon": "chevron-right",
-                                      "library": "lucide",
-                                      "fill": "$text-tertiary"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "o8Kdj",
-                              "name": "Add row",
-                              "width": "fill_container",
-                              "padding": [
-                                "$space-sm",
-                                0
-                              ],
-                              "children": [
-                                {
-                                  "id": "G6LMBM",
-                                  "type": "ref",
-                                  "ref": "dkxuO",
-                                  "name": "Add to schedule",
-                                  "height": 48,
-                                  "padding": [
-                                    0,
-                                    "$space-lg"
-                                  ],
-                                  "descendants": {
-                                    "HJe0q": {
-                                      "enabled": true,
-                                      "icon": "calendar-sync",
-                                      "width": 18,
-                                      "height": 18
-                                    },
-                                    "Z798Hi": {
-                                      "content": "Add to schedule",
-                                      "fontSize": "$text-callout",
-                                      "lineHeight": "$leading-callout"
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "f4ZPHK",
-                          "name": "Side",
-                          "width": 400,
-                          "layout": "vertical",
-                          "gap": "$space-lg",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "suCHD",
-                              "name": "Glance Heading",
-                              "width": "fill_container",
-                              "padding": [
-                                "$space-lg",
-                                "$space-lg",
-                                0,
-                                "$space-lg"
-                              ],
-                              "justifyContent": "space_between",
-                              "alignItems": "end",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "FjQuR",
-                                  "name": "Day",
-                                  "fill": "$text-primary",
-                                  "content": "At a glance",
-                                  "lineHeight": "$leading-body",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-body",
-                                  "fontWeight": "$weight-bold"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "j9HsRm",
-                                  "name": "Meta",
-                                  "fill": "$text-secondary",
-                                  "content": "For 2 people",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-regular"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "wdyer",
-                              "name": "At a glance",
-                              "clip": true,
-                              "width": "fill_container",
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-xl",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "IwPVC",
-                                  "name": "Cook day",
-                                  "width": "fill_container",
-                                  "gap": "$space-md",
-                                  "padding": "$space-lg",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "t9C0cn",
-                                      "name": "Icon",
-                                      "width": 20,
-                                      "height": 20,
-                                      "icon": "flame",
-                                      "library": "lucide",
-                                      "fill": "$text-secondary"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "xjLcd",
-                                      "name": "Label",
-                                      "fill": "$text-primary",
-                                      "textGrowth": "fixed-width",
-                                      "width": "fill_container",
-                                      "content": "Cook day",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-regular"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "rfGCo",
-                                      "name": "Value",
-                                      "fill": "$text-primary",
-                                      "content": "About 1h 50m",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-semibold"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "W8Dmq5",
-                              "name": "Equipment Heading",
-                              "width": "fill_container",
-                              "padding": [
-                                "$space-lg",
-                                "$space-lg",
-                                0,
-                                "$space-lg"
-                              ],
-                              "justifyContent": "space_between",
-                              "alignItems": "end",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "xLi5y",
-                                  "name": "Day",
-                                  "fill": "$text-primary",
-                                  "content": "Equipment",
-                                  "lineHeight": "$leading-body",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-body",
-                                  "fontWeight": "$weight-bold"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "wgJHL",
-                                  "name": "Meta",
-                                  "fill": "$text-secondary",
-                                  "content": "You have all 3",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-regular"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "j471FB",
-                              "name": "Equipment",
-                              "clip": true,
-                              "width": "fill_container",
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-xl",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
-                              "justifyContent": "space_between",
-                              "children": [
-                                {
-                                  "id": "IZMc9",
-                                  "type": "ref",
-                                  "ref": "plQzr",
-                                  "name": "Large pot",
-                                  "descendants": {
-                                    "OMO1h": {
-                                      "fill": {
-                                        "type": "image",
-                                        "enabled": true,
-                                        "url": "assets/equipment/large-pot.png",
-                                        "mode": "contain"
-                                      }
-                                    },
-                                    "p0GeX": {
-                                      "content": "Large pot"
-                                    }
-                                  }
-                                },
-                                {
-                                  "id": "VRUT5",
-                                  "type": "ref",
-                                  "ref": "plQzr",
-                                  "name": "Sheet pan",
-                                  "descendants": {
-                                    "OMO1h": {
-                                      "fill": {
-                                        "type": "image",
-                                        "enabled": true,
-                                        "url": "assets/equipment/sheet-pan.png",
-                                        "mode": "contain"
-                                      }
-                                    },
-                                    "p0GeX": {
-                                      "content": "Sheet pan"
-                                    }
-                                  }
-                                },
-                                {
-                                  "id": "I9TJ6",
-                                  "type": "ref",
-                                  "ref": "plQzr",
-                                  "name": "Rice cooker",
-                                  "descendants": {
-                                    "OMO1h": {
-                                      "fill": {
-                                        "type": "image",
-                                        "enabled": true,
-                                        "url": "assets/equipment/rice-cooker.png",
-                                        "mode": "contain"
-                                      }
-                                    },
-                                    "p0GeX": {
-                                      "content": "Rice cooker"
-                                    }
-                                  }
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "DFgWo",
-                              "name": "History Heading",
-                              "width": "fill_container",
-                              "padding": [
-                                "$space-lg",
-                                "$space-lg",
-                                0,
-                                "$space-lg"
-                              ],
-                              "justifyContent": "space_between",
-                              "alignItems": "end",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "u6XYT",
-                                  "name": "Title",
-                                  "fill": "$text-primary",
-                                  "content": "History",
-                                  "lineHeight": "$leading-body",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-body",
-                                  "fontWeight": "$weight-bold"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "frTcU",
-                                  "name": "Meta",
-                                  "fill": "$accent-text",
-                                  "content": "See all",
-                                  "lineHeight": "$leading-footnote",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "miucM",
-                              "name": "History",
-                              "clip": true,
-                              "width": "fill_container",
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-xl",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "id": "CXKNK",
-                                  "type": "ref",
-                                  "ref": "M1LKvi",
-                                  "name": "History Item",
-                                  "descendants": {
-                                    "DVN2l": {
-                                      "icon": "sparkles"
-                                    },
-                                    "E959d": {
-                                      "content": "Callie: swapped Tuesday dinner for shrimp fried rice"
-                                    },
-                                    "h2I9Mc": {
-                                      "content": "Today, 2:14 PM"
-                                    }
-                                  }
-                                },
-                                {
-                                  "id": "M0P08T",
-                                  "type": "ref",
-                                  "ref": "M1LKvi",
-                                  "name": "History Item",
-                                  "descendants": {
-                                    "DVN2l": {
-                                      "icon": "user"
-                                    },
-                                    "E959d": {
-                                      "content": "You: moved soba salad to Wednesday lunch"
-                                    },
-                                    "h2I9Mc": {
-                                      "content": "Today, 1:52 PM"
-                                    }
-                                  }
-                                },
-                                {
-                                  "id": "CG7u2",
-                                  "type": "ref",
-                                  "ref": "M1LKvi",
-                                  "name": "History Item",
-                                  "descendants": {
-                                    "DVN2l": {
-                                      "icon": "plug"
-                                    },
-                                    "E959d": {
-                                      "content": "Claude (connected): added Friday's chopped crunch salad"
-                                    },
-                                    "h2I9Mc": {
-                                      "content": "Yesterday, 6:30 PM"
-                                    }
-                                  }
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "EMaek",
-              "type": "ref",
-              "ref": "MwmRn",
-              "name": "Ask Callie",
-              "layoutPosition": "absolute",
-              "x": 484,
-              "y": 1015,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this plan…"
@@ -88616,17 +87075,6 @@
           "name": "Desktop · Plan · Dated · Dark",
           "x": 3040,
           "y": 9512,
-          "theme": {
-            "mode": "dark"
-          }
-        },
-        {
-          "id": "Rczfu",
-          "type": "ref",
-          "ref": "KNoNc",
-          "name": "Desktop · Plan · Schedule tab · Dark",
-          "x": 4560,
-          "y": 8929,
           "theme": {
             "mode": "dark"
           }
