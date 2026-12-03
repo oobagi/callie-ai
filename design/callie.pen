@@ -33982,7 +33982,7 @@
                               "fill": "$text-primary",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Cook day runs 20 min over your limit",
+                              "content": "Cook day is 20 min over your limit",
                               "lineHeight": "$leading-callout",
                               "fontFamily": "$font-family",
                               "fontSize": "$text-callout",
@@ -34929,15 +34929,48 @@
                           "gap": 2,
                           "children": [
                             {
-                              "type": "text",
-                              "id": "l71lg1",
-                              "name": "Plan",
-                              "fill": "$text-primary",
-                              "content": "Weeknight bowls",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-semibold"
+                              "type": "frame",
+                              "id": "QOAGB",
+                              "name": "Line 1",
+                              "width": "fill_container",
+                              "gap": "$space-md",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "l71lg1",
+                                  "name": "Plan",
+                                  "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Weeknight bowls",
+                                  "lineHeight": "$leading-body",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-body",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "VOYQD",
+                                  "name": "Skip",
+                                  "height": 24,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "S6us35",
+                                      "name": "Label",
+                                      "fill": "$accent-text",
+                                      "content": "Skip",
+                                      "lineHeight": "$leading-callout",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-callout",
+                                      "fontWeight": "$weight-semibold"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "text",
@@ -34951,27 +34984,6 @@
                               "fontFamily": "$font-family",
                               "fontSize": "$text-footnote",
                               "fontWeight": "$weight-regular"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "VOYQD",
-                          "name": "Skip",
-                          "height": 44,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "S6us35",
-                              "name": "Label",
-                              "fill": "$accent-text",
-                              "content": "Skip",
-                              "lineHeight": "$leading-callout",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-callout",
-                              "fontWeight": "$weight-semibold"
                             }
                           ]
                         }
@@ -35013,15 +35025,48 @@
                           "gap": 2,
                           "children": [
                             {
-                              "type": "text",
-                              "id": "NjxMQ",
-                              "name": "Plan",
-                              "fill": "$text-primary",
-                              "content": "Batch Sunday",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-semibold"
+                              "type": "frame",
+                              "id": "DExPl",
+                              "name": "Line 1",
+                              "width": "fill_container",
+                              "gap": "$space-md",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "NjxMQ",
+                                  "name": "Plan",
+                                  "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Batch Sunday",
+                                  "lineHeight": "$leading-body",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-body",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "PO7ox",
+                                  "name": "Skip",
+                                  "height": 24,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WTrcg",
+                                      "name": "Label",
+                                      "fill": "$accent-text",
+                                      "content": "Skip",
+                                      "lineHeight": "$leading-callout",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-callout",
+                                      "fontWeight": "$weight-semibold"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "text",
@@ -35035,27 +35080,6 @@
                               "fontFamily": "$font-family",
                               "fontSize": "$text-footnote",
                               "fontWeight": "$weight-regular"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "PO7ox",
-                          "name": "Skip",
-                          "height": 44,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "WTrcg",
-                              "name": "Label",
-                              "fill": "$accent-text",
-                              "content": "Skip",
-                              "lineHeight": "$leading-callout",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-callout",
-                              "fontWeight": "$weight-semibold"
                             }
                           ]
                         }
@@ -35097,15 +35121,48 @@
                           "gap": 2,
                           "children": [
                             {
-                              "type": "text",
-                              "id": "QadYB",
-                              "name": "Plan",
-                              "fill": "$text-primary",
-                              "content": "Light lunches",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-semibold"
+                              "type": "frame",
+                              "id": "kwN1p",
+                              "name": "Line 1",
+                              "width": "fill_container",
+                              "gap": "$space-md",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "QadYB",
+                                  "name": "Plan",
+                                  "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Light lunches",
+                                  "lineHeight": "$leading-body",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-body",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "mIeMU",
+                                  "name": "Skip",
+                                  "height": 24,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "lED72",
+                                      "name": "Label",
+                                      "fill": "$accent-text",
+                                      "content": "Skip",
+                                      "lineHeight": "$leading-callout",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-callout",
+                                      "fontWeight": "$weight-semibold"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "text",
@@ -35114,32 +35171,11 @@
                               "fill": "$text-secondary",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Week of Nov 30 · Goes on Mon, Nov 23",
+                              "content": "Week of Nov 30 · Goes on Nov 23",
                               "lineHeight": "$leading-footnote",
                               "fontFamily": "$font-family",
                               "fontSize": "$text-footnote",
                               "fontWeight": "$weight-regular"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "mIeMU",
-                          "name": "Skip",
-                          "height": 44,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "lED72",
-                              "name": "Label",
-                              "fill": "$accent-text",
-                              "content": "Skip",
-                              "lineHeight": "$leading-callout",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-callout",
-                              "fontWeight": "$weight-semibold"
                             }
                           ]
                         }
@@ -35149,7 +35185,6 @@
                       "type": "frame",
                       "id": "f36alr",
                       "name": "Week 4",
-                      "opacity": 0.6,
                       "width": "fill_container",
                       "gap": "$space-md",
                       "padding": "$space-lg",
@@ -35159,6 +35194,7 @@
                           "type": "frame",
                           "id": "v0jVuv",
                           "name": "Thumb",
+                          "opacity": 0.5,
                           "width": 48,
                           "height": 48,
                           "fill": {
@@ -35178,15 +35214,48 @@
                           "gap": 2,
                           "children": [
                             {
-                              "type": "text",
-                              "id": "LP7uy",
-                              "name": "Plan",
-                              "fill": "$text-primary",
-                              "content": "Weeknight bowls",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-semibold"
+                              "type": "frame",
+                              "id": "eA3Vn",
+                              "name": "Line 1",
+                              "width": "fill_container",
+                              "gap": "$space-md",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "LP7uy",
+                                  "name": "Plan",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Weeknight bowls",
+                                  "lineHeight": "$leading-body",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-body",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SJGol",
+                                  "name": "Undo",
+                                  "height": 24,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "RR7y5",
+                                      "name": "Label",
+                                      "fill": "$accent-text",
+                                      "content": "Undo",
+                                      "lineHeight": "$leading-callout",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-callout",
+                                      "fontWeight": "$weight-semibold"
+                                    }
+                                  ]
+                                }
+                              ]
                             },
                             {
                               "type": "text",
@@ -35200,27 +35269,6 @@
                               "fontFamily": "$font-family",
                               "fontSize": "$text-footnote",
                               "fontWeight": "$weight-regular"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "SJGol",
-                          "name": "Undo",
-                          "height": 44,
-                          "justifyContent": "center",
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "RR7y5",
-                              "name": "Label",
-                              "fill": "$accent-text",
-                              "content": "Undo",
-                              "lineHeight": "$leading-callout",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-callout",
-                              "fontWeight": "$weight-semibold"
                             }
                           ]
                         }
@@ -52198,23 +52246,23 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "Aa46Q",
-                      "name": "Week Mon, Nov 9",
+                      "id": "J9UUt",
+                      "name": "Week 1",
                       "width": "fill_container",
-                      "stroke": "$border",
+                      "stroke": "$divider",
                       "strokeWidth": {
                         "bottom": 1
                       },
-                      "gap": "$space-lg",
+                      "gap": "$space-md",
                       "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "a0fju0",
+                          "id": "xLEqY",
                           "name": "Thumb",
-                          "width": 44,
-                          "height": 44,
+                          "width": 48,
+                          "height": 48,
                           "fill": {
                             "type": "image",
                             "enabled": true,
@@ -52225,60 +52273,37 @@
                         },
                         {
                           "type": "frame",
-                          "id": "Omhmp",
-                          "name": "Body",
+                          "id": "aUcZH",
+                          "name": "Text",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
                           "children": [
                             {
                               "type": "text",
-                              "id": "t4L9mt",
-                              "name": "Date",
-                              "fill": "$text-secondary",
-                              "content": "Mon, Nov 9",
-                              "lineHeight": "$leading-caption",
+                              "id": "Apzca",
+                              "name": "Plan",
+                              "fill": "$text-primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Light lunches",
+                              "lineHeight": "$leading-body",
                               "fontFamily": "$font-family",
-                              "fontSize": "$text-caption",
-                              "fontWeight": "$weight-regular"
+                              "fontSize": "$text-body",
+                              "fontWeight": "$weight-semibold"
                             },
                             {
-                              "type": "frame",
-                              "id": "PFpiI",
-                              "name": "What",
+                              "type": "text",
+                              "id": "KXjjf",
+                              "name": "Meta",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "yCgub",
-                                  "name": "Plan",
-                                  "fill": "$text-primary",
-                                  "content": "Light lunches",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                },
-                                {
-                                  "id": "hJkb4",
-                                  "type": "ref",
-                                  "ref": "hFBQo",
-                                  "name": "Placed Badge",
-                                  "fill": "$primary-muted",
-                                  "descendants": {
-                                    "Ti1M9": {
-                                      "icon": "circle-check",
-                                      "fill": "$accent-text"
-                                    },
-                                    "yUx9K": {
-                                      "content": "Placed",
-                                      "fill": "$accent-text"
-                                    }
-                                  }
-                                }
-                              ]
+                              "content": "Week of Nov 9 · Placed",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
                             }
                           ]
                         }
@@ -52286,23 +52311,24 @@
                     },
                     {
                       "type": "frame",
-                      "id": "p0WLR",
-                      "name": "Week Mon, Nov 2",
+                      "id": "xmpHy",
+                      "name": "Week 2",
                       "width": "fill_container",
-                      "stroke": "$border",
+                      "stroke": "$divider",
                       "strokeWidth": {
                         "bottom": 1
                       },
-                      "gap": "$space-lg",
+                      "gap": "$space-md",
                       "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "H0yQ5",
+                          "id": "szjGz",
                           "name": "Thumb",
-                          "width": 44,
-                          "height": 44,
+                          "opacity": 0.5,
+                          "width": 48,
+                          "height": 48,
                           "fill": {
                             "type": "image",
                             "enabled": true,
@@ -52313,60 +52339,37 @@
                         },
                         {
                           "type": "frame",
-                          "id": "G6Dwl",
-                          "name": "Body",
+                          "id": "Vzia7",
+                          "name": "Text",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
                           "children": [
                             {
                               "type": "text",
-                              "id": "KM226",
-                              "name": "Date",
+                              "id": "BIuPa",
+                              "name": "Plan",
                               "fill": "$text-secondary",
-                              "content": "Mon, Nov 2",
-                              "lineHeight": "$leading-caption",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Batch Sunday",
+                              "lineHeight": "$leading-body",
                               "fontFamily": "$font-family",
-                              "fontSize": "$text-caption",
-                              "fontWeight": "$weight-regular"
+                              "fontSize": "$text-body",
+                              "fontWeight": "$weight-semibold"
                             },
                             {
-                              "type": "frame",
-                              "id": "h0ahS",
-                              "name": "What",
+                              "type": "text",
+                              "id": "BwM46",
+                              "name": "Meta",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "kzxjF",
-                                  "name": "Plan",
-                                  "fill": "$text-primary",
-                                  "content": "Batch Sunday",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                },
-                                {
-                                  "id": "Z6fy9",
-                                  "type": "ref",
-                                  "ref": "hFBQo",
-                                  "name": "Skipped Badge",
-                                  "fill": "$surface-pressed",
-                                  "descendants": {
-                                    "Ti1M9": {
-                                      "icon": "circle-slash",
-                                      "fill": "$text-secondary"
-                                    },
-                                    "yUx9K": {
-                                      "content": "Skipped",
-                                      "fill": "$text-secondary"
-                                    }
-                                  }
-                                }
-                              ]
+                              "content": "Week of Nov 2 · Skipped",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
                             }
                           ]
                         }
@@ -52374,23 +52377,23 @@
                     },
                     {
                       "type": "frame",
-                      "id": "PjQH0",
-                      "name": "Week Mon, Oct 26",
+                      "id": "RTFUr",
+                      "name": "Week 3",
                       "width": "fill_container",
-                      "stroke": "$border",
+                      "stroke": "$divider",
                       "strokeWidth": {
                         "bottom": 1
                       },
-                      "gap": "$space-lg",
+                      "gap": "$space-md",
                       "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "Jks8i",
+                          "id": "FFKCv",
                           "name": "Thumb",
-                          "width": 44,
-                          "height": 44,
+                          "width": 48,
+                          "height": 48,
                           "fill": {
                             "type": "image",
                             "enabled": true,
@@ -52401,60 +52404,37 @@
                         },
                         {
                           "type": "frame",
-                          "id": "mqrkJ",
-                          "name": "Body",
+                          "id": "FNqaF",
+                          "name": "Text",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
                           "children": [
                             {
                               "type": "text",
-                              "id": "WE0nL",
-                              "name": "Date",
-                              "fill": "$text-secondary",
-                              "content": "Mon, Oct 26",
-                              "lineHeight": "$leading-caption",
+                              "id": "dOxGE",
+                              "name": "Plan",
+                              "fill": "$text-primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Weeknight bowls",
+                              "lineHeight": "$leading-body",
                               "fontFamily": "$font-family",
-                              "fontSize": "$text-caption",
-                              "fontWeight": "$weight-regular"
+                              "fontSize": "$text-body",
+                              "fontWeight": "$weight-semibold"
                             },
                             {
-                              "type": "frame",
-                              "id": "KZpIN",
-                              "name": "What",
+                              "type": "text",
+                              "id": "DeSO1",
+                              "name": "Meta",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "sOxWU",
-                                  "name": "Plan",
-                                  "fill": "$text-primary",
-                                  "content": "Weeknight bowls",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                },
-                                {
-                                  "id": "P5A3AX",
-                                  "type": "ref",
-                                  "ref": "hFBQo",
-                                  "name": "Placed Badge",
-                                  "fill": "$primary-muted",
-                                  "descendants": {
-                                    "Ti1M9": {
-                                      "icon": "circle-check",
-                                      "fill": "$accent-text"
-                                    },
-                                    "yUx9K": {
-                                      "content": "Placed",
-                                      "fill": "$accent-text"
-                                    }
-                                  }
-                                }
-                              ]
+                              "content": "Week of Oct 26 · Placed",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
                             }
                           ]
                         }
@@ -52462,23 +52442,23 @@
                     },
                     {
                       "type": "frame",
-                      "id": "XCCUM",
-                      "name": "Week Mon, Oct 19",
+                      "id": "eMyrj",
+                      "name": "Week 4",
                       "width": "fill_container",
-                      "stroke": "$border",
+                      "stroke": "$divider",
                       "strokeWidth": {
                         "bottom": 1
                       },
-                      "gap": "$space-lg",
+                      "gap": "$space-md",
                       "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "M7nJci",
+                          "id": "TIgwt",
                           "name": "Thumb",
-                          "width": 44,
-                          "height": 44,
+                          "width": 48,
+                          "height": 48,
                           "fill": "$surface-pressed",
                           "cornerRadius": "$radius-lg",
                           "justifyContent": "center",
@@ -52486,10 +52466,10 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "fWChc",
+                              "id": "UkO65",
                               "name": "Icon",
-                              "width": 20,
-                              "height": 20,
+                              "width": 24,
+                              "height": 24,
                               "icon": "sparkles",
                               "library": "lucide",
                               "fill": "$text-secondary"
@@ -52498,73 +52478,37 @@
                         },
                         {
                           "type": "frame",
-                          "id": "u0nnK",
-                          "name": "Body",
+                          "id": "dOHz4",
+                          "name": "Text",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
                           "children": [
                             {
                               "type": "text",
-                              "id": "IRbwK",
-                              "name": "Date",
-                              "fill": "$text-secondary",
-                              "content": "Mon, Oct 19",
-                              "lineHeight": "$leading-caption",
+                              "id": "Qdhus",
+                              "name": "Plan",
+                              "fill": "$text-primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "A new plan from Callie",
+                              "lineHeight": "$leading-body",
                               "fontFamily": "$font-family",
-                              "fontSize": "$text-caption",
-                              "fontWeight": "$weight-regular"
+                              "fontSize": "$text-body",
+                              "fontWeight": "$weight-semibold"
                             },
                             {
-                              "type": "frame",
-                              "id": "HNvbZ",
-                              "name": "What",
+                              "type": "text",
+                              "id": "PxEq2",
+                              "name": "Meta",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "ybiqZ",
-                                  "name": "Plan",
-                                  "fill": "$text-primary",
-                                  "content": "A new plan from Callie",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "L1XwZY",
-                                  "name": "Note",
-                                  "fill": "$text-secondary",
-                                  "textGrowth": "fixed-width",
-                                  "width": "fill_container",
-                                  "content": "Not approved before the week started",
-                                  "lineHeight": "$leading-caption",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-regular"
-                                },
-                                {
-                                  "id": "t2Q2YR",
-                                  "type": "ref",
-                                  "ref": "hFBQo",
-                                  "name": "Draft waiting Badge",
-                                  "fill": "$warning-muted",
-                                  "descendants": {
-                                    "Ti1M9": {
-                                      "icon": "clock",
-                                      "fill": "$text-primary"
-                                    },
-                                    "yUx9K": {
-                                      "content": "Draft waiting",
-                                      "fill": "$text-primary"
-                                    }
-                                  }
-                                }
-                              ]
+                              "content": "Week of Oct 19 · Draft waiting",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
                             }
                           ]
                         }
@@ -52572,23 +52516,23 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Goyfl",
-                      "name": "Week Mon, Oct 12",
+                      "id": "D7IZz",
+                      "name": "Week 5",
                       "width": "fill_container",
-                      "stroke": "$border",
+                      "stroke": "$divider",
                       "strokeWidth": {
                         "bottom": 1
                       },
-                      "gap": "$space-lg",
+                      "gap": "$space-md",
                       "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "LHkw9",
+                          "id": "lEFSB",
                           "name": "Thumb",
-                          "width": 44,
-                          "height": 44,
+                          "width": 48,
+                          "height": 48,
                           "fill": "$surface-pressed",
                           "cornerRadius": "$radius-lg",
                           "justifyContent": "center",
@@ -52596,10 +52540,10 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "LNUNE",
+                              "id": "UQDc1",
                               "name": "Icon",
-                              "width": 20,
-                              "height": 20,
+                              "width": 24,
+                              "height": 24,
                               "icon": "heart",
                               "library": "lucide",
                               "fill": "$text-secondary"
@@ -52608,73 +52552,37 @@
                         },
                         {
                           "type": "frame",
-                          "id": "Lllv7",
-                          "name": "Body",
+                          "id": "DrGa4",
+                          "name": "Text",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
                           "children": [
                             {
                               "type": "text",
-                              "id": "ZqgQZ",
-                              "name": "Date",
-                              "fill": "$text-secondary",
-                              "content": "Mon, Oct 12",
-                              "lineHeight": "$leading-caption",
+                              "id": "W3WNvB",
+                              "name": "Plan",
+                              "fill": "$text-primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "A favorite that fits",
+                              "lineHeight": "$leading-body",
                               "fontFamily": "$font-family",
-                              "fontSize": "$text-caption",
-                              "fontWeight": "$weight-regular"
+                              "fontSize": "$text-body",
+                              "fontWeight": "$weight-semibold"
                             },
                             {
-                              "type": "frame",
-                              "id": "BSivx",
-                              "name": "What",
+                              "type": "text",
+                              "id": "ZGdn9",
+                              "name": "Meta",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "JiBQ0",
-                                  "name": "Plan",
-                                  "fill": "$text-primary",
-                                  "content": "A favorite that fits",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "biZpM",
-                                  "name": "Note",
-                                  "fill": "$text-secondary",
-                                  "textGrowth": "fixed-width",
-                                  "width": "fill_container",
-                                  "content": "No favorite fit your household that week",
-                                  "lineHeight": "$leading-caption",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-regular"
-                                },
-                                {
-                                  "id": "qwexA",
-                                  "type": "ref",
-                                  "ref": "hFBQo",
-                                  "name": "Nothing fits Badge",
-                                  "fill": "$surface-pressed",
-                                  "descendants": {
-                                    "Ti1M9": {
-                                      "icon": "circle-minus",
-                                      "fill": "$text-secondary"
-                                    },
-                                    "yUx9K": {
-                                      "content": "Nothing fits",
-                                      "fill": "$text-secondary"
-                                    }
-                                  }
-                                }
-                              ]
+                              "content": "Week of Oct 12 · Nothing fits",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
                             }
                           ]
                         }
@@ -52682,19 +52590,19 @@
                     },
                     {
                       "type": "frame",
-                      "id": "FSAjU",
-                      "name": "Week Mon, Oct 5",
+                      "id": "NKImM",
+                      "name": "Week 6",
                       "width": "fill_container",
-                      "gap": "$space-lg",
+                      "gap": "$space-md",
                       "padding": "$space-lg",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "CP2xf",
+                          "id": "G8KIx4",
                           "name": "Thumb",
-                          "width": 44,
-                          "height": 44,
+                          "width": 48,
+                          "height": 48,
                           "fill": "$surface-pressed",
                           "cornerRadius": "$radius-lg",
                           "justifyContent": "center",
@@ -52702,10 +52610,10 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "Qfe5w",
+                              "id": "Xsq6y",
                               "name": "Icon",
-                              "width": 20,
-                              "height": 20,
+                              "width": 24,
+                              "height": 24,
                               "icon": "sparkles",
                               "library": "lucide",
                               "fill": "$text-secondary"
@@ -52714,73 +52622,37 @@
                         },
                         {
                           "type": "frame",
-                          "id": "yQgjd",
-                          "name": "Body",
+                          "id": "AgstO",
+                          "name": "Text",
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
                           "children": [
                             {
                               "type": "text",
-                              "id": "n2rPQj",
-                              "name": "Date",
-                              "fill": "$text-secondary",
-                              "content": "Mon, Oct 5",
-                              "lineHeight": "$leading-caption",
+                              "id": "UxIu9",
+                              "name": "Plan",
+                              "fill": "$text-primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "A new plan from Callie",
+                              "lineHeight": "$leading-body",
                               "fontFamily": "$font-family",
-                              "fontSize": "$text-caption",
-                              "fontWeight": "$weight-regular"
+                              "fontSize": "$text-body",
+                              "fontWeight": "$weight-semibold"
                             },
                             {
-                              "type": "frame",
-                              "id": "WLdOk",
-                              "name": "What",
+                              "type": "text",
+                              "id": "SnQpZ",
+                              "name": "Meta",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "P1MLqR",
-                                  "name": "Plan",
-                                  "fill": "$text-primary",
-                                  "content": "A new plan from Callie",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "n3jYz",
-                                  "name": "Note",
-                                  "fill": "$text-secondary",
-                                  "textGrowth": "fixed-width",
-                                  "width": "fill_container",
-                                  "content": "Callie couldn't make the plan",
-                                  "lineHeight": "$leading-caption",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-regular"
-                                },
-                                {
-                                  "id": "flvyg",
-                                  "type": "ref",
-                                  "ref": "hFBQo",
-                                  "name": "Failed Badge",
-                                  "fill": "$error-muted",
-                                  "descendants": {
-                                    "Ti1M9": {
-                                      "icon": "circle-alert",
-                                      "fill": "$error"
-                                    },
-                                    "yUx9K": {
-                                      "content": "Failed",
-                                      "fill": "$error"
-                                    }
-                                  }
-                                }
-                              ]
+                              "content": "Week of Oct 5 · Failed",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
                             }
                           ]
                         }
@@ -64098,7 +63970,7 @@
                                       "fill": "$text-primary",
                                       "textGrowth": "fixed-width",
                                       "width": "fill_container",
-                                      "content": "Cook day runs 20 min over your limit",
+                                      "content": "Cook day is 20 min over your limit",
                                       "lineHeight": "$leading-callout",
                                       "fontFamily": "$font-family",
                                       "fontSize": "$text-callout",
@@ -64246,7 +64118,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 954,
+              "y": 910,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this draft…"
@@ -64264,7 +64136,7 @@
           "ref": "rHyHz",
           "name": "Desktop · Plan preview · Dark",
           "x": 13860,
-          "y": 1393,
+          "y": 1349,
           "theme": {
             "mode": "dark"
           },
@@ -64980,7 +64852,7 @@
                                   "fill": "$text-secondary",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Week of Nov 30 · Goes on Mon, Nov 23",
+                                  "content": "Week of Nov 30 · Goes on Nov 23",
                                   "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
                                   "fontSize": "$text-footnote",
@@ -65015,7 +64887,6 @@
                           "type": "frame",
                           "id": "k9Y3f",
                           "name": "Week 4",
-                          "opacity": 0.6,
                           "width": "fill_container",
                           "gap": "$space-md",
                           "padding": "$space-lg",
@@ -65025,6 +64896,7 @@
                               "type": "frame",
                               "id": "K3p0uA",
                               "name": "Thumb",
+                              "opacity": 0.5,
                               "width": 48,
                               "height": 48,
                               "fill": {
@@ -65047,7 +64919,7 @@
                                   "type": "text",
                                   "id": "IPqpD",
                                   "name": "Plan",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "Weeknight bowls",
                                   "lineHeight": "$leading-body",
                                   "fontFamily": "$font-family",
@@ -65105,7 +64977,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 880,
+              "y": 976,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about your schedule…"
@@ -65123,7 +64995,7 @@
           "ref": "LZUGa",
           "name": "Desktop · Schedules · Dark",
           "x": 15400,
-          "y": 1457,
+          "y": 1407,
           "theme": {
             "mode": "dark"
           },
@@ -86803,42 +86675,23 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "L1DR4F",
-                          "name": "Week Mon, Nov 9",
+                          "id": "h2ZydL",
+                          "name": "Week 1",
                           "width": "fill_container",
-                          "stroke": "$border",
+                          "stroke": "$divider",
                           "strokeWidth": {
                             "bottom": 1
                           },
-                          "gap": "$space-lg",
+                          "gap": "$space-md",
                           "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "pNdHW",
-                              "name": "When",
-                              "width": 132,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "UjYn0",
-                                  "name": "Date",
-                                  "fill": "$text-primary",
-                                  "content": "Mon, Nov 9",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "Q28uF",
+                              "id": "KexTX",
                               "name": "Thumb",
-                              "width": 44,
-                              "height": 44,
+                              "width": 48,
+                              "height": 48,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -86849,82 +86702,62 @@
                             },
                             {
                               "type": "frame",
-                              "id": "WR47F",
-                              "name": "What",
+                              "id": "CFMkh",
+                              "name": "Text",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xs",
+                              "gap": 2,
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "Q0onz",
+                                  "id": "C81Pu",
                                   "name": "Plan",
                                   "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
                                   "content": "Light lunches",
-                                  "lineHeight": "$leading-callout",
+                                  "lineHeight": "$leading-body",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
+                                  "fontSize": "$text-body",
                                   "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "EXa1b",
+                                  "name": "Meta",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Week of Nov 9 · Placed",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-regular"
                                 }
                               ]
-                            },
-                            {
-                              "id": "WXzcj",
-                              "type": "ref",
-                              "ref": "hFBQo",
-                              "name": "Placed Badge",
-                              "fill": "$primary-muted",
-                              "descendants": {
-                                "Ti1M9": {
-                                  "icon": "circle-check",
-                                  "fill": "$accent-text"
-                                },
-                                "yUx9K": {
-                                  "content": "Placed",
-                                  "fill": "$accent-text"
-                                }
-                              }
                             }
                           ]
                         },
                         {
                           "type": "frame",
-                          "id": "o17moE",
-                          "name": "Week Mon, Nov 2",
+                          "id": "sXywi",
+                          "name": "Week 2",
                           "width": "fill_container",
-                          "stroke": "$border",
+                          "stroke": "$divider",
                           "strokeWidth": {
                             "bottom": 1
                           },
-                          "gap": "$space-lg",
+                          "gap": "$space-md",
                           "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "HsATN",
-                              "name": "When",
-                              "width": 132,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "h9OTf",
-                                  "name": "Date",
-                                  "fill": "$text-primary",
-                                  "content": "Mon, Nov 2",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "BEuMu",
+                              "id": "ENadf",
                               "name": "Thumb",
-                              "width": 44,
-                              "height": 44,
+                              "opacity": 0.5,
+                              "width": 48,
+                              "height": 48,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -86935,82 +86768,61 @@
                             },
                             {
                               "type": "frame",
-                              "id": "Kn7Zk",
-                              "name": "What",
+                              "id": "gSQ7M",
+                              "name": "Text",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xs",
+                              "gap": 2,
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "p5Krk0",
+                                  "id": "LRonA",
                                   "name": "Plan",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
                                   "content": "Batch Sunday",
-                                  "lineHeight": "$leading-callout",
+                                  "lineHeight": "$leading-body",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
+                                  "fontSize": "$text-body",
                                   "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "OG8an",
+                                  "name": "Meta",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Week of Nov 2 · Skipped",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-regular"
                                 }
                               ]
-                            },
-                            {
-                              "id": "C4xs1k",
-                              "type": "ref",
-                              "ref": "hFBQo",
-                              "name": "Skipped Badge",
-                              "fill": "$surface-pressed",
-                              "descendants": {
-                                "Ti1M9": {
-                                  "icon": "circle-slash",
-                                  "fill": "$text-secondary"
-                                },
-                                "yUx9K": {
-                                  "content": "Skipped",
-                                  "fill": "$text-secondary"
-                                }
-                              }
                             }
                           ]
                         },
                         {
                           "type": "frame",
-                          "id": "aB1SD",
-                          "name": "Week Mon, Oct 26",
+                          "id": "j4Lv6V",
+                          "name": "Week 3",
                           "width": "fill_container",
-                          "stroke": "$border",
+                          "stroke": "$divider",
                           "strokeWidth": {
                             "bottom": 1
                           },
-                          "gap": "$space-lg",
+                          "gap": "$space-md",
                           "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "FtOtG",
-                              "name": "When",
-                              "width": 132,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "P1RExt",
-                                  "name": "Date",
-                                  "fill": "$text-primary",
-                                  "content": "Mon, Oct 26",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "XV3gq",
+                              "id": "LlCtP",
                               "name": "Thumb",
-                              "width": 44,
-                              "height": 44,
+                              "width": 48,
+                              "height": 48,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -87021,82 +86833,61 @@
                             },
                             {
                               "type": "frame",
-                              "id": "lWHBa",
-                              "name": "What",
+                              "id": "vxysj",
+                              "name": "Text",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xs",
+                              "gap": 2,
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "buOpV",
+                                  "id": "NdjoP",
                                   "name": "Plan",
                                   "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
                                   "content": "Weeknight bowls",
-                                  "lineHeight": "$leading-callout",
+                                  "lineHeight": "$leading-body",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
+                                  "fontSize": "$text-body",
                                   "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Bq4eH",
+                                  "name": "Meta",
+                                  "fill": "$text-secondary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Week of Oct 26 · Placed",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-regular"
                                 }
                               ]
-                            },
-                            {
-                              "id": "lMxaj",
-                              "type": "ref",
-                              "ref": "hFBQo",
-                              "name": "Placed Badge",
-                              "fill": "$primary-muted",
-                              "descendants": {
-                                "Ti1M9": {
-                                  "icon": "circle-check",
-                                  "fill": "$accent-text"
-                                },
-                                "yUx9K": {
-                                  "content": "Placed",
-                                  "fill": "$accent-text"
-                                }
-                              }
                             }
                           ]
                         },
                         {
                           "type": "frame",
-                          "id": "xw87n",
-                          "name": "Week Mon, Oct 19",
+                          "id": "x45689",
+                          "name": "Week 4",
                           "width": "fill_container",
-                          "stroke": "$border",
+                          "stroke": "$divider",
                           "strokeWidth": {
                             "bottom": 1
                           },
-                          "gap": "$space-lg",
+                          "gap": "$space-md",
                           "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "nvD3p",
-                              "name": "When",
-                              "width": 132,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "a5WbCC",
-                                  "name": "Date",
-                                  "fill": "$text-primary",
-                                  "content": "Mon, Oct 19",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "hFjX1",
+                              "id": "p7Dri",
                               "name": "Thumb",
-                              "width": 44,
-                              "height": 44,
+                              "width": 48,
+                              "height": 48,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-lg",
                               "justifyContent": "center",
@@ -87104,10 +86895,10 @@
                               "children": [
                                 {
                                   "type": "icon",
-                                  "id": "z3ifja",
+                                  "id": "TDfII",
                                   "name": "Icon",
-                                  "width": 20,
-                                  "height": 20,
+                                  "width": 24,
+                                  "height": 24,
                                   "icon": "sparkles",
                                   "library": "lucide",
                                   "fill": "$text-secondary"
@@ -87116,95 +86907,61 @@
                             },
                             {
                               "type": "frame",
-                              "id": "wu93H",
-                              "name": "What",
+                              "id": "BHFqW",
+                              "name": "Text",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xs",
+                              "gap": 2,
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "KqzUG",
+                                  "id": "b7F7xt",
                                   "name": "Plan",
                                   "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
                                   "content": "A new plan from Callie",
-                                  "lineHeight": "$leading-callout",
+                                  "lineHeight": "$leading-body",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
+                                  "fontSize": "$text-body",
                                   "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "vH5YI",
-                                  "name": "Note",
+                                  "id": "s6deaq",
+                                  "name": "Meta",
                                   "fill": "$text-secondary",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Not approved before the week started",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Week of Oct 19 · Draft waiting",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
+                                  "fontSize": "$text-footnote",
                                   "fontWeight": "$weight-regular"
                                 }
                               ]
-                            },
-                            {
-                              "id": "ARQiD",
-                              "type": "ref",
-                              "ref": "hFBQo",
-                              "name": "Draft waiting Badge",
-                              "fill": "$warning-muted",
-                              "descendants": {
-                                "Ti1M9": {
-                                  "icon": "clock",
-                                  "fill": "$text-primary"
-                                },
-                                "yUx9K": {
-                                  "content": "Draft waiting",
-                                  "fill": "$text-primary"
-                                }
-                              }
                             }
                           ]
                         },
                         {
                           "type": "frame",
-                          "id": "Jd6Mc",
-                          "name": "Week Mon, Oct 12",
+                          "id": "eevTk",
+                          "name": "Week 5",
                           "width": "fill_container",
-                          "stroke": "$border",
+                          "stroke": "$divider",
                           "strokeWidth": {
                             "bottom": 1
                           },
-                          "gap": "$space-lg",
+                          "gap": "$space-md",
                           "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "tR7kH",
-                              "name": "When",
-                              "width": 132,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "HOZcm",
-                                  "name": "Date",
-                                  "fill": "$text-primary",
-                                  "content": "Mon, Oct 12",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "zB2wB",
+                              "id": "Isur2",
                               "name": "Thumb",
-                              "width": 44,
-                              "height": 44,
+                              "width": 48,
+                              "height": 48,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-lg",
                               "justifyContent": "center",
@@ -87212,10 +86969,10 @@
                               "children": [
                                 {
                                   "type": "icon",
-                                  "id": "cddX1",
+                                  "id": "Kd7co",
                                   "name": "Icon",
-                                  "width": 20,
-                                  "height": 20,
+                                  "width": 24,
+                                  "height": 24,
                                   "icon": "heart",
                                   "library": "lucide",
                                   "fill": "$text-secondary"
@@ -87224,91 +86981,57 @@
                             },
                             {
                               "type": "frame",
-                              "id": "nhiVq",
-                              "name": "What",
+                              "id": "Y8cFnc",
+                              "name": "Text",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xs",
+                              "gap": 2,
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "h5dCpE",
+                                  "id": "m0Xwmv",
                                   "name": "Plan",
                                   "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
                                   "content": "A favorite that fits",
-                                  "lineHeight": "$leading-callout",
+                                  "lineHeight": "$leading-body",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
+                                  "fontSize": "$text-body",
                                   "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "qd8WV",
-                                  "name": "Note",
+                                  "id": "qqw28",
+                                  "name": "Meta",
                                   "fill": "$text-secondary",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "No favorite fit your household that week",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Week of Oct 12 · Nothing fits",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
+                                  "fontSize": "$text-footnote",
                                   "fontWeight": "$weight-regular"
                                 }
                               ]
-                            },
-                            {
-                              "id": "lXh77",
-                              "type": "ref",
-                              "ref": "hFBQo",
-                              "name": "Nothing fits Badge",
-                              "fill": "$surface-pressed",
-                              "descendants": {
-                                "Ti1M9": {
-                                  "icon": "circle-minus",
-                                  "fill": "$text-secondary"
-                                },
-                                "yUx9K": {
-                                  "content": "Nothing fits",
-                                  "fill": "$text-secondary"
-                                }
-                              }
                             }
                           ]
                         },
                         {
                           "type": "frame",
-                          "id": "DKYSR",
-                          "name": "Week Mon, Oct 5",
+                          "id": "e5VqC",
+                          "name": "Week 6",
                           "width": "fill_container",
-                          "gap": "$space-lg",
+                          "gap": "$space-md",
                           "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "K4GRF",
-                              "name": "When",
-                              "width": 132,
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "K3OZ5w",
-                                  "name": "Date",
-                                  "fill": "$text-primary",
-                                  "content": "Mon, Oct 5",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-semibold"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "K1s1GU",
+                              "id": "tUIGa",
                               "name": "Thumb",
-                              "width": 44,
-                              "height": 44,
+                              "width": 48,
+                              "height": 48,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-lg",
                               "justifyContent": "center",
@@ -87316,10 +87039,10 @@
                               "children": [
                                 {
                                   "type": "icon",
-                                  "id": "WDUt9",
+                                  "id": "jcnNf",
                                   "name": "Icon",
-                                  "width": 20,
-                                  "height": 20,
+                                  "width": 24,
+                                  "height": 24,
                                   "icon": "sparkles",
                                   "library": "lucide",
                                   "fill": "$text-secondary"
@@ -87328,54 +87051,39 @@
                             },
                             {
                               "type": "frame",
-                              "id": "BwkNR",
-                              "name": "What",
+                              "id": "QLvb0",
+                              "name": "Text",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xs",
+                              "gap": 2,
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "N5bWrh",
+                                  "id": "mmCXE",
                                   "name": "Plan",
                                   "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
                                   "content": "A new plan from Callie",
-                                  "lineHeight": "$leading-callout",
+                                  "lineHeight": "$leading-body",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
+                                  "fontSize": "$text-body",
                                   "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "TpqgM",
-                                  "name": "Note",
+                                  "id": "LVyV3",
+                                  "name": "Meta",
                                   "fill": "$text-secondary",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Callie couldn't make the plan",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Week of Oct 5 · Failed",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
+                                  "fontSize": "$text-footnote",
                                   "fontWeight": "$weight-regular"
                                 }
                               ]
-                            },
-                            {
-                              "id": "rAws2",
-                              "type": "ref",
-                              "ref": "hFBQo",
-                              "name": "Failed Badge",
-                              "fill": "$error-muted",
-                              "descendants": {
-                                "Ti1M9": {
-                                  "icon": "circle-alert",
-                                  "fill": "$error"
-                                },
-                                "yUx9K": {
-                                  "content": "Failed",
-                                  "fill": "$error"
-                                }
-                              }
                             }
                           ]
                         }
@@ -114020,6 +113728,232 @@
                   ]
                 }
               }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "f0p7q7",
+          "x": 12340,
+          "y": -56,
+          "name": "Label · From: Plan preview ⋯ (phone)",
+          "fill": "$text-secondary",
+          "content": "From: Plan preview ⋯ (phone sheet, desktop popover)",
+          "lineHeight": "$leading-callout",
+          "fontFamily": "$font-family",
+          "fontSize": "$text-callout",
+          "fontWeight": "$weight-semibold"
+        },
+        {
+          "type": "frame",
+          "id": "lupUZ",
+          "x": 12340,
+          "y": 0,
+          "name": "Mobile · Plan preview · Menu",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$background",
+          "layout": "none",
+          "children": [
+            {
+              "id": "y01YX",
+              "type": "ref",
+              "ref": "dbKXj",
+              "name": "Mobile · Plan preview",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "rectangle",
+              "id": "RRVLQ",
+              "x": 0,
+              "y": 54,
+              "name": "Scrim",
+              "fill": "$overlay",
+              "width": 390,
+              "height": 790
+            },
+            {
+              "id": "ceq8R",
+              "type": "ref",
+              "ref": "tb9El",
+              "name": "Sheet",
+              "x": 0,
+              "y": 510,
+              "descendants": {
+                "KGsse": {
+                  "content": "Rice & noodle week"
+                },
+                "QTPrx": {
+                  "content": "Nov 23–29"
+                },
+                "g78hN": {
+                  "type": "frame",
+                  "id": "Fqu20",
+                  "name": "Slot",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "L4NmdW",
+                      "type": "ref",
+                      "ref": "J6GQs",
+                      "name": "Save and schedule",
+                      "width": "fill_container",
+                      "descendants": {
+                        "i4bgMK": {
+                          "icon": "calendar-plus"
+                        },
+                        "tIBP8": {
+                          "content": "Save and schedule"
+                        }
+                      }
+                    },
+                    {
+                      "id": "J0Sllq",
+                      "type": "ref",
+                      "ref": "J6GQs",
+                      "name": "Edit",
+                      "width": "fill_container",
+                      "descendants": {
+                        "i4bgMK": {
+                          "icon": "pencil"
+                        },
+                        "tIBP8": {
+                          "content": "Edit"
+                        }
+                      }
+                    },
+                    {
+                      "id": "ZbO5y",
+                      "type": "ref",
+                      "ref": "J6GQs",
+                      "name": "Discard",
+                      "width": "fill_container",
+                      "descendants": {
+                        "i4bgMK": {
+                          "icon": "trash-2",
+                          "fill": "$error"
+                        },
+                        "tIBP8": {
+                          "content": "Discard",
+                          "fill": "$error"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "QLofd": {
+                  "type": "frame",
+                  "id": "r5GEu0",
+                  "name": "Actions",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": "$space-md",
+                  "children": [
+                    {
+                      "id": "IA1M7",
+                      "type": "ref",
+                      "ref": "dkxuO",
+                      "name": "Cancel",
+                      "height": 48,
+                      "padding": [
+                        0,
+                        "$space-lg"
+                      ],
+                      "width": "fill_container",
+                      "descendants": {
+                        "Z798Hi": {
+                          "content": "Cancel",
+                          "fontSize": "$text-callout",
+                          "lineHeight": "$leading-callout"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "O5Wsas",
+          "x": 12820,
+          "y": 0,
+          "name": "Desktop · Plan preview · Menu",
+          "clip": true,
+          "width": 1440,
+          "height": 994,
+          "fill": "$background",
+          "layout": "none",
+          "children": [
+            {
+              "id": "PvBTu",
+              "type": "ref",
+              "ref": "rHyHz",
+              "name": "Desktop · Plan preview",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "type": "frame",
+              "id": "r8l7v",
+              "x": 1114,
+              "y": 231,
+              "name": "Menu",
+              "width": 240,
+              "fill": "$surface",
+              "cornerRadius": "$radius-lg",
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow-md",
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "blur": 24
+              },
+              "layout": "vertical",
+              "padding": "$space-xs",
+              "children": [
+                {
+                  "id": "R7zuSy",
+                  "type": "ref",
+                  "ref": "J6GQs",
+                  "name": "Edit",
+                  "width": "fill_container",
+                  "descendants": {
+                    "i4bgMK": {
+                      "icon": "pencil"
+                    },
+                    "tIBP8": {
+                      "content": "Edit"
+                    }
+                  }
+                },
+                {
+                  "id": "G2k3rS",
+                  "type": "ref",
+                  "ref": "J6GQs",
+                  "name": "Discard",
+                  "width": "fill_container",
+                  "descendants": {
+                    "i4bgMK": {
+                      "icon": "trash-2",
+                      "fill": "$error"
+                    },
+                    "tIBP8": {
+                      "content": "Discard",
+                      "fill": "$error"
+                    }
+                  }
+                }
+              ]
             }
           ]
         }
