@@ -28073,7 +28073,7 @@
                   "content": "Shopping list"
                 },
                 "VkhcS": {
-                  "content": "13 left to buy"
+                  "content": "Buy by Sun, Nov 22"
                 },
                 "RrqbA": {
                   "enabled": true
@@ -28110,13 +28110,13 @@
                       "width": "fill_container"
                     },
                     "IUpAB": {
-                      "content": "Sun, Nov 22"
+                      "content": "This week"
                     },
                     "u4IqXg": {
                       "width": "fill_container"
                     },
                     "XdBmi": {
-                      "content": "Sun, Nov 29"
+                      "content": "Next week"
                     },
                     "Ill00": {
                       "enabled": false
@@ -49892,7 +49892,7 @@
                           "content": "Shopping list"
                         },
                         "nfGzt": {
-                          "content": "13 left to buy"
+                          "content": "Buy by Sun, Nov 22"
                         },
                         "vwfAi": {
                           "type": "frame",
@@ -49907,10 +49907,10 @@
                               "name": "Window Tabs",
                               "descendants": {
                                 "IUpAB": {
-                                  "content": "Sun, Nov 22"
+                                  "content": "This week"
                                 },
                                 "XdBmi": {
-                                  "content": "Sun, Nov 29"
+                                  "content": "Next week"
                                 },
                                 "Ill00": {
                                   "enabled": false

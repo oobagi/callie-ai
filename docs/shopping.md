@@ -15,11 +15,11 @@ its batches need. There is no pantry ([why](decisions.md#changes-from-the-propos
 
 ## List scope and identity
 
-- Tabs at the top pick the cook day you're shopping for, labeled by date ("Sun, Nov 22",
-  "Sun, Nov 29"): the next two upcoming cook days, up to three if the household cooks more
-  than once a week. The next one is selected by default. No plan picker.
+- Tabs at the top pick the cook day you're shopping for: "This week" and "Next week". A
+  household that cooks more than once a week gets day names instead ("Wednesday", "Sunday",
+  "Next Wednesday"), up to three tabs. The next cook day is selected by default. No plan picker.
 - With no cook day ahead, there are no tabs and the list covers the next 7 days.
-- The subtitle reads "13 left to buy".
+- The subtitle gives the selected cook day's date: "Buy by Sun, Nov 22".
 - Under the hood each dated plan keeps its own computed lines, identified by plan, ingredient,
   and unit dimension. The page merges them, so plan edits recalculate correctly and checks
   survive.
