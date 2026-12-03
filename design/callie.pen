@@ -18886,7 +18886,7 @@
                   "content": "Shopping list"
                 },
                 "VkhcS": {
-                  "content": "13 to buy"
+                  "content": "13 to buy · by Sun, Nov 22"
                 },
                 "RrqbA": {
                   "enabled": true
@@ -18913,67 +18913,43 @@
               ],
               "children": [
                 {
-                  "type": "frame",
-                  "id": "OAEan",
-                  "name": "Plan Picker",
+                  "id": "QkIil",
+                  "type": "ref",
+                  "ref": "Cenlc",
+                  "name": "Window Tabs",
                   "width": "fill_container",
-                  "height": 48,
-                  "fill": "$surface",
-                  "cornerRadius": "$radius-full",
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "gap": "$space-sm",
-                  "padding": [
-                    0,
-                    "$space-lg"
-                  ],
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "XaQMp",
-                      "name": "Icon",
-                      "width": 18,
-                      "height": 18,
-                      "icon": "calendar-days",
-                      "library": "lucide",
-                      "fill": "$text-secondary"
-                    },
-                    {
-                      "type": "text",
-                      "id": "dsCQU",
-                      "name": "Label",
-                      "fill": "$text-primary",
-                      "textGrowth": "fixed-width",
+                  "descendants": {
+                    "yehQ9": {
                       "width": "fill_container",
-                      "content": "Weeknight bowls · Nov 16-20",
-                      "lineHeight": "$leading-callout",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-callout",
-                      "fontWeight": "$weight-semibold"
+                      "padding": [
+                        12,
+                        8
+                      ]
                     },
-                    {
-                      "type": "icon",
-                      "id": "fFqTe",
-                      "name": "Chevron",
-                      "width": 18,
-                      "height": 18,
-                      "icon": "chevron-down",
-                      "library": "lucide",
-                      "fill": "$text-secondary"
+                    "IUpAB": {
+                      "content": "Next cook day"
+                    },
+                    "u4IqXg": {
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        8
+                      ]
+                    },
+                    "XdBmi": {
+                      "content": "This week"
+                    },
+                    "Q9i5MW": {
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        8
+                      ]
+                    },
+                    "zA4qT": {
+                      "content": "Next week"
                     }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "id": "YYAKM",
-                  "name": "Cook days",
-                  "fill": "$text-secondary",
-                  "content": "Cook days Sun Nov 15 and Wed Nov 18",
-                  "lineHeight": "$leading-caption",
-                  "fontFamily": "$font-family",
-                  "fontSize": "$text-caption",
-                  "fontWeight": "$weight-regular"
+                  }
                 },
                 {
                   "type": "frame",
@@ -49914,63 +49890,30 @@
                       "content": "Shopping list"
                     },
                     "nfGzt": {
-                      "content": "13 to buy · 5 bought · Cook days Sun and Wed"
+                      "content": "13 to buy · 5 bought · by Sun, Nov 22"
                     },
                     "vwfAi": {
                       "type": "frame",
-                      "id": "OKqCU",
+                      "id": "OKICa",
                       "name": "Actions",
-                      "gap": "$space-md",
                       "alignItems": "center",
                       "children": [
                         {
-                          "type": "frame",
-                          "id": "y9dJ8P",
-                          "name": "Plan Picker",
-                          "height": 48,
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-full",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "gap": "$space-sm",
-                          "padding": [
-                            0,
-                            "$space-lg"
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "iVdq1",
-                              "name": "Icon",
-                              "width": 18,
-                              "height": 18,
-                              "icon": "calendar-days",
-                              "library": "lucide",
-                              "fill": "$text-secondary"
+                          "id": "Eg2xU",
+                          "type": "ref",
+                          "ref": "Cenlc",
+                          "name": "Window Tabs",
+                          "descendants": {
+                            "IUpAB": {
+                              "content": "Next cook day"
                             },
-                            {
-                              "type": "text",
-                              "id": "nKYLj",
-                              "name": "Label",
-                              "fill": "$text-primary",
-                              "content": "Weeknight bowls · Nov 16-20",
-                              "lineHeight": "$leading-callout",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-callout",
-                              "fontWeight": "$weight-semibold"
+                            "XdBmi": {
+                              "content": "This week"
                             },
-                            {
-                              "type": "icon",
-                              "id": "p7s3TG",
-                              "name": "Chevron",
-                              "width": 18,
-                              "height": 18,
-                              "icon": "chevron-down",
-                              "library": "lucide",
-                              "fill": "$text-secondary"
+                            "zA4qT": {
+                              "content": "Next week"
                             }
-                          ]
+                          }
                         }
                       ]
                     }

@@ -10,7 +10,7 @@ Django table split may differ as long as these contracts hold.
   and storage rules are read-only reference data owned by no household. Household-only
   ingredients and edited recipe versions are private.
 - RecipeVersion is immutable once saved, so a recipe change never rewrites a placed meal or a
-  shopping list.
+  plan's shopping lines.
 - Ownership and references are foreign keys. Relational data never lives only in AI transcripts.
 
 ## Entities
@@ -34,7 +34,7 @@ Django table split may differ as long as these contracts hold.
 | CookingBatch | MealPlan + RecipeVersion + cook date; computed amount; state. |
 | MealAllocation | Supplying CookingBatch + consumer (a Meal or a downstream CookingBatch); computed amount. |
 | PrepTask | CookingBatch; kind (recipe step or thaw), PrepStep for recipe steps, the frozen meal for thaw; checked state. |
-| ShoppingItem | MealPlan; ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. |
+| ShoppingItem | Household (required); MealPlan (nullable, null for user-added items); ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. The Shopping List page merges plan lines across plans by date window ([Shopping](shopping.md)). |
 | PlanChange | MealPlan or PlanTemplate (exactly one); actor, time, summary, source (manual, Callie, connected agent, calendar clash), the run that made it if any, before-snapshot. |
 | GenerationRun | Household, actor; kind (new plan, agent turn, schedule run), conversation for agent turns, request snapshot, state, draft, tool-call log (tool, arguments, result), a pending confirmation if any, models, tokens, cost, latency, error summary, cancel flag. |
 | Conversation | Household; the Callie chat's message history, trimmed to a bounded window. |
@@ -44,7 +44,7 @@ Django table split may differ as long as these contracts hold.
 | ScheduledRun | Schedule + week start (unique together); result (placed, skipped, draft waiting, nothing fits, failed); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
 
 - Unique constraints: ScheduledRun (schedule, week start), seed slugs, shopping line identity
-  (plan, ingredient, unit dimension), prep task (batch, step).
+  (plan, ingredient, unit dimension) for plan lines, prep task (batch, step).
 - Index household/date/state lookups and reference joins.
 - Transactions protect writes. Define on-delete behavior before the first migration.
 
@@ -71,7 +71,7 @@ Django table split may differ as long as these contracts hold.
 - PlanTemplate uses relative days 0-6 and has no dates. An unsaved AI draft is a PlanTemplate
   with the draft flag set; Save clears it.
 - Placing a saved plan copies its meals onto dates as a new MealPlan with its own batches,
-  shopping list, and prep progress. Later edits on either side don't affect the other.
+  shopping lines, and prep progress. Later edits on either side don't affect the other.
 - A recipe placed or scheduled on its own becomes a hidden 1-day PlanTemplate
   ([Library](library.md)).
 - Clashes are checked per date, meal slot, and slot index across the household's dated plans
@@ -104,7 +104,7 @@ Django table split may differ as long as these contracts hold.
   grams needs the recipe's recorded yield.
 - **Example:** two meals need 600 g and 400 g of cooked rice, so one 1,000 g rice batch is cooked.
   Raw rice is counted once, for the batch, not again for each meal.
-- Shopping walks the plan's batches. Each batch expands once; inputs supplied by another batch
+- A plan's shopping lines come from its batches. Each batch expands once; inputs supplied by another batch
   are excluded from the receiving batch's raw ingredients.
 
 ## Lifecycle and deletion

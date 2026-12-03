@@ -241,7 +241,7 @@ issue's Result line; a change to one after merge needs a note to every consumer 
 | #69 | `loaddata sample_plan` (inputs only) and a test helper that builds a dated plan from it | every Engine test, UI page work |
 | #16 | `PlanView` (saved plans, drafts, dated plans); `compute_batches(view)`; `rebuild_batches(plan)` | #54, #18, #55, #68e |
 | #54 | `rebuild_prep(plan)`, `compute_prep(view)`, `set_prep_check(task, checked, actor)` | #55, #19, #39, #56, #31b |
-| #18 | `rebuild_shopping(plan)`, `grocery_estimate(template)`, `set_item_checked`, `set_user_amount`, `add_custom_item` | #19, #38, #57, #59, #31b |
+| #18 | `rebuild_shopping(plan)`, `household_shopping(household, window)`, `grocery_estimate(template)`, `set_item_checked`, `set_user_amount`, `add_custom_item` | #19, #38, #57, #59, #31b |
 | #55 | `plan_warnings(plan_or_view)` | #20, #29, #35, #37, #39, #42, #59 |
 | Refs 34 | `catalog/services/recipes.py`: `create_private_version`, rename and retag a household ingredient, `toggle_favorite`, `recipe_list` | #34 |
 | Refs 59 | `planning/services/library.py`: duplicate, favorite, archive, list with next use | #59 |

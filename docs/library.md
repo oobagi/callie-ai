@@ -7,7 +7,7 @@ saving, and placing on the calendar are separate actions ([principles](decisions
 | --- | --- |
 | Recipe | Versioned instructions, ingredients/components, yield, and equipment. Favorite it to keep it in the library ([Recipes](recipes.md)). |
 | Saved plan | Reusable 1-7-day plan with relative days, meal slots, eaters, and cook days. |
-| Dated plan | A saved plan or recipe placed on dates. It owns its batches, shopping list, and prep progress. |
+| Dated plan | A saved plan or recipe placed on dates. It owns its batches and prep progress, and adds its shopping lines to the household list; its Groceries tab shows them. |
 | Schedule | Places saved plans or recipes every week ([Schedules](schedules.md)). |
 
 A saved plan uses Day 1-7, not a calendar week. Meal slots have an index so several snacks stay
@@ -61,7 +61,7 @@ favorite behavior.
 1. Pick a saved plan and a start date, or a recipe and a date and meal slot.
 2. Preview the dated meals, warnings, and clashes.
 3. Apply. The server rechecks household ownership and creates a dated plan with its own batches,
-   shopping list, and prep progress.
+   shopping lines, and prep progress.
 
 - One dated plan covers at most 7 consecutive days.
 - Placing one saved plan twice gives two independent dated plans.
@@ -90,5 +90,5 @@ Dated plans, saved plans, and unsaved drafts all edit the same two ways.
   Callie, or a connected agent) ([Plan history](data.md#plan-history)).
 - Editing a dated plan never changes its source saved plan. **Save to library** copies the dated
   plan's meals into a new saved plan.
-- **Remove** takes a dated plan off the calendar, with its shopping list and prep.
+- **Remove** takes a dated plan off the calendar, with its shopping lines and prep.
 - Editing a recipe creates a private version ([Recipes](recipes.md#versions-and-edits)).

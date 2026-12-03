@@ -60,7 +60,7 @@ The in-app agent and the MCP server share one tool set.
 | Read | Household, members, preferences, equipment; recipes (search, read); calendar and plans; shopping list; prep; schedules; nutrition estimates (computed, see [Nutrition](nutrition.md)); usage left | Bounded results. Predictable context is prefetched instead of spending model turns. |
 | Plan edits | Change a meal's recipe, servings, eaters, or day/slot; add or delete a meal; add a cook day; substitute an ingredient (creates a private recipe version); create a recipe | Acts now. Carries the plan revision it read; one PlanChange per call. |
 | Library and calendar | Save a draft, rename, duplicate, favorite, archive; place a saved plan or recipe on dates with a clash choice | Acts now. A Replace is undoable in the old plan. |
-| Shopping | Add an item, change an amount, check or uncheck | Acts now. |
+| Shopping | Add an item, change an amount, check or uncheck, on the household list ([Shopping](shopping.md)) | Acts now. |
 | Schedules | Create, edit the rotation, pause, resume, skip a week | Acts now. Skipping a week that already landed asks first. |
 | Household | Portion sizes, preferences, cook days, equipment; add an exclusion | Acts now. |
 | Account | Delete the account or household; change the login email; send a password reset link | Asks first. |
