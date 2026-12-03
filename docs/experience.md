@@ -16,7 +16,9 @@ Callie is part of every app page, not a separate screen
 
 - **Opening it.** An Ask Callie bar floats at the bottom of app pages, except pages with their
   own bottom actions (recipe, plan preview, new plan, saved plans). Cmd+K (Ctrl+K) opens Callie
-  from any page, including those, and puts the cursor in the message box. Esc minimizes it.
+  from any page, including those, and puts the cursor in the message box. On phones, where there
+  is no shortcut, those pages show a Callie button in the top bar instead. Esc closes an open
+  dialog or menu first; otherwise it minimizes Callie.
 - **What it knows.** Each message carries what you're looking at: the page and the item you last
   opened or selected (a plan, a day, a meal, a recipe, a shopping list). It shows as a chip above
   the message box ("Wed dinner · Shrimp fried rice"); remove the chip to ask without it. "Make
@@ -24,11 +26,16 @@ Callie is part of every app page, not a separate screen
 - **Desktop panel.** Callie opens as a floating panel on the right, over the page. Move it to the
   left or right side (drag its header or use the move button), or minimize it back into the bar.
   The panel stays open, minimized, and on its side as you move between pages and after a reload
-  (saved per browser).
+  (saved per browser). Below 1200px wide it opens as a full-height sheet on its side instead of
+  floating, so it doesn't cover half a small laptop screen.
+- **Changing pages mid-reply.** Pages are full loads, so the panel reconnects on the new page and
+  keeps showing the running turn's steps and reply.
 - **Minimized.** The bar shows when Callie is working and when a reply is waiting.
 - **Phones.** Callie opens full screen; back minimizes it to the bar.
 - **Changes show up live.** Each reply shows the steps taken and what changed, and the page
-  behind updates the affected parts without a reload. Asking Callie to undo reverts the turn.
+  behind updates the affected parts without a reload. If you're mid-edit in a form on that page,
+  it doesn't swap under you: a banner says Callie changed it, and Refresh loads the new version.
+  Asking Callie to undo reverts the turn.
 
 ## Pages
 
@@ -47,7 +54,12 @@ Callie is part of every app page, not a separate screen
 | Shopping List | One list per dated plan: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
 | Schedules | Start day and every N weeks, mode, rotation, pause/resume, Skip, upcoming weeks and results. | [Schedules](schedules.md) |
 | Nutrition | Per-person daily average, macro split, calories by day, and per-meal totals for a dated week, from USDA ingredient data. | [Nutrition](nutrition.md) |
-| Settings | Household and eater preferences, portion sizes, units, theme, timezone, password, plan and usage, connected agents, deletion. | [Accounts](accounts.md#settings) |
+| Settings | Household and eater preferences, portion sizes, units, theme, timezone, email, password, plan and usage, connected agents, deletion. | [Accounts](accounts.md#settings) |
+| Add to schedule | Start date, every N weeks, mode (Fixed, Library, Fresh), rotation; opened from Schedules, a saved plan, or a recipe. | [Schedules](schedules.md#setting-up-a-schedule) |
+| Recipe edit | Name, servings per batch, ingredients and amounts, steps; saving makes a household-private version. | [Recipes](recipes.md#versions-and-edits) |
+| Delete account | What gets deleted, then the password and a red Delete account button. | [Accounts](accounts.md#account-deletion) |
+| Connect agent | The OAuth approval page for an MCP client: signed-in account, Read only or Read and write, Allow or Cancel. | [AI](ai.md#mcp-server) |
+| Not found / error | 404 for a missing page or another household's item (never 403, so nothing leaks); 500 with a way back to the Planner. | |
 
 Recipe and meal details show ingredients/components, per-serving and batch quantities,
 equipment, active and hands-off time, assembly, storage guidance, and scheduled uses. Nutrition
@@ -67,5 +79,6 @@ and cost totals appear only when backed by real data.
 | Callie needs a yes | Removing a dated plan or a firm exclusion, generating a plan, deleting the account, and changing the email or password pause with Confirm / Cancel in the chat ([AI](ai.md#tools)). |
 | AI limit reached | Say which limit and when it frees up ([AI](ai.md#limits)). |
 | Unsaved edits | Keep the form on errors; confirm navigation that would discard them. |
-| Provider unavailable or run failed | Keep saved data; offer Retry or manual edits. |
+| Provider unavailable or run failed | Keep saved data; offer Retry or manual edits. A failed generation shows Try again and Edit request. |
+| Callie changed the page mid-edit | Keep the form; show the live-update banner with Refresh. |
 | Expired session | Return to Login; work already saved to the account is kept. |
