@@ -12220,8 +12220,8 @@
                             "blur": 4
                           },
                           "padding": [
-                            "$space-md",
-                            "$space-row"
+                            "$space-sm",
+                            "$space-lg"
                           ],
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -12254,8 +12254,8 @@
                           "name": "Tab Calendar",
                           "cornerRadius": "$radius-full",
                           "padding": [
-                            "$space-md",
-                            "$space-row"
+                            "$space-sm",
+                            "$space-lg"
                           ],
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -12288,8 +12288,8 @@
                           "name": "Tab Saved plans",
                           "cornerRadius": "$radius-full",
                           "padding": [
-                            "$space-md",
-                            "$space-row"
+                            "$space-sm",
+                            "$space-lg"
                           ],
                           "justifyContent": "center",
                           "alignItems": "center",
@@ -12315,15 +12315,15 @@
                       "name": "Search Field",
                       "reusable": true,
                       "width": 360,
-                      "height": 56,
+                      "height": 36,
                       "fill": "$surface",
                       "cornerRadius": "$radius-full",
                       "stroke": "$border",
                       "strokeWidth": 1,
-                      "gap": "$space-md",
+                      "gap": "$space-sm",
                       "padding": [
                         0,
-                        "$space-lg"
+                        "$space-md"
                       ],
                       "alignItems": "center",
                       "children": [
@@ -12331,8 +12331,8 @@
                           "type": "icon",
                           "id": "E3HvZu",
                           "name": "Icon",
-                          "width": 20,
-                          "height": 20,
+                          "width": 16,
+                          "height": 16,
                           "icon": "search",
                           "library": "lucide",
                           "fill": "$text-secondary"
@@ -12343,9 +12343,9 @@
                           "name": "Placeholder",
                           "fill": "$text-tertiary",
                           "content": "Search recipes",
-                          "lineHeight": "$leading-callout",
+                          "lineHeight": "$leading-footnote",
                           "fontFamily": "$font-family",
-                          "fontSize": "$text-callout",
+                          "fontSize": "$text-footnote",
                           "fontWeight": "$weight-regular"
                         }
                       ]
