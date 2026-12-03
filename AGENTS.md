@@ -23,6 +23,10 @@ Django meal-prep planner, built by AI agents from GitHub issues. Humans (Jaden, 
   each issue's `Done when` separately.
 - Builders never merge their own PR. A fresh reviewer that did not write the code reviews first ([models](docs/pipeline.md#rules-the-orchestrator-enforces), rule 14).
 - Post a short daily summary: merged, stuck, next, open P0 and P1 bugs.
+- Anything that needs a human goes on the pinned "Waiting on you" issue, with a GitHub
+  mention and a push notification. Humans answer on the PR or issue and remove `needs-human`;
+  pick that up next loop. Holds never stop other work
+  ([Talking to humans](docs/pipeline.md#talking-to-humans)).
 
 ## Builders
 

@@ -91,8 +91,8 @@ is the buffer for failures, not room for new scope.
 11. **Stop instead of looping.** An issue gets two attempts (an attempt ends when its PR is
     green or its agent gives up). Attempt 2 of a plumbing PR switches to Codex GPT-6.1 Sol;
     attempt 2 of a UI PR stays on Fable at high effort with the reviewer's findings pinned.
-    After the second failure, label it `needs-human`, comment what failed, and move on to other
-    unblocked work. Stop the run when nothing is unblocked or everything left waits on a human
+    After the second failure, label it `needs-human`, comment what failed, add it to the
+    [Waiting on you](#talking-to-humans) issue, and move on to other unblocked work. Stop the run when nothing is unblocked or everything left waits on a human
     (rule 3 or `needs-human`), and post what is waiting.
 12. **Research before building.** Before writing code, the agent reads the current official docs
     for every library the issue touches, at the versions pinned in `requirements.txt` (Django,
@@ -152,7 +152,8 @@ is the buffer for failures, not room for new scope.
 ### Loop
 
 1. `git fetch`; list open PRs and their `Locks:` lines; list merged issues. The orchestrator
-   rebuilds its state from GitHub this way, so a restart loses nothing.
+   rebuilds its state from GitHub this way, so a restart loses nothing. Pick up human replies
+   (see [Talking to humans](#talking-to-humans)) before dispatching anything new.
 2. List every issue whose blockers are merged and whose locks are free. Fill free builder slots
    in priority order (rule 15). Assign each on GitHub and dispatch one agent with the issue, the
    spec pages it links, its frames from [Design screens](#design-screens), and its lane's row
@@ -170,6 +171,26 @@ is the buffer for failures, not room for new scope.
    all merged, triage new bugs, re-run step 2.
 6. Once a day, post: merged, stuck, next, open P0 and P1 bugs, and days of slack on the
    critical path.
+
+### Talking to humans
+
+- **One inbox.** The orchestrator keeps one pinned issue, "Waiting on you". Each open hold
+  is one line: who (Jaden or Anwaar), what to decide or do, a link to the PR or issue, what
+  it blocks, and the latest time before the schedule slips. It removes a line once the hold
+  is answered.
+- **Pings.** When a hold is added, the orchestrator comments on the held PR or issue
+  mentioning the person it needs (`@oobagi` for Jaden, `@aakhan10` for Anwaar), which sends a
+  GitHub notification, and sends a push notification from its session. It does not ping for
+  merges or for work that keeps moving.
+- **Summaries.** The one-line merge notes and the daily summary go in the orchestrator's T3
+  thread, and the daily summary is also a comment on the "Waiting on you" issue.
+- **Answering.** A human answers by commenting on the held PR or issue, then removing the
+  `needs-human` label (or replying in the orchestrator's thread). The next loop reads the
+  comment and re-dispatches with it as the first instruction. A comment like "revert" or
+  "redo: ..." on a merged PR becomes a new fix issue.
+- **Holds never stop the run.** Only the held issue and the issues blocked by it wait; every
+  other unblocked issue keeps going. The run stops only when everything left is waiting on a
+  human.
 
 ## Lanes
 
