@@ -86615,7 +86615,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                "$space-md",
+                                10,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -86647,12 +86647,11 @@
                                   "type": "frame",
                                   "id": "w6DPf",
                                   "name": "Amount",
-                                  "width": 96,
-                                  "height": 40,
-                                  "fill": "$background",
+                                  "width": 88,
+                                  "height": 28,
+                                  "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
-                                  "strokeWidth": 1,
                                   "padding": [
                                     0,
                                     "$space-md"
@@ -86696,7 +86695,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                "$space-md",
+                                10,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -86728,12 +86727,11 @@
                                   "type": "frame",
                                   "id": "JupAL",
                                   "name": "Amount",
-                                  "width": 96,
-                                  "height": 40,
-                                  "fill": "$background",
+                                  "width": 88,
+                                  "height": 28,
+                                  "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
-                                  "strokeWidth": 1,
                                   "padding": [
                                     0,
                                     "$space-md"
@@ -86777,7 +86775,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                "$space-md",
+                                10,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -86809,12 +86807,11 @@
                                   "type": "frame",
                                   "id": "cnau7",
                                   "name": "Amount",
-                                  "width": 96,
-                                  "height": 40,
-                                  "fill": "$background",
+                                  "width": 88,
+                                  "height": 28,
+                                  "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
-                                  "strokeWidth": 1,
                                   "padding": [
                                     0,
                                     "$space-md"
@@ -86858,7 +86855,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                "$space-md",
+                                10,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -86890,12 +86887,11 @@
                                   "type": "frame",
                                   "id": "Qm11d",
                                   "name": "Amount",
-                                  "width": 96,
-                                  "height": 40,
-                                  "fill": "$background",
+                                  "width": 88,
+                                  "height": 28,
+                                  "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
-                                  "strokeWidth": 1,
                                   "padding": [
                                     0,
                                     "$space-md"
@@ -87529,7 +87525,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            "$space-md",
+                            10,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -87561,12 +87557,11 @@
                               "type": "frame",
                               "id": "YZUac",
                               "name": "Amount",
-                              "width": 72,
-                              "height": 40,
-                              "fill": "$background",
+                              "width": 88,
+                              "height": 28,
+                              "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
-                              "strokeWidth": 1,
                               "padding": [
                                 0,
                                 "$space-md"
@@ -87610,7 +87605,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            "$space-md",
+                            10,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -87642,12 +87637,11 @@
                               "type": "frame",
                               "id": "AMuFg",
                               "name": "Amount",
-                              "width": 72,
-                              "height": 40,
-                              "fill": "$background",
+                              "width": 88,
+                              "height": 28,
+                              "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
-                              "strokeWidth": 1,
                               "padding": [
                                 0,
                                 "$space-md"
@@ -87691,7 +87685,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            "$space-md",
+                            10,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -87723,12 +87717,11 @@
                               "type": "frame",
                               "id": "o7blKt",
                               "name": "Amount",
-                              "width": 72,
-                              "height": 40,
-                              "fill": "$background",
+                              "width": 88,
+                              "height": 28,
+                              "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
-                              "strokeWidth": 1,
                               "padding": [
                                 0,
                                 "$space-md"
@@ -87772,7 +87765,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            "$space-md",
+                            10,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -87804,12 +87797,11 @@
                               "type": "frame",
                               "id": "g3RR7",
                               "name": "Amount",
-                              "width": 72,
-                              "height": 40,
-                              "fill": "$background",
+                              "width": 88,
+                              "height": 28,
+                              "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
-                              "strokeWidth": 1,
                               "padding": [
                                 0,
                                 "$space-md"
