@@ -48248,7 +48248,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1285,
+              "y": 1259,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this week…"
@@ -48755,7 +48755,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 953,
+              "y": 902,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie for a recipe idea…"
@@ -49422,7 +49422,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 2034,
+              "y": 2033,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about this recipe…"
@@ -50194,7 +50194,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1190,
+              "y": 1148,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about cook day…"
@@ -50978,7 +50978,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1766,
+              "y": 1770,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to add or swap items…"
@@ -51467,7 +51467,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 930,
+              "y": 870,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to find or build a plan…"
@@ -52950,7 +52950,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1849,
+              "y": 1842,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this plan…"
@@ -54874,7 +54874,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 761,
+              "y": 696,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this draft…"
@@ -55804,7 +55804,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1027,
+              "y": 1010,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about your schedule…"
@@ -58593,7 +58593,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1402,
+              "y": 1376,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about your nutrition…"
@@ -58728,7 +58728,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 874,
+              "y": 806,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to plan your week…"
