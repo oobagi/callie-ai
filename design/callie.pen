@@ -27121,7 +27121,7 @@
                       "fill": "$text-primary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Planner",
+                      "content": "Today",
                       "lineHeight": "$leading-callout",
                       "fontFamily": "$font-family",
                       "fontSize": "$text-callout",
@@ -27134,7 +27134,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Nov 16–22",
+                      "content": "Wed, Nov 18",
                       "lineHeight": "$leading-caption",
                       "fontFamily": "$font-family",
                       "fontSize": "$text-caption",
@@ -27247,21 +27247,30 @@
                 },
                 {
                   "type": "frame",
-                  "id": "ta9eo",
-                  "name": "Today heading",
+                  "id": "Ivzbb",
+                  "name": "Current plan",
                   "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-xl",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
                   "gap": "$space-md",
-                  "padding": [
-                    0,
-                    0,
-                    "$space-xs",
-                    0
-                  ],
+                  "padding": "$space-lg",
                   "alignItems": "center",
                   "children": [
                     {
+                      "type": "icon",
+                      "id": "qcGEY",
+                      "name": "Plan icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "notebook-text",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
                       "type": "frame",
-                      "id": "rotad",
+                      "id": "W8pCP",
                       "name": "Text",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -27269,29 +27278,39 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "iwrki",
-                          "name": "Day",
+                          "id": "VFQuU",
+                          "name": "Plan name",
                           "fill": "$text-primary",
-                          "content": "Today",
-                          "lineHeight": "$leading-title-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Weeknight bowls",
+                          "lineHeight": "$leading-callout",
                           "fontFamily": "$font-family",
-                          "fontSize": "$text-title-2",
-                          "fontWeight": "$weight-bold"
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-semibold"
                         },
                         {
                           "type": "text",
-                          "id": "NM1D2",
-                          "name": "Date",
+                          "id": "UjNIJ",
+                          "name": "Plan label",
                           "fill": "$text-secondary",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Wed, Nov 18",
+                          "content": "This week's plan",
                           "lineHeight": "$leading-footnote",
                           "fontFamily": "$font-family",
                           "fontSize": "$text-footnote",
                           "fontWeight": "$weight-regular"
                         }
                       ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "Kp6mA",
+                      "name": "Chevron",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "chevron-right",
+                      "library": "lucide",
+                      "fill": "$text-tertiary"
                     }
                   ]
                 },
@@ -28359,7 +28378,7 @@
                       "fill": "$text-primary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Planner",
+                      "content": "Today",
                       "lineHeight": "$leading-callout",
                       "fontFamily": "$font-family",
                       "fontSize": "$text-callout",
@@ -28372,7 +28391,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Nov 16–22",
+                      "content": "Sun, Nov 22",
                       "lineHeight": "$leading-caption",
                       "fontFamily": "$font-family",
                       "fontSize": "$text-caption",
@@ -28512,21 +28531,30 @@
                 },
                 {
                   "type": "frame",
-                  "id": "MG1wX",
-                  "name": "Today heading",
+                  "id": "pgXT6",
+                  "name": "Current plan",
                   "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-xl",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
                   "gap": "$space-md",
-                  "padding": [
-                    0,
-                    0,
-                    "$space-xs",
-                    0
-                  ],
+                  "padding": "$space-lg",
                   "alignItems": "center",
                   "children": [
                     {
+                      "type": "icon",
+                      "id": "OZPm7",
+                      "name": "Plan icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "notebook-text",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
                       "type": "frame",
-                      "id": "D6T5b",
+                      "id": "Jj97m",
                       "name": "Text",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -28534,29 +28562,39 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "eV1z8",
-                          "name": "Day",
+                          "id": "q8nh4x",
+                          "name": "Plan name",
                           "fill": "$text-primary",
-                          "content": "Today",
-                          "lineHeight": "$leading-title-2",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Weeknight bowls",
+                          "lineHeight": "$leading-callout",
                           "fontFamily": "$font-family",
-                          "fontSize": "$text-title-2",
-                          "fontWeight": "$weight-bold"
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-semibold"
                         },
                         {
                           "type": "text",
-                          "id": "YGZTJ",
-                          "name": "Date",
+                          "id": "PFjz0",
+                          "name": "Plan label",
                           "fill": "$text-secondary",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Sun, Nov 22",
+                          "content": "This week's plan",
                           "lineHeight": "$leading-footnote",
                           "fontFamily": "$font-family",
                           "fontSize": "$text-footnote",
                           "fontWeight": "$weight-regular"
                         }
                       ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "zX71r",
+                      "name": "Chevron",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "chevron-right",
+                      "library": "lucide",
+                      "fill": "$text-tertiary"
                     }
                   ]
                 },
@@ -39402,7 +39440,7 @@
                       "fill": "$text-primary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Planner",
+                      "content": "Today",
                       "lineHeight": "$leading-callout",
                       "fontFamily": "$font-family",
                       "fontSize": "$text-callout",
@@ -39415,7 +39453,7 @@
                       "fill": "$text-secondary",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Nov 16–22",
+                      "content": "Wed, Nov 18",
                       "lineHeight": "$leading-caption",
                       "fontFamily": "$font-family",
                       "fontSize": "$text-caption",
@@ -56960,7 +56998,7 @@
                 "TTZU1": {
                   "enabled": false
                 },
-                "ta9eo": {
+                "Ivzbb": {
                   "enabled": false
                 },
                 "ncHBB": {
@@ -57467,7 +57505,73 @@
                           "content": "Planner"
                         },
                         "nfGzt": {
-                          "content": "Nov 16–22"
+                          "type": "frame",
+                          "id": "DBY6q",
+                          "name": "Subline",
+                          "gap": "$space-sm",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "xpP3y",
+                              "name": "Range",
+                              "fill": "$text-secondary",
+                              "content": "Nov 16–22",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "liCMA",
+                              "name": "Plan link",
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-full",
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "gap": "$space-xs",
+                              "padding": [
+                                2,
+                                10,
+                                2,
+                                8
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "CusEj",
+                                  "name": "Plan icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "notebook-text",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "sxiOa",
+                                  "name": "Plan name",
+                                  "fill": "$text-primary",
+                                  "content": "Weeknight bowls",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "l7x21s",
+                                  "name": "Chevron",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-tertiary"
+                                }
+                              ]
+                            }
+                          ]
                         },
                         "vwfAi": {
                           "type": "frame",
@@ -84214,7 +84318,73 @@
                           "content": "Planner"
                         },
                         "nfGzt": {
-                          "content": "Nov 16–22"
+                          "type": "frame",
+                          "id": "i7uRj",
+                          "name": "Subline",
+                          "gap": "$space-sm",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "STzyR",
+                              "name": "Range",
+                              "fill": "$text-secondary",
+                              "content": "Nov 16–22",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "YLEkD",
+                              "name": "Plan link",
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-full",
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "gap": "$space-xs",
+                              "padding": [
+                                2,
+                                10,
+                                2,
+                                8
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "bxOgd",
+                                  "name": "Plan icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "notebook-text",
+                                  "library": "lucide",
+                                  "fill": "$primary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ZU0ea",
+                                  "name": "Plan name",
+                                  "fill": "$text-primary",
+                                  "content": "Weeknight bowls",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "L6Dci",
+                                  "name": "Chevron",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-tertiary"
+                                }
+                              ]
+                            }
+                          ]
                         },
                         "vwfAi": {
                           "type": "frame",
