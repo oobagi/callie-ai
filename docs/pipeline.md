@@ -317,8 +317,8 @@ The only PRs that change models, strictly in this order. One open at a time.
 
 Every UI issue builds from named frames in `design/callie.pen`. Agents read them with the pencil
 MCP on the copy open in pen.dev (`get_app_state` lists frames; read or export a frame by its node
-ID) and never edit the file (the `design` lock). The file has pages: Foundations, Components,
-Onboarding & sign in, Mobile app, Desktop app, App map, Research. On screen pages each frame's
+ID) and never edit the file (the `design` lock). The file has pages: Foundations, Components, Mobile app,
+Desktop app (each with landing, sign up and log in further down), App map, Research. On screen pages each frame's
 dark copy sits right below it. Shared controls are on the Components page. The PR evidence in loop step 3
 puts the app screenshot next to an export of the same frame.
 
