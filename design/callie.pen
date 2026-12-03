@@ -85929,14 +85929,14 @@
                                   "type": "frame",
                                   "id": "w6DPf",
                                   "name": "Amount",
-                                  "width": 88,
-                                  "height": 24,
+                                  "width": 96,
+                                  "height": 36,
                                   "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
                                   "padding": [
                                     0,
-                                    "$space-md"
+                                    "$space-lg"
                                   ],
                                   "justifyContent": "end",
                                   "alignItems": "center",
@@ -86006,14 +86006,14 @@
                                   "type": "frame",
                                   "id": "JupAL",
                                   "name": "Amount",
-                                  "width": 88,
-                                  "height": 24,
+                                  "width": 96,
+                                  "height": 36,
                                   "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
                                   "padding": [
                                     0,
-                                    "$space-md"
+                                    "$space-lg"
                                   ],
                                   "justifyContent": "end",
                                   "alignItems": "center",
@@ -86083,14 +86083,14 @@
                                   "type": "frame",
                                   "id": "cnau7",
                                   "name": "Amount",
-                                  "width": 88,
-                                  "height": 24,
+                                  "width": 96,
+                                  "height": 36,
                                   "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
                                   "padding": [
                                     0,
-                                    "$space-md"
+                                    "$space-lg"
                                   ],
                                   "justifyContent": "end",
                                   "alignItems": "center",
@@ -86160,14 +86160,14 @@
                                   "type": "frame",
                                   "id": "Qm11d",
                                   "name": "Amount",
-                                  "width": 88,
-                                  "height": 24,
+                                  "width": 96,
+                                  "height": 36,
                                   "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
                                   "padding": [
                                     0,
-                                    "$space-md"
+                                    "$space-lg"
                                   ],
                                   "justifyContent": "end",
                                   "alignItems": "center",
@@ -86281,6 +86281,7 @@
                               "id": "kp0no",
                               "name": "Step 1",
                               "width": "fill_container",
+                              "height": 68,
                               "stroke": "$divider",
                               "strokeWidth": {
                                 "bottom": 1
@@ -86353,6 +86354,7 @@
                               "id": "aZO2m",
                               "name": "Step 2",
                               "width": "fill_container",
+                              "height": 68,
                               "stroke": "$divider",
                               "strokeWidth": {
                                 "bottom": 1
@@ -86425,6 +86427,7 @@
                               "id": "W9zkv",
                               "name": "Step 3",
                               "width": "fill_container",
+                              "height": 68,
                               "stroke": "$divider",
                               "strokeWidth": {
                                 "bottom": 1
@@ -86812,14 +86815,14 @@
                               "type": "frame",
                               "id": "YZUac",
                               "name": "Amount",
-                              "width": 88,
-                              "height": 24,
+                              "width": 96,
+                              "height": 36,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
                               "padding": [
                                 0,
-                                "$space-md"
+                                "$space-lg"
                               ],
                               "justifyContent": "end",
                               "alignItems": "center",
@@ -86889,14 +86892,14 @@
                               "type": "frame",
                               "id": "AMuFg",
                               "name": "Amount",
-                              "width": 88,
-                              "height": 24,
+                              "width": 96,
+                              "height": 36,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
                               "padding": [
                                 0,
-                                "$space-md"
+                                "$space-lg"
                               ],
                               "justifyContent": "end",
                               "alignItems": "center",
@@ -86966,14 +86969,14 @@
                               "type": "frame",
                               "id": "o7blKt",
                               "name": "Amount",
-                              "width": 88,
-                              "height": 24,
+                              "width": 96,
+                              "height": 36,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
                               "padding": [
                                 0,
-                                "$space-md"
+                                "$space-lg"
                               ],
                               "justifyContent": "end",
                               "alignItems": "center",
@@ -87043,14 +87046,14 @@
                               "type": "frame",
                               "id": "g3RR7",
                               "name": "Amount",
-                              "width": 88,
-                              "height": 24,
+                              "width": 96,
+                              "height": 36,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
                               "padding": [
                                 0,
-                                "$space-md"
+                                "$space-lg"
                               ],
                               "justifyContent": "end",
                               "alignItems": "center",
