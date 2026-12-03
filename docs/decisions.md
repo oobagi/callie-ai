@@ -56,5 +56,5 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
 | Seed YAML schema and ingredient vocabulary | [Agent queue](plan.md#agent-queue), order 1 |
 | Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Our checklist](plan.md#our-checklist) |
 | Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Our checklist](plan.md#our-checklist); project, billing, and budget alert are set in [Team plan](plan.md#accounts-and-cloud) |
-| Confirm the redacted `/server_info/` meets the instructor's intent | Final assessment |
+| Write the `/server_info/` redaction rationale in `docs/deploy.md` and the README | #50, #51 |
 | Presentation slot and format, if any (deliverables and demo video are due Dec 11) | [Team plan](plan.md#deadlines) |

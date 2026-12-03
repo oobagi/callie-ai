@@ -29,7 +29,7 @@ Django table split may differ as long as these contracts hold.
 | FavoriteRecipe | Household + Recipe. |
 | PlanTemplate | Saved plan, or an unsaved AI draft: household, name, 1-7 days, relative cook days, favorite, archived, draft flag, hidden flag for one-recipe plans. |
 | TemplateMeal | PlanTemplate + RecipeVersion; relative day 0-6, meal slot and slot index, eaters, servings override. |
-| MealPlan | Dated plan: household, source PlanTemplate, start date, 1-7 days, cook dates, state, revision number; the ScheduledRun that placed it, if any. |
+| MealPlan | Dated plan: household, source PlanTemplate, start date, 1-7 days, cook dates, state, revision number. No FK to ScheduledRun: the run that placed it, if any, is read through ScheduledRun's reverse accessor (`plan.scheduled_run`). |
 | Meal | MealPlan + RecipeVersion; date, meal slot and slot index, eaters (members), servings override, frozen flag (set by the planner from fridge life). |
 | CookingBatch | MealPlan + RecipeVersion + cook date; computed amount; state. |
 | MealAllocation | Supplying CookingBatch + consumer (a Meal or a downstream CookingBatch); computed amount. |
@@ -41,7 +41,7 @@ Django table split may differ as long as these contracts hold.
 | ConnectedAgent | Household + OAuth client; name, scope (read, or read and write), last used, revoked. |
 | Schedule | Household; name, mode (fixed, library, fresh), start date, every N weeks, paused, fresh-mode request (prompt, days, meals). |
 | ScheduleEntry | Schedule + PlanTemplate; position in the rotation. |
-| ScheduledRun | Schedule + week start (unique together); result (placed, skipped, draft waiting, nothing fits, failed); resulting MealPlan or GenerationRun. |
+| ScheduledRun | Schedule + week start (unique together); result (placed, skipped, draft waiting, nothing fits, failed); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
 
 - Unique constraints: ScheduledRun (schedule, week start), seed slugs, shopping line identity
   (plan, ingredient, unit dimension), prep task (batch, step).

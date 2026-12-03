@@ -3,21 +3,37 @@
 The operating plan for the orchestrator agent that builds Callie AI from the GitHub issues.
 Jaden and Anwaar make product decisions and review merged work; the orchestrator merges on its
 own when a PR is green and its evidence is attached. Humans-only tasks are in
-[Our checklist](plan.md#our-checklist). Every open issue is required; none is stretch.
+[Where the pipeline waits on humans](#where-the-pipeline-waits-on-humans). Every open issue is
+required; none is stretch, and nothing is cut or deferred.
 
-The orchestrator runs on Jaden's Mac, with pen.dev open so agents can read `design/callie.pen`.
-Screenshots come from the `/screenshot` skill there; videos from Playwright's `recordVideo`.
+The orchestrator runs around the clock on Jaden's Mac, with pen.dev open so agents can read
+`design/callie.pen`. Screenshots and recordings come from Playwright in the `capture` slot
+(rule 16). Times are Pacific. Humans are around about 09:00 to 21:00; anything that waits on a
+human waits overnight.
 
 ## Dates
 
-| Date | Milestone | Stage gate |
+Replanned Nov 30. The start slipped from Mon Nov 30 to Thu Dec 3, so the tail was compressed and
+the end dates did not move. T0 is the orchestrator start, Thu Dec 3 morning. These are the
+committed dates. Dispatch follows dependencies, so most milestones should land earlier; that gap
+is the buffer for failures, not room for new scope.
+
+| Date | Milestone | Checkpoint |
 | --- | --- | --- |
-| Fri Nov 13 | Today. PR #62 open, no app code. | Stage 0 |
-| Sun Nov 29 | Core flow (generate, save, place, shop, prep) works locally on the test model. | Stage 5 |
-| Mon Nov 30 | First cloud resource may be created. Not before. | Stage 6 starts |
-| Sun Dec 6 | Live on the domain over HTTPS. | Stage 6, cloud track |
-| Thu Dec 10 | Code freeze. | Stage 7 |
-| Fri Dec 11 | Submit (humans). | After stage 7 |
+| Thu Dec 3 morning (T0) | Orchestrator starts; a fresh clone passes `make setup db check` | Stage 0 |
+| Thu Dec 3, end of day | Foundation | Stage 1 |
+| Fri Dec 4 12:00 | Models and catalog | Stage 2 |
+| Sat Dec 5, end of day | Calculation engine | Stage 3 |
+| Sun Dec 6 06:00 | Edit, place, generate | Stage 4 |
+| Sun Dec 6 18:00 | Live on the domain over HTTPS (certificate worst case Mon Dec 7 12:00) | Stage 6, cloud |
+| Mon Dec 7 | Core flow works in the browser; both humans walk it at 10:00 | Stage 5 |
+| Mon Dec 7 16:00 | Product build complete, #32 closed | |
+| Tue Dec 8 morning (latest Tue Dec 8 18:00) | Product gate | Stage 6, product |
+| Tue Dec 8 (latest Wed Dec 9 12:00) | #40 accessibility closed | |
+| Wed Dec 9 / Thu Dec 10 morning | Bug bash A / bug bash B on the live site | |
+| Thu Dec 10 | Last merge 18:00; #51 hosted acceptance 19:30; code freeze 23:59 | Stage 7 |
+| Thu Dec 10 20:00 to 23:00 | Demo recorded (humans) | |
+| Fri Dec 11 12:00 | Both Canvas submissions (humans). Canvas closes Sun Dec 13. | |
 
 ## Rules the orchestrator enforces
 
@@ -26,7 +42,7 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
    (see [Loop](#loop)). No human go-ahead. Humans review merged work and a revert is a normal PR.
 2. **One migration PR open at a time.** Only the [migration train](#migration-train) changes
    models or migrations. Any other issue that finds it needs a field stops and asks; the field
-   ships as its own small train PR by the lane that owns the model.
+   rides the owning lane's next train slot.
 3. **Ask a human first** before creating a cloud resource, spending money, exposing a local
    server on a public URL, or using a real AI API key. Everything before #32 runs with
    `AI_MODEL=test`.
@@ -36,11 +52,20 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
    | Lock | Files | Owner lane |
    | --- | --- | --- |
    | `migrations` | every `models.py` and `migrations/` | whoever holds the train slot |
-   | `settings` | project settings, root `urls.py`, `.env.example` | Infra (Domain until #3 merges) |
-   | `deps` | `requirements*.in`, `requirements*.txt`, `Makefile`, `.github/`, `compose.yaml` | Infra |
-   | `ui-shared` | `templates/base*.html`, `templates/cotton/`, `static/css/`, token build | UI-1 |
-   | `image` | `Dockerfile`, nginx config, `scripts/deploy.sh` | Infra |
+   | `settings` | project settings, root `urls.py`, `.env.example` | Infra-App (Domain until #3 merges) |
+   | `deps-reqs` | `requirements*.in`, `requirements*.txt` | Infra-App |
+   | `deps-tooling` | `Makefile`, `.github/`, `compose.yaml` | Infra-App |
+   | `ui-shared` | `templates/base*.html`, top-level `templates/cotton/*.html`, `static/css/tokens.css`, `static/css/base.css`, token build | UI-1 |
+   | `image` | `Dockerfile`, nginx config, `scripts/deploy.sh` | Infra-App |
+   | `cloud` | any gcloud call that changes something, deploys included | Infra-Cloud |
+   | `capture` | the one dev server plus Playwright (rule 16) | whoever is capturing |
    | `design` | `design/callie.pen` | humans only |
+
+   - Page components in `templates/cotton/<area>/`, page styles in `static/css/pages/<area>.css`,
+     and page scripts in `static/js/<area>.js` belong to the issue that makes them and need no
+     lock. `base.html` loads them through `{% block extra_css %}` and `{% block extra_js %}`.
+   - `cloud` has one holder at a time. Every cloud script sets
+     `CLOUDSDK_ACTIVE_CONFIG_NAME=csci565`.
 
 5. **One agent per issue**, in its own worktree, on `<type>/<issue>-<short-desc>`. PR title and
    body follow [Workflow](workflow.md#git); body says `Closes #N`.
@@ -50,16 +75,22 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
 7. **Rebase** every open branch on `main` after each merge. CI runs
    `makemigrations --check --dry-run`, so a stale branch fails loudly.
 8. **Views call services.** UI agents never edit `services/` or models. A missing service
-   function is a request to the owning lane, not a workaround in a view.
-9. **Pull forward.** An issue from a later stage may start early when its blockers below are
-   merged, its lane is idle, and its locks are free. Critical-path PRs get merge priority.
-10. **Stage gates.** Do not start a stage's issues until the previous gate passes, except
-    pull-forwards. The orchestrator runs the gate and posts the evidence in the stage's
-    tracking comment.
+   function is a request to the owning lane, not a workaround in a view. A fix PR may touch the
+   owning lane's paths when that lane is busy, with the same locks.
+9. **Dispatch by dependency.** An issue starts when everything in its `Blocked by` line is
+   merged, its locks are free, and, for models, its train slot is open. Stage order holds
+   nothing back. In an `After` cell, a split issue's number (#31, #66, #70) means its closing
+   PR has merged.
+10. **Checkpoints, not gates.** Each stage's gate is a checkpoint. Once its issues merge, a
+    verifier runs the checks in a reviewer slot and the orchestrator posts the evidence in the
+    stage's tracking comment. A failed check becomes a bug issue ([Bug policy](#bug-policy)); it
+    does not stop dispatch, except that a P0 holds the dependents of the broken issue.
 11. **Stop instead of looping.** An issue gets two attempts (an attempt ends when its PR is
-    green or its agent gives up). After the second failure, label it `needs-human`, comment
-    what failed, and move on to other unblocked work. Stop the run when nothing is unblocked
-    or everything left waits on a human (rule 3 or `needs-human`), and post what is waiting.
+    green or its agent gives up). Attempt 2 of a plumbing PR switches to Codex GPT-6.1 Sol;
+    attempt 2 of a UI PR stays on Fable at high effort with the reviewer's findings pinned.
+    After the second failure, label it `needs-human`, comment what failed, and move on to other
+    unblocked work. Stop the run when nothing is unblocked or everything left waits on a human
+    (rule 3 or `needs-human`), and post what is waiting.
 12. **Research before building.** Before writing code, the agent reads the current official docs
     for every library the issue touches, at the versions pinned in `requirements.txt` (Django,
     django-allauth, htmx, django-cotton, procrastinate, PydanticAI, the MCP SDK, and so on), and
@@ -72,59 +103,98 @@ Screenshots come from the `/screenshot` skill there; videos from Playwright's `r
     reads the diff, the issue, the linked specs, and the Sources, and checks for correctness,
     security (household scoping, auth, secrets), and design quality: clear boundaries, services
     over logic in views, no duplication, names that match the docs, and patterns the library
-    docs recommend. Blocking findings go back to the builder and count toward rule 11's two
-    attempts; the review summary goes in the PR.
-14. **Two providers through T3.** Claude and Codex are both connected in T3 Code. The
-    orchestrator dispatches builders and reviewers with T3's `delegate_task`, each in its own
-    worktree, and may use either provider. The reviewer (rule 13) runs on the other provider
-    from the builder, so no model grades its own work.
+    docs recommend. Blocking findings go back to the builder (at most two fix rounds, see
+    [Bug policy](#bug-policy)) and count toward rule 11's two attempts; the review summary goes
+    in the PR.
+14. **Models and review.** Claude and Codex are both connected in T3 Code. The orchestrator
+    dispatches builders, reviewers, and verifiers with T3's `delegate_task`, each in its own
+    worktree. A reviewer never runs on the model that built the PR, so no model grades its own
+    work.
 
-    | Role | Default | Also fine |
-    | --- | --- | --- |
-    | Orchestrator | Claude Opus 5.5 | |
-    | Builder | Claude Opus 5.5 (medium) | Codex GPT-6.1 Sol |
-    | Reviewer | the other provider, high effort | |
-    | Routine edits (content, renames) | Claude Haiku 5.5 | Codex GPT-6 Luna |
+    | Role | Model and effort | At once | Work |
+    | --- | --- | --- | --- |
+    | Orchestrator | Claude Opus 5.5 | 1 | Loop, triage, merges, deploys under `cloud`, daily summary |
+    | UI builders (UI-1, UI-2, UI-3) | Claude Fable 5.2 (`claude-fable-5-2`); high for #4, #33, #36, #66a, #66b, #40, medium for the rest | 2, then 3 from Fri Dec 4 | Templates, CSS, page JS, design evidence |
+    | Plumbing builders (Domain, Engine, Catalog, AI, Infra-App, Infra-Cloud) | Claude Opus 5.5 medium; high for #5, #16, #19, #20, #27, #31a, #48, #49, #57, #64, #65a, #65b, #70d | the rest of the 5 | Models, services, AI, infra |
+    | Overflow builder | Codex GPT-6.1 Sol | inside the 5 | Plumbing when Claude quota is tight; attempt 2 of a plumbing PR |
+    | PR reviewer | Opus 5.5 high reviews Fable- and Codex-built PRs; Codex GPT-6.1 Sol high reviews Opus-built PRs and the cloud pre-exec commands | up to 3, shared with verifiers | Critical-path reviews first; UI reviews batched |
+    | Verifier | Sol high for S1 to S4 and the freeze smoke; Opus high for S5 and S6 design; both at bug bash A and B | inside the 3 | Checkpoint runs; never writes app code |
+    | Trivial edits | Claude Haiku 5.5 | inside the 5, short | Flag flips, frame export, one-line copy or CSS fixes |
 
-    If one provider is down or out of quota, keep going on the other and note it in the PR.
+    - No Sonnet. Expect about 265 dispatches and 410 agent-hours (range 340 to 520), about 75%
+      on Claude.
+    - If a Claude window passes 80%, the next plumbing builder runs on Sol and its reviewer on
+      Opus. If Fable is unavailable, a UI PR builds on Opus 5.5, says so in the PR, and gets a
+      Sol reviewer. If one provider is down, keep going on the other and note it in the PR.
+
+15. **Capacity.** At most 5 builders and 3 reviewer or verifier slots run at once, plus the
+    orchestrator (9 sessions at peak).
+    - A builder holds a slot only while it builds or fixes. Waiting for review, CI, a human yes,
+      or cloud provisioning releases the slot ("parking"); the orchestrator resumes the same
+      thread with SendMessage later.
+    - When more than 5 builders are ready: (1) critical path, (2) items with a human wait in the
+      next human block (seed fixes, cloud yes batches, #63's client step), (3) the rest, oldest
+      unblocked first. A running agent is never preempted. A P0 bug jumps to tier 1.
+16. **Evidence.** At T0 one agent exports every frame in [Design screens](#design-screens),
+    light and dark, through the pencil MCP to `~/.cache/callie/frames/`, so evidence never waits
+    on pen.dev.
+    - Builders test in their own worktree with pytest and the Django test client, without a dev
+      server.
+    - Screenshots and recordings happen only while holding `capture` (about 15 to 20 minutes):
+      start `runserver`, run `scripts/capture.py` (390 and 1440 wide, light and dark, a short
+      recording), close Playwright, release.
+    - `gh` cannot attach images, so evidence images go to an orphan `evidence` branch (never
+      merged) and the PR body links them with `?raw=true`.
 
 ### Loop
 
-1. `git fetch`; list open PRs and their `Locks:` lines; list merged issues.
-2. For each lane, pick its next issue in stage order whose blockers (this page) are merged and
-   whose locks are free. Assign it on GitHub and dispatch one agent with the issue, the spec
-   pages it links, its frames from [Design screens](#design-screens), and this lane's row from
-   [Lanes](#lanes).
-3. When a PR is green: run the review (rule 13), check the diff stays inside the lane's paths and declared locks, run the
-   issue's "Done when" list, and attach evidence to the PR body: test output; for UI,
-   screenshots in light and dark at narrow and desktop widths next to the matching
-   `design/callie.pen` screen, plus a short screen recording of the flow (both captured with
-   Playwright against the local app); once the site is live, a link to the deployed page.
+1. `git fetch`; list open PRs and their `Locks:` lines; list merged issues. The orchestrator
+   rebuilds its state from GitHub this way, so a restart loses nothing.
+2. List every issue whose blockers are merged and whose locks are free. Fill free builder slots
+   in priority order (rule 15). Assign each on GitHub and dispatch one agent with the issue, the
+   spec pages it links, its frames from [Design screens](#design-screens), and its lane's row
+   from [Lanes](#lanes).
+3. When a PR is green: run the review (rule 13), check the diff stays inside the lane's paths
+   and declared locks, run the issue's "Done when" list, and attach evidence to the PR body:
+   test output; for UI, screenshots in light and dark at 390 and 1440 wide next to the matching
+   frame export, plus a short screen recording of the flow (rule 16); once the site is live, a
+   link to the deployed page.
 4. Squash-merge and post a one-line summary for the humans: PR link, what changed, what to
    try.
-5. After merge: rebase open branches, release locks, re-run step 2.
-6. Twice a week, post: merged, stuck, next, and days of slack on the critical path.
+5. After merge: rebase open branches, release locks, run any checkpoint whose issues are now
+   all merged, triage new bugs, re-run step 2.
+6. Once a day, post: merged, stuck, next, open P0 and P1 bugs, and days of slack on the
+   critical path.
 
 ## Lanes
 
-Six lanes, fixed for the whole project. Apps are the five from
+Nine lanes. Only 5 builders run at once (rule 15), so lanes take turns. Apps are the five from
 [Architecture](architecture.md#application-layout): `accounts`, `catalog`, `planning`,
 `schedules`, `ai`. `config/` below means the Django project package #3 creates.
 
 | Lane | Owns | Issues, in order |
 | --- | --- | --- |
-| **Domain** | `config/` until #3 merges; `accounts/`; all `models.py`, `migrations/`, `fixtures/` in `catalog/`, `planning/`, `schedules/`; `schedules/services/` | #3, #5, #6, #53, #41, #42, #44, #43, #70, #65 |
-| **Engine** | `planning/services/` (quantities, graph, batches, prep, shopping, warnings, edits, placement) and their tests | #14, #15, #69, #16, #54, #18, #55, #19, #20, #56 |
-| **Catalog** | `seed/`, `catalog/seed/` (validators), `catalog/management/commands/load_seed.py` | #21, #22, #23, #24, #25, #26 |
-| **UI** (two agents) | `templates/`, `static/`, and each app's `views.py`, `urls.py`, `forms.py`. UI-1 holds `ui-shared`. | UI-1: #4, #34, #59, #37, #36, #66, #40. UI-2: #33, #58, #38, #39, #35, #60, #45, #67 |
-| **AI** | `ai/` (models, run jobs, agent, tools, generation, eval) | #27, #28, #57, #29, #30, #31, #64, #71, #32 |
-| **Infra** | `settings`, `deps`, `image` locks; worker; cloud | #47, #7, #63, #46, #48, #49, #50, #61, #51 |
+| **Domain** | `config/` until #3 merges; `accounts/`; all `models.py`, `migrations/`, `fixtures/` in `catalog/`, `planning/`, `schedules/`; `schedules/services/` | #3, #5, #6, #53, #69, #41, #42, #44, #43, #70d, #65a, #65b |
+| **Engine** | `planning/services/` (quantities, graph, batches, prep, shopping, warnings, edits, placement, library, nutrition) and their tests | #14, #15, #16, #54, #18, #55, Refs 59, #19, #20, #68e, #56; then verification and fixes |
+| **Catalog** | `seed/`, `catalog/seed/` (validators), `catalog/services/`, `catalog/management/commands/load_seed.py`, `tests/acceptance/` | #21, #22, #24, #23, Refs 34, #25 and #26, acceptance specs; then verification and fixes |
+| **AI** | `ai/` (models, run jobs, agent, tools, generation, eval) | #27, #28, #57, #29, #30, #31a, #31b, #64, #71, #32a, #32b |
+| **Infra-App** | `settings`, `deps-reqs`, `deps-tooling`, `image` locks; worker; capture tooling | #46, capture tooling, #47, #7, #63, CI e2e job, `/mcp` route (`Refs #65`) |
+| **Infra-Cloud** | `cloud` lock; cloud scripts and `docs/deploy.md` | #48, #49, #50, #61, #51 |
+| **UI-1** | `templates/`, `static/`, and each app's `views.py`, `urls.py`, `forms.py`, for its issues; holds `ui-shared` | #4, #4b, #34, #59, #37, #36, #66a, #66b, #40 |
+| **UI-2** | same paths, for its issues | #33, #58, #35, #60, #45, #67 |
+| **UI-3** | same paths; opens Fri Dec 4; leaf pages only | #38, #39, #68u, #70u; then UI fixes |
 
-- #69, #70, and #71 are splits of #56, #58, and #31. An issue that still ships in two PRs says
-  `Refs #N` on the first and `Closes #N` on the last.
-- A lane with nothing ready takes gate verification and `chore/sweep-<area>` PRs. Engine and
-  Catalog are free from stage 6 and become the verification lanes.
-- #65 changes nginx only through an Infra PR that merges first.
+- Splits change PR shape only. #69, #70, and #71 were split from #56, #58, and #31. These ship
+  in two PRs: #31a/#31b, #32a/#32b, #65a/#65b, #66a/#66b, #68e/#68u, #70d/#70u, and the service
+  PRs Refs 34 (Catalog) and Refs 59 (Engine) ahead of the #34 and #59 pages. The first PR says
+  `Refs #N`, the last says `Closes #N`. #31b says `Refs #68` (it ships `read_nutrition`); #68u closes #68.
+- #4b (`Refs #4`) takes `ui-shared` once so later pages don't. Capture tooling is an Infra-App
+  PR with no issue.
+- #65 lives in `accounts/models.py` (ConnectedAgent), `accounts/views.py` and
+  `templates/oauth2_provider/` (Connect agent), `ai/mcp/`, and root `urls.py` under `settings`.
+  It changes nginx only through the Infra-App `/mcp` route PR, which merges first.
+- A lane with nothing ready takes verification, fix, and `chore/sweep-<area>` work. Engine and
+  Catalog become the verification and fix lanes once their issues merge.
 
 ### Handoff contracts
 
@@ -135,28 +205,33 @@ issue's Result line; a change to one after merge needs a note to every consumer 
 | --- | --- | --- |
 | #3 | Five empty apps; `.env` settings; custom `User`; root `urls.py` that includes one `urls.py` per app; green CI | everyone |
 | #4 | `base.html`, cotton controls, token CSS, light/dark switch; a named placeholder route for every nav target, so later pages replace view bodies and never touch root URLs or the base template | all UI issues |
-| #5 | `Household`, `HouseholdMember`; household-from-session helper; cross-household 404; revision-check helper; `display_units` and theme in template context | #6, #27, #28, #33, #63, every service |
-| #6 | Catalog models: `Ingredient`, `Equipment`, `StorageRule`, `Recipe`, `RecipeVersion`, `RecipeIngredient`, `RecipeComponent`, `PrepStep`, `FavoriteRecipe` | #15, #23, #53 |
+| #4b | Search Field, Segmented Tabs, Empty State, Date Picker, Number Stepper, Toggle Row; nav entries for every section; Callie hooks: `{% block callie_bar %}`, `callie_context` set by `CallieContextMixin`, the `callie:changed` event, `data-callie-refresh` regions | every page from #34 on, #66a |
+| #5 | `Household`, `HouseholdMember`; `OnboardingAnswers`, `create_account(answers, email, password)`; household-from-session helper; cross-household 404; revision-check helper; `display_units` and theme in template context | #6, #27, #28, #33, #63, every service |
+| #6 | Catalog models: `Ingredient`, `Equipment`, `StorageRule`, `Recipe`, `RecipeVersion`, `RecipeIngredient`, `RecipeComponent`, `PrepStep`, `FavoriteRecipe` | #15, #23, #53, Refs 34 |
 | #14 | `Quantity`, `format_quantity(amount, dimension, units)`, display template tag | #15, #34, all pages with amounts |
 | #15 | `validate_graph(version)`, `flatten(version)`, topological-order helper | #16, #28, #29, #55 |
 | #23 | `manage.py load_seed` (and `--check`) | #26, #28, #34 |
 | #53 | Plan models; `loaddata workflow` fixture | #16, #27, #41, #69 |
 | #69 | `loaddata sample_plan` (inputs only) and a test helper that builds a dated plan from it | every Engine test, UI page work |
-| #16 | `rebuild_batches(plan)`, also in memory for saved plans and drafts | #54, #18 |
-| #54 | `rebuild_prep(plan)` | #55, #19, #39 |
-| #18 | `rebuild_shopping(plan)`, `grocery_estimate(template)`, check, edit-amount, add-item services | #19, #38, #57, #59 |
-| #55 | `plan_warnings(plan)` | #35, #37, #39, #57, #59 |
-| #19 | `apply_edit(plan, op, revision, actor)`, `undo(plan)` | #20, #31, #37 |
-| #20 | `preview_placement(...)`, `apply_placement(preview, choices)`, remove, save to library | #31, #35, #37, #42, #60 |
+| #16 | `PlanView` (saved plans, drafts, dated plans); `compute_batches(view)`; `rebuild_batches(plan)` | #54, #18, #55, #68e |
+| #54 | `rebuild_prep(plan)`, `compute_prep(view)`, `set_prep_check(task, checked, actor)` | #55, #19, #39, #56, #31b |
+| #18 | `rebuild_shopping(plan)`, `grocery_estimate(template)`, `set_item_checked`, `set_user_amount`, `add_custom_item` | #19, #38, #57, #59, #31b |
+| #55 | `plan_warnings(plan_or_view)` | #20, #29, #35, #37, #39, #42, #59 |
+| Refs 34 | `catalog/services/recipes.py`: `create_private_version`, rename and retag a household ingredient, `toggle_favorite`, `recipe_list` | #34 |
+| Refs 59 | `planning/services/library.py`: duplicate, favorite, archive, list with next use | #59 |
+| #19 | `Actor`; `apply_edit(plan, op, revision, actor)` (add meal included); `undo(plan, revision, actor)`; `recalculate(plan)` | #20, #31, #37, #64 |
+| #20 | `preview_placement(...)` with warnings, `apply_placement(preview, choices)`, `remove_plan`, `save_to_library` | #31, #35, #37, #42, #43, #60 |
 | #7 | Worker, periodic-task registration, htmx polling pattern | #27, #42 |
-| #27 | `GenerationRun`; `start_run(household, kind, request)`; agent factory that returns the test model when `AI_MODEL=test`; run states | #57, #31, #64, #70 |
-| #28 | `build_snapshot(household, request)`, `shortlist(snapshot)` | #57 |
+| #27 | `GenerationRun`; `PlanRequest`; `start_run(household, kind, request)` and `start_run(..., wait=True)`; `record_usage(run, usage)`; agent factory that returns the test model when `AI_MODEL=test` and accepts a per-agent FunctionModel; `AI_TEST_DELAY_MS`; run states | #28, #57, #30, #31, #43, #64, #70 |
+| #28 | `build_snapshot(household, request)`, `shortlist(snapshot)`; consumes `PlanRequest` | #57 |
 | #30 | `draft_preview(run)`, `save_draft(run)`, `discard_draft(run)` | #36, #43, #31 |
-| #31 | Shared tool set (read, plan edits, library and calendar, shopping, household, build a plan, heavy work); turn Undo | #64, #65, #32 |
-| #64 | `Conversation`; `start_turn(conversation, text)`; confirm and cancel | #66 |
+| #31a, #31b | Shared tool set (read, plan edits, library and calendar, shopping, household, build a plan, heavy work, `read_nutrition`); turn Undo | #64, #65, #32 |
+| #64 | `Conversation`; `start_turn(conversation, text, context)`; confirm and cancel; `callie_budget_left(household)` | #66, #70u |
+| #70d | `delete_account` | #66b, #70u, #71 |
+| #65a | `revoke_connected_agent(user, agent_id)`; account deletion revokes every token | #65b, #67 |
 | #41, #42, #44, #43 | `rotation_item`, `next_occurrence`; `place_schedule_weeks(today)`; `skip_week`, `pause`, `resume`; `approve_scheduled_draft(run)` | #45, #71 |
 | #47 | Production image, `/healthz/`, `/server_info/` | #63, #48 |
-| #63 | Written decision: MCP and OAuth libraries; Gunicorn or a second ASGI process | #65, #48 (image shape) |
+| #63 | Written decision: MCP and OAuth libraries; Gunicorn or a second ASGI process | #65, #49 (process shape) |
 
 ### Migration train
 
@@ -166,15 +241,51 @@ The only PRs that change models, strictly in this order. One open at a time.
 | --- | --- | --- | --- |
 | M1 | #3 | `User` | Domain |
 | M2 | #5 | `Household`, `HouseholdMember` (and allauth) | Domain |
-| M3 | #6 | Catalog models | Domain |
+| M3 | #6 | Catalog models, plus the household owned-equipment link | Domain |
 | M4 | #53 | Plan models | Domain |
-| M5 | #27 | `GenerationRun`, with its draft link to `PlanTemplate` | AI |
-| M6 | #41 | `Schedule`, `ScheduleEntry`, `ScheduledRun` | Domain |
+| M5 | #27 | `GenerationRun`, with its draft link to `PlanTemplate`, and `PlanChange.run` | AI |
+| M6 | #41 | `Schedule`, `ScheduleEntry`, `ScheduledRun`, and any missing planning field | Domain |
 | M7 | #64 | `Conversation`; turn fields on `GenerationRun` | AI |
-| M8 | #65 | `ConnectedAgent` (and the OAuth provider app) | Domain |
+| M8 | #65a | `ConnectedAgent` (and the OAuth provider app) | Domain |
 
-Third-party apps that bring their own tables (#7 procrastinate, #5 allauth, #65 OAuth) hold the
-`settings` and `deps` locks while open.
+- A missing field rides the owning lane's next train slot, never a new slot. Missing planning
+  fields ride M6.
+- From Sun Dec 6, when the site is live, every migration is additive only. M7 and M8 already
+  are.
+- Third-party apps that bring their own tables (#7 procrastinate, #5 allauth, #65a OAuth) hold
+  the `settings` and `deps-reqs` locks while open.
+
+**Train reviewer checklist.** The reviewer of each train PR checks every line for its slot:
+
+- **M1 #3:** `User` email unique case-insensitively (a `Lower("email")` UniqueConstraint).
+- **M2 #5:** Household and HouseholdMember store every answer in
+  [onboarding steps](onboarding.md#steps): planning goals, meal occasions and snack count,
+  dietary patterns (firm or preference), allergens and exclusions per person and household with
+  "unanswered" distinct from "none known", dislikes, cuisines and description, cook days with
+  minutes per day, complexity, repeat tolerance, intentional leftovers. A typed
+  `OnboardingAnswers` and `create_account(answers, email, password)`. Owned equipment is #6's
+  link, not a Household field.
+- **M3 #6:** stable slugs on Ingredient, Equipment, StorageRule, and Recipe, unique where owner
+  is null; Recipe provenance; `RecipeVersion.content_hash`; Ingredient aliases, exclusion tags,
+  category, unit dimension, FDC ID and FDC data type; Recipe kind, yield amount and output
+  dimension, required equipment, storage rule FK, cuisine and dietary tags; PrepStep order,
+  dependencies, active and hands-off minutes; household owned-equipment link declared in
+  `catalog/`.
+- **M4 #53:** MealAllocation with nullable `meal` and `batch` and an exactly-one check; Meal
+  `frozen`; PrepTask kind (step or thaw) with the thaw meal FK; ShoppingItem name, user amount,
+  checked; `revision` on MealPlan and PlanTemplate; unique (plan, recipe version, cook date) on
+  CookingBatch; unique (batch, step) and, for thaw tasks, (batch, meal) on PrepTask; partial
+  unique (plan, ingredient, unit dimension) on ShoppingItem; nullable `MealPlan.placement_key`
+  unique per household. **No** `PlanChange.run` and **no** schedule FK.
+- **M5 #27:** nullable `PlanChange.run`; `draft_meta` JSON; tool-call log (tool, arguments,
+  result, caller); pending-confirmation field; `record_usage`; exported `PlanRequest`; agent
+  factory that accepts a per-agent FunctionModel under `AI_MODEL=test`; `start_run(...,
+  wait=True)` queues behind the household lock.
+- **M6 #41:** Schedule `paused`; the five ScheduledRun results; `ScheduledRun.meal_plan`
+  (one-to-one, nullable) and `ScheduledRun.generation_run` (nullable), with no FK on MealPlan
+  ([Data model](data.md#entities)).
+- **M7 #64 and M8 #65a:** as issued; `callie_budget_left(household)`;
+  `revoke_connected_agent`; account deletion revokes tokens.
 
 ## Design screens
 
@@ -206,238 +317,388 @@ puts the app screenshot next to an export of the same frame.
 
 ## Stages
 
-Target dates are when the gate should pass. Each issue is listed once, in the stage it must
-merge by. "After" lists the merged issues it needs.
+Each issue is listed once, in the stage it must merge by. Dates are the committed checkpoint
+dates. "After" lists the merged issues it needs and matches the issues' `Blocked by` lines.
 
-### Stage 0: Ready (Sat Nov 14)
+### Stage 0: Ready (orchestrator start, Thu Dec 3 morning)
 
-- **Waits on humans:** merge PR #62 (issue links point at `main`); Anwaar's setup; answer the
-  [open questions](#open-questions).
-- **Gate:** #62 merged; `make setup db check` passes on a fresh clone.
+- **Waits on humans:** the "Before the orchestrator starts" rows in
+  [Where the pipeline waits on humans](#where-the-pipeline-waits-on-humans).
+- **At T0 (no human):** the Stage 0 check, bug labels, the `evidence` branch, the frame
+  pre-export, and the capture tooling PR.
+- **Gate:** `make setup db check` passes on a fresh clone.
 
-### Stage 1: Foundation (Mon Nov 16)
+### Stage 1: Foundation (Thu Dec 3)
 
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
-| 1 | #3 Project skeleton | Domain | none | migrations (M1), settings |
-| 1 | #21 Seed format | Catalog | none | deps |
+| 1 | #3 Project skeleton | Domain | none | migrations (M1), settings, deps-tooling |
+| 1 | #21 Seed format | Catalog | none | deps-reqs |
 | 2 | #4 Layout and controls | UI-1 | #3 | ui-shared |
 | 2 | #14 Quantities | Engine | #3 | none |
 | 2 | #22 Seed validators | Catalog | #3, #21 | none |
-| 2 | #47 Production image | Infra | #3 | image, settings |
-| 3 | #5 Accounts | Domain | #4 | migrations (M2), settings, deps |
-| 3 | #7 Worker | Infra | #4, then #5 merged | settings, deps |
+| 2 | #47 Production image | Infra-App | #3 | image, settings, deps-tooling |
+| 2 | Capture tooling (no issue) | Infra-App | #21 | deps-reqs |
+| 3 | #5 Accounts | Domain | #3; PR opens after #4 and #47 merge | migrations (M2), settings, ui-shared |
+| 3 | #7 Worker | Infra-App | #4, #5 | settings (plus deps-tooling if it adds `make worker`) |
 
-- **Parallel and safe:** #3 and #21 share no files (#3 must not edit `requirements*`; #21 only
-  adds PyYAML and `seed/`). Order 2 issues live in four different path sets. #5 and #7 both need
-  `settings`, so #7 opens after #5 merges.
-- **Merge order:** #3, #21, then #4, #14, #22, #47 in any order, then #5, then #7.
-- **Gate:** `runserver` boots on `make db`; `/` and `/about/` render in light and dark; join,
-  login, logout, and console-email reset work; another household's ID returns 404 in tests; the
-  worker runs the smoke job; the built image answers `/healthz/` with 200; CI green on `main`.
+- **Parallel and safe:** #3 holds `deps-tooling` and #21 holds `deps-reqs`, so they run
+  together. Domain pre-builds #5 on a local branch while #4 and #47 are open.
+- **Merge order:** #3, #21, then #4, #14, #22, #47, capture tooling in any order, then #5,
+  then #7.
+- **Gate (S1):** `runserver` boots on `make db`; `/` and `/about/` render in light and dark;
+  join, login, logout, and console-email reset work; another household's ID returns 404 in
+  tests; the worker runs the smoke job; the built image answers `/healthz/` with 200; CI green
+  on `main`.
 
-### Stage 2: Models and catalog (Thu Nov 19)
+### Stage 2: Models and catalog (Fri Dec 4 12:00)
 
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
 | 1 | #6 Catalog models | Domain | #5 | migrations (M3) |
 | 1 | #24 Ingredient content | Catalog | #22 | none |
-| 1 | #33 Onboarding | UI-2 | #4, #5 | none |
-| 1 | #63 MCP spike | Infra | #47, #5 | none (branch is thrown away; only the note in `ai.md` merges) |
-| 1 | #46 Cloud plan | Infra | none | none (docs only, nothing created) |
+| 1 | #33 Onboarding | UI-2 | #4, #5, #6 | none |
+| 1 | #4b Page controls and Callie hooks (`Refs #4`) | UI-1 | #4 | ui-shared |
+| 1 | #63 MCP spike | Infra-App | #47, #5 | none (branch is thrown away; only the note in `ai.md` merges) |
+| 1 | #46 Cloud plan | Infra-App | none | none (docs only, nothing created) |
 | 2 | #53 Plan models | Domain | #6 | migrations (M4) |
 | 2 | #15 Component graph | Engine | #14, #6 | none |
 | 2 | #23 `load_seed` | Catalog | #22, #6 | none |
 | 3 | #27 AI jobs | AI | #7, #5, #53 | migrations (M5), settings |
-| 3 | #69 Sample-plan fixture | Engine | #53 | none |
+| 3 | #69 Sample-plan fixture | Domain | #53 | none |
 
 - **Parallel and safe:** the train (#6, #53, #27) is serial; Domain pre-builds #53 on a local
   branch while #6 is in review, and AI pre-builds #27 the same way. Everything else touches
   services, seed files, or templates only.
 - **Merge order:** #6, then #53, then #27. Others whenever green.
-- **Waits on humans:** review the #24 PR (ingredient, equipment, and storage tables) and set
-  `reviewed: true`; for #63, approve a
-  temporary public tunnel and connect a ChatGPT or Claude client; for #46, pick region, Cloud SQL
-  size, domain name, email provider, and worker host.
-- **Gate:** `loaddata workflow` and `loaddata sample_plan` load; `load_seed` loads the reviewed
-  ingredients, equipment, and storage rules and a second run creates nothing; graph tests pass;
-  onboarding ends with an account and household; a test-model run goes queued, running, ready;
-  the #63 decision is written in `ai.md`.
+- **Waits on humans:** Anwaar reviews the #24 PR (FDC links, storage sources) and commits
+  `reviewed: true`; Jaden runs the #63 client step and makes the #46 picks.
+- **Gate (S2):** `loaddata workflow` and `loaddata sample_plan` load; `load_seed` loads the
+  reviewed ingredients, equipment, and storage rules and a second run creates nothing; graph
+  tests pass; onboarding ends with an account and household; a test-model run goes queued,
+  running, ready; the #63 decision is written in `ai.md`.
 
-### Stage 3: Calculation engine (Sun Nov 22)
+### Stage 3: Calculation engine (Sat Dec 5)
 
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
-| 1 | #16 Servings and batches | Engine | #15, #53 | none |
+| 1 | #16 Servings and batches | Engine | #15, #53, #69 | none |
 | 1 | #25 Starter components and #26 Starter dishes, one PR | Catalog | #23, #24 | none |
 | 1 | #28 Request snapshot | AI | #5, #23, #15 | none |
-| 1 | #34 Recipes pages | UI-1 | #4, #23, #14 | none |
+| 1 | Refs 34 Recipe services | Catalog | #6 | none |
+| 1 | #34 Recipes pages | UI-1 | #4, #23, #14, Refs 34 | none |
 | 1 | #58 Settings (part a: fields, units, theme, timezone, password) | UI-2 | #33 | none |
-| 1 | #41 Schedule models | Domain | #53, and #27 merged | migrations (M6) |
+| 1 | #41 Schedule models | Domain | #53; PR opens after #27 merges | migrations (M6) |
 | 2 | #54 Prep tasks | Engine | #16 | none |
 | 2 | #18 Shopping list | Engine | #16 | none |
 | 3 | #55 Warnings | Engine | #54 | none |
 
 - **Parallel and safe:** Engine is one serial chain in `planning/services/` (stack #54 and #18
-  on #16). The others are in `seed/`, `ai/`, page templates, and `schedules/`.
+  on #16). The others are in `seed/`, `catalog/services/`, `ai/`, page templates, and
+  `schedules/`.
 - **Merge order:** #16, then #54 and #18, then #55. #41 takes the train slot after #27.
-- **Waits on humans:** review the one seed-recipes PR (all 48 recipes, closing #25 and #26)
-  and set `reviewed: true`.
-- **Gate:** on the sample plan, one 1,000 g rice batch feeds two meals, raw rice is one shopping
-  line, prep order puts rice before the bowls, a meal past fridge life is frozen with a thaw
-  task, and the unfreezable meal warns; `/recipes/` lists seeded recipes; Settings switches units
-  and theme without changing stored values.
+- **Waits on humans:** Jaden signs off the #16 golden numbers in the PR body; Anwaar reviews
+  the one seed-recipes PR (all 48 recipes, closing #25 and #26) and sets `reviewed: true`.
+- **Gate (S3):** on the sample plan, one 1,000 g rice batch feeds two meals, raw rice is one
+  shopping line, prep order puts rice before the bowls, a meal past fridge life is frozen with a
+  thaw task, and the unfreezable meal warns; `/recipes/` lists seeded recipes; Settings switches
+  units and theme without changing stored values.
 
-### Stage 4: Edit, place, generate (Wed Nov 25)
+### Stage 4: Edit, place, generate (Sun Dec 6 06:00)
 
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
 | 1 | #19 Edits and Undo | Engine | #54, #18 | none |
-| 1 | #57 Plan generation | AI | #27, #28, #18, #55 | none |
-| 1 | #59 Saved plans and plan page | UI-1 | #4, #18, #55 | none |
-| 1 | #38 Shopping page | UI-2 | #4, #18 | none |
-| 2 | #20 Calendar placement | Engine | #19 | none |
-| 2 | #29 Draft validation | AI | #57 | none |
-| 2 | #39 Prep page | UI-2 | #4, #54, #55 | none |
+| 1 | #57 Plan generation | AI | #27, #28, #16, #18 | none |
+| 1 | Refs 59 Library services | Engine | #53 (stacked on #55) | none |
+| 1 | #59 Saved plans and plan page | UI-1 | #4, #18, #55, Refs 59; #41 on `main` before the PR opens | none |
+| 1 | #38 Shopping page | UI-3 | #4, #18 | none |
+| 2 | #20 Calendar placement | Engine | #19, #55 | none |
+| 2 | #29 Draft validation | AI | #57, #55 | none |
+| 2 | #39 Prep page | UI-3 | #4, #54, #55 | none |
 | 3 | #30 Draft preview and save | AI | #29 | none |
-| 3 | #42 Schedule placement | Domain | #41, #20, #7 | none |
+| 3 | #42 Schedule placement | Domain | #41, #20, #7, #55 | none |
 
 - **Parallel and safe:** Engine, AI, and Domain each run a serial chain in their own app. UI-1
-  and UI-2 work on different pages; a shared control either needs goes through a small UI-1 PR
+  and UI-3 work on different pages; a shared control either needs goes through a small UI-1 PR
   first.
 - **Merge order:** #19 then #20; #57, #29, #30; pages whenever green.
-- **Gate:** a test-model 7-day request ends `ready`, previews, and saves to the library (service
-  level); placing a saved plan twice gives two dated plans with separate lists; Replace is undone
-  from the other plan's history; shopping checks and prep checks survive a restart; fresh
-  database `load_seed` loads 48 recipes with zero errors.
+- **Gate (S4):** a test-model 7-day request ends `ready`, previews, and saves to the library
+  (service level); placing a saved plan twice gives two dated plans with separate lists; Replace
+  is undone from the other plan's history; shopping checks and prep checks remain after
+  `make db-stop db`; fresh database `load_seed` loads 48 recipes with zero errors.
 
-### Stage 5: Core flow in the browser (Sun Nov 29)
+### Stage 5: Core flow in the browser (Mon Dec 7)
 
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
-| 1 | #37 Plan editor | UI-1 | #59, #20, #55 | none |
-| 1 | #35 Today and Calendar | UI-2 | #4, #20, #55 | none |
+| 1 | #37 Plan editor | UI-1 | #59, #19, #55; Remove and Save to library are the last commit, after #20 | none |
+| 1 | #35 Today and Calendar | UI-2 | #4, #14, #55, #69 | none |
 | 1 | #56 Sample plan test | Engine | #55, #20, #69 | none |
 | 1 | #44 Skip and pause | Domain | #42 | none |
-| 2 | #60 Placement flow | UI-2 | #34, #59, #35 | none |
-| 3 | #36 Generation pages | UI-1 | #37, #60, #30 | none |
+| 2 | #60 Placement flow | UI-2 | #20, #34, #59, #35 | none |
+| 3 | #36 Generation pages | UI-1 | #30, #59 | none |
 
-- **Merge order:** #35, #60, #36 on one side; #37 before #36.
-- **Pull forward here:** #31 (after #20, #27, #30) and #43 (after #42, #30) should be in review
-  by Nov 29.
-- **Gate (the Nov 29 date):** on a fresh database with `load_seed`, in the browser, with
-  `AI_MODEL=test`: [acceptance](acceptance.md) scenarios 1, 2, 3, 4, 6, 7, and 8 pass locally,
-  plus the manual-edit and Undo part of 5. Both humans walk it once against
-  `design/callie.pen`. `pytest` green, including the #56 test.
+- **Merge order:** #35, then #60 on UI-2; #37 and #36 on UI-1 in either order.
+- **Runs beside it:** #31a and #43 start as soon as their blockers merge.
+- **Gate (S5):** on a fresh database with `load_seed`, in the browser, with `AI_MODEL=test`:
+  [acceptance](acceptance.md) scenarios 1, 2, 3, 4, 6, 7, and 8 pass locally, plus the
+  manual-edit and Undo part of 5. Both humans walk it at 10:00 against `design/callie.pen`.
+  `pytest` green, including the #56 test.
 
-### Stage 6: Cloud, Callie, schedules, MCP (Sun Dec 6)
+### Stage 6: Cloud, Callie, schedules, MCP
 
 Two tracks in parallel. They share only the `image` and `settings` locks.
 
-**Cloud track (Infra).** Nothing is created before Mon Nov 30, and each resource needs a yes.
+**Cloud track (Infra-Cloud), target Sun Dec 6, latest Mon Dec 7.** Each resource needs a yes.
+The agent posts the exact commands, with the cost of each line, before each yes batch. It holds
+`cloud` for every changing call.
 
 | Order | Issue | After | Waits on humans |
 | --- | --- | --- | --- |
-| 1 | #48 Registry, Cloud SQL, secrets | #46, #47, #63 decision | `gcloud auth login` on the school account; yes per resource |
-| 2 | #49 Load balancer, servers, HTTPS | #48 | domain bought and DNS pointed by Dec 1 (the managed certificate can take a day); yes per resource |
-| 3 | #50 Deploy script and doc | #49 | none |
-| 3 | #61 Reset email | #46, #49 | email provider account; sender DNS records |
+| 1 | #48 Registry, Cloud SQL, secrets | #46, #47 | `csci565` gcloud configuration and school login; billing and budget alerts; yes batch 1 |
+| 2 | #49 Load balancer, servers, HTTPS | #48 | domain bought and the apex A record pointed (target Fri Dec 4 09:30; the certificate can take a day); yes batch 2 |
+| 3 | #50 Deploy script and doc | #49 (stacked from Sat Dec 5) | none |
+| 3 | #61 Reset email | #46, #49, #5 | email provider, sender DNS records, team test inbox |
 
-**Product track.**
+**Product track, target Tue Dec 8 morning, latest Tue Dec 8 18:00.**
 
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
-| 1 | #31 Callie agent core | AI | #20, #27, #30 | none |
+| 1 | #31a Callie core (`Refs #31`) | AI | #20, #27, #30 | none |
 | 1 | #43 Library and fresh modes | Domain | #42, #30 | none |
-| 2 | #64 Chat turns | AI | #27, #31 | migrations (M7) |
-| 2 | #70 Account deletion and Plan usage | Domain | #58, #27, #41 | none |
-| 2 | #45 Schedules pages | UI-2 | #43, #44, #36 | ui-shared (nav), after UI-1 releases it |
-| 3 | #65 MCP server | Domain | #31, #63, and #64 merged | migrations (M8), settings, deps |
-| 3 | #66 Chat screens | UI-1 | #64, #70 | ui-shared (Ask Callie bar) |
-| 3 | #71 Schedule and account tools | AI | #31, #44, #70 | none |
-| 3 | #32 Provider evaluation | AI | #30, #31 | settings (default model) |
-| 4 | #67 Connected agents | UI-2 | #58, #65 | none |
-| 1 | #68 Nutrition (Engine PR `Refs`: calculation service) | Engine | #16, #24 | none |
-| 2 | #68 Nutrition (UI PR `Closes`: page, Macro Bar, Macro Mini, `read_nutrition` tool) | UI-2 | #34, #35, #31, and the Engine PR | none |
+| 1 | #68e Nutrition service (`Refs #68`) | Engine | #16, #24 | none |
+| 1 | `/mcp` nginx route (`Refs #65`) | Infra-App | #47, #63 | image |
+| 1 | CI e2e job | Infra-App | capture tooling | deps-tooling |
+| 2 | #31b Callie tools (`Closes #31`, `Refs #68`) | AI | #31a, #68e | none |
+| 2 | #64 Chat turns | AI | #27, #31a | migrations (M7) |
+| 2 | #70d Deletion service (`Refs #70`) | Domain | #27, #41 | none |
+| 2 | #45 Schedules pages | UI-2 | #43, #44, #36 | none |
+| 2 | #68u Nutrition page (`Closes #68`) | UI-3 | #34, #35, #68e | none |
+| 3 | #65a OAuth and ConnectedAgent (`Refs #65`) | Domain | #63, #64 | migrations (M8), settings, deps-reqs |
+| 3 | #66a Chat panel (`Refs #66`) | UI-1 | #64 | ui-shared |
+| 3 | #71 Schedule and account tools | AI | #31, #43, #44, #70 | none |
+| 3 | #70u Settings Plan and Delete account (`Closes #70`) | UI-3 | #58, #70d, #64 | none |
+| 3 | #32a Eval command on TestModel (`Refs #32`) | AI | #30, #31 | none |
+| 4 | #65b MCP endpoint (`Closes #65`) | Domain | #65a, #31, `/mcp` route | settings |
+| 4 | #66b Panel states and live updates (`Closes #66`) | UI-1 | #66a, #70, #71 | ui-shared |
+| 4 | #32b Real-key eval (`Closes #32`) | AI | #32a; AI keys | settings (default model) |
+| 5 | #67 Connected agents | UI-2 | #58, #65 | none |
 
-- **Merge order:** #31, #64, #65 (train M7 then M8); #66 after #64; #67 after #65.
-- **Waits on humans:** before #32, pick how to pay for AI, set the spending cap, and put keys in
-  `.env`; to close #32, review the sample recipes and pick the default models; after #32, a yes
-  to put the keys in Secret Manager.
-- **Gate, cloud (the Dec 6 date):** `https://<domain>/healthz/` is healthy on both servers; HTTP
-  redirects to HTTPS; a login survives across both servers; the worker runs the smoke job on
-  Cloud SQL; `/server_info/` shows only allowlisted values; `scripts/deploy.sh` redeploys
-  without losing data; the seed is loaded.
-- **Gate, product (Mon Dec 7):** scenarios 5, 9, 10, and 11 pass locally; #32's results table is
-  in `ai.md` and the default models are set.
+- **Merge order:** #31a, #64, #65a (train M7 then M8), #65b; #66a after #64, #66b last on
+  UI-1; #67 after #65b.
+- **Waits on humans:** before #32b, pick how to pay for AI, set the spending cap, and put keys
+  in the Keychain (the orchestrator copies them into the #32 worktree's `.env` only); to close
+  #32, Anwaar reviews the sample recipes and Jaden picks the default models; after #32, a yes to
+  put the keys in Secret Manager.
+- **Gate, cloud (Sun Dec 6, latest Mon Dec 7):** `https://<domain>/healthz/` is healthy on both
+  servers; HTTP redirects to HTTPS; a login survives across both servers; the worker runs the
+  smoke job on Cloud SQL; `/server_info/` shows only allowlisted values; `scripts/deploy.sh`
+  redeploys without losing data; the seed is loaded.
+- **Gate, product (S6, Tue Dec 8 morning, latest Tue Dec 8 18:00):** scenarios 5, 9, 10, and 11
+  pass locally; #32's results table is in `ai.md` and the default models are set. Scenario 5's
+  Callie steps run after #32's keys; the manual parts run on the test model.
 
 ### Stage 7: Harden and hand off (Thu Dec 10)
 
 | Order | Issue | Lane | After |
 | --- | --- | --- | --- |
-| 1 | #40 Accessibility pass | UI-1 (UI-2 fixes its own pages) | every UI issue, including #45, #66, #67 |
-| 2 | #51 Hosted acceptance | Infra, with both humans | #50, #61, #32, #40, #56, #71 |
+| 1 | #40 Accessibility pass | UI-1 (others fix their own pages) | every UI issue, including #45, #66, #67, #68, #70 |
+| 2 | #51 Hosted acceptance | Infra-Cloud, with both humans | #50, #61, #32, #40, #56, #71 |
 
-- After Dec 7 only #40, #51, and fixes merge. Each is redeployed with `scripts/deploy.sh`.
-- **Waits on humans:** run scenarios 1 to 12 on the live site together; give `bherringcsuchico`
-  write access; confirm the `/server_info/` redaction and the presentation slot with the
-  instructor.
-- **Gate (code freeze, Dec 10):** scenarios 1 to 12 recorded as passing on the live site,
-  separate from local runs; no open PRs.
-- **After the gate (humans):** record the demo video, submit on Canvas Fri Dec 11, delete cloud
-  resources after grades post.
+- #40 ships in two PRs. Part 1 (`Refs #40`) starts once #33, #58, #34, #59, #37, #35, #60, #36,
+  #38, #39 merge. The closing PR follows once #68, #45, #66, #67, #70 merge; target Tue Dec 8.
+  It checks every page in [Design screens](#design-screens) at 320, 390, and 1440 wide in both
+  themes beside the frames, with axe reporting zero serious or critical issues.
+- From Tue Dec 8, fixes take every free builder slot. The [Bug policy](#bug-policy) sets what
+  may merge after that. Each merge is redeployed with `scripts/deploy.sh`.
+- **Waits on humans:** run scenarios 1 to 12 on the live site together (Thu Dec 10 09:00 to
+  12:00); the `/server_info/` redaction rationale goes in `docs/deploy.md` and the README; check
+  the presentation slot on Canvas.
+- **Gate (code freeze, Thu Dec 10):** scenarios 1 to 12 recorded as passing on the live site in
+  `docs/acceptance-hosted.md`, separate from local runs; no open PRs.
+- **After the gate (humans):** record the demo video, submit on Canvas by Fri Dec 11 12:00,
+  delete cloud resources after grades post.
 
 ## Critical path
 
-Sixteen serial merges:
+#3, #4, #5, #6, #53, #69, #16, #18, #19, #20, #31a, #64, #66a, #66b, then the calendar-bound
+#40, bug bash A and B, and #51.
 
-#3, #4, #5, #6, #53 (or #15), #16, #54, #55, #57, #29, #30, #31, #64, #66, #40, #51
+- The AI route #28, #57, #29, #30 runs beside #19 and #20 and also feeds #31a. #59, #37, #36
+  and #35, #60 carry Stage 5.
+- After #66b the path waits on the human calendar, so there are about 3 days of slack on the
+  committed dates (build done Mon Dec 7 to last merge Thu Dec 10 18:00), shared by #40 and both
+  bug bashes.
+- **Cloud track** (one Infra-Cloud agent, parked most of the time): #48 Thu Dec 3 13:00 to Fri
+  Dec 4 12:00; DNS Fri 09:30; #49 Fri 12:00 to Sat Dec 5 23:00 (certificate); #50 stacked from
+  Sat 14:00, live by Sun Dec 6 18:00; #61 merges by Mon Dec 7 03:00 (latest Tue Dec 8); #51 Wed
+  Dec 9 to Thu Dec 10 19:30.
+- **Scarce resources, in order:** the migration slot (M3 to M5 sit on the path), the seed
+  review (Anwaar), the 5 builder slots, and the `capture` slot.
+- **If the path slips:** attempt 2 swaps the model automatically, then `needs-human` while
+  other lanes stay busy. The committed dates absorb one lost night through Stage 4.
 
-- **To Nov 29:** twelve serial merges end at #36 by two routes of equal length: the AI route
-  (through #55, #57, #29, #30) and the placement route (through #54, #19, #20, #35, #60). That
-  is sixteen days for twelve links: at one merge a day, four days of slack in total. A PR on either route
-  that waits more than a day for review eats it.
-- **Nov 30 to Dec 10:** #31, #64, #66, #40, #51 are five links in eleven days. The cloud chain
-  (#48, #49, #50) is short, but waits on the domain, the school gcloud login, and certificate
-  issue time.
-- **Scarce resources, in order:** the migration slot (M3 to M5 sit on the path), seed review
-  (two PRs by hand), and the UI lane (16 issues).
-- **If the path slips:** keep the order and move freed Engine and Catalog agents onto verification so gates take hours, not days.
+## Bug policy
+
+### Severity
+
+- **The demo path** is the steps in acceptance scenarios 1 to 12 plus the demo script. When
+  unsure whether something is on it, treat it as on it.
+- **P0:** a written check in a scenario row fails; a [requirement map](assignment.md#requirement-map)
+  row is unmet; the deployment is broken; a crash or 500 on the demo path; a cross-household read
+  or write (pages, chat context chip, MCP); an auth or secrets issue; data loss. Also:
+  - Numbers: a shared-batch input counted twice; servings that ignore eaters times portions; a
+    unit toggle that changes a stored value; shopping or prep checks, edited amounts, or custom
+    items lost on rebuild, edit, or Undo; a firm allergen missed after flattening (shortlist,
+    validation, warnings, or a generated plan); a fridge-life meal not frozen or an unfreezable
+    one not warned; Undo not restoring a Replace; two placements sharing a list.
+  - Foundation: a migration that fails on a fresh database or `makemigrations --check` red on
+    `main`; a model field missing that a downstream "Done when" needs; email uniqueness
+    bypassable by case; household-only ingredients visible to another household; any secret in
+    `/server_info/`, the image, metadata, logs, or page source.
+  - Callie and MCP: a read-scope token that can write; a password reaching the model, a log, or
+    the tool record; a real-key call without a human yes; a cancelled run publishing a draft; a
+    generate or remove without Confirm; two AI jobs for one household.
+  - Cloud: certificate not ACTIVE; a server unhealthy for more than 15 minutes; Cloud SQL
+    backups off; a deploy that loses data; live reset email not delivered; forecast spend above
+    $45; any scenario that passes locally but fails live.
+- **P1:** the scenario's written checks pass but something else on the demo path is wrong.
+  Numbers default to P1 unless they match the P0 list: rounding and display precision, minute
+  totals off by a step, order ties, category grouping, warning wording, an estimate that differs
+  from the placed list only in display. Also: a failing "Done when" item; a visible design
+  mismatch on a demo screen (landing, login, onboarding, any Stage 5 or 6 page); storage days or
+  nutrients without a cited source; onboarding losing an answer on Back or resume; `load_seed`
+  not idempotent; Undo reverting only part of a turn; a live update swapping a form being
+  edited; the panel losing a running turn on navigation; placement or a schedule placing twice;
+  nutrition that differs from the [Nutrition](nutrition.md) examples; a limit message naming the
+  wrong limit.
+- **P2:** off-demo-path bugs, minor visual mismatch, rare edge cases, admin cosmetics, fixture
+  realism, validator wording, recipe filter edges, panel drag and motion glitches, chip wording.
+- **P3:** nits, refactors, naming, invisible performance. Dropped.
+
+### Who does what
+
+| Role | Who | Does | Never |
+| --- | --- | --- | --- |
+| PR reviewer | Reviewer slot (rule 14), high effort | Rule 13 review; findings stay in the PR | Edits code |
+| Verifier | Reviewer slot (rule 14) | Runs a checkpoint on `main` at a pinned SHA; searches open bugs first, then files `bug` issues with a proposed severity | Writes app code or merges |
+| Humans | Jaden, Anwaar | Design checks and bash runs; may raise or lower any severity with a comment | |
+| Triage | Orchestrator | Sets the final severity within one loop pass and assigns the fix lane | |
+| Fix agent | The owning lane's model; an idle Engine or Catalog agent with the owner's locks if that lane is busy; Haiku 5.5 for a one-line copy or CSS fix | One bug per PR, with a regression test that fails before the fix (sweeps excepted) | Bundles unrelated fixes |
+
+Checkpoint and bash findings become issues. A bug issue looks like this:
+
+- Title `bug(<area>): <symptom>`. Labels: `bug`, one of `P0` to `P3`, an area label, one
+  `found:` label (`found:S1` to `found:S6`, `found:cloud`, `found:bashA`, `found:bashB`,
+  `found:freeze`), plus `live-only` or `regression` when true.
+- Body: `Breaks:` (acceptance step, "Done when" of #N, requirement-map row, or demo-script
+  step), where (local or live, with the SHA), steps, expected (quote the spec line), actual,
+  evidence (no secrets, no real emails), suspected source, proposed severity with the rubric
+  clause, and for a P0 the issues it blocks.
+
+### Fix rounds
+
+| Scope | Rounds |
+| --- | --- |
+| Per PR | At most 2 fix rounds, for P0 and P1 reviewer findings only. P2 goes to the sweep list, P3 is dropped. Still failing after round 2: `needs-human`, comment, move on. |
+| Per issue | 2 attempts (rule 11); attempt 2 swaps the model. |
+| Per bug | 2 attempts (a PR that merges or is abandoned), then `needs-human`. |
+| Per checkpoint (S1 to S6, cloud) | 1 full pass plus 1 targeted re-verify of its P0 and P1 fixes. P0 fixed before dependents dispatch; P1 within a day; P2 to the sweep. |
+| Bug bash A | 1 full pass Wed Dec 9 09:00 to 12:00 (verifiers) plus the human runs; fixes Wed afternoon; 1 re-verify Thu Dec 10 early morning, before bug bash B. P0 and P1 only. |
+| Bug bash B | 1 full pass Thu Dec 10 morning, with areas swapped between verifiers, plus the #51 human run; P1 fixes until 12:00; 1 re-verify Thu Dec 10 afternoon, before the last merge. P0 and P1 only. |
+| Freeze smoke | 1 pass Thu Dec 10 19:00, no loop: one P0 hotfix attempt with Jaden's yes, otherwise `deploy.sh --rollback` to the last passing SHA. |
+
+### Fix slots and the stop rule
+
+- A P0 takes the next free builder slot ahead of all non-critical work, and the broken issue's
+  dependents wait. It never stops a running agent.
+- Until the product gate passes, P1 fixes and P2 sweeps share at most 1 builder slot, and only
+  when no critical-path item waits. From Tue Dec 8, fixes take every free slot (up to 4).
+- **Swarm rule:** more than 8 open P0 or P1 bugs from one checkpoint pauses non-critical
+  dispatch for half a day, with 2 slots on fixes.
+- P0 security, auth, and data-loss fixes get a high-effort reviewer. P1 copy or CSS fixes may
+  use a medium-effort reviewer.
+- **Stop:** P2 sweeps run only until Tue Dec 8 00:00; after that, open P2s are listed as known
+  issues in `docs/acceptance-hosted.md`. With the Dec 3 start, that leaves little sweep time.
+  P1 fixes merge until Thu Dec 10 12:00; after that, P0 only. Last merge Thu Dec 10 18:00, final
+  deploy 18:30, freeze 23:59. A P0 still open at freeze: roll back and record the gap honestly.
 
 ## Where the pipeline waits on humans
 
-| When | What | Blocks |
-| --- | --- | --- |
-| Now | Merge PR #62; Anwaar's invite, pen.dev, agent; Canvas group | Stage 0 |
-| Now | Answer the open questions (defaults apply otherwise) | Stage 0 |
-| Stages 2 and 3 | Review the two seed PRs and set `reviewed: true` | #24; #25 and #26 |
-| Stage 2 | Tunnel approval and a client connection for the spike | #63 |
-| Stage 2 | Cloud choices and email provider | #46 |
-| By Nov 30 | `gcloud auth login` with the school account | #48 |
-| By Dec 1 | Buy the domain | #49, #61 |
-| By Dec 1 | Sign up for the email provider | #61 |
-| Before #32 | Pick how to pay for AI; spending cap; keys | #32 |
-| To close #32 | Review sample recipes; pick default models | #32, #51 |
-| Each cloud resource | A yes before it is created | #48, #49 |
-| Stage 7 | Run acceptance on the live site together; instructor confirmations | #51 |
-| Dec 11 | Demo video; Canvas submission | submission |
+"Latest" is when the wait starts to cost the schedule.
+
+| When (latest) | Who | Task | Blocks if late |
+| --- | --- | --- | --- |
+| Before the orchestrator starts | Jaden | Merge PR #81, then this replan PR | Everything |
+| Before the orchestrator starts | Jaden | Spot-check the replan's issue edits; first-night issues (#3, #4, #5, #6, #7, #14, #15, #21, #22, #23, #24, #27, #33, #46, #47, #53, #69) first | The specs agents build from |
+| Before the orchestrator starts | Jaden | Stop unrelated Docker stacks; `bash ~/.jflow/scripts/docker.sh up`; port 5432 free; about 40 GB of disk free | Memory and worktrees |
+| Before the orchestrator starts | Jaden | Mac awake all run (on power, `caffeinate -dimsu`); pen.dev open on the repo's `design/callie.pen`; pencil MCP answers `get_app_state` | The whole run; design evidence |
+| Before the orchestrator starts | Jaden | AI quota check: Claude (Opus 5.5, Fable 5.2, Haiku 5.5) and Codex, for about 410 agent-hours over 8 days; confirm T3 `delegate_task` offers `claude-fable-5-2` | The whole run |
+| Before the orchestrator starts | Jaden | Answer the [open questions](#open-questions) or accept the defaults | Nothing (defaults apply) |
+| Before the orchestrator starts | Anwaar | Clone, `make setup`, confirm the review blocks Thu 10:00 to 12:30 and Fri 09:00 to 13:00 | Both seed reviews |
+| Before the orchestrator starts (before #48's first command) | Jaden | `gcloud config configurations create csci565`, log in with the school account, set the project; no application-default login | #48 and the cloud chain |
+| Thu Dec 3 09:00 (18:00) | Jaden | #46 picks: region, Cloud SQL tier, domain name and registrar, email provider, worker host; approve the spend | #48, domain, #61 |
+| Thu 09:00 (before yes batch 1) | Jaden | Billing linked; budget alerts at 50, 75, 90, and 100% | #48 |
+| Thu 10:00 to 12:30 (Fri 12:00) | Anwaar | Review #24 (FDC links, storage sources), commit `reviewed: true` | Seed PR, #68 |
+| Thu 11:00 | Anwaar | Design check of merged #4 and #5 against the frames; file bugs | P1 visual fixes |
+| Thu 14:00 (Fri 10:00) | Jaden | Yes batch 1 (#48's numbered command list) | #48 |
+| Thu 15:00 to 16:00 (Fri 12:00) | Jaden | #63: start and stop the tunnel, connect claude.ai or ChatGPT, approve OAuth, run the read tool | #63, #49 process shape, #65 |
+| Thu 20:00 (Fri 12:00) | Jaden | Buy the domain (DNS-only if on Cloudflare; no blocking CAA record) | DNS, certificate, #49 |
+| Thu (Sat Dec 5 09:00) | Jaden | AI payment route, spending cap (about $20), keys in the Keychain | #32b, scenario 5, product gate |
+| Fri Dec 4 09:00 | Jaden | Sign off the #16 golden numbers in the PR body | Nothing (a disagreement is a P0 or P1 bug) |
+| Fri 09:30 (Sun 12:00) | Jaden | Point the apex A record at #48's static IP | Certificate (up to 24 h) |
+| Fri 09:00 to 13:00, re-check 15:00 (Sat 15:00) | Anwaar | Seed review: 48 recipes, components and snacks first; approve; flip the flags | Stage 3 and 4 checks, every browser scenario |
+| Fri 11:00 (fallback) | Jaden | Take the 24 dishes if Anwaar has not started | Same |
+| Fri 11:00 | Jaden | Rework semantics answer, if not given earlier | Nothing (default applies) |
+| Fri 13:00 (Sat 12:00) | Jaden | Yes batch 2 (#49) | #49 |
+| Fri | Both | Canvas: same group; Deliverables and Demo Video required fields and video length | Submission |
+| Fri | Anwaar | Onboarding half of scenario 2 in the browser | Nothing (verification) |
+| Sat Dec 5 12:00 (Sun 18:00) | Jaden | Email provider: add the domain, DKIM, SPF, and MX at the registrar, sending key through the T3 secret card | #61, live scenario 1 |
+| Sun Dec 6 | Jaden | Team test inbox for reset emails (a Gmail) | #61 evidence |
+| Stage 5 merged, 10:00 (Mon Dec 7) | Both | Stage 5 walkthrough against the frames: scenarios 1, 2, 3, 4, 6, 7, 8, and the manual part of 5 | Checkpoint only |
+| After #32b runs | Anwaar | Review #32's sample recipes and prep sessions | #32, #51 |
+| Same day | Jaden | Pick the default models; yes to the keys in Secret Manager | #32, hosted Callie |
+| Sat to Mon | Anwaar | Design check of #34, #58, #59, #38, #39 | P1 fixes |
+| Product gate (Tue Dec 8 morning) | Anwaar | Scenarios 9 and 10 by hand; check 5 and 11 after Jaden | Product gate |
+| Product gate (Tue Dec 8 morning) | Jaden | Scenario 5 with the real model; scenario 11 with Claude Code or MCP Inspector against the local production image | Product gate |
+| Product gate, afternoon | Anwaar | Design check of #45, #66, #67, #68, #70 | P1 fixes before bug bash A |
+| Tue Dec 8 10:00 (Wed 09:00) | Jaden | Yes to switch production `AI_MODEL` to the default | Live scenarios 3 and 5 |
+| Wed Dec 9 14:00 to 16:00 / 20:00 to 21:00 | Anwaar / Jaden | Bug bash A by hand (phone / desktop) | Real-device bugs found late |
+| Wed Dec 9 21:00, again Dec 10 | Jaden | Connect a real MCP client to the live `/mcp` | Live scenario 11 |
+| Thu Dec 10 09:00 to 12:00 | Both | #51 hosted run of scenarios 1 to 12; demo dry run; Anwaar's Codespaces check | #51, freeze |
+| Thu Dec 10 20:00 to 23:00 (Fri 10:00) | Jaden (Anwaar narrates 7 to 9 or reviews) | Record the demo over the scripted Playwright run | Demo Video (20 pts) |
+| Fri Dec 11 12:00 (23:59) | Jaden | Upload to Drive (anyone with the link); submit both assignments, required fields only | 185 points; 5% a day late |
+| About Dec 26 | Jaden | Yes to teardown | Credit drains about $1.50 a day |
+
+Jaden carries cloud, keys, and the recording (about 17 h, plus about 30 minutes a day reviewing
+merged work). Anwaar carries the content and design reviews (about 24 h).
 
 ## Issue fixes
 
 Applied Nov 13: about 20 blocker corrections, text that contradicted the docs, and three splits:
 #69 sample-plan fixture (from #56), #70 account deletion and Plan usage (from #58), and #71
-Callie schedule and account tools (from #31). The issues' `Blocked by` lines match this page.
+Callie schedule and account tools (from #31). Replan, Nov 30: the issues' `Blocked by`, locks,
+and "Done when" lines are edited to match this page, including the PR splits in [Lanes](#lanes).
 
 ## Open questions
 
 Each has a default the orchestrator uses if nobody answers.
 
-1. **Spike tunnel (#63).** Connecting ChatGPT or Claude before Nov 30 needs a public HTTPS URL.
-   Is a temporary free tunnel to a local container acceptable? Default: yes, with a human
-   starting and stopping it.
-2. **Production deploys.** After Dec 6, does each redeploy need a yes? Default: no; deploy after
-   each merge to `main`, and a human can roll back.
+1. **Spike tunnel (#63).** Connecting ChatGPT or Claude needs a public HTTPS URL. Is a
+   temporary free tunnel to a local container acceptable? Default: yes, with a human starting
+   and stopping it. #63 proves the server locally with Claude Code or MCP Inspector first and
+   uses the tunnel only for the final client check.
+2. **Production deploys.** Does each redeploy need a yes? Default: no. The orchestrator deploys
+   at 13:00, 19:00, and 01:00 and on demand, holding `cloud`, and a human can roll back.
+3. **Reworking a whole plan with Callie.** Default: rework runs the strong model and returns a
+   draft to review, like Build a plan; nothing saved changes until Save; it uses the Callie
+   budget, not a weekly plan.
 
 Settled Nov 13: Nutrition is in (#68), and Callie reads its computed numbers through a read-only
-tool; the splits are new issues (#69, #70, #71); the seed recipes ship as one PR; merges need no human
-go-ahead; the design token gaps are resolved in `design-tokens.json`.
+tool; the splits are new issues (#69, #70, #71); the seed recipes ship as one PR; merges need no
+human go-ahead; the design token gaps are resolved in `design-tokens.json`.
+
+Settled Nov 30: the models and review pairs in rule 14; one dev server, through the `capture`
+slot; checks that once said "confirm with the instructor" are now Canvas checks; scope is fixed,
+and splits change PR shape only.
