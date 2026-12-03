@@ -86615,7 +86615,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                10,
+                                16,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -86695,7 +86695,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                10,
+                                16,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -86775,7 +86775,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                10,
+                                16,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -86855,7 +86855,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                10,
+                                16,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -87017,7 +87017,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                "$space-md",
+                                18,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -87092,7 +87092,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                "$space-md",
+                                18,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -87167,7 +87167,7 @@
                               },
                               "gap": "$space-md",
                               "padding": [
-                                "$space-md",
+                                18,
                                 "$space-row"
                               ],
                               "alignItems": "center",
@@ -87525,7 +87525,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            10,
+                            16,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -87605,7 +87605,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            10,
+                            16,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -87685,7 +87685,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            10,
+                            16,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -87765,7 +87765,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            10,
+                            16,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -87927,7 +87927,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            "$space-md",
+                            18,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -88002,7 +88002,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            "$space-md",
+                            18,
                             "$space-row"
                           ],
                           "alignItems": "center",
@@ -88077,7 +88077,7 @@
                           },
                           "gap": "$space-md",
                           "padding": [
-                            "$space-md",
+                            18,
                             "$space-row"
                           ],
                           "alignItems": "center",
