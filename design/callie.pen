@@ -27672,8 +27672,8 @@
                       "gap": "$space-md",
                       "descendants": {
                         "daXFL": {
-                          "width": 48,
-                          "height": 48,
+                          "width": 64,
+                          "height": 64,
                           "fill": {
                             "type": "image",
                             "enabled": true,
@@ -27682,49 +27682,64 @@
                           }
                         },
                         "MdTN4": {
-                          "width": "fit_content",
-                          "padding": [
-                            "$space-md",
-                            "$space-lg"
-                          ]
+                          "width": "fill_container",
+                          "padding": "$space-lg",
+                          "gap": "$space-xs"
                         },
                         "YzMK8": {
                           "content": "Today is cook day.",
-                          "textGrowth": "auto",
-                          "width": "fit_content(0)",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
                           "fontSize": "$text-body",
                           "lineHeight": "$leading-body"
                         },
                         "lJFMJ": {
-                          "enabled": true,
-                          "content": "4 prep tasks, about 1h 50m.",
-                          "textGrowth": "auto",
-                          "width": "fit_content(0)"
-                        }
-                      }
-                    },
-                    {
-                      "id": "i8rO9",
-                      "type": "ref",
-                      "ref": "a3yBr0",
-                      "name": "Start Prep",
-                      "width": "fill_container",
-                      "height": 48,
-                      "padding": [
-                        0,
-                        "$space-lg"
-                      ],
-                      "descendants": {
-                        "ePlN6": {
-                          "enabled": true,
-                          "icon": "chef-hat",
-                          "width": 20,
-                          "height": 20
-                        },
-                        "Qyskc": {
-                          "content": "Start prep",
-                          "fontSize": "$text-callout",
-                          "lineHeight": "$leading-callout"
+                          "type": "frame",
+                          "id": "FQq80",
+                          "name": "Detail and action",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "MTzZb",
+                              "name": "Detail",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "4 prep tasks, about 1h 50m.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "mbzH1",
+                              "type": "ref",
+                              "ref": "a3yBr0",
+                              "name": "Start Prep",
+                              "width": "fill_container",
+                              "height": 44,
+                              "padding": [
+                                0,
+                                "$space-lg"
+                              ],
+                              "descendants": {
+                                "ePlN6": {
+                                  "enabled": true,
+                                  "icon": "chef-hat",
+                                  "width": 20,
+                                  "height": 20
+                                },
+                                "Qyskc": {
+                                  "content": "Start prep",
+                                  "fontSize": "$text-callout",
+                                  "lineHeight": "$leading-callout"
+                                }
+                              }
+                            }
+                          ]
                         }
                       }
                     }
