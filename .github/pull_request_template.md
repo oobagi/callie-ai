@@ -1,6 +1,6 @@
 <!--
 Fill every section. Keep it short: a human should know in 10 seconds whether this is good.
-The orchestrator updates the Status line after review; builders start it at "In progress".
+Status: keep exactly one option. Builders start at "In progress"; the orchestrator sets it after review.
 -->
 
 **Status:** ✅ Ready to merge · ⚠️ Needs a human (say why) · ❌ Blocked (say on what) · 🛠 In progress
