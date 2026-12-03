@@ -40,6 +40,8 @@ Dimensions are in the tokens. Rules not captured there:
   and buttons. Labels, hints, and errors indent 16 px to line up with the text. Only pill-shaped
   chips, badges, and bars keep extra side padding so text clears the rounded ends; page margins
   and the calendar's narrow day columns are layout, not component padding.
+- Toolbar controls stay compact: search fields and filter chips are 36 px tall, segmented tabs
+  44 px. Don't stretch them to 16 px top and bottom.
 - Inputs always have a visible label and an error message slot. Text is start-aligned; center
   only short numeric or onboarding inputs.
 - Loading blocks presses and shows a spinner. Disabled styling keeps labels readable.
