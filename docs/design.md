@@ -21,6 +21,9 @@ shared controls with Django templates, django-bootstrap5, CSS, and JavaScript.
 
 - Token values are CSS px. Implement spacing and type in rem so layout follows the user's text size.
 - Center a readable onboarding column on desktop.
+- Signed-in desktop pages use the left Sidebar (88 px): logo, Planner, Shopping, Recipes,
+  Schedules, Nutrition, and the account avatar at the bottom. The current section gets the green
+  pill. Signed-out pages keep the top Navbar.
 - A sticky footer reserves its own height below the content, plus the `screen` spacing tokens;
   an optional fade softens the transition.
 - Onboarding headings: title1, centered. Supporting copy: body in secondary text color.

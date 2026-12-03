@@ -10,7 +10,7 @@ most calories, without logging food or setting targets.
 
 ## What it shows
 
-Opened from the Nutrition link in the nav bar (desktop) and the Planner header (phone), at
+Opened from the Nutrition item in the sidebar (desktop) and the Planner header (phone), at
 `/nutrition/`. Matches the
 Desktop and Mobile "Nutrition" screens in `design/callie.pen`.
 
