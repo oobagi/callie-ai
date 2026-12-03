@@ -1,7 +1,7 @@
 # Team plan
 
-Agents build Callie AI from the GitHub issues. We (Jaden and Anwaar) run them, make the product
-calls, and review what they ship. Edit this page freely.
+Agents build Callie AI from the GitHub issues. We (Jaden and Anwaar) make the product calls and
+test what they ship. Edit this page freely.
 
 ## Deadlines
 
@@ -24,7 +24,7 @@ design, and the Mac must stay awake).
    and a live link once the site is up.
 3. When CI passes, a second agent's review is clean, and the "Done when" checks out, it
    squash-merges on its own.
-4. We review what merged and revert anything we don't like.
+4. We test what merged on the live site and ask for a revert or fix when we don't like it.
 
 - **Models.** Claude Fable 5.2 builds the UI pages. Claude Opus 5.5 builds everything else
   (models, services, AI, cloud) and runs the orchestrator. Opus reviews the PRs that Fable or
@@ -36,7 +36,8 @@ design, and the Mac must stay awake).
 - **Checkpoints, not gates.** Work starts as soon as its blockers merge. Each stage's checks
   run when its issues are in, and anything that fails becomes a bug issue with a severity
   ([Bug policy](pipeline.md#bug-policy)).
-- One agent per issue, and one migration PR open at a time.
+- One agent per issue (small issues in the same lane can share one PR), and one migration PR
+  open at a time.
 - Agents ask before creating cloud resources, spending money, or using real API keys.
 - An issue that fails twice is labeled `needs-human` and skipped, so nothing loops.
 - Agents read the current official docs before building, follow the approach those projects
@@ -48,61 +49,43 @@ design, and the Mac must stay awake).
 
 ## Our checklist
 
-The full list, with latest times and what each one blocks, is in
+We decide and test; agents run every command. Each item starts when the orchestrator pings us
+on GitHub, and has a "by" time. Full list:
 [Where the pipeline waits on humans](pipeline.md#where-the-pipeline-waits-on-humans).
 
-**Before the orchestrator starts**
+**Before the orchestrator starts (Jaden)**
 
-- [ ] Jaden: merge PR #81, then the replan PR.
-- [ ] Jaden: spot-check the replan's issue edits (first-night issues first).
-- [ ] Jaden: stop unrelated Docker stacks, then `bash ~/.jflow/scripts/docker.sh up`.
-- [ ] Jaden: Mac on power with `caffeinate -dimsu`, pen.dev open on the repo's
-      `design/callie.pen`, pencil MCP answering.
-- [ ] Jaden: check Claude and Codex quota; confirm T3 offers Fable 5.2.
-- [ ] Jaden: answer the [open questions](pipeline.md#open-questions) or accept the defaults.
-- [ ] Jaden: `gcloud` `csci565` configuration, logged in with the school account.
-- [ ] Anwaar: clone, `make setup`, confirm the Thu and Fri review blocks.
+- [ ] Merge the replan PRs.
+- [ ] Mac on power, pen.dev open on the repo's `design/callie.pen`.
+- [ ] Check Claude and Codex quota.
+- [ ] Answer the [open questions](pipeline.md#open-questions) or accept the defaults.
 
-**Thu Dec 3**
+**Decisions and accounts, when pinged (Jaden)**
 
-- [ ] Jaden: #46 picks (region, Cloud SQL tier, domain and registrar, email provider, worker
-      host); link billing and set budget alerts.
-- [ ] Anwaar: review #24 (10:00 to 12:30) and commit `reviewed: true`; design check of #4 and #5.
-- [ ] Jaden: yes batch 1 for #48 (14:00); #63 client step (15:00); buy the domain (20:00).
-- [ ] Jaden: AI payment route, spending cap (about $20), keys in the Keychain.
+- [ ] Sign in to Google Cloud when the agent opens the browser (by Thu Dec 3 18:00).
+- [ ] #46 picks: region, Cloud SQL tier, domain and registrar, email provider, worker host;
+      link billing and budget alerts (by Thu Dec 3 18:00).
+- [ ] Yes batch 1 for #48 (by Fri 10:00); #63 client step and buy the domain (by Fri 12:00).
+- [ ] Yes batch 2 for #49 (by Sat 12:00); AI payment route, cap (about $20), keys (by Sat 09:00).
+- [ ] Point the domain at the static IP (by Sun 12:00); email domain records and test inbox
+      (by Sun 18:00).
+- [ ] Pick the default AI models; yes to production keys (by Wed Dec 9 09:00).
 
-**Fri Dec 4**
+**Testing, when pinged (both)**
 
-- [ ] Jaden: sign off the #16 golden numbers (09:00); point the A record (09:30); yes batch 2
-      for #49 (13:00).
-- [ ] Anwaar: seed review, 48 recipes (09:00 to 13:00, re-check 15:00). Jaden takes the 24
-      dishes at 11:00 if it hasn't started.
-- [ ] Both: confirm we're in the same Canvas group; check the Deliverables and Demo Video
-      required fields and video length.
-- [ ] Anwaar: onboarding half of scenario 2 in the browser.
+- [ ] From Sun Dec 6 (site live): open a merged PR's "Try it" link, follow the steps, within a day.
+- [ ] Bug bash A, Wed Dec 9: Anwaar on a phone, Jaden on desktop, about 2 hours each.
+- [ ] Bug bash B and final run-through, Thu Dec 10 morning: click scenarios 1 to 12 on the live
+      site, split phone and desktop, by 12:00.
+- [ ] Report bugs: comment on the PR, or open an issue labeled `bug` with what you did, what
+      happened, and a screenshot.
 
-**Sat Dec 5 to Tue Dec 8**
+**Wrap-up**
 
-- [ ] Jaden: email provider set up (domain, DKIM, SPF, MX, sending key) by Sat 12:00; team test
-      inbox Sun.
-- [ ] Both: Stage 5 walkthrough against the frames (10:00 the day Stage 5 merges).
-- [ ] Anwaar: review #32's sample recipes; design check of #34, #58, #59, #38, #39.
-- [ ] Jaden: pick the default models; yes to keys in Secret Manager.
-- [ ] Product gate (Tue Dec 8 morning): Anwaar runs scenarios 9 and 10; Jaden runs 5 (real
-      model) and 11; Anwaar design-checks #45, #66, #67, #68, #70.
-
-**Tue Dec 8 to Fri Dec 11**
-
-- [ ] Jaden: yes to the production default model (Tue 10:00); a real MCP client on the live
-      `/mcp` (Wed 21:00, again Thu).
-- [ ] Bug bash A, Wed Dec 9: Anwaar 14:00 to 16:00 (phone), Jaden 20:00 to 21:00 (desktop).
-- [ ] Both: hosted acceptance run of scenarios 1 to 12 and demo dry run, Thu Dec 10 09:00 to
-      12:00 (#51).
-- [ ] Jaden: record the demo video, Thu Dec 10 20:00 to 23:00, and share the Drive link.
+- [ ] Both: check the Canvas group and required fields (by Thu Dec 10).
+- [ ] Jaden narrates the demo while Playwright drives it, Thu Dec 10 evening; Anwaar can
+      narrate scenarios 7 to 9.
 - [ ] Jaden: submit both assignments on Canvas by Fri Dec 11 12:00, required fields only.
-
-**After**
-
 - [ ] About Dec 26, after grades post: yes to delete the cloud resources.
 
 ## Agent queue
@@ -132,7 +115,7 @@ dates; most should land earlier.
 
 | Thing | Where | Who |
 | --- | --- | --- |
-| Repo | [oobagi/callie-ai](https://github.com/oobagi/callie-ai) (private) | Jaden (admin), Anwaar `aakhan10` (collaborator), instructor `bherringcsuchico` (has access) |
+| Repo | [oobagi/callie-ai](https://github.com/oobagi/callie-ai) (public since Dec 3) | Jaden (admin), Anwaar `aakhan10` (collaborator), instructor `bherringcsuchico` (has access) |
 | GCP project | `csci565-jwatson2-f26`, Jaden's school account | Jaden (owner), Anwaar (Editor) |
 | Billing | Jaden's $50 course credit; Anwaar's $50 can be linked if we run short | Jaden |
 

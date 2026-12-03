@@ -43,7 +43,7 @@ household-private recipes.
 
 ## Starter collection
 
-48 human-reviewed records: 12 reusable components, 24 complete dishes, and 12 simple snacks.
+48 reviewed records: 12 reusable components, 24 complete dishes, and 12 simple snacks.
 Cover varied cuisines, shared staples, different prep methods, and clearly described dietary
 variants. Not a prerequisite for building the engine.
 
@@ -58,8 +58,13 @@ variants. Not a prerequisite for building the engine.
   component cycles, valid step dependencies, a storage rule on every recipe, no price data, and
   no nutrition on recipes. Ingredient nutrient values need an FDC ID, and a per-mL or per-count
   value needs the FDC portion weight it came from.
-- **Review:** a person checks each record and sets `reviewed: true`. Git history is the review
-  log. Reviewed means checked, not culinary-tested.
+- **Sources by script:** nutrient values come from USDA FoodData Central (API or bulk CSV)
+  through a script, never typed by an agent. Fridge and freezer days come from USDA FoodKeeper
+  data or FoodSafety.gov, with a cited source on every rule.
+- **Review:** reviewed means the record passes the validators and an independent agent review.
+  A reviewer agent on a different model than the writer checks every record against its cited
+  sources, sets `reviewed: true` in its own commit, and puts a review table in the PR. No human
+  step. Git history is the review log. Reviewed means checked, not culinary-tested.
 
 ## Storage rules
 

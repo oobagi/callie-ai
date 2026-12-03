@@ -51,7 +51,8 @@ Both are hidden, not zeroed, when the recipe or day has no data.
   per-mL or per-count value uses the FDC entry's own portion weight (for example "1 large egg =
   50 g"), recorded in the seed. That weight is used only for nutrients, never to convert
   shopping or recipe quantities ([units](data.md#quantities-and-units)).
-- A person reviews the values with the rest of the ingredient record (`reviewed: true`).
+- A script pulls the values from FDC; agents never type them. A reviewer agent checks them with
+  the rest of the ingredient record and sets `reviewed: true` ([Seed pipeline](recipes.md#seed-pipeline)).
 - Household-only ingredients created for AI recipes get no values. The AI never writes, guesses,
   or edits nutrient values, and users can't type them in.
 

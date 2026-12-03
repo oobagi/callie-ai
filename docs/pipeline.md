@@ -1,7 +1,7 @@
 # Build pipeline
 
 The operating plan for the orchestrator agent that builds Callie AI from the GitHub issues.
-Jaden and Anwaar make product decisions and review merged work; the orchestrator merges on its
+Jaden and Anwaar make product decisions and test merged work; the orchestrator merges on its
 own when a PR is green and its evidence is attached. Humans-only tasks are in
 [Where the pipeline waits on humans](#where-the-pipeline-waits-on-humans). Every open issue is
 required; none is stretch, and nothing is cut or deferred.
@@ -26,7 +26,7 @@ is the buffer for failures, not room for new scope.
 | Sat Dec 5, end of day | Calculation engine | Stage 3 |
 | Sun Dec 6 06:00 | Edit, place, generate | Stage 4 |
 | Sun Dec 6 18:00 | Live on the domain over HTTPS (certificate worst case Mon Dec 7 12:00) | Stage 6, cloud |
-| Mon Dec 7 | Core flow works in the browser; both humans walk it at 10:00 | Stage 5 |
+| Mon Dec 7 | Core flow works in the browser (verifier) | Stage 5 |
 | Mon Dec 7 16:00 | Product build complete, #32 closed | |
 | Tue Dec 8 morning (latest Tue Dec 8 18:00) | Product gate | Stage 6, product |
 | Tue Dec 8 (latest Wed Dec 9 12:00) | #40 accessibility closed | |
@@ -39,7 +39,7 @@ is the buffer for failures, not room for new scope.
 
 1. **Merge on green with evidence.** Squash-merge once CI passes, the diff stays inside the
    lane's paths and locks, every "Done when" item is checked, and the PR body has the evidence
-   (see [Loop](#loop)). No human go-ahead. Humans review merged work and a revert is a normal PR.
+   (see [Loop](#loop)). No human go-ahead. Humans test merged work, and a revert is a normal PR.
 2. **One migration PR open at a time.** Only the [migration train](#migration-train) changes
    models or migrations. Any other issue that finds it needs a field stops and asks; the field
    rides the owning lane's next train slot.
@@ -67,8 +67,11 @@ is the buffer for failures, not room for new scope.
    - `cloud` has one holder at a time. Every cloud script sets
      `CLOUDSDK_ACTIVE_CONFIG_NAME=csci565`.
 
-5. **One agent per issue**, in its own worktree, on `<type>/<issue>-<short-desc>`. PR title and
-   body follow [Workflow](workflow.md#git); body says `Closes #N`.
+5. **One agent per issue or bundle**, in its own worktree, on `<type>/<issue>-<short-desc>`. PR
+   title and body follow [Workflow](workflow.md#git); body says `Closes #N`. To keep PR count
+   low, bundle small issues into one PR when they share a lane and locks, all their blockers
+   have merged, neither changes models or migrations, and the combined diff stays reviewable
+   (about 800 lines). The body closes each issue and checks each `Done when` separately.
 6. **Stacking.** A lane may build its next issue on a branch stacked on its own open PR, as a
    draft PR. Drafts merge in order. A stacked migration issue stays a local branch (no PR) until
    the migration PR ahead of it merges, then it rebases and regenerates its migration.
@@ -88,8 +91,8 @@ is the buffer for failures, not room for new scope.
 11. **Stop instead of looping.** An issue gets two attempts (an attempt ends when its PR is
     green or its agent gives up). Attempt 2 of a plumbing PR switches to Codex GPT-6.1 Sol;
     attempt 2 of a UI PR stays on Fable at high effort with the reviewer's findings pinned.
-    After the second failure, label it `needs-human`, comment what failed, and move on to other
-    unblocked work. Stop the run when nothing is unblocked or everything left waits on a human
+    After the second failure, label it `needs-human`, comment what failed, add it to the
+    [Waiting on you](#talking-to-humans) issue, and move on to other unblocked work. Stop the run when nothing is unblocked or everything left waits on a human
     (rule 3 or `needs-human`), and post what is waiting.
 12. **Research before building.** Before writing code, the agent reads the current official docs
     for every library the issue touches, at the versions pinned in `requirements.txt` (Django,
@@ -133,7 +136,7 @@ is the buffer for failures, not room for new scope.
       or cloud provisioning releases the slot ("parking"); the orchestrator resumes the same
       thread with SendMessage later.
     - When more than 5 builders are ready: (1) critical path, (2) items with a human wait in the
-      next human block (seed fixes, cloud yes batches, #63's client step), (3) the rest, oldest
+      next human block (cloud yes batches, #63's client step, account setup), (3) the rest, oldest
       unblocked first. A running agent is never preempted. A P0 bug jumps to tier 1.
 16. **Evidence.** At T0 one agent exports every frame in [Design screens](#design-screens),
     light and dark, through the pencil MCP to `~/.cache/callie/frames/`, so evidence never waits
@@ -149,7 +152,8 @@ is the buffer for failures, not room for new scope.
 ### Loop
 
 1. `git fetch`; list open PRs and their `Locks:` lines; list merged issues. The orchestrator
-   rebuilds its state from GitHub this way, so a restart loses nothing.
+   rebuilds its state from GitHub this way, so a restart loses nothing. Pick up human replies
+   (see [Talking to humans](#talking-to-humans)) before dispatching anything new.
 2. List every issue whose blockers are merged and whose locks are free. Fill free builder slots
    in priority order (rule 15). Assign each on GitHub and dispatch one agent with the issue, the
    spec pages it links, its frames from [Design screens](#design-screens), and its lane's row
@@ -159,12 +163,34 @@ is the buffer for failures, not room for new scope.
    test output; for UI, screenshots in light and dark at 390 and 1440 wide next to the matching
    frame export, plus a short screen recording of the flow (rule 16); once the site is live, a
    link to the deployed page.
+   Then set the PR's Status line ([template](../.github/pull_request_template.md)) to Ready,
+   Needs a human, or Blocked.
 4. Squash-merge and post a one-line summary for the humans: PR link, what changed, what to
    try.
 5. After merge: rebase open branches, release locks, run any checkpoint whose issues are now
    all merged, triage new bugs, re-run step 2.
 6. Once a day, post: merged, stuck, next, open P0 and P1 bugs, and days of slack on the
    critical path.
+
+### Talking to humans
+
+- **One inbox.** The orchestrator keeps one pinned issue, "Waiting on you". Each open hold
+  is one line: who (Jaden or Anwaar), what to decide or do, a link to the PR or issue, what
+  it blocks, and the latest time before the schedule slips. It removes a line once the hold
+  is answered.
+- **Pings.** When a hold is added, the orchestrator comments on the held PR or issue
+  mentioning the person it needs (`@oobagi` for Jaden, `@aakhan10` for Anwaar), which sends a
+  GitHub notification, and sends a push notification from its session. It does not ping for
+  merges or for work that keeps moving.
+- **Summaries.** The one-line merge notes and the daily summary go in the orchestrator's T3
+  thread, and the daily summary is also a comment on the "Waiting on you" issue.
+- **Answering.** A human answers by commenting on the held PR or issue, then removing the
+  `needs-human` label (or replying in the orchestrator's thread). The next loop reads the
+  comment and re-dispatches with it as the first instruction. A comment like "revert" or
+  "redo: ..." on a merged PR becomes a new fix issue.
+- **Holds never stop the run.** Only the held issue and the issues blocked by it wait; every
+  other unblocked issue keeps going. The run stops only when everything left is waiting on a
+  human.
 
 ## Lanes
 
@@ -371,8 +397,8 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
   branch while #6 is in review, and AI pre-builds #27 the same way. Everything else touches
   services, seed files, or templates only.
 - **Merge order:** #6, then #53, then #27. Others whenever green.
-- **Waits on humans:** Anwaar reviews the #24 PR (FDC links, storage sources) and commits
-  `reviewed: true`; Jaden runs the #63 client step and makes the #46 picks.
+- **Waits on humans:** Jaden's #63 client step and #46 picks. The #24 data is reviewed by an
+  agent ([Seed pipeline](recipes.md#seed-pipeline)), not a human.
 - **Gate (S2):** `loaddata workflow` and `loaddata sample_plan` load; `load_seed` loads the
   reviewed ingredients, equipment, and storage rules and a second run creates nothing; graph
   tests pass; onboarding ends with an account and household; a test-model run goes queued,
@@ -397,8 +423,9 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
   on #16). The others are in `seed/`, `catalog/services/`, `ai/`, page templates, and
   `schedules/`.
 - **Merge order:** #16, then #54 and #18, then #55. #41 takes the train slot after #27.
-- **Waits on humans:** Jaden signs off the #16 golden numbers in the PR body; Anwaar reviews
-  the one seed-recipes PR (all 48 recipes, closing #25 and #26) and sets `reviewed: true`.
+- **Waits on humans:** none. A reviewer agent on a different model checks the one
+  seed-recipes PR (all 48 recipes, closing #25 and #26) and sets `reviewed: true`; a verifier
+  checks the #16 golden numbers against the spec examples.
 - **Gate (S3):** on the sample plan, one 1,000 g rice batch feeds two meals, raw rice is one
   shopping line, prep order puts rice before the bowls, a meal past fridge life is frozen with a
   thaw task, and the unfreezable meal warns; `/recipes/` lists seeded recipes; Settings switches
@@ -443,7 +470,7 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
 - **Runs beside it:** #31a and #43 start as soon as their blockers merge.
 - **Gate (S5):** on a fresh database with `load_seed`, in the browser, with `AI_MODEL=test`:
   [acceptance](acceptance.md) scenarios 1, 2, 3, 4, 6, 7, and 8 pass locally, plus the
-  manual-edit and Undo part of 5. Both humans walk it at 10:00 against `design/callie.pen`.
+  manual-edit and Undo part of 5, checked by a verifier against `design/callie.pen`.
   `pytest` green, including the #56 test.
 
 ### Stage 6: Cloud, Callie, schedules, MCP
@@ -489,8 +516,8 @@ The agent posts the exact commands, with the cost of each line, before each yes 
   UI-1; #67 after #65b.
 - **Waits on humans:** before #32b, pick how to pay for AI, set the spending cap, and put keys
   in the Keychain (the orchestrator copies them into the #32 worktree's `.env` only); to close
-  #32, Anwaar reviews the sample recipes and Jaden picks the default models; after #32, a yes to
-  put the keys in Secret Manager.
+  #32, a reviewer agent checks the sample recipes and prep sessions and Jaden picks the default
+  models; after #32, a yes to put the keys in Secret Manager.
 - **Gate, cloud (Sun Dec 6, latest Mon Dec 7):** `https://<domain>/healthz/` is healthy on both
   servers; HTTP redirects to HTTPS; a login survives across both servers; the worker runs the
   smoke job on Cloud SQL; `/server_info/` shows only allowlisted values; `scripts/deploy.sh`
@@ -512,9 +539,10 @@ The agent posts the exact commands, with the cost of each line, before each yes 
   themes beside the frames, with axe reporting zero serious or critical issues.
 - From Tue Dec 8, fixes take every free builder slot. The [Bug policy](#bug-policy) sets what
   may merge after that. Each merge is redeployed with `scripts/deploy.sh`.
-- **Waits on humans:** run scenarios 1 to 12 on the live site together (Thu Dec 10 09:00 to
-  12:00); the `/server_info/` redaction rationale goes in `docs/deploy.md` and the README; check
-  the presentation slot on Canvas.
+- **Waits on humans:** click through scenarios 1 to 12 on the live site (Thu Dec 10 morning,
+  by 12:00); check the presentation slot on Canvas. An agent writes the `/server_info/`
+  redaction rationale in `docs/deploy.md` and the README, and a verifier checks the Codespaces
+  devcontainer.
 - **Gate (code freeze, Thu Dec 10):** scenarios 1 to 12 recorded as passing on the live site in
   `docs/acceptance-hosted.md`, separate from local runs; no open PRs.
 - **After the gate (humans):** record the demo video, submit on Canvas by Fri Dec 11 12:00,
@@ -534,8 +562,8 @@ The agent posts the exact commands, with the cost of each line, before each yes 
   Dec 4 12:00; DNS Fri 09:30; #49 Fri 12:00 to Sat Dec 5 23:00 (certificate); #50 stacked from
   Sat 14:00, live by Sun Dec 6 18:00; #61 merges by Mon Dec 7 03:00 (latest Tue Dec 8); #51 Wed
   Dec 9 to Thu Dec 10 19:30.
-- **Scarce resources, in order:** the migration slot (M3 to M5 sit on the path), the seed
-  review (Anwaar), the 5 builder slots, and the `capture` slot.
+- **Scarce resources, in order:** the migration slot (M3 to M5 sit on the path), the 5
+  builder slots, and the `capture` slot.
 - **If the path slips:** attempt 2 swaps the model automatically, then `needs-human` while
   other lanes stay busy. The committed dates absorb one lost night through Stage 4.
 
@@ -583,7 +611,7 @@ The agent posts the exact commands, with the cost of each line, before each yes 
 | --- | --- | --- | --- |
 | PR reviewer | Reviewer slot (rule 14), high effort | Rule 13 review; findings stay in the PR | Edits code |
 | Verifier | Reviewer slot (rule 14) | Runs a checkpoint on `main` at a pinned SHA; searches open bugs first, then files `bug` issues with a proposed severity | Writes app code or merges |
-| Humans | Jaden, Anwaar | Design checks and bash runs; may raise or lower any severity with a comment | |
+| Humans | Jaden, Anwaar | Test the live site when pinged and in the bug bashes; may raise or lower any severity with a comment | Run code |
 | Triage | Orchestrator | Sets the final severity within one loop pass and assigns the fix lane | |
 | Fix agent | The owning lane's model; an idle Engine or Catalog agent with the owner's locks if that lane is busy; Haiku 5.5 for a one-line copy or CSS fix | One bug per PR, with a regression test that fails before the fix (sweeps excepted) | Bundles unrelated fixes |
 
@@ -605,8 +633,8 @@ Checkpoint and bash findings become issues. A bug issue looks like this:
 | Per issue | 2 attempts (rule 11); attempt 2 swaps the model. |
 | Per bug | 2 attempts (a PR that merges or is abandoned), then `needs-human`. |
 | Per checkpoint (S1 to S6, cloud) | 1 full pass plus 1 targeted re-verify of its P0 and P1 fixes. P0 fixed before dependents dispatch; P1 within a day; P2 to the sweep. |
-| Bug bash A | 1 full pass Wed Dec 9 09:00 to 12:00 (verifiers) plus the human runs; fixes Wed afternoon; 1 re-verify Thu Dec 10 early morning, before bug bash B. P0 and P1 only. |
-| Bug bash B | 1 full pass Thu Dec 10 morning, with areas swapped between verifiers, plus the #51 human run; P1 fixes until 12:00; 1 re-verify Thu Dec 10 afternoon, before the last merge. P0 and P1 only. |
+| Bug bash A | 1 full pass Wed Dec 9 09:00 to 12:00 (verifiers) plus the human testing; fixes Wed afternoon; 1 re-verify Thu Dec 10 early morning, before bug bash B. P0 and P1 only. |
+| Bug bash B | 1 full pass Thu Dec 10 morning, with areas swapped between verifiers, plus the human run-through; P1 fixes until 12:00; 1 re-verify Thu Dec 10 afternoon, before the last merge. P0 and P1 only. |
 | Freeze smoke | 1 pass Thu Dec 10 19:00, no loop: one P0 hotfix attempt with Jaden's yes, otherwise `deploy.sh --rollback` to the last passing SHA. |
 
 ### Fix slots and the stop rule
@@ -626,53 +654,52 @@ Checkpoint and bash findings become issues. A bug issue looks like this:
 
 ## Where the pipeline waits on humans
 
-"Latest" is when the wait starts to cost the schedule.
+Humans only decide and test. They never run code or a terminal: agents run every command, and
+a human only signs in, clicks, or says yes. Every task below starts when the orchestrator pings
+(see [Talking to humans](#talking-to-humans)). "By" is when a late answer starts to cost the
+schedule.
 
-| When (latest) | Who | Task | Blocks if late |
+### Decisions and accounts (Jaden)
+
+| Starts when | Task | By | Blocks if late |
 | --- | --- | --- | --- |
-| Before the orchestrator starts | Jaden | Merge PR #81, then this replan PR | Everything |
-| Before the orchestrator starts | Jaden | Spot-check the replan's issue edits; first-night issues (#3, #4, #5, #6, #7, #14, #15, #21, #22, #23, #24, #27, #33, #46, #47, #53, #69) first | The specs agents build from |
-| Before the orchestrator starts | Jaden | Stop unrelated Docker stacks; `bash ~/.jflow/scripts/docker.sh up`; port 5432 free; about 40 GB of disk free | Memory and worktrees |
-| Before the orchestrator starts | Jaden | Mac awake all run (on power, `caffeinate -dimsu`); pen.dev open on the repo's `design/callie.pen`; pencil MCP answers `get_app_state` | The whole run; design evidence |
-| Before the orchestrator starts | Jaden | AI quota check: Claude (Opus 5.5, Fable 5.2, Haiku 5.5) and Codex, for about 410 agent-hours over 8 days; confirm T3 `delegate_task` offers `claude-fable-5-2` | The whole run |
-| Before the orchestrator starts | Jaden | Answer the [open questions](#open-questions) or accept the defaults | Nothing (defaults apply) |
-| Before the orchestrator starts | Anwaar | Clone, `make setup`, confirm the review blocks Thu 10:00 to 12:30 and Fri 09:00 to 13:00 | Both seed reviews |
-| Before the orchestrator starts (before #48's first command) | Jaden | `gcloud config configurations create csci565`, log in with the school account, set the project; no application-default login | #48 and the cloud chain |
-| Thu Dec 3 09:00 (18:00) | Jaden | #46 picks: region, Cloud SQL tier, domain name and registrar, email provider, worker host; approve the spend | #48, domain, #61 |
-| Thu 09:00 (before yes batch 1) | Jaden | Billing linked; budget alerts at 50, 75, 90, and 100% | #48 |
-| Thu 10:00 to 12:30 (Fri 12:00) | Anwaar | Review #24 (FDC links, storage sources), commit `reviewed: true` | Seed PR, #68 |
-| Thu 11:00 | Anwaar | Design check of merged #4 and #5 against the frames; file bugs | P1 visual fixes |
-| Thu 14:00 (Fri 10:00) | Jaden | Yes batch 1 (#48's numbered command list) | #48 |
-| Thu 15:00 to 16:00 (Fri 12:00) | Jaden | #63: start and stop the tunnel, connect claude.ai or ChatGPT, approve OAuth, run the read tool | #63, #49 process shape, #65 |
-| Thu 20:00 (Fri 12:00) | Jaden | Buy the domain (DNS-only if on Cloudflare; no blocking CAA record) | DNS, certificate, #49 |
-| Thu (Sat Dec 5 09:00) | Jaden | AI payment route, spending cap (about $20), keys in the Keychain | #32b, scenario 5, product gate |
-| Fri Dec 4 09:00 | Jaden | Sign off the #16 golden numbers in the PR body | Nothing (a disagreement is a P0 or P1 bug) |
-| Fri 09:30 (Sun 12:00) | Jaden | Point the apex A record at #48's static IP | Certificate (up to 24 h) |
-| Fri 09:00 to 13:00, re-check 15:00 (Sat 15:00) | Anwaar | Seed review: 48 recipes, components and snacks first; approve; flip the flags | Stage 3 and 4 checks, every browser scenario |
-| Fri 11:00 (fallback) | Jaden | Take the 24 dishes if Anwaar has not started | Same |
-| Fri 11:00 | Jaden | Rework semantics answer, if not given earlier | Nothing (default applies) |
-| Fri 13:00 (Sat 12:00) | Jaden | Yes batch 2 (#49) | #49 |
-| Fri | Both | Canvas: same group; Deliverables and Demo Video required fields and video length | Submission |
-| Fri | Anwaar | Onboarding half of scenario 2 in the browser | Nothing (verification) |
-| Sat Dec 5 12:00 (Sun 18:00) | Jaden | Email provider: add the domain, DKIM, SPF, and MX at the registrar, sending key through the T3 secret card | #61, live scenario 1 |
-| Sun Dec 6 | Jaden | Team test inbox for reset emails (a Gmail) | #61 evidence |
-| Stage 5 merged, 10:00 (Mon Dec 7) | Both | Stage 5 walkthrough against the frames: scenarios 1, 2, 3, 4, 6, 7, 8, and the manual part of 5 | Checkpoint only |
-| After #32b runs | Anwaar | Review #32's sample recipes and prep sessions | #32, #51 |
-| Same day | Jaden | Pick the default models; yes to the keys in Secret Manager | #32, hosted Callie |
-| Sat to Mon | Anwaar | Design check of #34, #58, #59, #38, #39 | P1 fixes |
-| Product gate (Tue Dec 8 morning) | Anwaar | Scenarios 9 and 10 by hand; check 5 and 11 after Jaden | Product gate |
-| Product gate (Tue Dec 8 morning) | Jaden | Scenario 5 with the real model; scenario 11 with Claude Code or MCP Inspector against the local production image | Product gate |
-| Product gate, afternoon | Anwaar | Design check of #45, #66, #67, #68, #70 | P1 fixes before bug bash A |
-| Tue Dec 8 10:00 (Wed 09:00) | Jaden | Yes to switch production `AI_MODEL` to the default | Live scenarios 3 and 5 |
-| Wed Dec 9 14:00 to 16:00 / 20:00 to 21:00 | Anwaar / Jaden | Bug bash A by hand (phone / desktop) | Real-device bugs found late |
-| Wed Dec 9 21:00, again Dec 10 | Jaden | Connect a real MCP client to the live `/mcp` | Live scenario 11 |
-| Thu Dec 10 09:00 to 12:00 | Both | #51 hosted run of scenarios 1 to 12; demo dry run; Anwaar's Codespaces check | #51, freeze |
-| Thu Dec 10 20:00 to 23:00 (Fri 10:00) | Jaden (Anwaar narrates 7 to 9 or reviews) | Record the demo over the scripted Playwright run | Demo Video (20 pts) |
-| Fri Dec 11 12:00 (23:59) | Jaden | Upload to Drive (anyone with the link); submit both assignments, required fields only | 185 points; 5% a day late |
-| About Dec 26 | Jaden | Yes to teardown | Credit drains about $1.50 a day |
+| Before the orchestrator starts | Merge the replan PRs | Start | Everything |
+| Before the orchestrator starts | Mac on power and awake, pen.dev open on the repo's `design/callie.pen` (the orchestrator runs `caffeinate` and Docker) | Start | The whole run |
+| Before the orchestrator starts | Check Claude and Codex quota for about 410 agent-hours over 8 days | Start | The whole run |
+| Before the orchestrator starts | Answer the [open questions](#open-questions) or accept the defaults | Start | Nothing (defaults apply) |
+| Pinged before #48 | Sign in to Google Cloud in the browser window the agent opens (school account) | Thu Dec 3 18:00 | #48 and the cloud chain |
+| Pinged | #46 picks: region, Cloud SQL tier, domain and registrar, email provider, worker host; approve the spend | Thu Dec 3 18:00 | #48, domain, #61 |
+| Pinged | Link billing; budget alerts at 50, 75, 90, and 100% | Before yes batch 1 | #48 |
+| Pinged | Yes batch 1 (#48's command list, with costs) | Fri Dec 4 10:00 | #48 |
+| Pinged | #63: connect claude.ai or ChatGPT to the tunnel URL the agent gives you, approve sign-in, ask it one question | Fri Dec 4 12:00 | #63, #65 |
+| Pinged | Buy the domain (DNS-only if on Cloudflare) | Fri Dec 4 12:00 | DNS, certificate |
+| Pinged | Point the domain at the static IP the agent gives you | Sun Dec 6 12:00 | Certificate (up to 24 h) |
+| Pinged | Yes batch 2 (#49) | Sat Dec 5 12:00 | #49 |
+| Pinged | AI payment route, spending cap (about $20), keys through the T3 secret card | Sat Dec 5 09:00 | #32b, product gate |
+| Pinged | Email provider: add the domain records the agent lists; sending key through the T3 secret card | Sun Dec 6 18:00 | #61 |
+| Pinged | Make a team test inbox for reset emails (a Gmail) | Sun Dec 6 | #61 |
+| Pinged after #32b | Pick the default models; yes to keys in Secret Manager; yes to switch production to them | Wed Dec 9 09:00 | Live Callie |
+| Anytime | Answer any `needs-human` hold | Its "by" time | That issue |
+| Fri Dec 4 | Canvas: check the group and the required fields (both) | Thu Dec 10 | Submission |
+| After freeze | Upload the demo to Drive; submit both assignments | Fri Dec 11 12:00 (23:59) | 185 points |
+| About Dec 26 | Yes to teardown | | Credit |
 
-Jaden carries cloud, keys, and the recording (about 17 h, plus about 30 minutes a day reviewing
-merged work). Anwaar carries the content and design reviews (about 24 h).
+### Testing (both)
+
+| Starts when | Who | Task | By |
+| --- | --- | --- | --- |
+| Before the site is live | Both | Optional: glance at PR screenshots | Nothing required |
+| Live (Sun Dec 6), pinged on a merged PR | Either | Open the PR's "Try it" link on your phone or laptop, follow the steps | Within a day |
+| Pinged for #65 on the live site | Jaden | Connect claude.ai or ChatGPT to the live site and ask it to read your plan | Thu Dec 10 12:00 |
+| Bug bash A, Wed Dec 9 | Anwaar (phone), Jaden (desktop) | Use the live site for about 2 hours, try to break it | Wed Dec 9 21:00 |
+| Bug bash B and final run-through, Thu Dec 10 morning | Both | Click through acceptance scenarios 1 to 12 on the live site, split phone and desktop | Thu Dec 10 12:00 |
+| Thu Dec 10 evening | Jaden (Anwaar narrates 7 to 9) | Narrate the demo while Playwright drives it | Fri Dec 11 10:00 |
+
+**Report a bug:** comment on the PR, or open an issue with the `bug` label. Say what you did,
+what happened, and add a screenshot. The orchestrator triages it within one loop.
+
+Rough load: Jaden about 12 h (about 6 h decisions and accounts, about 6 h testing and the
+demo). Anwaar about 8 h (testing and narrating).
 
 ## Issue fixes
 
@@ -686,8 +713,8 @@ and "Done when" lines are edited to match this page, including the PR splits in 
 Each has a default the orchestrator uses if nobody answers.
 
 1. **Spike tunnel (#63).** Connecting ChatGPT or Claude needs a public HTTPS URL. Is a
-   temporary free tunnel to a local container acceptable? Default: yes, with a human starting
-   and stopping it. #63 proves the server locally with Claude Code or MCP Inspector first and
+   temporary free tunnel to a local container acceptable? Default: yes; an agent starts and
+   stops it. #63 proves the server locally with Claude Code or MCP Inspector first and
    uses the tunnel only for the final client check.
 2. **Production deploys.** Does each redeploy need a yes? Default: no. The orchestrator deploys
    at 13:00, 19:00, and 01:00 and on demand, holding `cloud`, and a human can roll back.

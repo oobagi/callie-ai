@@ -10,7 +10,7 @@ Khan (partnered November 10, 2026; the instructor has been told). Jaden's propos
 | --- | --- |
 | Original domain-specific service | AI batch meal prep with reusable components, weekly schedules, and a prep walkthrough. |
 | HTML/CSS/JavaScript, Bootstrap, Python/Django | Responsive Django app; django-bootstrap5 navigation and forms. |
-| GitHub Classroom and Codespaces | Self-created private GitHub repository with Codespaces config and instructor access ([Repository](#repository)). |
+| GitHub Classroom and Codespaces | Self-created GitHub repository (public by our choice) with Codespaces config and instructor access ([Repository](#repository)). |
 | Join/Login/Logout/About | Django accounts and required pages ([Accounts](accounts.md)). |
 | Three domain models besides User | Household, Ingredient, Recipe, MealPlan, CookingBatch, and others ([Data](data.md)). |
 | At least two models reference defined domain models | RecipeIngredient references RecipeVersion and Ingredient; RecipeComponent joins recipe versions; CookingBatch references the dated MealPlan and RecipeVersion; allocations reference meals and batches. |
@@ -31,7 +31,7 @@ Final Project Deliverables (165 points) and Final Project: Demo Video (20 points
 Friday, December 11. Dates, submission details, and the Canvas group are in
 [Team plan](plan.md#deadlines).
 
-Before submitting, verify against the actual deliverables assignment: the self-created private
+Before submitting, verify against the actual deliverables assignment: the self-created
 repository and Codespaces, instructor access, required pages and models, and the Google
 deployment. Run the [Acceptance](acceptance.md) scenarios on the live site. Keep the required AI-code disclosure and record actual
 verification results.
