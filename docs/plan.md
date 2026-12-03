@@ -61,9 +61,9 @@ The full list, with latest times and what each one blocks, is in
 - [ ] Jaden: check Claude and Codex quota; confirm T3 offers Fable 5.2.
 - [ ] Jaden: answer the [open questions](pipeline.md#open-questions) or accept the defaults.
 - [ ] Jaden: `gcloud` `csci565` configuration, logged in with the school account.
-- [ ] Anwaar: clone, `make setup`, confirm the Mon and Tue review blocks.
+- [ ] Anwaar: clone, `make setup`, confirm the Thu and Fri review blocks.
 
-**Mon Nov 30**
+**Thu Dec 3**
 
 - [ ] Jaden: #46 picks (region, Cloud SQL tier, domain and registrar, email provider, worker
       host); link billing and set budget alerts.
@@ -71,7 +71,7 @@ The full list, with latest times and what each one blocks, is in
 - [ ] Jaden: yes batch 1 for #48 (14:00); #63 client step (15:00); buy the domain (20:00).
 - [ ] Jaden: AI payment route, spending cap (about $20), keys in the Keychain.
 
-**Tue Dec 1**
+**Fri Dec 4**
 
 - [ ] Jaden: sign off the #16 golden numbers (09:00); point the A record (09:30); yes batch 2
       for #49 (13:00).
@@ -81,23 +81,23 @@ The full list, with latest times and what each one blocks, is in
       required fields and video length.
 - [ ] Anwaar: onboarding half of scenario 2 in the browser.
 
-**Wed Dec 2 to Sat Dec 5**
+**Sat Dec 5 to Tue Dec 8**
 
-- [ ] Jaden: email provider set up (domain, DKIM, SPF, MX, sending key) by Wed 12:00; team test
-      inbox Thu.
+- [ ] Jaden: email provider set up (domain, DKIM, SPF, MX, sending key) by Sat 12:00; team test
+      inbox Sun.
 - [ ] Both: Stage 5 walkthrough against the frames (10:00 the day Stage 5 merges).
 - [ ] Anwaar: review #32's sample recipes; design check of #34, #58, #59, #38, #39.
 - [ ] Jaden: pick the default models; yes to keys in Secret Manager.
-- [ ] Product gate (Sat Dec 5): Anwaar runs scenarios 9 and 10; Jaden runs 5 (real model) and
-      11; Anwaar design-checks #45, #66, #67, #68, #70.
+- [ ] Product gate (Tue Dec 8 morning): Anwaar runs scenarios 9 and 10; Jaden runs 5 (real
+      model) and 11; Anwaar design-checks #45, #66, #67, #68, #70.
 
-**Mon Dec 7 to Fri Dec 11**
+**Tue Dec 8 to Fri Dec 11**
 
-- [ ] Jaden: yes to the production default model (Mon 10:00); a real MCP client on the live
-      `/mcp` (Mon 21:00, again Wed).
-- [ ] Bug bash A, Tue Dec 8: Anwaar 14:00 to 16:00 (phone), Jaden 20:00 to 21:00 (desktop).
-- [ ] Both: hosted acceptance run of scenarios 1 to 12 and demo dry run, Wed Dec 9 19:00 to
-      22:00 (#51).
+- [ ] Jaden: yes to the production default model (Tue 10:00); a real MCP client on the live
+      `/mcp` (Wed 21:00, again Thu).
+- [ ] Bug bash A, Wed Dec 9: Anwaar 14:00 to 16:00 (phone), Jaden 20:00 to 21:00 (desktop).
+- [ ] Both: hosted acceptance run of scenarios 1 to 12 and demo dry run, Thu Dec 10 09:00 to
+      12:00 (#51).
 - [ ] Jaden: record the demo video, Thu Dec 10 20:00 to 23:00, and share the Drive link.
 - [ ] Jaden: submit both assignments on Canvas by Fri Dec 11 12:00, required fields only.
 
@@ -114,17 +114,17 @@ dates; most should land earlier.
 
 | Stage | By | Issues | Done when |
 | --- | --- | --- | --- |
-| 0 Ready | Orchestrator start (target Mon Nov 30) | none | Fresh clone passes `make setup db check` |
-| 1 Foundation | Mon Nov 30 | #3, #4, #5, #7, #14, #21, #22, #47 | App boots, accounts work, worker and image run |
-| 2 Models and catalog | Tue Dec 1 12:00 | #4b, #6, #15, #23, #24, #27, #33, #46, #53, #63, #69 | Fixtures and seed load; onboarding works |
-| 3 Calculation engine | Wed Dec 2 | #16, #18, #25, #26, #28, #34, #41, #54, #55, #58 | Batches, prep, shopping, and warnings are right |
-| 4 Edit, place, generate | Thu Dec 3 06:00 | #19, #20, #29, #30, #38, #39, #42, #57, #59 | A draft generates and saves; plans place and undo |
-| 5 Core flow in the browser | **Fri Dec 4** | #35, #36, #37, #44, #56, #60 | Generate, save, place, shop, and prep work locally |
-| 6 Cloud | **Thu Dec 3** (latest Sun Dec 6) | #48, #49, #50, #61 | Live on our domain over HTTPS |
-| 6 Callie, schedules, MCP | **Sat Dec 5** (latest Sun Dec 6) | #31, #32, #43, #45, #64, #65, #66, #67, #68, #70, #71 | Scenarios 5, 9, 10, 11 pass locally; default models set |
-| 7 Harden and hand off | **Thu Dec 10** | #40 (Mon Dec 7), #51 | Acceptance passes on the live site; code freeze |
+| 0 Ready | Orchestrator start (Thu Dec 3 morning) | none | Fresh clone passes `make setup db check` |
+| 1 Foundation | Thu Dec 3 | #3, #4, #5, #7, #14, #21, #22, #47 | App boots, accounts work, worker and image run |
+| 2 Models and catalog | Fri Dec 4 12:00 | #4b, #6, #15, #23, #24, #27, #33, #46, #53, #63, #69 | Fixtures and seed load; onboarding works |
+| 3 Calculation engine | Sat Dec 5 | #16, #18, #25, #26, #28, #34, #41, #54, #55, #58 | Batches, prep, shopping, and warnings are right |
+| 4 Edit, place, generate | Sun Dec 6 06:00 | #19, #20, #29, #30, #38, #39, #42, #57, #59 | A draft generates and saves; plans place and undo |
+| 5 Core flow in the browser | **Mon Dec 7** | #35, #36, #37, #44, #56, #60 | Generate, save, place, shop, and prep work locally |
+| 6 Cloud | **Sun Dec 6** (latest Mon Dec 7) | #48, #49, #50, #61 | Live on our domain over HTTPS |
+| 6 Callie, schedules, MCP | **Tue Dec 8** morning (latest Tue 18:00) | #31, #32, #43, #45, #64, #65, #66, #67, #68, #70, #71 | Scenarios 5, 9, 10, 11 pass locally; default models set |
+| 7 Harden and hand off | **Thu Dec 10** | #40 (Tue Dec 8), #51 | Acceptance passes on the live site; code freeze |
 
-- Bug bash A on the live site Tue Dec 8, bug bash B Wed Dec 9. Submit Fri Dec 11.
+- Bug bash A on the live site Wed Dec 9, bug bash B Thu Dec 10 morning. Submit Fri Dec 11.
 - A few [open questions](pipeline.md#open-questions) have defaults the orchestrator uses if we
   don't answer.
 
@@ -137,6 +137,6 @@ dates; most should land earlier.
 | Billing | Jaden's $50 course credit; Anwaar's $50 can be linked if we run short | Jaden |
 
 - Full deployment costs about **$1.50 a day** (load balancer, 2 small servers, Cloud SQL), about
-  $40 from Nov 30 to Dec 25. Budget alerts email Jaden. Delete test resources right away.
+  $35 from Dec 3 to Dec 25. Budget alerts email Jaden. Delete test resources right away.
 - **Secrets:** local values go in `.env` (gitignored; add names to `.env.example`). Shared and
   production values go in GCP Secret Manager. Never put one in Git, a PR, an issue, or chat.
