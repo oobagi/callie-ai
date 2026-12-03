@@ -42,6 +42,10 @@ Dimensions are in the tokens. Rules not captured there:
   and the calendar's narrow day columns are layout, not component padding.
 - Calendars dim past days: the date in tertiary text and that day's meals at 50% opacity (40% for
   the whole day on the phone week strip). They stay tappable.
+- Empty and error states are centered vertically in the space between the page header and the
+  Ask Callie bar (or the bottom of the page when there's no bar), never pinned to the top: mascot,
+  title, one line on what happened and what's safe, then the actions. Every one is on the States
+  page of the design file.
 - Toolbar controls stay compact: search fields and filter chips are 36 px tall, segmented tabs
   44 px. Don't stretch them to 16 px top and bottom.
 - Inputs always have a visible label and an error message slot. Text is start-aligned; center
