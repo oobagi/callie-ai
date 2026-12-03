@@ -45840,13 +45840,146 @@
                           "content": "Weeknight bowls"
                         },
                         "nfGzt": {
-                          "content": "This week · Nov 16-22 · 24 meals, 1 cook day"
+                          "content": "Nov 16–22 · 24 meals, 1 cook day"
                         },
-                        "S5vfL/Z798Hi": {
-                          "content": "Saved plans"
-                        },
-                        "D5Y2x/Qyskc": {
-                          "content": "New plan"
+                        "vwfAi": {
+                          "type": "frame",
+                          "id": "arkL7",
+                          "name": "Actions",
+                          "gap": "$space-md",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "p9NPbS",
+                              "name": "Week Nav",
+                              "height": 48,
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-full",
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "gap": "$space-sm",
+                              "padding": [
+                                0,
+                                "$space-md"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "C9Obs5",
+                                  "name": "Prev",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "chevron-left",
+                                  "library": "lucide",
+                                  "fill": "$text-secondary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "KG61q",
+                                  "name": "Week Label",
+                                  "fill": "$text-primary",
+                                  "content": "This week",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "EjQtk",
+                                  "name": "Next",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-secondary"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "c50o1",
+                              "name": "Secondary Action",
+                              "height": 48,
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-full",
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "gap": "$space-sm",
+                              "padding": [
+                                0,
+                                "$space-lg"
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "GnUdi",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Icon",
+                                  "enabled": false,
+                                  "width": 22,
+                                  "height": 22,
+                                  "icon": "plus",
+                                  "library": "lucide",
+                                  "fill": "$text-primary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "kU6dO",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "Saved plans",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "UVAht",
+                              "name": "Primary Action",
+                              "height": 48,
+                              "fill": "$primary",
+                              "cornerRadius": "$radius-full",
+                              "gap": "$space-sm",
+                              "padding": [
+                                0,
+                                "$space-lg"
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "CiwrZ",
+                                  "name": "Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "icon": "sparkles",
+                                  "library": "lucide",
+                                  "fill": "$on-primary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "o5BnPn",
+                                  "name": "Label",
+                                  "fill": "$on-primary",
+                                  "content": "New plan",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       }
                     },
@@ -57409,7 +57542,7 @@
                               "type": "frame",
                               "id": "tmBgb",
                               "name": "Week Nav",
-                              "height": 40,
+                              "height": 48,
                               "fill": "$surface",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
@@ -57417,7 +57550,7 @@
                               "gap": "$space-sm",
                               "padding": [
                                 0,
-                                "$space-sm"
+                                "$space-md"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -57425,8 +57558,8 @@
                                   "type": "icon",
                                   "id": "HvDZW",
                                   "name": "Prev",
-                                  "width": 18,
-                                  "height": 18,
+                                  "width": 20,
+                                  "height": 20,
                                   "icon": "chevron-left",
                                   "library": "lucide",
                                   "fill": "$text-secondary"
@@ -57437,17 +57570,17 @@
                                   "name": "Week Label",
                                   "fill": "$text-primary",
                                   "content": "This week",
-                                  "lineHeight": "$leading-footnote",
+                                  "lineHeight": "$leading-callout",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-footnote",
+                                  "fontSize": "$text-callout",
                                   "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "icon",
                                   "id": "NJmDg",
                                   "name": "Next",
-                                  "width": 18,
-                                  "height": 18,
+                                  "width": 20,
+                                  "height": 20,
                                   "icon": "chevron-right",
                                   "library": "lucide",
                                   "fill": "$text-secondary"
@@ -58917,16 +59050,149 @@
                       "name": "Page Header",
                       "descendants": {
                         "Ddv06": {
-                          "content": "This week"
+                          "content": "Planner"
                         },
                         "nfGzt": {
-                          "content": "Nov 16-22 · nothing planned yet"
+                          "content": "Nov 16–22 · nothing planned yet"
                         },
-                        "S5vfL/Z798Hi": {
-                          "content": "Saved plans"
-                        },
-                        "D5Y2x/Qyskc": {
-                          "content": "New plan"
+                        "vwfAi": {
+                          "type": "frame",
+                          "id": "ivi3e",
+                          "name": "Actions",
+                          "gap": "$space-md",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "jrmUX",
+                              "name": "Week Nav",
+                              "height": 48,
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-full",
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "gap": "$space-sm",
+                              "padding": [
+                                0,
+                                "$space-md"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "X2HNaN",
+                                  "name": "Prev",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "chevron-left",
+                                  "library": "lucide",
+                                  "fill": "$text-secondary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "InsLk",
+                                  "name": "Week Label",
+                                  "fill": "$text-primary",
+                                  "content": "This week",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "uPPKe",
+                                  "name": "Next",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "chevron-right",
+                                  "library": "lucide",
+                                  "fill": "$text-secondary"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "otIlW",
+                              "name": "Secondary Action",
+                              "height": 48,
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-full",
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "gap": "$space-sm",
+                              "padding": [
+                                0,
+                                "$space-lg"
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "sXdPc",
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Icon",
+                                  "enabled": false,
+                                  "width": 22,
+                                  "height": 22,
+                                  "icon": "plus",
+                                  "library": "lucide",
+                                  "fill": "$text-primary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "qfThL",
+                                  "name": "Label",
+                                  "fill": "$text-primary",
+                                  "content": "Saved plans",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "s5HlK",
+                              "name": "Primary Action",
+                              "height": 48,
+                              "fill": "$primary",
+                              "cornerRadius": "$radius-full",
+                              "gap": "$space-sm",
+                              "padding": [
+                                0,
+                                "$space-lg"
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "E0O8G",
+                                  "name": "Icon",
+                                  "width": 22,
+                                  "height": 22,
+                                  "icon": "sparkles",
+                                  "library": "lucide",
+                                  "fill": "$on-primary"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "hWstA",
+                                  "name": "Label",
+                                  "fill": "$on-primary",
+                                  "content": "New plan",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       }
                     },
