@@ -19212,7 +19212,7 @@
                   "content": "Shopping list"
                 },
                 "VkhcS": {
-                  "content": "13 to buy · by Sun, Nov 22"
+                  "content": "For Sunday's cook day · 13 to buy"
                 },
                 "RrqbA": {
                   "enabled": true
@@ -19238,45 +19238,6 @@
                 "$space-row"
               ],
               "children": [
-                {
-                  "id": "QkIil",
-                  "type": "ref",
-                  "ref": "Cenlc",
-                  "name": "Window Tabs",
-                  "width": "fill_container",
-                  "descendants": {
-                    "yehQ9": {
-                      "width": "fill_container",
-                      "padding": [
-                        12,
-                        8
-                      ]
-                    },
-                    "IUpAB": {
-                      "content": "Next cook day"
-                    },
-                    "u4IqXg": {
-                      "width": "fill_container",
-                      "padding": [
-                        12,
-                        8
-                      ]
-                    },
-                    "XdBmi": {
-                      "content": "This week"
-                    },
-                    "Q9i5MW": {
-                      "width": "fill_container",
-                      "padding": [
-                        12,
-                        8
-                      ]
-                    },
-                    "zA4qT": {
-                      "content": "Next week"
-                    }
-                  }
-                },
                 {
                   "type": "frame",
                   "id": "W1Bq6",
@@ -19597,6 +19558,86 @@
                           "fontWeight": "$weight-semibold"
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UPVfR",
+                  "name": "Next Week",
+                  "width": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-xl",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "gap": "$space-md",
+                  "padding": "$space-lg",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "V2kkXg",
+                      "name": "Next Week Icon Wrap",
+                      "width": 40,
+                      "height": 40,
+                      "fill": "$surface-pressed",
+                      "cornerRadius": "$radius-full",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ZSAIN",
+                          "name": "Next Week Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "calendar-clock",
+                          "library": "lucide",
+                          "fill": "$text-secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NXno1",
+                      "name": "Next Week Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BMQKE",
+                          "name": "Next Week Title",
+                          "fill": "$text-primary",
+                          "content": "Next week · 9 items",
+                          "lineHeight": "$leading-footnote",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-footnote",
+                          "fontWeight": "$weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "LpsRV",
+                          "name": "Next Week Detail",
+                          "fill": "$text-secondary",
+                          "content": "For Sun, Nov 29",
+                          "lineHeight": "$leading-caption",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-caption",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "L7VNc",
+                      "name": "Next Week Chevron",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "chevron-down",
+                      "library": "lucide",
+                      "fill": "$text-secondary"
                     }
                   ]
                 }
@@ -50298,12 +50339,15 @@
                           "content": "Shopping list"
                         },
                         "nfGzt": {
-                          "content": "13 to buy · 5 bought · by Sun, Nov 22"
+                          "content": "For Sunday's cook day · 13 to buy · 5 bought"
                         },
                         "vwfAi": {
                           "type": "frame",
                           "id": "OKICa",
+                          "x": 337,
+                          "y": 16,
                           "name": "Actions",
+                          "enabled": false,
                           "alignItems": "center",
                           "children": [
                             {
@@ -50842,6 +50886,86 @@
                           }
                         }
                       ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u4Q3W",
+                      "name": "Next Week",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": "$radius-xl",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": "$space-md",
+                      "padding": "$space-lg",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cRrl9",
+                          "name": "Next Week Icon Wrap",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "$surface-pressed",
+                          "cornerRadius": "$radius-full",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "oEZOt",
+                              "name": "Next Week Icon",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "calendar-clock",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "D1o6N",
+                          "name": "Next Week Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hCiHi",
+                              "name": "Next Week Title",
+                              "fill": "$text-primary",
+                              "content": "Next week · 9 items",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jhDhP",
+                              "name": "Next Week Detail",
+                              "fill": "$text-secondary",
+                              "content": "For Sun, Nov 29",
+                              "lineHeight": "$leading-caption",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "v53Zb4",
+                          "name": "Next Week Chevron",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$text-secondary"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -50854,7 +50978,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1693,
+              "y": 1766,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to add or swap items…"

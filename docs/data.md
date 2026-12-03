@@ -34,7 +34,7 @@ Django table split may differ as long as these contracts hold.
 | CookingBatch | MealPlan + RecipeVersion + cook date; computed amount; state. |
 | MealAllocation | Supplying CookingBatch + consumer (a Meal or a downstream CookingBatch); computed amount. |
 | PrepTask | CookingBatch; kind (recipe step or thaw), PrepStep for recipe steps, the frozen meal for thaw; checked state. |
-| ShoppingItem | Household (required); MealPlan (nullable, null for user-added items); ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. The Shopping List page merges plan lines across plans by date window ([Shopping](shopping.md)). |
+| ShoppingItem | Household (required); MealPlan (nullable, null for user-added items); ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. The Shopping List page merges plan lines across plans through the next cook day ([Shopping](shopping.md)). |
 | PlanChange | MealPlan or PlanTemplate (exactly one); actor, time, summary, source (manual, Callie, connected agent, calendar clash), the run that made it if any, before-snapshot. |
 | GenerationRun | Household, actor; kind (new plan, agent turn, schedule run), conversation for agent turns, request snapshot, state, draft, tool-call log (tool, arguments, result), a pending confirmation if any, models, tokens, cost, latency, error summary, cancel flag. |
 | Conversation | Household; the Callie chat's message history, trimmed to a bounded window. |
