@@ -333,7 +333,7 @@ puts the app screenshot next to an export of the same frame.
 | #37 Plan editor | Plan `IwYgc` | Plan `K0LOfQ` | Edit Bar `D6HZ2`, Meal Slot Row `CvX6R`, History Item `M1LKvi`, Segmented Tabs `Cenlc`, Plan Actions Menu `l09Nt` (More button) |
 | #38 Shopping List | Shopping `qiWZm` | Shopping List `u9RUn` | Shopping Category `d796EX`, Shopping Item `JYde9` |
 | #39 Prep | Prep `HmOXr` | Prep `Tii8Z` | Prep Summary `NOtEn`, Prep Step `b4cGf`, Equipment Tile `MdJSh`, Ingredient Tip `OW0gE` |
-| #45 Schedules | Schedules `LZUGa`, Add to schedule `J30hS7` | Schedules `f8rAfF`, Add to schedule `bpY15` | Schedule Card `d1j6k`, Rotation Item `sntzm` |
+| #45 Schedules | Schedules `LZUGa`, Add to schedule `J30hS7` | Schedules `f8rAfF`, Add to schedule `bpY15` | Schedule Summary card and Coming up list (page frames), Rotation Item `sntzm` (Add to schedule) |
 | #58 Settings, #67 Connected agents, #70 Deletion and usage | Settings `yZEE2`, Delete account `Cxu4N` | Settings `DXOT3`, Settings · Plan and agents `nita8` (scrolled), Delete account `hzdtt` | Toggle Row `NB6xM`, Number Stepper `pnw4f`, Password Field `P4lfF` |
 | #59 Saved plans | Saved plans `aQ5L6`, Plan `IwYgc`, Add to schedule `J30hS7` | Saved plans `xuUfK`, Plan `K0LOfQ`, Add to schedule `bpY15` | Saved Plan Card `zwR4P`, Search Field `hIOrD` |
 | #60 Placement | Recipe · Clash `kKsYV` | Recipe · Clash `xjquG` | Clash Dialog `BCaI6`, Date Picker `bKMcT`, Meal Slot Picker `iSpvM` |

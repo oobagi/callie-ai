@@ -10,7 +10,10 @@ fields are in [Data](data.md#entities).
 3. Pick a mode and, for fixed mode, the rotation.
 4. Save. Weeks land on the calendar 7 days ahead ([Execution rules](#execution-rules)).
 
-The schedule page shows mode, rotation, paused state, next occurrence, and each week's result.
+The schedule page shows each schedule as a plain sentence ("Every Monday, Callie puts the next plan on
+your planner a week early. After the last one, it starts over."), its plans in order, Active or
+Paused, and a Coming up list of the next 4 weeks with each week's result and Skip or Undo. Mode
+and rotation are changed in Edit. Past weeks sit behind a link.
 The next occurrence is calculated from the start date, N, pause state, and skips; it's never
 stored.
 
