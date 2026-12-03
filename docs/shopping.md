@@ -18,7 +18,7 @@ its batches need. There is no pantry ([why](decisions.md#changes-from-the-propos
 - One list for the household, with nothing to pick: it covers every batch cooked from today
   through the next cook day. No plan picker, no date tabs. With no cook day ahead, it covers
   the next 7 days.
-- The header reads "For Sunday's cook day · 13 to buy · 5 bought".
+- The subtitle reads "Buy by Sun, Nov 22" (the next cook day). Counts show in the list itself.
 - A collapsed "Next week · 9 items" row at the bottom holds the cook day after that, for
   shopping ahead. Expanded, its lines can be checked like any other. After a cook day passes,
   those lines become the main list.
