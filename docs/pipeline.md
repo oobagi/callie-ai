@@ -319,7 +319,8 @@ Every UI issue builds from named frames in `design/callie.pen`. Agents read them
 MCP on the copy open in pen.dev (`get_app_state` lists frames; read or export a frame by its node
 ID) and never edit the file (the `design` lock). The file has pages: Foundations, Components, Mobile app,
 Desktop app (each with landing, sign up and log in further down), States (every empty and error
-state), App map, Research. On screen pages each frame's
+state), Popups (every dialog, sheet, and menu), Settings (every settings and account screen), App
+map, Research. On screen pages each frame's
 dark copy sits right below it. Shared controls are on the Components page. The PR evidence in loop step 3
 puts the app screenshot next to an export of the same frame.
 

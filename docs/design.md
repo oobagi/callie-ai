@@ -42,6 +42,15 @@ Dimensions are in the tokens. Rules not captured there:
   and the calendar's narrow day columns are layout, not component padding.
 - Calendars dim past days: the date in tertiary text and that day's meals at 50% opacity (40% for
   the whole day on the phone week strip). They stay tappable.
+- Ask Callie lives in one place: the dock at the bottom of every signed-in screen, on phone and
+  desktop. No Callie buttons in page headers and no sticky bottom action bars on phones; page
+  actions sit in the page under its header, and form buttons sit at the end of the form.
+- The Callie mascot comes in four sizes only: 32 px inline (chat), 40 px in the Ask Callie dock
+  and logos, 64 px next to a speech bubble, 160 x 136 px as an illustration (empty, error,
+  generating, onboarding).
+- Phone and desktop have the same content and abilities on every page; only the layout differs.
+- Popups use three shared components: Dialog (desktop, centered over a scrim), Sheet (phone, from
+  the bottom), and Menu (desktop popover; on phones its items go in a Sheet).
 - Empty and error states are centered vertically in the space between the page header and the
   Ask Callie bar (or the bottom of the page when there's no bar), never pinned to the top: mascot,
   title, one line on what happened and what's safe, then the actions. Every one is on the States
