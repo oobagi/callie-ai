@@ -115,7 +115,7 @@ dates; most should land earlier.
 
 | Thing | Where | Who |
 | --- | --- | --- |
-| Repo | [oobagi/callie-ai](https://github.com/oobagi/callie-ai) (private) | Jaden (admin), Anwaar `aakhan10` (collaborator), instructor `bherringcsuchico` (has access) |
+| Repo | [oobagi/callie-ai](https://github.com/oobagi/callie-ai) (public since Dec 3) | Jaden (admin), Anwaar `aakhan10` (collaborator), instructor `bherringcsuchico` (has access) |
 | GCP project | `csci565-jwatson2-f26`, Jaden's school account | Jaden (owner), Anwaar (Editor) |
 | Billing | Jaden's $50 course credit; Anwaar's $50 can be linked if we run short | Jaden |
 
