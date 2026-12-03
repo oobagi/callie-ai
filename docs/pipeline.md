@@ -339,7 +339,7 @@ puts the app screenshot next to an export of the same frame.
 | #60 Placement | Recipe · Clash `kKsYV` | Recipe · Clash `xjquG` | Clash Dialog `BCaI6`, Date Picker `bKMcT`, Meal Slot Picker `iSpvM` |
 | #65 MCP sign-in | Connect agent `K7iSw` (next to Log in) | Connect agent `FQTfT` | Selection Row `KKHj2` and `/Selected` `OTdI0` |
 | #66 Chat | Callie `wHKOq`, Callie · Confirm `QdQeO` (floating panel over the Planner), Callie · Minimized `hri5u`, Callie · Left `b4eFV` (panel on the left over a Recipe) | Callie `yvvjX`, Callie · Confirm `kCzL2` | Callie · Chat Components board `VYnPs`: Chat/User Message `LYd1e`, Chat/Callie Message `sjMTN`, Chat/Step `ita9q`, Chat/Change Summary `kazjl`, Chat/Change Row `L9Kmyp`, Chat/Confirm Card `rbEvZ`, Chat/Header `w9qNf` (centered avatar; Move and Minimize on desktop; no usage in the chat), Chat/Context Chip `l3zK7`, Ask Callie Dock/Status `UkPS0` (minimized), ⌘K hint on desktop docks; limit and failed-turn states on the same board; Ask Callie Dock `MwmRn`; Live Update Banner `b6EBL` on the Callie · Plan menu and live updates board `UjAsY` |
-| #68 Nutrition | Nutrition `n3Vx1I` | Nutrition `zKaFf` | Macro Bar `I8y8Uv`, Macro Mini `l30TA` |
+| #68 Nutrition | Nutrition `n3Vx1I` (You), Nutrition · Everyone `FhUSD` | Nutrition `zKaFf` | Macro Bar `I8y8Uv`, Macro Mini `l30TA` |
 | #40 Accessibility | Every frame above, light and dark | same | |
 
 ## Stages

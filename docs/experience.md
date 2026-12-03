@@ -53,7 +53,7 @@ Callie is part of every app page, not a separate screen
 | Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to schedule. | [Recipes](recipes.md) |
 | Shopping List | One household list with a tab per upcoming cook day (next one by default), merged across plans: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
 | Schedules | Start day and every N weeks, mode, rotation, pause/resume, Skip, upcoming weeks and results. | [Schedules](schedules.md) |
-| Nutrition | Per-person daily average, macro split, calories by day, and per-meal totals for a dated week, from USDA ingredient data. | [Nutrition](nutrition.md) |
+| Nutrition | A week picker; for each eater, daily average, macro split, and calories by day; an Everyone view comparing eaters; and the week's highest-calorie meals, from USDA ingredient data. | [Nutrition](nutrition.md) |
 | Settings | Household and eater preferences, portion sizes, units, theme, timezone, email, password, plan and usage, connected agents, deletion. | [Accounts](accounts.md#settings) |
 | Add to schedule | Start date, every N weeks, mode (Fixed, Library, Fresh), rotation; opened from Schedules, a saved plan, or a recipe. | [Schedules](schedules.md#setting-up-a-schedule) |
 | Recipe edit | Name, servings per batch, ingredients and amounts, steps; saving makes a household-private version. | [Recipes](recipes.md#versions-and-edits) |
