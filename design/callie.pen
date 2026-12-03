@@ -17313,69 +17313,42 @@
                         "left": 1
                       },
                       "layout": "vertical",
-                      "gap": "$space-sm",
-                      "padding": [
-                        "$space-lg",
-                        "$space-md"
-                      ],
                       "children": [
                         {
                           "type": "frame",
                           "id": "H0Cqhp",
                           "name": "Head",
                           "width": "fill_container",
-                          "padding": [
-                            "$space-xs",
-                            "$space-xs",
-                            "$space-sm",
-                            "$space-xs"
-                          ],
-                          "justifyContent": "space_between",
+                          "height": 44,
+                          "stroke": "$border",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": "$space-sm",
+                          "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "frame",
-                              "id": "Kwtnn",
-                              "name": "Date",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "children": [
-                                {
-                                  "type": "ellipse",
-                                  "id": "TAMBe",
-                                  "layoutPosition": "absolute",
-                                  "x": -5,
-                                  "y": 16,
-                                  "name": "Today Dot",
-                                  "enabled": false,
-                                  "fill": "$primary",
-                                  "width": 36,
-                                  "height": 36
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "SoEnO",
-                                  "name": "Day",
-                                  "fill": "$text-secondary",
-                                  "content": "MON",
-                                  "lineHeight": "$leading-caption",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "D8ZC1q",
-                                  "name": "Number",
-                                  "fill": "$text-primary",
-                                  "content": "16",
-                                  "lineHeight": "$leading-title-2",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
-                                }
-                              ]
+                              "type": "text",
+                              "id": "SoEnO",
+                              "name": "Day",
+                              "fill": "$text-secondary",
+                              "content": "Mon",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "D8ZC1q",
+                              "name": "Number",
+                              "fill": "$text-secondary",
+                              "content": "16",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
                             },
                             {
                               "type": "icon",
@@ -17399,6 +17372,12 @@
                           "width": "fill_container",
                           "layout": "vertical",
                           "gap": "$space-sm",
+                          "padding": [
+                            "$space-md",
+                            "$space-sm",
+                            "$space-lg",
+                            "$space-sm"
+                          ],
                           "children": [
                             {
                               "id": "EBk4D",
@@ -17735,11 +17714,8 @@
                       "stroke": "$border",
                       "strokeWidth": 0,
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "MON"
+                          "content": "Mon"
                         },
                         "D8ZC1q": {
                           "content": "16"
@@ -17817,11 +17793,8 @@
                         "left": 1
                       },
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "TUE"
+                          "content": "Tue"
                         },
                         "D8ZC1q": {
                           "content": "17"
@@ -17900,16 +17873,21 @@
                       },
                       "fill": "$primary-muted",
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": true
+                        "H0Cqhp": {
+                          "stroke": "$primary",
+                          "strokeWidth": {
+                            "bottom": 2
+                          }
                         },
                         "SoEnO": {
-                          "content": "WED",
-                          "fill": "$accent-text"
+                          "content": "Wed",
+                          "fill": "$accent-text",
+                          "fontWeight": "$weight-bold"
                         },
                         "D8ZC1q": {
                           "content": "18",
-                          "fill": "$on-primary"
+                          "fill": "$accent-text",
+                          "fontWeight": "$weight-bold"
                         },
                         "v2Yigv": {
                           "enabled": false
@@ -17984,11 +17962,8 @@
                         "left": 1
                       },
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "THU"
+                          "content": "Thu"
                         },
                         "D8ZC1q": {
                           "content": "19"
@@ -18066,11 +18041,8 @@
                         "left": 1
                       },
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "FRI"
+                          "content": "Fri"
                         },
                         "D8ZC1q": {
                           "content": "20"
@@ -18125,11 +18097,8 @@
                         "left": 1
                       },
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "SAT"
+                          "content": "Sat"
                         },
                         "D8ZC1q": {
                           "content": "21"
@@ -18171,11 +18140,8 @@
                       },
                       "fill": "$warning-muted",
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "SUN"
+                          "content": "Sun"
                         },
                         "D8ZC1q": {
                           "content": "22"
@@ -24382,11 +24348,8 @@
                       "stroke": "$border",
                       "strokeWidth": 0,
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "MON"
+                          "content": "Mon"
                         },
                         "D8ZC1q": {
                           "content": "16"
@@ -24464,11 +24427,8 @@
                         "left": 1
                       },
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "TUE"
+                          "content": "Tue"
                         },
                         "D8ZC1q": {
                           "content": "17"
@@ -24547,16 +24507,21 @@
                       },
                       "fill": "$primary-muted",
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": true
+                        "H0Cqhp": {
+                          "stroke": "$primary",
+                          "strokeWidth": {
+                            "bottom": 2
+                          }
                         },
                         "SoEnO": {
-                          "content": "WED",
-                          "fill": "$accent-text"
+                          "content": "Wed",
+                          "fill": "$accent-text",
+                          "fontWeight": "$weight-bold"
                         },
                         "D8ZC1q": {
                           "content": "18",
-                          "fill": "$on-primary"
+                          "fill": "$accent-text",
+                          "fontWeight": "$weight-bold"
                         },
                         "v2Yigv": {
                           "enabled": false
@@ -24631,11 +24596,8 @@
                         "left": 1
                       },
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "THU"
+                          "content": "Thu"
                         },
                         "D8ZC1q": {
                           "content": "19"
@@ -24713,11 +24675,8 @@
                         "left": 1
                       },
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "FRI"
+                          "content": "Fri"
                         },
                         "D8ZC1q": {
                           "content": "20"
@@ -24772,11 +24731,8 @@
                         "left": 1
                       },
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "SAT"
+                          "content": "Sat"
                         },
                         "D8ZC1q": {
                           "content": "21"
@@ -24818,11 +24774,8 @@
                       },
                       "fill": "$warning-muted",
                       "descendants": {
-                        "TAMBe": {
-                          "enabled": false
-                        },
                         "SoEnO": {
-                          "content": "SUN"
+                          "content": "Sun"
                         },
                         "D8ZC1q": {
                           "content": "22"
@@ -46056,144 +46009,152 @@
                           "fill": "#00000000",
                           "stroke": "$border",
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "HcahV",
+                              "id": "vPveE",
                               "name": "Head",
                               "width": "fill_container",
-                              "height": 63,
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
-                              "justifyContent": "space_between",
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "BUSak",
+                                  "id": "uCGC7",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "MON",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Mon",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "wK0PN",
+                                  "id": "N6ovh",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "16",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "s1104",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Overnight oats",
+                              "type": "frame",
+                              "id": "uKlyL",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "s1104",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Overnight oats",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Overnight oats"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Overnight oats"
-                                }
-                              }
-                            },
-                            {
-                              "id": "LPCmp",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Teriyaki bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "LPCmp",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Teriyaki bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Teriyaki bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Teriyaki bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "vcPlC",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Sesame soba",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "vcPlC",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Sesame soba",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Sesame soba"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Sesame soba"
-                                }
-                              }
-                            },
-                            {
-                              "id": "RBxiJ",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Snack Edamame",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "RBxiJ",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Snack Edamame",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Snack"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Edamame"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Snack"
-                                },
-                                "LHj3W": {
-                                  "content": "Edamame"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -46209,144 +46170,152 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "AOjqZ",
+                              "id": "k6JuI",
                               "name": "Head",
                               "width": "fill_container",
-                              "height": 63,
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
-                              "justifyContent": "space_between",
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "iYQwt",
+                                  "id": "Zm0ss",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "TUE",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Tue",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "dRwhB",
+                                  "id": "YSbvQ",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "17",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "wEb6G",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Yogurt bowl",
+                              "type": "frame",
+                              "id": "y1nx92",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "wEb6G",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Yogurt bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Yogurt bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Yogurt bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "F0qYuq",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Teriyaki bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "F0qYuq",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Teriyaki bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Teriyaki bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Teriyaki bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "nxUzl",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Sesame soba",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "nxUzl",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Sesame soba",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Sesame soba"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Sesame soba"
-                                }
-                              }
-                            },
-                            {
-                              "id": "Oc5ux",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Snack Edamame",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "Oc5ux",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Snack Edamame",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Snack"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Edamame"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Snack"
-                                },
-                                "LHj3W": {
-                                  "content": "Edamame"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -46362,157 +46331,152 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "WOFEQ",
+                              "id": "flnEd",
                               "name": "Head",
                               "width": "fill_container",
-                              "height": 63,
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
-                              "justifyContent": "space_between",
+                              "height": 44,
+                              "stroke": "$primary",
+                              "strokeWidth": {
+                                "bottom": 2
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "fhis7",
+                                  "id": "Tm5DR",
                                   "name": "Day",
                                   "fill": "$accent-text",
-                                  "content": "WED",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Wed",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-bold"
                                 },
                                 {
-                                  "type": "frame",
-                                  "id": "JpDWA",
-                                  "name": "Today",
-                                  "width": 36,
-                                  "height": 36,
-                                  "fill": "$primary",
-                                  "cornerRadius": "$radius-full",
-                                  "justifyContent": "center",
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "X26a2j",
-                                      "name": "Number",
-                                      "fill": "$on-primary",
-                                      "content": "18",
-                                      "lineHeight": "$leading-title-3",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-title-3",
-                                      "fontWeight": "$weight-bold"
-                                    }
-                                  ]
+                                  "type": "text",
+                                  "id": "mwcAJ",
+                                  "name": "Number",
+                                  "fill": "$accent-text",
+                                  "content": "18",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-bold"
                                 }
                               ]
                             },
                             {
-                              "id": "s8bzde",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Overnight oats",
+                              "type": "frame",
+                              "id": "uhvyE",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "s8bzde",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Overnight oats",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Overnight oats"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Overnight oats"
-                                }
-                              }
-                            },
-                            {
-                              "id": "OPWLO",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Teriyaki bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "OPWLO",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Teriyaki bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Teriyaki bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Teriyaki bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "ucUFr",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Shrimp fried rice",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696340034863-f98636525e9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "ucUFr",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Shrimp fried rice",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696340034863-f98636525e9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Shrimp fried rice"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Shrimp fried rice"
-                                }
-                              }
-                            },
-                            {
-                              "id": "K3gUC",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Snack Edamame",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "K3gUC",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Snack Edamame",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Snack"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Edamame"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Snack"
-                                },
-                                "LHj3W": {
-                                  "content": "Edamame"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -46528,144 +46492,152 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "IqSOx",
+                              "id": "qeJxU",
                               "name": "Head",
                               "width": "fill_container",
-                              "height": 63,
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
-                              "justifyContent": "space_between",
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "j7Ukk",
+                                  "id": "HVkjj",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "THU",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Thu",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "gXCXF",
+                                  "id": "jVyyx",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "19",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "Mt0BG",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Yogurt bowl",
+                              "type": "frame",
+                              "id": "N7T5s",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "Mt0BG",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Yogurt bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Yogurt bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Yogurt bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "gytx0",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Soba salad",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "gytx0",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Soba salad",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Soba salad"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Soba salad"
-                                }
-                              }
-                            },
-                            {
-                              "id": "sv5tt",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Burrito bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "sv5tt",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Burrito bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Burrito bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Burrito bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "gHT5s",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Snack Edamame",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "gHT5s",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Snack Edamame",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Snack"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Edamame"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Snack"
-                                },
-                                "LHj3W": {
-                                  "content": "Edamame"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -46681,121 +46653,129 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "dWAlg",
+                              "id": "EQSxd",
                               "name": "Head",
                               "width": "fill_container",
-                              "height": 63,
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
-                              "justifyContent": "space_between",
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "zN1j6",
+                                  "id": "GmObZ",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "FRI",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Fri",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "axa2B",
+                                  "id": "kxZSA",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "20",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "fFGYk",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Overnight oats",
+                              "type": "frame",
+                              "id": "M8OWQh",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "fFGYk",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Overnight oats",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Overnight oats"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Overnight oats"
-                                }
-                              }
-                            },
-                            {
-                              "id": "hBs7P",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Soba salad",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "hBs7P",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Soba salad",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Soba salad"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Soba salad"
-                                }
-                              }
-                            },
-                            {
-                              "id": "W56hhb",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Burrito bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "W56hhb",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Burrito bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Burrito bowl"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Burrito bowl"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -46811,118 +46791,126 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "UwBUg",
+                              "id": "vss6i",
                               "name": "Head",
                               "width": "fill_container",
-                              "height": 63,
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
-                              "justifyContent": "space_between",
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "JEv1D",
+                                  "id": "vxsIA",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "SAT",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Sat",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "eKGyC",
+                                  "id": "Rm67i",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "21",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "Xyui5",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Yogurt bowl",
+                              "type": "frame",
+                              "id": "i8d2i",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "Xyui5",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Yogurt bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Yogurt bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Yogurt bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "pYnU7",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Burrito bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "pYnU7",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Burrito bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Burrito bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Burrito bowl"
+                                {
+                                  "id": "brxN7",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Eating out",
+                                  "width": "fill_container",
+                                  "fill": "#00000000",
+                                  "stroke": "$border",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": "$surface-pressed"
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Eating out"
+                                    }
+                                  }
                                 }
-                              }
-                            },
-                            {
-                              "id": "brxN7",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Eating out",
-                              "width": "fill_container",
-                              "fill": "#00000000",
-                              "stroke": "$border",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": "$surface-pressed"
-                                },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Eating out"
-                                }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -46938,105 +46926,113 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "BhKwC",
+                              "id": "uSXM8",
                               "name": "Head",
                               "width": "fill_container",
-                              "height": 63,
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
-                              "justifyContent": "space_between",
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "gq0Jk",
+                                  "id": "OozWR",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "SUN",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Sun",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "Ha1eE",
+                                  "id": "FazB2",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "22",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "r7PGZ",
-                              "type": "ref",
-                              "ref": "ZZ6sB",
-                              "name": "Cook day",
-                              "width": "fill_container"
-                            },
-                            {
-                              "id": "O0Pghp",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Overnight oats",
+                              "type": "frame",
+                              "id": "CFene",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "r7PGZ",
+                                  "type": "ref",
+                                  "ref": "ZZ6sB",
+                                  "name": "Cook day",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "O0Pghp",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Overnight oats",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Overnight oats"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Overnight oats"
-                                }
-                              }
-                            },
-                            {
-                              "id": "JPJ0O",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Crunch salad",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "JPJ0O",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Crunch salad",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Crunch salad"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Crunch salad"
                                 }
-                              }
+                              ]
                             }
                           ]
                         }
@@ -53668,142 +53664,152 @@
                           "fill": "#00000000",
                           "stroke": "$border",
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "j6wq10",
+                              "id": "z8VQ7",
                               "name": "Head",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "KJumn",
+                                  "id": "JPQEk",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "MON",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Mon",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "k2lhTi",
+                                  "id": "Vgkwz",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "23",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "Y4RUD5",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Overnight oats",
+                              "type": "frame",
+                              "id": "LXev5",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "Y4RUD5",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Overnight oats",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Overnight oats"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Overnight oats"
-                                }
-                              }
-                            },
-                            {
-                              "id": "cFU3A",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Teriyaki bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "cFU3A",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Teriyaki bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Teriyaki bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Teriyaki bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "ef1Ua",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Sesame soba",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "ef1Ua",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Sesame soba",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Sesame soba"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Sesame soba"
-                                }
-                              }
-                            },
-                            {
-                              "id": "Db38a",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Snack Edamame",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "Db38a",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Snack Edamame",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Snack"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Edamame"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Snack"
-                                },
-                                "LHj3W": {
-                                  "content": "Edamame"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -53819,142 +53825,152 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "K2dVL",
+                              "id": "UAeEn",
                               "name": "Head",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "jJ6tO",
+                                  "id": "SQJ76",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "TUE",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Tue",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "M0wK2c",
+                                  "id": "VJ3ko",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "24",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "AmfR7",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Yogurt bowl",
+                              "type": "frame",
+                              "id": "qCAO3",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "AmfR7",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Yogurt bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Yogurt bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Yogurt bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "rsUGd",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Teriyaki bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "rsUGd",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Teriyaki bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Teriyaki bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Teriyaki bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "i1Pn3j",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Sesame soba",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "i1Pn3j",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Sesame soba",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Sesame soba"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Sesame soba"
-                                }
-                              }
-                            },
-                            {
-                              "id": "XY9M2",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Snack Edamame",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "XY9M2",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Snack Edamame",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Snack"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Edamame"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Snack"
-                                },
-                                "LHj3W": {
-                                  "content": "Edamame"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -53970,142 +53986,152 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "ieiPL",
+                              "id": "eTKha",
                               "name": "Head",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "hJrTb",
+                                  "id": "oZcP2",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "WED",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Wed",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "bx5ey",
+                                  "id": "Vh3Wc",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "25",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "E1j8G7",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Overnight oats",
+                              "type": "frame",
+                              "id": "WpASO",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "E1j8G7",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Overnight oats",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Overnight oats"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Overnight oats"
-                                }
-                              }
-                            },
-                            {
-                              "id": "hpcfM",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Teriyaki bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "hpcfM",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Teriyaki bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1636401870585-a8852371e84a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Teriyaki bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Teriyaki bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "mlNyS",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Shrimp fried rice",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696340034863-f98636525e9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "mlNyS",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Shrimp fried rice",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696340034863-f98636525e9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTQ5Njl8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Shrimp fried rice"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Shrimp fried rice"
-                                }
-                              }
-                            },
-                            {
-                              "id": "FeNol",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Snack Edamame",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "FeNol",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Snack Edamame",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Snack"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Edamame"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Snack"
-                                },
-                                "LHj3W": {
-                                  "content": "Edamame"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -54121,142 +54147,152 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "LAeJD",
+                              "id": "miniI",
                               "name": "Head",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "uctly",
+                                  "id": "lIVuu",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "THU",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Thu",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "OSCzH",
+                                  "id": "ka20J",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "26",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "RG7QQ",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Yogurt bowl",
+                              "type": "frame",
+                              "id": "G1XXM",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "RG7QQ",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Yogurt bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Yogurt bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Yogurt bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "z4e72w",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Soba salad",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "z4e72w",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Soba salad",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Soba salad"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Soba salad"
-                                }
-                              }
-                            },
-                            {
-                              "id": "Fy4Oy",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Burrito bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "Fy4Oy",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Burrito bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Burrito bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Burrito bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "eDSMl",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Snack Edamame",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "eDSMl",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Snack Edamame",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1696306702543-e3db6d775297?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQ0MDY3OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Snack"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Edamame"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Snack"
-                                },
-                                "LHj3W": {
-                                  "content": "Edamame"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -54272,119 +54308,129 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "Hswtl",
+                              "id": "tIT6d",
                               "name": "Head",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "j5e7M3",
+                                  "id": "KGeXa",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "FRI",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Fri",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "rcJ1J",
+                                  "id": "pM583",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "27",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "piQ1E",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Overnight oats",
+                              "type": "frame",
+                              "id": "jcv1J",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "piQ1E",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Overnight oats",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Overnight oats"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Overnight oats"
-                                }
-                              }
-                            },
-                            {
-                              "id": "G7LhwK",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Soba salad",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "G7LhwK",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Soba salad",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Soba salad"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Soba salad"
-                                }
-                              }
-                            },
-                            {
-                              "id": "bOzKC",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Burrito bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "bOzKC",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Burrito bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Burrito bowl"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Burrito bowl"
                                 }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -54400,116 +54446,126 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "L2IYrH",
+                              "id": "lDesq",
                               "name": "Head",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "PmwVP",
+                                  "id": "nozic",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "SAT",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Sat",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "VERnP",
+                                  "id": "mUg4X",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "28",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "d3sw9",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Yogurt bowl",
+                              "type": "frame",
+                              "id": "VSL5v",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "d3sw9",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Yogurt bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1670843839025-d50924a51f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Yogurt bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Yogurt bowl"
-                                }
-                              }
-                            },
-                            {
-                              "id": "zcZoJ",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Lunch Burrito bowl",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "zcZoJ",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Lunch Burrito bowl",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1557427399-f0fdc49b1f65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Lunch"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Burrito bowl"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Lunch"
-                                },
-                                "LHj3W": {
-                                  "content": "Burrito bowl"
+                                {
+                                  "id": "d1ytm",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Eating out",
+                                  "width": "fill_container",
+                                  "fill": "#00000000",
+                                  "stroke": "$border",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": "$surface-pressed"
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Eating out"
+                                    }
+                                  }
                                 }
-                              }
-                            },
-                            {
-                              "id": "d1ytm",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Eating out",
-                              "width": "fill_container",
-                              "fill": "#00000000",
-                              "stroke": "$border",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": "$surface-pressed"
-                                },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Eating out"
-                                }
-                              }
+                              ]
                             }
                           ]
                         },
@@ -54525,103 +54581,113 @@
                             "left": 1
                           },
                           "layout": "vertical",
-                          "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-sm"
-                          ],
                           "children": [
                             {
                               "type": "frame",
-                              "id": "I3CL6S",
+                              "id": "WE2hU",
                               "name": "Head",
                               "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": "$space-xs",
-                              "padding": [
-                                0,
-                                "$space-xs",
-                                "$space-sm",
-                                "$space-xs"
-                              ],
+                              "height": 44,
+                              "stroke": "$border",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-sm",
+                              "justifyContent": "center",
+                              "alignItems": "center",
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "y36E0Z",
+                                  "id": "nwT2g",
                                   "name": "Day",
                                   "fill": "$text-secondary",
-                                  "content": "SUN",
-                                  "lineHeight": "$leading-caption",
+                                  "content": "Sun",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
-                                  "id": "dJ8ZL",
+                                  "id": "ssSb8",
                                   "name": "Number",
-                                  "fill": "$text-primary",
+                                  "fill": "$text-secondary",
                                   "content": "29",
-                                  "lineHeight": "$leading-title-2",
+                                  "lineHeight": "$leading-footnote",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-2",
-                                  "fontWeight": "$weight-bold"
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
                                 }
                               ]
                             },
                             {
-                              "id": "zUF8Q",
-                              "type": "ref",
-                              "ref": "ZZ6sB",
-                              "name": "Cook day",
-                              "width": "fill_container"
-                            },
-                            {
-                              "id": "k8UbDQ",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Breakfast Overnight oats",
+                              "type": "frame",
+                              "id": "B3FdW",
+                              "name": "Meals",
                               "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                              "layout": "vertical",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-md",
+                                "$space-sm",
+                                "$space-lg",
+                                "$space-sm"
+                              ],
+                              "children": [
+                                {
+                                  "id": "zUF8Q",
+                                  "type": "ref",
+                                  "ref": "ZZ6sB",
+                                  "name": "Cook day",
+                                  "width": "fill_container"
+                                },
+                                {
+                                  "id": "k8UbDQ",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Breakfast Overnight oats",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1567769541695-3598ee6ea57b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1MjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Breakfast"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Overnight oats"
+                                    }
                                   }
                                 },
-                                "vJ93y": {
-                                  "content": "Breakfast"
-                                },
-                                "LHj3W": {
-                                  "content": "Overnight oats"
-                                }
-                              }
-                            },
-                            {
-                              "id": "WfSBj",
-                              "type": "ref",
-                              "ref": "yWGu9",
-                              "name": "Dinner Crunch salad",
-                              "width": "fill_container",
-                              "descendants": {
-                                "r5Esd": {
-                                  "fill": {
-                                    "type": "image",
-                                    "enabled": true,
-                                    "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
-                                    "mode": "cover"
+                                {
+                                  "id": "WfSBj",
+                                  "type": "ref",
+                                  "ref": "yWGu9",
+                                  "name": "Dinner Crunch salad",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "r5Esd": {
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "https://images.unsplash.com/photo-1778439800378-6f67fd8ec219?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTk1NzN8&ixlib=rb-4.1.0&q=80&w=1080",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    "vJ93y": {
+                                      "content": "Dinner"
+                                    },
+                                    "LHj3W": {
+                                      "content": "Crunch salad"
+                                    }
                                   }
-                                },
-                                "vJ93y": {
-                                  "content": "Dinner"
-                                },
-                                "LHj3W": {
-                                  "content": "Crunch salad"
                                 }
-                              }
+                              ]
                             }
                           ]
                         }
