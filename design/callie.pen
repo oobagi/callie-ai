@@ -86968,22 +86968,311 @@
                       ]
                     },
                     {
-                      "id": "njlPY",
-                      "type": "ref",
-                      "ref": "YOOwC",
+                      "type": "frame",
+                      "id": "mwMbU",
                       "name": "Steps",
                       "width": "fill_container",
-                      "descendants": {
-                        "fKdWt": {
-                          "content": "Steps, one per line"
+                      "layout": "vertical",
+                      "gap": "$space-sm",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "N3rbTW",
+                          "name": "Label Wrap",
+                          "width": "fill_container",
+                          "padding": [
+                            0,
+                            "$space-xl"
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JRk2j",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Steps",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
+                            }
+                          ]
                         },
-                        "RDQwi": {
-                          "content": "Cook the soba 4 minutes, then rinse cold.\nWhisk the sesame dressing.\nToss noodles, tofu, edamame, and cucumber with the dressing."
-                        },
-                        "PWqLD": {
-                          "enabled": false
+                        {
+                          "type": "frame",
+                          "id": "rkwsY",
+                          "name": "List",
+                          "clip": true,
+                          "width": "fill_container",
+                          "fill": "$surface",
+                          "cornerRadius": "$radius-xl",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "kp0no",
+                              "name": "Step 1",
+                              "width": "fill_container",
+                              "stroke": "$divider",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-md",
+                              "padding": [
+                                "$space-md",
+                                "$space-row"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "N9Fp6b",
+                                  "name": "Handle",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "grip-vertical",
+                                  "library": "lucide",
+                                  "fill": "$text-tertiary"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "xbfC9",
+                                  "name": "Number",
+                                  "width": 24,
+                                  "height": 24,
+                                  "fill": "$primary-muted",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "P1KC9P",
+                                      "name": "N",
+                                      "fill": "$text-primary",
+                                      "content": "1",
+                                      "lineHeight": "$leading-caption",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-caption",
+                                      "fontWeight": "$weight-bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Y2QEo8",
+                                  "name": "Name",
+                                  "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Cook the soba 4 minutes, then rinse cold.",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-regular"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "iCSV7",
+                                  "name": "Remove",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "x",
+                                  "library": "lucide",
+                                  "fill": "$text-tertiary"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "aZO2m",
+                              "name": "Step 2",
+                              "width": "fill_container",
+                              "stroke": "$divider",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-md",
+                              "padding": [
+                                "$space-md",
+                                "$space-row"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "tWQNl",
+                                  "name": "Handle",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "grip-vertical",
+                                  "library": "lucide",
+                                  "fill": "$text-tertiary"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "n5v5k",
+                                  "name": "Number",
+                                  "width": 24,
+                                  "height": 24,
+                                  "fill": "$primary-muted",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "U3wJA",
+                                      "name": "N",
+                                      "fill": "$text-primary",
+                                      "content": "2",
+                                      "lineHeight": "$leading-caption",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-caption",
+                                      "fontWeight": "$weight-bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "C81no",
+                                  "name": "Name",
+                                  "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Whisk the sesame dressing.",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-regular"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "HPDQ4",
+                                  "name": "Remove",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "x",
+                                  "library": "lucide",
+                                  "fill": "$text-tertiary"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "W9zkv",
+                              "name": "Step 3",
+                              "width": "fill_container",
+                              "stroke": "$divider",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "gap": "$space-md",
+                              "padding": [
+                                "$space-md",
+                                "$space-row"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "OMXSv",
+                                  "name": "Handle",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "grip-vertical",
+                                  "library": "lucide",
+                                  "fill": "$text-tertiary"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "bSIee",
+                                  "name": "Number",
+                                  "width": 24,
+                                  "height": 24,
+                                  "fill": "$primary-muted",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "UlGSD",
+                                      "name": "N",
+                                      "fill": "$text-primary",
+                                      "content": "3",
+                                      "lineHeight": "$leading-caption",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-caption",
+                                      "fontWeight": "$weight-bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "z5D5y",
+                                  "name": "Name",
+                                  "fill": "$text-primary",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Toss noodles, tofu, edamame, and cucumber with the dressing.",
+                                  "lineHeight": "$leading-callout",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-callout",
+                                  "fontWeight": "$weight-regular"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "RLlbx",
+                                  "name": "Remove",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "x",
+                                  "library": "lucide",
+                                  "fill": "$text-tertiary"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "M7wdS0",
+                              "name": "Add",
+                              "width": "fill_container",
+                              "gap": "$space-sm",
+                              "padding": [
+                                "$space-lg",
+                                "$space-row"
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Y81H3a",
+                                  "name": "Icon",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "plus",
+                                  "library": "lucide",
+                                  "fill": "$accent-text"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "MM0mh",
+                                  "name": "Text",
+                                  "fill": "$accent-text",
+                                  "content": "Add a step",
+                                  "lineHeight": "$leading-footnote",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-footnote",
+                                  "fontWeight": "$weight-semibold"
+                                }
+                              ]
+                            }
+                          ]
                         }
-                      }
+                      ]
                     },
                     {
                       "type": "frame",
@@ -87593,22 +87882,311 @@
                   ]
                 },
                 {
-                  "id": "bzFdY",
-                  "type": "ref",
-                  "ref": "YOOwC",
+                  "type": "frame",
+                  "id": "YD4iE",
                   "name": "Steps",
                   "width": "fill_container",
-                  "descendants": {
-                    "fKdWt": {
-                      "content": "Steps, one per line"
+                  "layout": "vertical",
+                  "gap": "$space-sm",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "EQrq9",
+                      "name": "Label Wrap",
+                      "width": "fill_container",
+                      "padding": [
+                        0,
+                        "$space-xl"
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Axdut",
+                          "name": "Label",
+                          "fill": "$text-primary",
+                          "content": "Steps",
+                          "lineHeight": "$leading-footnote",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-footnote",
+                          "fontWeight": "$weight-semibold"
+                        }
+                      ]
                     },
-                    "RDQwi": {
-                      "content": "Cook the soba 4 minutes, then rinse cold.\nWhisk the sesame dressing.\nToss noodles, tofu, edamame, and cucumber with the dressing."
-                    },
-                    "PWqLD": {
-                      "enabled": false
+                    {
+                      "type": "frame",
+                      "id": "DjevH",
+                      "name": "List",
+                      "clip": true,
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": "$radius-xl",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "bZZKC",
+                          "name": "Step 1",
+                          "width": "fill_container",
+                          "stroke": "$divider",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": "$space-md",
+                          "padding": [
+                            "$space-md",
+                            "$space-row"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Tl6eV",
+                              "name": "Handle",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "grip-vertical",
+                              "library": "lucide",
+                              "fill": "$text-tertiary"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Wqhme",
+                              "name": "Number",
+                              "width": 24,
+                              "height": 24,
+                              "fill": "$primary-muted",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "h2bD1",
+                                  "name": "N",
+                                  "fill": "$text-primary",
+                                  "content": "1",
+                                  "lineHeight": "$leading-caption",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-caption",
+                                  "fontWeight": "$weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "v3efZQ",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Cook the soba 4 minutes, then rinse cold.",
+                              "lineHeight": "$leading-callout",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-callout",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "LL0p8",
+                              "name": "Remove",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "x",
+                              "library": "lucide",
+                              "fill": "$text-tertiary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nFZYT",
+                          "name": "Step 2",
+                          "width": "fill_container",
+                          "stroke": "$divider",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": "$space-md",
+                          "padding": [
+                            "$space-md",
+                            "$space-row"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "YOBiZ",
+                              "name": "Handle",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "grip-vertical",
+                              "library": "lucide",
+                              "fill": "$text-tertiary"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "v6VGpR",
+                              "name": "Number",
+                              "width": 24,
+                              "height": 24,
+                              "fill": "$primary-muted",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "e02wi",
+                                  "name": "N",
+                                  "fill": "$text-primary",
+                                  "content": "2",
+                                  "lineHeight": "$leading-caption",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-caption",
+                                  "fontWeight": "$weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "QFkVL",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Whisk the sesame dressing.",
+                              "lineHeight": "$leading-callout",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-callout",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "X1TVKn",
+                              "name": "Remove",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "x",
+                              "library": "lucide",
+                              "fill": "$text-tertiary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZBHae",
+                          "name": "Step 3",
+                          "width": "fill_container",
+                          "stroke": "$divider",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": "$space-md",
+                          "padding": [
+                            "$space-md",
+                            "$space-row"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "jxouh",
+                              "name": "Handle",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "grip-vertical",
+                              "library": "lucide",
+                              "fill": "$text-tertiary"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "A0W4M",
+                              "name": "Number",
+                              "width": 24,
+                              "height": 24,
+                              "fill": "$primary-muted",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "xZnIj",
+                                  "name": "N",
+                                  "fill": "$text-primary",
+                                  "content": "3",
+                                  "lineHeight": "$leading-caption",
+                                  "fontFamily": "$font-family",
+                                  "fontSize": "$text-caption",
+                                  "fontWeight": "$weight-bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZPRal",
+                              "name": "Name",
+                              "fill": "$text-primary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Toss noodles, tofu, edamame, and cucumber with the dressing.",
+                              "lineHeight": "$leading-callout",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-callout",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "LWnrw",
+                              "name": "Remove",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "x",
+                              "library": "lucide",
+                              "fill": "$text-tertiary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tBCRY",
+                          "name": "Add",
+                          "width": "fill_container",
+                          "gap": "$space-sm",
+                          "padding": [
+                            "$space-lg",
+                            "$space-row"
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "IGxuz",
+                              "name": "Icon",
+                              "width": 18,
+                              "height": 18,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$accent-text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CNvTn",
+                              "name": "Text",
+                              "fill": "$accent-text",
+                              "content": "Add a step",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
+                            }
+                          ]
+                        }
+                      ]
                     }
-                  }
+                  ]
                 }
               ]
             },
