@@ -1,13 +1,58 @@
 # Callie AI
 
-Callie AI is a meal-prep planner for households, built with Django by Jaden Watson and Anwaar Khan for our CSCI 565 final project.
+**A meal-prep planner that plans your week around what you can cook together.**
 
-**Start here: [Team plan](docs/plan.md).** Our checklist, the order agents build in, deadlines,
-and cloud setup.
+Tell Callie who's eating, what they like, and how much time you have. It builds a plan for 1 to 7
+days, a shopping list, and a step-by-step cook day where one pot of rice or one tray of roasted
+vegetables feeds several meals. Callie is also an assistant you can ask to change things:
+"swap Thursday's dinner", "no cooking on Saturday", "make it vegetarian".
 
-Stack: Python 3.14, Django 6.1, Bootstrap 5, PostgreSQL, PydanticAI.
+> **Status:** in active development. Callie AI is our final project for CSCI 565 (Server-Side App
+> Development) at CSU Chico, due December 2026. The screens below are the finished designs that
+> the app is being built from.
 
-## Getting started
+<p align="center">
+  <img src="docs/images/planner-desktop.png" alt="Callie AI weekly planner on desktop" width="72%">
+  &nbsp;
+  <img src="docs/images/planner-mobile.png" alt="Callie AI planner on a phone" width="22%">
+</p>
+
+## What it does
+
+- **Household setup.** Eaters, allergies, diets, dislikes, cuisines, cooking time, and equipment.
+- **Plan generation.** An AI drafts meals from a reviewed recipe library. Python does the
+  portion math, nutrition, and safety checks, and has the final say.
+- **Batch cooking.** Shared components (rice, sauces, proteins) are cooked once and portioned
+  into several meals, with a guided prep walkthrough and fridge or freezer guidance.
+- **Shopping list.** One categorized, editable list per week.
+- **Library and schedules.** Save plans you like and repeat them on a weekly schedule.
+- **Nutrition.** Per-person calories and macros from USDA ingredient data.
+- **Ask Callie.** An assistant on every page that edits plans, shopping, and settings, with
+  Undo and change history. The same tools are open to your own ChatGPT or Claude over MCP.
+
+## How it's built
+
+Python 3.14, Django 6.1, PostgreSQL, Bootstrap 5 with htmx, and PydanticAI, deployed on Google
+Cloud.
+
+```mermaid
+flowchart LR
+    U[Browser] -->|HTTPS| LB[Load balancer]
+    subgraph GCP
+        LB --> APP["App servers<br/>nginx → Gunicorn → Django"]
+        APP --> DB[("PostgreSQL<br/>Cloud SQL")]
+        W["Background worker<br/>AI jobs, scheduled plans"] --> DB
+    end
+    W --> AI[AI model]
+    AG["Your own agent<br/>ChatGPT, Claude"] -->|MCP| LB
+```
+
+Long AI calls run in a background worker, never inside a web request. The servers and the
+worker share one database, which also holds sessions and the job queue.
+
+## Run it locally
+
+Requires [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```sh
 cp .env.example .env
@@ -19,105 +64,21 @@ make db                    # start local PostgreSQL in Docker
 
 ## Documentation
 
-Full index with descriptions: [docs/index.md](docs/index.md).
+The full spec lives in [`docs/`](docs/index.md):
 
-| Area | Pages |
-| --- | --- |
-| Overview | [Product](docs/product.md), [Decisions](docs/decisions.md), [Assignment](docs/assignment.md) |
-| Experience | [Screens](docs/experience.md), [Onboarding](docs/onboarding.md), [Accounts](docs/accounts.md), [Design system](docs/design.md) |
-| Features | [Library](docs/library.md), [Schedules](docs/schedules.md), [Shopping](docs/shopping.md), [Prep](docs/prep.md), [Recipes](docs/recipes.md) |
-| Technical | [Data model](docs/data.md), [AI](docs/ai.md), [Architecture](docs/architecture.md) |
-| Delivery | [Team plan](docs/plan.md), [Acceptance](docs/acceptance.md), [Workflow](docs/workflow.md) |
+- **Product:** [overview](docs/product.md), [screens](docs/experience.md),
+  [onboarding](docs/onboarding.md), [design system](docs/design.md)
+- **Features:** [recipes](docs/recipes.md), [library](docs/library.md),
+  [schedules](docs/schedules.md), [shopping](docs/shopping.md), [prep](docs/prep.md),
+  [nutrition](docs/nutrition.md)
+- **Technical:** [data model](docs/data.md), [AI and MCP](docs/ai.md),
+  [architecture](docs/architecture.md)
+- **Process:** [team plan](docs/plan.md), [build pipeline](docs/pipeline.md),
+  [decisions](docs/decisions.md)
 
-## How it works
+Designs are in [`design/callie.pen`](design/README.md), made with [pen.dev](https://pen.dev).
 
-```mermaid
-flowchart TB
-    subgraph plan["1 · Plan"]
-        direction LR
-        A[Household setup] --> B[Create account] --> C[Generate plan] --> D([Preview])
-        D -- edit or ask Callie --> D
-    end
-    subgraph keep["2 · Save & schedule"]
-        direction LR
-        E[(Library)] --> F[Calendar]
-        E --> G[Weekly schedule] --> F
-    end
-    subgraph cook["3 · Cook"]
-        direction LR
-        H[Shopping list] --> I[Prep walkthrough] --> J[Portioned meals]
-    end
-    plan -- save --> keep
-    keep --> cook
-```
+## Team
 
-## Architecture
-
-```mermaid
-flowchart LR
-    U[Browser] -->|HTTPS| LB[Load balancer]
-    subgraph GCP
-        LB --> APP["App servers ×2+<br/>nginx → Gunicorn → Django"]
-        APP --> DB[("PostgreSQL<br/>Cloud SQL")]
-        W["procrastinate worker<br/>AI jobs · daily schedule task"] --> DB
-    end
-    W --> AI[AI provider]
-    AG["Your own agent<br/>ChatGPT, Claude"] -->|MCP| LB
-```
-
-All servers and the worker share one database, which also holds sessions and the job queue.
-Long AI calls run in the worker, never inside a web request.
-
-Callie is an agent: it changes plans, shopping, schedules, and settings by calling the same
-Python tools the screens use, and every plan change can be undone. The same tools are open to a
-user's own agent over MCP. Details in [AI](docs/ai.md).
-
-## Generating a plan
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User
-    participant Web as Django
-    participant DB as PostgreSQL
-    participant Worker
-    participant AI as AI model
-
-    User->>Web: Request plan
-    Web->>DB: Queue job
-    Web-->>User: Progress page
-    Worker->>DB: Claim job, shortlist recipes
-    Worker->>AI: Draft plan from shortlist
-    AI-->>Worker: Meals, shared components
-    Worker->>Worker: Math + validation in Python
-    Worker->>DB: Store draft
-    User->>Web: Preview, then Save
-    Web->>DB: Save plan to library
-```
-
-The model picks and drafts recipes. Python does all the math and has the final say.
-
-## Data model
-
-```mermaid
-flowchart LR
-    R["Recipes<br/>rice, teriyaki chicken"]
-    SP["Saved plan<br/>Weeknight bowls"]
-    SC["Schedule<br/>every other Monday"]
-    MP["Dated plan<br/>Weeknight bowls, Nov 3-7"]
-    B["Cooking batches<br/>1 pot of rice"]
-    M["Meals<br/>Mon lunch, Tue dinner, ..."]
-    S["Shopping list"]
-
-    R -- used in --> SP
-    SP -- placed on dates --> MP
-    SC -. places weekly .-> MP
-    MP --> M
-    MP --> B
-    B -- feeds --> M
-    MP --> S
-```
-
-A saved plan is reusable and has no dates. Each time it goes on the calendar it becomes its own
-dated plan with its own batches, shopping list, and prep progress. A single recipe can be placed
-the same way as a 1-day plan. Full model in [Data model](docs/data.md).
+Built by Jaden Watson and Anwaar Khan, with AI coding agents doing most of the implementation
+under our review. How that works is in the [build pipeline](docs/pipeline.md).
