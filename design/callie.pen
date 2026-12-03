@@ -51956,109 +51956,6 @@
                         },
                         {
                           "type": "frame",
-                          "id": "vVXtJ",
-                          "name": "History Heading",
-                          "width": "fill_container",
-                          "padding": [
-                            "$space-lg",
-                            "$space-lg",
-                            0,
-                            "$space-lg"
-                          ],
-                          "justifyContent": "space_between",
-                          "alignItems": "end",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "ZUek8",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "content": "History",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-bold"
-                            },
-                            {
-                              "type": "text",
-                              "id": "clVPf",
-                              "name": "Meta",
-                              "fill": "$accent-text",
-                              "content": "See all",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-semibold"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "R8Lr0",
-                          "name": "History",
-                          "clip": true,
-                          "width": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-xl",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "layout": "vertical",
-                          "children": [
-                            {
-                              "id": "YCN0k",
-                              "type": "ref",
-                              "ref": "M1LKvi",
-                              "name": "History Item",
-                              "descendants": {
-                                "DVN2l": {
-                                  "icon": "sparkles"
-                                },
-                                "E959d": {
-                                  "content": "Callie: swapped Tuesday dinner for shrimp fried rice"
-                                },
-                                "h2I9Mc": {
-                                  "content": "Today, 2:14 PM"
-                                }
-                              }
-                            },
-                            {
-                              "id": "QnnqY",
-                              "type": "ref",
-                              "ref": "M1LKvi",
-                              "name": "History Item",
-                              "descendants": {
-                                "DVN2l": {
-                                  "icon": "user"
-                                },
-                                "E959d": {
-                                  "content": "You: moved soba salad to Wednesday lunch"
-                                },
-                                "h2I9Mc": {
-                                  "content": "Today, 1:52 PM"
-                                }
-                              }
-                            },
-                            {
-                              "id": "W8sbwI",
-                              "type": "ref",
-                              "ref": "M1LKvi",
-                              "name": "History Item",
-                              "descendants": {
-                                "DVN2l": {
-                                  "icon": "plug"
-                                },
-                                "E959d": {
-                                  "content": "Claude (connected): added Friday's chopped crunch salad"
-                                },
-                                "h2I9Mc": {
-                                  "content": "Yesterday, 6:30 PM"
-                                }
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
                           "id": "fGMsu",
                           "name": "Ingredients Heading",
                           "width": "fill_container",
@@ -52439,6 +52336,109 @@
                                 },
                                 "p0GeX": {
                                   "content": "Rice cooker"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vVXtJ",
+                          "name": "History Heading",
+                          "width": "fill_container",
+                          "padding": [
+                            "$space-lg",
+                            "$space-lg",
+                            0,
+                            "$space-lg"
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "end",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ZUek8",
+                              "name": "Title",
+                              "fill": "$text-primary",
+                              "content": "History",
+                              "lineHeight": "$leading-body",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-body",
+                              "fontWeight": "$weight-bold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "clVPf",
+                              "name": "Meta",
+                              "fill": "$accent-text",
+                              "content": "See all",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "R8Lr0",
+                          "name": "History",
+                          "clip": true,
+                          "width": "fill_container",
+                          "fill": "$surface",
+                          "cornerRadius": "$radius-xl",
+                          "stroke": "$border",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "id": "YCN0k",
+                              "type": "ref",
+                              "ref": "M1LKvi",
+                              "name": "History Item",
+                              "descendants": {
+                                "DVN2l": {
+                                  "icon": "sparkles"
+                                },
+                                "E959d": {
+                                  "content": "Callie: swapped Tuesday dinner for shrimp fried rice"
+                                },
+                                "h2I9Mc": {
+                                  "content": "Today, 2:14 PM"
+                                }
+                              }
+                            },
+                            {
+                              "id": "QnnqY",
+                              "type": "ref",
+                              "ref": "M1LKvi",
+                              "name": "History Item",
+                              "descendants": {
+                                "DVN2l": {
+                                  "icon": "user"
+                                },
+                                "E959d": {
+                                  "content": "You: moved soba salad to Wednesday lunch"
+                                },
+                                "h2I9Mc": {
+                                  "content": "Today, 1:52 PM"
+                                }
+                              }
+                            },
+                            {
+                              "id": "W8sbwI",
+                              "type": "ref",
+                              "ref": "M1LKvi",
+                              "name": "History Item",
+                              "descendants": {
+                                "DVN2l": {
+                                  "icon": "plug"
+                                },
+                                "E959d": {
+                                  "content": "Claude (connected): added Friday's chopped crunch salad"
+                                },
+                                "h2I9Mc": {
+                                  "content": "Yesterday, 6:30 PM"
                                 }
                               }
                             }
