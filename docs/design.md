@@ -73,7 +73,6 @@ means something is wrong, green means done, on the calendar, or running, and gra
 | Freezes (gray) | The recipe's storage rule allows freezing. | Recipe pages and cards. |
 | 25 min (gray) | Total time, active plus hands-off. | Recipe pages and cards. |
 | 10 min hands-off (gray) | Time you can walk away while it simmers or bakes. | Recipe pages. |
-| 20 min over your limit (yellow) | A cook day runs past the cooking time set in onboarding. | Prep summary. |
 | Clash (red) | A meal breaks a diet or allergen rule, or goes on slots that already have meals. | Calendar meals and plan placement; opening it shows the fix. |
 | Draft (yellow) | A plan Callie made that isn't approved yet. | Saved plans and the planner header. |
 | Draft waiting (yellow) | A schedule made next week's draft and it needs your OK before it goes in your planner. | Schedules and the planner. |

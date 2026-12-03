@@ -50,7 +50,7 @@ Callie is part of every app page, not a separate screen
 | Planner: Saved plans | Searchable library: name, length, favorites, next scheduled use. | [Library](library.md#saved-plans-view) |
 | Plan page | Meals, Prep, and Groceries for a dated plan, saved plan, or draft; manual edits, Ask Callie, Undo, History. Saved plans add Place, Add to schedule, Duplicate, Favorite, Archive. | [Library](library.md#editing) |
 | Generation / preview | Plan request, progress/cancel, preview, Save, Save and schedule, Edit, Discard. | [Library](library.md#generate-and-preview) |
-| Prep | Cook-day walkthrough: equipment, ordered steps to check off, time warnings, saved progress. | [Prep](prep.md) |
+| Prep | Cook-day walkthrough: equipment, ordered steps to check off, saved progress. | [Prep](prep.md) |
 | Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to schedule. | [Recipes](recipes.md) |
 | Shopping List | One household list with a tab per upcoming cook day (next one by default), merged across plans: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
 | Schedules | Start day and every N weeks, mode, rotation, pause/resume, Skip, upcoming weeks and results. | [Schedules](schedules.md) |

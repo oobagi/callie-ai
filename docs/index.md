@@ -14,7 +14,7 @@ One line per page: `- [Title](path.md) — what it covers`. Keep this file a tab
 - [Schedules](schedules.md) — weekly repeats, fixed/library/fresh modes, rotations, skip/pause, worker
 - [Shopping](shopping.md) — one household list by date window: math, checks, edits, and recalculation
 - [Nutrition](nutrition.md): estimated calories and macros per plan, eater, and recipe from USDA ingredient data
-- [Prep](prep.md) — cook-day walkthrough, progress, time warnings, and food-safety warnings
+- [Prep](prep.md) — cook-day walkthrough, progress, and food-safety warnings
 - [Recipes](recipes.md) — recipe records, equipment, versions, seed pipeline, and storage rules
 - [Data model](data.md) — entities, portions, units, plan history, components, states, and invariants
 - [AI](ai.md) — PydanticAI pipeline and context, tools, limits, edits, and provider evaluation

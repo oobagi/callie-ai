@@ -30,7 +30,7 @@ answers, create the account, then open the planner.
 | Allergens and exclusions | Per person and household | Confirm entries, including custom text. "Unanswered" differs from an explicit "none known". |
 | Dislikes | Foods/ingredients to avoid when practical | Optional editable chips plus custom entry. Never weaken firm exclusions. |
 | Cuisines | Preferred cuisines, optional free-text description | Optional; merge preset and custom values without duplicate tags. |
-| Cooking | Equipment (have or don't have), cook days and available time per day, complexity | Missing equipment excludes recipes ([Recipes](recipes.md#records)); long cook days warn ([Prep](prep.md#walkthrough)). |
+| Cooking | Equipment (have or don't have), cook days, Effort (Low: simple recipes, short cook days; Medium; High: bigger recipes and longer cook days) | Missing equipment excludes recipes ([Recipes](recipes.md#records)); Effort shapes recipe choice and how much each cook day holds ([Prep](prep.md#walkthrough)). |
 | Repetition and portions | Repeat tolerance, intentional leftovers | Show how portion sizes add up to servings. |
 | Review | Grouped summary with Edit links | Going back keeps answers; unresolved constraints are highlighted before completion. |
 | Account | Name, email, password | Last step, after Review. Creates the user and household and saves every answer ([Accounts](accounts.md#account-flows)). Links to Login for people who already have an account. |

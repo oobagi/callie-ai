@@ -117,7 +117,7 @@ stronger model.
 
 1. **Freeze a request snapshot.** This is the model's context: members and portion sizes, firm
    exclusions and soft preferences, the onboarding planning goals (save time, cook fewer times,
-   reduce waste, budget, variety), owned equipment, cook days and available time, 1-7 days,
+   reduce waste, budget, variety), owned equipment, cook days, Effort (low, medium, high), 1-7 days,
    meal/snack coverage, and the user's prompt. Planning goals are always passed.
 2. **Shortlist in code:** retrieve a bounded set of compatible recipes/components, with
    exclusions and equipment checked in Python. Pass compact summaries (including fridge days and
