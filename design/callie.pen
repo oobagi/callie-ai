@@ -338,7 +338,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -366,7 +366,7 @@
                           "strokeWidth": 1,
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "alignItems": "center",
                           "children": [
@@ -393,7 +393,7 @@
                           "width": "fill_container(360)",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -5808,7 +5808,7 @@
                       "name": "Search Field",
                       "reusable": true,
                       "width": 360,
-                      "height": 48,
+                      "height": 56,
                       "fill": "$surface",
                       "cornerRadius": "$radius-full",
                       "stroke": "$border",
@@ -5816,7 +5816,7 @@
                       "gap": "$space-md",
                       "padding": [
                         0,
-                        "$space-row"
+                        "$space-lg"
                       ],
                       "alignItems": "center",
                       "children": [
@@ -7434,7 +7434,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -7463,9 +7463,7 @@
                           "gap": "$space-md",
                           "padding": [
                             0,
-                            "$space-row",
-                            0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "alignItems": "center",
                           "children": [
@@ -7512,7 +7510,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -7541,9 +7539,7 @@
                           "gap": "$space-md",
                           "padding": [
                             0,
-                            "$space-row",
-                            0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "alignItems": "center",
                           "children": [
@@ -7579,7 +7575,7 @@
                           "width": "fill_container",
                           "padding": [
                             0,
-                            "$space-xl"
+                            "$space-lg"
                           ],
                           "children": [
                             {
@@ -8012,7 +8008,7 @@
                               "width": "fill_container",
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "children": [
                                 {
@@ -8043,7 +8039,7 @@
                                 "$space-sm",
                                 "$space-sm",
                                 "$space-sm",
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "alignItems": "center",
                               "children": [
@@ -8092,7 +8088,7 @@
                               "width": "fill_container",
                               "padding": [
                                 0,
-                                "$space-xl"
+                                "$space-lg"
                               ],
                               "children": [
                                 {
@@ -12738,10 +12734,7 @@
                                 "top": 1
                               },
                               "gap": "$space-lg",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -86614,10 +86607,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                16,
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -86648,7 +86638,7 @@
                                   "id": "w6DPf",
                                   "name": "Amount",
                                   "width": 88,
-                                  "height": 28,
+                                  "height": 24,
                                   "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
@@ -86694,10 +86684,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                16,
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -86728,7 +86715,7 @@
                                   "id": "JupAL",
                                   "name": "Amount",
                                   "width": 88,
-                                  "height": 28,
+                                  "height": 24,
                                   "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
@@ -86774,10 +86761,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                16,
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -86808,7 +86792,7 @@
                                   "id": "cnau7",
                                   "name": "Amount",
                                   "width": 88,
-                                  "height": 28,
+                                  "height": 24,
                                   "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
@@ -86854,10 +86838,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                16,
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -86888,7 +86869,7 @@
                                   "id": "Qm11d",
                                   "name": "Amount",
                                   "width": 88,
-                                  "height": 28,
+                                  "height": 24,
                                   "fill": "$surface-pressed",
                                   "cornerRadius": "$radius-full",
                                   "stroke": "$border",
@@ -86930,10 +86911,7 @@
                               "name": "Add",
                               "width": "fill_container",
                               "gap": "$space-sm",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -87016,10 +86994,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                18,
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -87091,10 +87066,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                18,
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -87166,10 +87138,7 @@
                                 "bottom": 1
                               },
                               "gap": "$space-md",
-                              "padding": [
-                                18,
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -87237,10 +87206,7 @@
                               "name": "Add",
                               "width": "fill_container",
                               "gap": "$space-sm",
-                              "padding": [
-                                "$space-lg",
-                                "$space-row"
-                              ],
+                              "padding": "$space-lg",
                               "alignItems": "center",
                               "children": [
                                 {
@@ -87524,10 +87490,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            16,
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -87558,7 +87521,7 @@
                               "id": "YZUac",
                               "name": "Amount",
                               "width": 88,
-                              "height": 28,
+                              "height": 24,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
@@ -87604,10 +87567,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            16,
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -87638,7 +87598,7 @@
                               "id": "AMuFg",
                               "name": "Amount",
                               "width": 88,
-                              "height": 28,
+                              "height": 24,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
@@ -87684,10 +87644,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            16,
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -87718,7 +87675,7 @@
                               "id": "o7blKt",
                               "name": "Amount",
                               "width": 88,
-                              "height": 28,
+                              "height": 24,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
@@ -87764,10 +87721,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            16,
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -87798,7 +87752,7 @@
                               "id": "g3RR7",
                               "name": "Amount",
                               "width": 88,
-                              "height": 28,
+                              "height": 24,
                               "fill": "$surface-pressed",
                               "cornerRadius": "$radius-full",
                               "stroke": "$border",
@@ -87840,10 +87794,7 @@
                           "name": "Add",
                           "width": "fill_container",
                           "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -87926,10 +87877,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            18,
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -88001,10 +87949,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            18,
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -88076,10 +88021,7 @@
                             "bottom": 1
                           },
                           "gap": "$space-md",
-                          "padding": [
-                            18,
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
@@ -88147,10 +88089,7 @@
                           "name": "Add",
                           "width": "fill_container",
                           "gap": "$space-sm",
-                          "padding": [
-                            "$space-lg",
-                            "$space-row"
-                          ],
+                          "padding": "$space-lg",
                           "alignItems": "center",
                           "children": [
                             {
