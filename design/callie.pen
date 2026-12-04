@@ -11484,6 +11484,16 @@
                     },
                     {
                       "type": "frame",
+                      "id": "DdnEg",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Plan row space",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "height": 22
+                    },
+                    {
+                      "type": "frame",
                       "id": "pTp01",
                       "name": "Number",
                       "width": 36,
@@ -11560,6 +11570,16 @@
                       "fontSize": "$text-caption",
                       "fontWeight": "$weight-bold",
                       "letterSpacing": 0.8
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yV737",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Plan row space",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "height": 22
                     },
                     {
                       "type": "frame",
@@ -11642,6 +11662,16 @@
                     },
                     {
                       "type": "frame",
+                      "id": "c5l8h4",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Plan row space",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "height": 22
+                    },
+                    {
+                      "type": "frame",
                       "id": "nF3bb",
                       "name": "Number",
                       "width": 36,
@@ -11718,6 +11748,16 @@
                       "fontSize": "$text-caption",
                       "fontWeight": "$weight-bold",
                       "letterSpacing": 0.8
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fuJVp",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Plan row space",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "height": 22
                     },
                     {
                       "type": "frame",
@@ -11800,6 +11840,16 @@
                     },
                     {
                       "type": "frame",
+                      "id": "iXJfY",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Plan row space",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "height": 22
+                    },
+                    {
+                      "type": "frame",
                       "id": "jiG2r",
                       "name": "Number",
                       "width": 36,
@@ -11876,6 +11926,16 @@
                       "fontSize": "$text-caption",
                       "fontWeight": "$weight-bold",
                       "letterSpacing": 0.8
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PMe8A",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Plan row space",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "height": 22
                     },
                     {
                       "type": "frame",
@@ -11958,6 +12018,16 @@
                     },
                     {
                       "type": "frame",
+                      "id": "IeOMo",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Plan row space",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "height": 22
+                    },
+                    {
+                      "type": "frame",
                       "id": "j2PLB6",
                       "name": "Number",
                       "width": 36,
@@ -12011,6 +12081,60 @@
                           "fill": "$warning"
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r97hU",
+                  "layoutPosition": "absolute",
+                  "x": 3,
+                  "y": 26,
+                  "name": "Plan bar",
+                  "enabled": false,
+                  "width": 250,
+                  "height": 22,
+                  "fill": "$primary-muted",
+                  "cornerRadius": "$radius-full",
+                  "gap": "$space-xs",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ECssW",
+                      "name": "Plan icon",
+                      "width": 12,
+                      "height": 12,
+                      "icon": "notebook-text",
+                      "library": "lucide",
+                      "fill": "$accent-text"
+                    },
+                    {
+                      "type": "text",
+                      "id": "qB107",
+                      "name": "Plan name",
+                      "fill": "$accent-text",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Weeknight bowls",
+                      "lineHeight": "$leading-caption",
+                      "fontFamily": "$font-family",
+                      "fontSize": "$text-caption",
+                      "fontWeight": "$weight-semibold"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "lgs8n",
+                      "name": "Chevron",
+                      "width": 12,
+                      "height": 12,
+                      "icon": "chevron-right",
+                      "library": "lucide",
+                      "fill": "$accent-text"
                     }
                   ]
                 }
@@ -27281,8 +27405,17 @@
                     "K71Dm": {
                       "opacity": 0.4
                     },
+                    "DdnEg": {
+                      "enabled": true
+                    },
                     "vJyj7": {
                       "opacity": 0.4
+                    },
+                    "yV737": {
+                      "enabled": true
+                    },
+                    "c5l8h4": {
+                      "enabled": true
                     },
                     "nF3bb": {
                       "fill": "#00000000",
@@ -27294,70 +27427,23 @@
                     },
                     "KCp2Z": {
                       "fill": "$accent-text"
+                    },
+                    "fuJVp": {
+                      "enabled": true
+                    },
+                    "iXJfY": {
+                      "enabled": true
+                    },
+                    "PMe8A": {
+                      "enabled": true
+                    },
+                    "IeOMo": {
+                      "enabled": true
+                    },
+                    "r97hU": {
+                      "enabled": true
                     }
                   }
-                },
-                {
-                  "type": "frame",
-                  "id": "i85NO7",
-                  "name": "Plan span",
-                  "width": "fill_container",
-                  "height": 26,
-                  "layout": "none",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "jNJJM",
-                      "x": 4,
-                      "y": 0,
-                      "name": "Plan bar",
-                      "width": 248,
-                      "height": 26,
-                      "fill": "$primary-muted",
-                      "cornerRadius": "$radius-full",
-                      "gap": "$space-xs",
-                      "padding": [
-                        0,
-                        10
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "T2qd6S",
-                          "name": "Plan icon",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "notebook-text",
-                          "library": "lucide",
-                          "fill": "$accent-text"
-                        },
-                        {
-                          "type": "text",
-                          "id": "whYpN",
-                          "name": "Plan name",
-                          "fill": "$accent-text",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Weeknight bowls",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-semibold"
-                        },
-                        {
-                          "type": "icon",
-                          "id": "Tg3Cp",
-                          "name": "Chevron",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$accent-text"
-                        }
-                      ]
-                    }
-                  ]
                 },
                 {
                   "id": "ncHBB",
@@ -28528,8 +28614,17 @@
                   "name": "Week",
                   "width": "fill_container",
                   "descendants": {
+                    "DdnEg": {
+                      "enabled": true
+                    },
+                    "yV737": {
+                      "enabled": true
+                    },
                     "N50K4": {
                       "fill": "$text-secondary"
+                    },
+                    "c5l8h4": {
+                      "enabled": true
                     },
                     "nF3bb": {
                       "fill": "#00000000"
@@ -28540,17 +28635,26 @@
                     "V24iLG": {
                       "fill": "$border"
                     },
+                    "fuJVp": {
+                      "enabled": true
+                    },
                     "g607B": {
                       "fill": "$text-tertiary"
                     },
                     "QpEYr": {
                       "fill": "$border"
                     },
+                    "iXJfY": {
+                      "enabled": true
+                    },
                     "YAOTY": {
                       "fill": "$text-tertiary"
                     },
                     "f5JJO4": {
                       "fill": "$border"
+                    },
+                    "PMe8A": {
+                      "enabled": true
                     },
                     "JOxhK": {
                       "fill": "$text-tertiary"
@@ -28560,6 +28664,9 @@
                     },
                     "U5Z1gA": {
                       "fill": "$accent-text"
+                    },
+                    "IeOMo": {
+                      "enabled": true
                     },
                     "j2PLB6": {
                       "fill": "#00000000",
@@ -28571,70 +28678,11 @@
                     },
                     "fJWi3": {
                       "fill": "$accent-text"
+                    },
+                    "r97hU": {
+                      "enabled": true
                     }
                   }
-                },
-                {
-                  "type": "frame",
-                  "id": "kX4MQ",
-                  "name": "Plan span",
-                  "width": "fill_container",
-                  "height": 26,
-                  "layout": "none",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "xYNvD",
-                      "x": 4,
-                      "y": 0,
-                      "name": "Plan bar",
-                      "width": 248,
-                      "height": 26,
-                      "fill": "$primary-muted",
-                      "cornerRadius": "$radius-full",
-                      "gap": "$space-xs",
-                      "padding": [
-                        0,
-                        10
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "u6jQgx",
-                          "name": "Plan icon",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "notebook-text",
-                          "library": "lucide",
-                          "fill": "$accent-text"
-                        },
-                        {
-                          "type": "text",
-                          "id": "sB32O",
-                          "name": "Plan name",
-                          "fill": "$accent-text",
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container",
-                          "content": "Weeknight bowls",
-                          "lineHeight": "$leading-footnote",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-footnote",
-                          "fontWeight": "$weight-semibold"
-                        },
-                        {
-                          "type": "icon",
-                          "id": "oYFwy",
-                          "name": "Chevron",
-                          "width": 14,
-                          "height": 14,
-                          "icon": "chevron-right",
-                          "library": "lucide",
-                          "fill": "$accent-text"
-                        }
-                      ]
-                    }
-                  ]
                 },
                 {
                   "type": "frame",
@@ -55439,9 +55487,6 @@
               "y": 0,
               "descendants": {
                 "TTZU1": {
-                  "enabled": false
-                },
-                "i85NO7": {
                   "enabled": false
                 },
                 "ncHBB": {
@@ -90081,7 +90126,8 @@
                           "content": "Rotation"
                         },
                         "nfGzt": {
-                          "enabled": false
+                          "enabled": true,
+                          "content": "Repeats every week"
                         },
                         "vwfAi": {
                           "enabled": false
@@ -90265,6 +90311,526 @@
           "name": "Desktop · Rotation · Empty · Dark",
           "x": 29260,
           "y": 3507
+        },
+        {
+          "type": "frame",
+          "id": "JK5DO",
+          "x": 3080,
+          "y": 11650,
+          "name": "Desktop · Prep · Ingredient amount",
+          "reusable": true,
+          "clip": true,
+          "width": 1440,
+          "height": 986,
+          "fill": "$background",
+          "cornerRadius": "$radius-lg",
+          "layout": "none",
+          "children": [
+            {
+              "id": "w1LM7",
+              "type": "ref",
+              "ref": "HmOXr",
+              "name": "Prep",
+              "x": 0,
+              "y": 0,
+              "descendants": {
+                "ouI1C/r3nTwK": {
+                  "type": "frame",
+                  "id": "m5Mlhh",
+                  "name": "Ingredient pressed",
+                  "fill": "$primary-muted",
+                  "cornerRadius": "$radius-sm",
+                  "padding": [
+                    0,
+                    "$space-xs"
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UxhIa",
+                      "name": "Ingredient",
+                      "fill": "$accent-text",
+                      "content": "water",
+                      "lineHeight": "$leading-callout",
+                      "fontFamily": "$font-family",
+                      "fontSize": "$text-callout",
+                      "fontWeight": "$weight-semibold"
+                    },
+                    {
+                      "id": "J2wOZ",
+                      "type": "ref",
+                      "ref": "OW0gE",
+                      "name": "Tip",
+                      "layoutPosition": "absolute",
+                      "x": -46,
+                      "y": -58,
+                      "descendants": {
+                        "c4MW2": {
+                          "content": "Water"
+                        },
+                        "V8vhIw": {
+                          "content": "4½ cups"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "H5ZMM": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "R5oyN",
+              "x": 0,
+              "y": 846,
+              "name": "Dock Area",
+              "width": 1440,
+              "height": 140,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$background-fade",
+                    "position": 0
+                  },
+                  {
+                    "color": "$background",
+                    "position": 0.55
+                  },
+                  {
+                    "color": "$background",
+                    "position": 1
+                  }
+                ]
+              },
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                39,
+                88
+              ],
+              "justifyContent": "end",
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "TDjz2",
+                  "type": "ref",
+                  "ref": "MwmRn",
+                  "name": "Ask Callie",
+                  "descendants": {
+                    "PYjWo": {
+                      "content": "Ask Callie about a step…"
+                    },
+                    "h9oiV": {
+                      "enabled": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "TElpz",
+          "x": 6160,
+          "y": 14000,
+          "name": "Desktop · Planner · Callie working",
+          "reusable": true,
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "$background",
+          "cornerRadius": "$radius-lg",
+          "layout": "none",
+          "children": [
+            {
+              "id": "XYKgV",
+              "type": "ref",
+              "ref": "yjZm7",
+              "name": "Planner",
+              "x": 0,
+              "y": 0,
+              "width": 1440,
+              "height": "fit_content",
+              "clip": false,
+              "descendants": {
+                "UWjM4/x7fV42": {
+                  "width": 40,
+                  "height": 40
+                },
+                "FIRfI": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "ivWDx",
+              "x": 0,
+              "y": 760,
+              "name": "Dock Area",
+              "width": 1440,
+              "height": 140,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$background-fade",
+                    "position": 0
+                  },
+                  {
+                    "color": "$background",
+                    "position": 0.55
+                  },
+                  {
+                    "color": "$background",
+                    "position": 1
+                  }
+                ]
+              },
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                39,
+                88
+              ],
+              "justifyContent": "end",
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "nynRX",
+                  "type": "ref",
+                  "ref": "UkPS0",
+                  "name": "Ask Callie · Working",
+                  "descendants": {
+                    "GfHfU": {
+                      "content": "Making your plan…"
+                    },
+                    "ijVop": {
+                      "content": "Keep browsing. I'll let you know."
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "TY8WF",
+          "x": 7700,
+          "y": 14000,
+          "name": "Desktop · Planner · Callie reply waiting",
+          "reusable": true,
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "$background",
+          "cornerRadius": "$radius-lg",
+          "layout": "none",
+          "children": [
+            {
+              "id": "mtTlC",
+              "type": "ref",
+              "ref": "yjZm7",
+              "name": "Planner",
+              "x": 0,
+              "y": 0,
+              "width": 1440,
+              "height": "fit_content",
+              "clip": false,
+              "descendants": {
+                "UWjM4/x7fV42": {
+                  "width": 40,
+                  "height": 40
+                },
+                "FIRfI": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "MUtmk",
+              "x": 0,
+              "y": 760,
+              "name": "Dock Area",
+              "width": 1440,
+              "height": 140,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$background-fade",
+                    "position": 0
+                  },
+                  {
+                    "color": "$background",
+                    "position": 0.55
+                  },
+                  {
+                    "color": "$background",
+                    "position": 1
+                  }
+                ]
+              },
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                39,
+                88
+              ],
+              "justifyContent": "end",
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "w5cYf",
+                  "type": "ref",
+                  "ref": "UkPS0",
+                  "name": "Ask Callie · Reply waiting",
+                  "descendants": {
+                    "BtSkg": {
+                      "enabled": true
+                    },
+                    "aK04C": {
+                      "enabled": false
+                    },
+                    "GfHfU": {
+                      "type": "frame",
+                      "id": "vViyA",
+                      "name": "Status",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "uPDe9",
+                          "name": "Status Text",
+                          "fill": "$text-primary",
+                          "content": "Your plan is ready ·",
+                          "lineHeight": "$leading-footnote",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-footnote",
+                          "fontWeight": "$weight-semibold"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DuXyT",
+                          "name": "View Link",
+                          "fill": "$accent-text",
+                          "content": "View",
+                          "lineHeight": "$leading-footnote",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-footnote",
+                          "fontWeight": "$weight-semibold"
+                        }
+                      ]
+                    },
+                    "ijVop": {
+                      "content": "Rice & noodle week · Nov 23–27"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "vMDiX",
+          "x": 9240,
+          "y": 14000,
+          "name": "Desktop · Planner · Callie changed",
+          "reusable": true,
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "$background",
+          "cornerRadius": "$radius-lg",
+          "layout": "none",
+          "children": [
+            {
+              "id": "PbOzr",
+              "type": "ref",
+              "ref": "yjZm7",
+              "name": "Planner",
+              "x": 0,
+              "y": 0,
+              "width": 1440,
+              "height": "fit_content",
+              "clip": false,
+              "descendants": {
+                "UWjM4/x7fV42": {
+                  "width": 40,
+                  "height": 40
+                },
+                "sv5tt": {
+                  "fill": "$primary-muted",
+                  "stroke": "$primary"
+                },
+                "sv5tt/r5Esd": {
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "https://images.unsplash.com/photo-1657724752500-b22899f23492?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTQzOTExMDl8&ixlib=rb-4.1.0&q=80&w=1080",
+                    "mode": "cover"
+                  }
+                },
+                "sv5tt/LHj3W": {
+                  "content": "Sesame soba noodles"
+                },
+                "sv5tt/sjYZH": {
+                  "id": "bbxnG",
+                  "type": "ref",
+                  "ref": "hFBQo",
+                  "name": "Updated",
+                  "fill": "$primary",
+                  "padding": [
+                    2,
+                    "$space-sm"
+                  ],
+                  "enabled": false,
+                  "descendants": {
+                    "Ti1M9": {
+                      "enabled": false
+                    },
+                    "yUx9K": {
+                      "fill": "$on-primary",
+                      "content": "Updated"
+                    }
+                  }
+                },
+                "FIRfI": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "P6pC9a",
+              "x": 0,
+              "y": 760,
+              "name": "Dock Area",
+              "width": 1440,
+              "height": 140,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 180,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "$background-fade",
+                    "position": 0
+                  },
+                  {
+                    "color": "$background",
+                    "position": 0.55
+                  },
+                  {
+                    "color": "$background",
+                    "position": 1
+                  }
+                ]
+              },
+              "layout": "vertical",
+              "padding": [
+                0,
+                0,
+                39,
+                88
+              ],
+              "justifyContent": "end",
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "U2Hdj",
+                  "type": "ref",
+                  "ref": "MwmRn",
+                  "name": "Ask Callie",
+                  "descendants": {
+                    "PYjWo": {
+                      "content": "Ask Callie to change this week…"
+                    },
+                    "h9oiV": {
+                      "enabled": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "t2NK2",
+          "type": "ref",
+          "ref": "JK5DO",
+          "theme": {
+            "mode": "dark"
+          },
+          "name": "Desktop · Prep · Ingredient amount · Dark",
+          "x": 3080,
+          "y": 12756
+        },
+        {
+          "id": "E2GLzZ",
+          "type": "ref",
+          "ref": "TElpz",
+          "theme": {
+            "mode": "dark"
+          },
+          "name": "Desktop · Planner · Callie working · Dark",
+          "x": 6160,
+          "y": 15020
+        },
+        {
+          "id": "L5baN",
+          "type": "ref",
+          "ref": "TY8WF",
+          "theme": {
+            "mode": "dark"
+          },
+          "name": "Desktop · Planner · Callie reply waiting · Dark",
+          "x": 7700,
+          "y": 15020
+        },
+        {
+          "id": "SPbcn",
+          "type": "ref",
+          "ref": "vMDiX",
+          "theme": {
+            "mode": "dark"
+          },
+          "name": "Desktop · Planner · Callie changed · Dark",
+          "x": 9240,
+          "y": 15020
         }
       ]
     },
@@ -90317,7 +90883,7 @@
                 {
                   "type": "frame",
                   "id": "wxtOm",
-                  "name": "Row",
+                  "name": "Row · Phone",
                   "gap": 64,
                   "children": [
                     {
@@ -90917,7 +91483,8 @@
                                   "content": "Rotation"
                                 },
                                 "VkhcS": {
-                                  "enabled": false
+                                  "enabled": true,
+                                  "content": "Repeats every week"
                                 },
                                 "T5hLmN": {
                                   "width": 32,
@@ -91525,6 +92092,838 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jdSpw",
+                  "name": "Row · Desktop",
+                  "layout": "vertical",
+                  "gap": 64,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "sLb6l",
+                      "name": "Row 1",
+                      "gap": 64,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mCtPS",
+                          "name": "State · Planner · Nothing planned · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "GDC6h",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Planner · Nothing planned",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zCMok",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "No meals on the calendar this week.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "exn8j",
+                              "type": "ref",
+                              "ref": "ozp5h",
+                              "name": "Desktop · Planner · Empty",
+                              "descendants": {
+                                "NBZMC/x7fV42": {
+                                  "width": 40,
+                                  "height": 40
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xwfId",
+                          "name": "State · Planner · Nothing on this day · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KNOvc",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Planner · Nothing on this day",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "yLiXk",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The selected day has no meals, but the week does.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "mSpGX",
+                              "type": "ref",
+                              "ref": "yjZm7",
+                              "name": "Desktop · Planner · Nothing on this day",
+                              "descendants": {
+                                "A1Ojc": {
+                                  "enabled": false
+                                },
+                                "uhvyE": {
+                                  "enabled": false
+                                },
+                                "ZgtJY": {
+                                  "id": "kiyVi",
+                                  "type": "ref",
+                                  "ref": "HME7l",
+                                  "name": "Empty",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "padding": [
+                                    48,
+                                    0
+                                  ],
+                                  "descendants": {
+                                    "Ocv71": {
+                                      "icon": "calendar"
+                                    },
+                                    "O1ufG": {
+                                      "content": "Nothing to cook today"
+                                    },
+                                    "SU0Um": {
+                                      "content": "Next up: dinner on Thu, Nov 19.",
+                                      "width": 320
+                                    },
+                                    "vXhqJ": {
+                                      "enabled": true
+                                    },
+                                    "vXhqJ/Qyskc": {
+                                      "content": "New plan"
+                                    },
+                                    "kG2eg": {
+                                      "enabled": true
+                                    },
+                                    "kG2eg/Z798Hi": {
+                                      "content": "Place a saved plan"
+                                    }
+                                  }
+                                },
+                                "FIRfI": {
+                                  "y": 1251
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZcX2R",
+                          "name": "State · Shopping · Nothing to buy · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v1lUn",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Shopping · Nothing to buy",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "o6r5Z",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "No meals on the calendar in the next 7 days, so the list is empty.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "S0Fh3",
+                              "type": "ref",
+                              "ref": "qiWZm",
+                              "name": "Desktop · Shopping · Nothing to buy",
+                              "height": 900,
+                              "descendants": {
+                                "FTXRr": {
+                                  "height": "fill_container"
+                                },
+                                "c4t3W": {
+                                  "height": "fill_container"
+                                },
+                                "zmPcw/nfGzt": {
+                                  "enabled": false
+                                },
+                                "pOGB3": {
+                                  "enabled": false
+                                },
+                                "f53gR": {
+                                  "id": "SuIMh",
+                                  "type": "ref",
+                                  "ref": "HME7l",
+                                  "name": "Empty",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "justifyContent": "center",
+                                  "padding": [
+                                    0,
+                                    0,
+                                    80,
+                                    0
+                                  ],
+                                  "descendants": {
+                                    "Ocv71": {
+                                      "icon": "shopping-basket"
+                                    },
+                                    "O1ufG": {
+                                      "content": "Nothing to buy yet"
+                                    },
+                                    "SU0Um": {
+                                      "content": "Put a plan on the calendar and its groceries show up here.",
+                                      "width": 320
+                                    },
+                                    "vXhqJ": {
+                                      "enabled": true
+                                    },
+                                    "vXhqJ/Qyskc": {
+                                      "content": "Plan a new week"
+                                    },
+                                    "kG2eg": {
+                                      "enabled": true
+                                    },
+                                    "kG2eg/Z798Hi": {
+                                      "content": "Place a saved plan"
+                                    }
+                                  }
+                                },
+                                "ryB3x": {
+                                  "enabled": false
+                                },
+                                "oe9Gj": {
+                                  "enabled": false
+                                },
+                                "aLL6Y": {
+                                  "y": 816
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "u4kBd",
+                          "name": "State · Saved plans · None yet · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vb7XV",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Saved plans · None yet",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "fWNma",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The household has no saved plans.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "AWOyH",
+                              "type": "ref",
+                              "ref": "aQ5L6",
+                              "name": "Desktop · Saved plans · None yet",
+                              "height": 900,
+                              "descendants": {
+                                "b2flb0": {
+                                  "height": "fill_container"
+                                },
+                                "HHgVz": {
+                                  "height": "fill_container"
+                                },
+                                "M90O7I/vwfAi": {
+                                  "enabled": false
+                                },
+                                "xmrhL": {
+                                  "enabled": false
+                                },
+                                "lBquZ": {
+                                  "id": "t1MudE",
+                                  "type": "ref",
+                                  "ref": "HME7l",
+                                  "name": "Empty",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "justifyContent": "center",
+                                  "padding": [
+                                    0,
+                                    0,
+                                    80,
+                                    0
+                                  ],
+                                  "descendants": {
+                                    "Ocv71": {
+                                      "icon": "notebook-text"
+                                    },
+                                    "O1ufG": {
+                                      "content": "No saved plans yet"
+                                    },
+                                    "SU0Um": {
+                                      "content": "Generate a plan, or start from a recipe you like.",
+                                      "width": 320
+                                    },
+                                    "vXhqJ": {
+                                      "enabled": true
+                                    },
+                                    "vXhqJ/Qyskc": {
+                                      "content": "Generate plan"
+                                    },
+                                    "kG2eg": {
+                                      "enabled": true
+                                    },
+                                    "kG2eg/Z798Hi": {
+                                      "content": "Browse recipes"
+                                    }
+                                  }
+                                },
+                                "hHCEB": {
+                                  "enabled": false
+                                },
+                                "zXEi9": {
+                                  "y": 816
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Ayzv3",
+                      "name": "Row 2",
+                      "gap": 64,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "KpPJ3",
+                          "name": "State · Recipes · No matches · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kXxTV",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Recipes · No matches",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "SQcOX",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Search or filters match no recipes.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "NxAy1",
+                              "type": "ref",
+                              "ref": "j8qlZ",
+                              "name": "Desktop · Recipes · No matches",
+                              "height": 900,
+                              "descendants": {
+                                "o4NJQ": {
+                                  "height": "fill_container"
+                                },
+                                "iGnuq": {
+                                  "height": "fill_container"
+                                },
+                                "nTXUg/P4Vox": {
+                                  "content": "tofu",
+                                  "fill": "$text-primary"
+                                },
+                                "IuWc9": {
+                                  "id": "YqxYl",
+                                  "type": "ref",
+                                  "ref": "HME7l",
+                                  "name": "Empty",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "justifyContent": "center",
+                                  "padding": [
+                                    0,
+                                    0,
+                                    80,
+                                    0
+                                  ],
+                                  "descendants": {
+                                    "Ocv71": {
+                                      "icon": "search"
+                                    },
+                                    "O1ufG": {
+                                      "content": "No recipes match \"tofu\""
+                                    },
+                                    "SU0Um": {
+                                      "content": "Try another word, or clear the filters.",
+                                      "width": 320
+                                    },
+                                    "vXhqJ": {
+                                      "enabled": true
+                                    },
+                                    "vXhqJ/Qyskc": {
+                                      "content": "Clear search"
+                                    },
+                                    "kG2eg": {
+                                      "enabled": false
+                                    },
+                                    "kG2eg/Z798Hi": {
+                                      "content": "Secondary"
+                                    }
+                                  }
+                                },
+                                "L1xp6y": {
+                                  "enabled": false
+                                },
+                                "sVNeH": {
+                                  "y": 816
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "J6ppuu",
+                          "name": "State · Rotation · Empty · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Fi9gi",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Rotation · Empty",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "MdgsW",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The household has no plans in its rotation.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "HlYU0",
+                              "type": "ref",
+                              "ref": "nvKZd",
+                              "name": "Desktop · Rotation · Empty"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "u8VyaC",
+                          "name": "State · Nutrition · Nothing planned · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "c0SMd",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Nutrition · Nothing planned",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "lnU3W",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "No meals on the calendar for the selected week.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "ie9x4",
+                              "type": "ref",
+                              "ref": "n3Vx1I",
+                              "name": "Desktop · Nutrition · Nothing planned",
+                              "height": 900,
+                              "descendants": {
+                                "dTdgE": {
+                                  "height": "fill_container"
+                                },
+                                "k43vK": {
+                                  "height": "fill_container"
+                                },
+                                "c65pU": {
+                                  "enabled": false
+                                },
+                                "LE1vT": {
+                                  "id": "HBcZp",
+                                  "type": "ref",
+                                  "ref": "HME7l",
+                                  "name": "Empty",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "justifyContent": "center",
+                                  "padding": [
+                                    0,
+                                    0,
+                                    80,
+                                    0
+                                  ],
+                                  "descendants": {
+                                    "Ocv71": {
+                                      "icon": "chart-pie"
+                                    },
+                                    "O1ufG": {
+                                      "content": "Nothing planned this week"
+                                    },
+                                    "SU0Um": {
+                                      "content": "Plan the week to see its totals.",
+                                      "width": 320
+                                    },
+                                    "vXhqJ": {
+                                      "enabled": true
+                                    },
+                                    "vXhqJ/Qyskc": {
+                                      "content": "Plan a new week"
+                                    },
+                                    "kG2eg": {
+                                      "enabled": true
+                                    },
+                                    "kG2eg/Z798Hi": {
+                                      "content": "Place a saved plan"
+                                    }
+                                  }
+                                },
+                                "FACGB": {
+                                  "enabled": false
+                                },
+                                "abmyi": {
+                                  "enabled": false
+                                },
+                                "yPeWe": {
+                                  "enabled": false
+                                },
+                                "rGB6L": {
+                                  "y": 816
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cyo6n",
+                          "name": "State · Nutrition · No data · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "OfXQE",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Nutrition · No data",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Bkj3t",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The week has meals, but none of their recipes have nutrition data.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "eVHPa",
+                              "type": "ref",
+                              "ref": "n3Vx1I",
+                              "name": "Desktop · Nutrition · No data",
+                              "height": 900,
+                              "descendants": {
+                                "dTdgE": {
+                                  "height": "fill_container"
+                                },
+                                "k43vK": {
+                                  "height": "fill_container"
+                                },
+                                "c65pU": {
+                                  "enabled": false
+                                },
+                                "LE1vT": {
+                                  "id": "q2i05",
+                                  "type": "ref",
+                                  "ref": "HME7l",
+                                  "name": "Empty",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "justifyContent": "center",
+                                  "padding": [
+                                    0,
+                                    0,
+                                    80,
+                                    0
+                                  ],
+                                  "descendants": {
+                                    "Ocv71": {
+                                      "icon": "database"
+                                    },
+                                    "O1ufG": {
+                                      "content": "No nutrition data for this week yet"
+                                    },
+                                    "SU0Um": {
+                                      "content": "None of this week's recipes have USDA ingredient data, so there's nothing to add up.",
+                                      "width": 320
+                                    },
+                                    "vXhqJ": {
+                                      "enabled": false
+                                    },
+                                    "vXhqJ/Qyskc": {
+                                      "content": "Continue"
+                                    },
+                                    "kG2eg": {
+                                      "enabled": false
+                                    },
+                                    "kG2eg/Z798Hi": {
+                                      "content": "Secondary"
+                                    }
+                                  }
+                                },
+                                "FACGB": {
+                                  "enabled": false
+                                },
+                                "abmyi": {
+                                  "enabled": false
+                                },
+                                "yPeWe": {
+                                  "enabled": false
+                                },
+                                "rGB6L": {
+                                  "y": 816
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eAbx6",
+                      "name": "Row 3",
+                      "gap": 64,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Bv0VB",
+                          "name": "State · Nutrition · Not on any meals · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dORBM",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Nutrition · Not on any meals",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "NMT2G",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The selected eater isn't on any meals that week.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "xAhbb",
+                              "type": "ref",
+                              "ref": "n3Vx1I",
+                              "name": "Desktop · Nutrition · Not on any meals",
+                              "height": 900,
+                              "descendants": {
+                                "dTdgE": {
+                                  "height": "fill_container"
+                                },
+                                "k43vK": {
+                                  "height": "fill_container"
+                                },
+                                "c65pU/yehQ9": {
+                                  "fill": "#00000000",
+                                  "effect": []
+                                },
+                                "c65pU/IUpAB": {
+                                  "fill": "$text-secondary",
+                                  "fontWeight": "$weight-medium"
+                                },
+                                "c65pU/eyMLS": {
+                                  "fill": "#00000000"
+                                },
+                                "c65pU/u4IqXg": {
+                                  "fill": "$surface",
+                                  "effect": {
+                                    "type": "shadow",
+                                    "shadowType": "outer",
+                                    "color": "$shadow-sm",
+                                    "offset": {
+                                      "x": 0,
+                                      "y": 1
+                                    },
+                                    "blur": 4
+                                  }
+                                },
+                                "c65pU/XdBmi": {
+                                  "fill": "$text-primary",
+                                  "fontWeight": "$weight-semibold"
+                                },
+                                "LE1vT": {
+                                  "id": "fBi8K",
+                                  "type": "ref",
+                                  "ref": "HME7l",
+                                  "name": "Empty",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "justifyContent": "center",
+                                  "padding": [
+                                    0,
+                                    0,
+                                    80,
+                                    0
+                                  ],
+                                  "descendants": {
+                                    "Ocv71": {
+                                      "icon": "user-round"
+                                    },
+                                    "O1ufG": {
+                                      "content": "Ava isn't on any meals this week"
+                                    },
+                                    "SU0Um": {
+                                      "content": "Add Ava to a meal on the planner to see her numbers here.",
+                                      "width": 320
+                                    },
+                                    "vXhqJ": {
+                                      "enabled": true
+                                    },
+                                    "vXhqJ/Qyskc": {
+                                      "content": "Open planner"
+                                    },
+                                    "kG2eg": {
+                                      "enabled": false
+                                    },
+                                    "kG2eg/Z798Hi": {
+                                      "content": "Secondary"
+                                    }
+                                  }
+                                },
+                                "FACGB": {
+                                  "enabled": false
+                                },
+                                "abmyi": {
+                                  "enabled": false
+                                },
+                                "yPeWe": {
+                                  "enabled": false
+                                },
+                                "rGB6L": {
+                                  "y": 816
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -91560,7 +92959,7 @@
                 {
                   "type": "frame",
                   "id": "bBhYe",
-                  "name": "Row",
+                  "name": "Row · Phone",
                   "gap": 64,
                   "children": [
                     {
@@ -92299,85 +93698,752 @@
                       ]
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "lYS8B",
-              "name": "Section · Desktop",
-              "layout": "vertical",
-              "gap": "$space-xl",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "PMS8P",
-                  "name": "Title",
-                  "fill": "$text-primary",
-                  "content": "Desktop",
-                  "lineHeight": "$leading-title-1",
-                  "fontFamily": "$font-family",
-                  "fontSize": "$text-title-1",
-                  "fontWeight": "$weight-bold"
-                },
-                {
-                  "type": "text",
-                  "id": "SazPZ",
-                  "name": "Sub",
-                  "fill": "$text-secondary",
-                  "content": "Same content, centered in the main column next to the sidebar.",
-                  "lineHeight": "$leading-callout",
-                  "fontFamily": "$font-family",
-                  "fontSize": "$text-callout",
-                  "fontWeight": "$weight-regular"
                 },
                 {
                   "type": "frame",
-                  "id": "McyCY",
-                  "name": "Row",
+                  "id": "w0QIz",
+                  "name": "Row · Desktop",
+                  "layout": "vertical",
                   "gap": 64,
                   "children": [
                     {
-                      "id": "exn8j",
-                      "type": "ref",
-                      "ref": "ozp5h",
-                      "name": "Desktop · Planner · Empty",
-                      "descendants": {
-                        "NBZMC/x7fV42": {
-                          "width": 40,
-                          "height": 40
+                      "type": "frame",
+                      "id": "lIAtK",
+                      "name": "Row 1",
+                      "gap": 64,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Q3uRz",
+                          "name": "State · Not found · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "S7JNh",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Not found",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gEb0J",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "404 for a missing page or another household's item.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "LxNIa",
+                              "type": "ref",
+                              "ref": "b6XwT2",
+                              "name": "Desktop · Not found",
+                              "descendants": {
+                                "sbsOP/x7fV42": {
+                                  "width": 40,
+                                  "height": 40
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q9Oq8d",
+                          "name": "State · Plan generation failed · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tkE8x",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Plan generation failed",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "x3ZYc",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "A new-plan run failed or timed out.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "id": "BbFGl",
+                              "type": "ref",
+                              "ref": "V5K9N",
+                              "name": "Desktop · Generation failed",
+                              "descendants": {
+                                "qrr0M/x7fV42": {
+                                  "width": 40,
+                                  "height": 40
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FoYVw",
+                          "name": "State · Something went wrong · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "z3o27",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Something went wrong",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HgTRL",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Server error (500) on any page.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "j4bCEh",
+                              "name": "Desktop · Something went wrong",
+                              "clip": true,
+                              "width": 1440,
+                              "height": 900,
+                              "fill": "$background",
+                              "cornerRadius": "$radius-lg",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "id": "q3czY",
+                                  "type": "ref",
+                                  "ref": "G7kTDT",
+                                  "name": "Browser Chrome",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "KDCzX": {
+                                      "content": "Planner · Callie AI"
+                                    },
+                                    "ifHJ5": {
+                                      "content": "callie.app/planner"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "DYOsy",
+                                  "name": "Body",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "children": [
+                                    {
+                                      "id": "c6xiZz",
+                                      "type": "ref",
+                                      "ref": "MonSm",
+                                      "name": "Sidebar",
+                                      "height": "fill_container",
+                                      "descendants": {
+                                        "x7fV42": {
+                                          "width": 40,
+                                          "height": 40
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "lWRV5",
+                                      "name": "Main",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "layout": "vertical",
+                                      "padding": [
+                                        0,
+                                        "$page-gutter-app"
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "id": "qJxcl",
+                                          "type": "ref",
+                                          "ref": "HME7l",
+                                          "name": "Empty State",
+                                          "descendants": {
+                                            "Ocv71": {
+                                              "icon": "triangle-alert"
+                                            },
+                                            "O1ufG": {
+                                              "content": "Something went wrong"
+                                            },
+                                            "SU0Um": {
+                                              "content": "We couldn't load this page, but your plans and lists are safe.",
+                                              "width": 320
+                                            },
+                                            "vXhqJ": {
+                                              "enabled": true
+                                            },
+                                            "vXhqJ/Qyskc": {
+                                              "content": "Try again"
+                                            },
+                                            "kG2eg": {
+                                              "enabled": true
+                                            },
+                                            "kG2eg/Z798Hi": {
+                                              "content": "Go to Planner"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GBfJv",
+                          "name": "State · Callie is unavailable · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "s2P5Cm",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Callie is unavailable",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gkSpK",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The AI provider is down or not responding.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "htOhu",
+                              "name": "Desktop · Callie is unavailable",
+                              "clip": true,
+                              "width": 1440,
+                              "height": 900,
+                              "fill": "$background",
+                              "cornerRadius": "$radius-lg",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "id": "JNRX5",
+                                  "type": "ref",
+                                  "ref": "G7kTDT",
+                                  "name": "Browser Chrome",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "KDCzX": {
+                                      "content": "New plan · Callie AI"
+                                    },
+                                    "ifHJ5": {
+                                      "content": "callie.app/plans/new"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SfK2A",
+                                  "name": "Body",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "children": [
+                                    {
+                                      "id": "WVzcg",
+                                      "type": "ref",
+                                      "ref": "MonSm",
+                                      "name": "Sidebar",
+                                      "height": "fill_container",
+                                      "descendants": {
+                                        "x7fV42": {
+                                          "width": 40,
+                                          "height": 40
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "XsbET",
+                                      "name": "Main",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "layout": "vertical",
+                                      "padding": [
+                                        0,
+                                        "$page-gutter-app"
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "id": "YOrXq",
+                                          "type": "ref",
+                                          "ref": "HME7l",
+                                          "name": "Empty State",
+                                          "descendants": {
+                                            "Ocv71": {
+                                              "icon": "bot-off"
+                                            },
+                                            "O1ufG": {
+                                              "content": "Callie is unavailable right now"
+                                            },
+                                            "SU0Um": {
+                                              "content": "Nothing changed, so try again in a minute or edit the plan yourself.",
+                                              "width": 320
+                                            },
+                                            "vXhqJ": {
+                                              "enabled": true
+                                            },
+                                            "vXhqJ/Qyskc": {
+                                              "content": "Try again"
+                                            },
+                                            "kG2eg": {
+                                              "enabled": true
+                                            },
+                                            "kG2eg/Z798Hi": {
+                                              "content": "Edit plan myself"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
-                      }
+                      ]
                     },
                     {
-                      "id": "LxNIa",
-                      "type": "ref",
-                      "ref": "b6XwT2",
-                      "name": "Desktop · Not found",
-                      "descendants": {
-                        "sbsOP/x7fV42": {
-                          "width": 40,
-                          "height": 40
+                      "type": "frame",
+                      "id": "GEIOr",
+                      "name": "Row 2",
+                      "gap": 64,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "EaA15",
+                          "name": "State · Plan limit reached · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "G1TvzY",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Plan limit reached",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "QuhJA",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The household has used all 5 plans this week.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "CdOyG",
+                              "name": "Desktop · Plan limit reached",
+                              "clip": true,
+                              "width": 1440,
+                              "height": 900,
+                              "fill": "$background",
+                              "cornerRadius": "$radius-lg",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "id": "EFZaW",
+                                  "type": "ref",
+                                  "ref": "G7kTDT",
+                                  "name": "Browser Chrome",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "KDCzX": {
+                                      "content": "New plan · Callie AI"
+                                    },
+                                    "ifHJ5": {
+                                      "content": "callie.app/plans/new"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "efADG",
+                                  "name": "Body",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "children": [
+                                    {
+                                      "id": "MR2u4",
+                                      "type": "ref",
+                                      "ref": "MonSm",
+                                      "name": "Sidebar",
+                                      "height": "fill_container",
+                                      "descendants": {
+                                        "x7fV42": {
+                                          "width": 40,
+                                          "height": 40
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "QVtVq",
+                                      "name": "Main",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "layout": "vertical",
+                                      "padding": [
+                                        0,
+                                        "$page-gutter-app"
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "id": "Az3lR",
+                                          "type": "ref",
+                                          "ref": "HME7l",
+                                          "name": "Empty State",
+                                          "descendants": {
+                                            "Ocv71": {
+                                              "icon": "calendar-clock"
+                                            },
+                                            "O1ufG": {
+                                              "content": "You've used all 5 plans this week"
+                                            },
+                                            "SU0Um": {
+                                              "content": "More free up Mon, Nov 23, and you can still place a saved plan.",
+                                              "width": 320
+                                            },
+                                            "vXhqJ": {
+                                              "enabled": true
+                                            },
+                                            "vXhqJ/Qyskc": {
+                                              "content": "Place a saved plan"
+                                            },
+                                            "kG2eg": {
+                                              "enabled": false
+                                            },
+                                            "kG2eg/Z798Hi": {
+                                              "content": "Secondary"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vQtie",
+                          "name": "State · Already making a plan · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hciLz",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Already making a plan",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "xsq9o",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "A second AI job is requested while one is queued or running.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pSoU1",
+                              "name": "Desktop · Already making a plan",
+                              "clip": true,
+                              "width": 1440,
+                              "height": 900,
+                              "fill": "$background",
+                              "cornerRadius": "$radius-lg",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "id": "E1g6D",
+                                  "type": "ref",
+                                  "ref": "G7kTDT",
+                                  "name": "Browser Chrome",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "KDCzX": {
+                                      "content": "New plan · Callie AI"
+                                    },
+                                    "ifHJ5": {
+                                      "content": "callie.app/plans/new"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "E7C3V",
+                                  "name": "Body",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "children": [
+                                    {
+                                      "id": "nOANG",
+                                      "type": "ref",
+                                      "ref": "MonSm",
+                                      "name": "Sidebar",
+                                      "height": "fill_container",
+                                      "descendants": {
+                                        "x7fV42": {
+                                          "width": 40,
+                                          "height": 40
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "R0TfZi",
+                                      "name": "Main",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "layout": "vertical",
+                                      "padding": [
+                                        0,
+                                        "$page-gutter-app"
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "id": "elg2c",
+                                          "type": "ref",
+                                          "ref": "HME7l",
+                                          "name": "Empty State",
+                                          "descendants": {
+                                            "Ocv71": {
+                                              "icon": "hourglass"
+                                            },
+                                            "O1ufG": {
+                                              "content": "Callie is already making a plan"
+                                            },
+                                            "SU0Um": {
+                                              "content": "You can start another one when this plan is ready.",
+                                              "width": 320
+                                            },
+                                            "vXhqJ": {
+                                              "enabled": true
+                                            },
+                                            "vXhqJ/Qyskc": {
+                                              "content": "See progress"
+                                            },
+                                            "kG2eg": {
+                                              "enabled": false
+                                            },
+                                            "kG2eg/Z798Hi": {
+                                              "content": "Secondary"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vDMW5",
+                          "name": "State · Logged out · Desktop",
+                          "width": 1440,
+                          "layout": "vertical",
+                          "gap": "$space-md",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JLy0u",
+                              "name": "Label",
+                              "fill": "$text-primary",
+                              "content": "Logged out",
+                              "fontFamily": "$font-family",
+                              "fontSize": 14,
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "text",
+                              "id": "cOy7C",
+                              "name": "When",
+                              "fill": "$text-secondary",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The session expired. Shown before the login form.",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-regular"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "J0PZC",
+                              "name": "Desktop · Logged out",
+                              "clip": true,
+                              "width": 1440,
+                              "height": 900,
+                              "fill": "$background",
+                              "cornerRadius": "$radius-lg",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "id": "NOMdy",
+                                  "type": "ref",
+                                  "ref": "G7kTDT",
+                                  "name": "Browser Chrome",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "KDCzX": {
+                                      "content": "Log in · Callie AI"
+                                    },
+                                    "ifHJ5": {
+                                      "content": "callie.app/login"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "mzPXS",
+                                  "type": "ref",
+                                  "ref": "wjcyi",
+                                  "name": "Navbar",
+                                  "width": "fill_container",
+                                  "stroke": "#00000000"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Y473U",
+                                  "name": "Main",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "layout": "vertical",
+                                  "padding": [
+                                    0,
+                                    "$page-gutter",
+                                    68,
+                                    "$page-gutter"
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "d9s94",
+                                      "type": "ref",
+                                      "ref": "HME7l",
+                                      "name": "Empty State",
+                                      "descendants": {
+                                        "Ocv71": {
+                                          "icon": "log-out"
+                                        },
+                                        "O1ufG": {
+                                          "content": "You've been logged out"
+                                        },
+                                        "SU0Um": {
+                                          "content": "Everything you saved is still here when you log in again.",
+                                          "width": 320
+                                        },
+                                        "vXhqJ": {
+                                          "enabled": true
+                                        },
+                                        "vXhqJ/Qyskc": {
+                                          "content": "Log in"
+                                        },
+                                        "kG2eg": {
+                                          "enabled": false
+                                        },
+                                        "kG2eg/Z798Hi": {
+                                          "content": "Secondary"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
                         }
-                      }
-                    },
-                    {
-                      "id": "BbFGl",
-                      "type": "ref",
-                      "ref": "V5K9N",
-                      "name": "Desktop · Generation failed",
-                      "descendants": {
-                        "qrr0M/x7fV42": {
-                          "width": 40,
-                          "height": 40
-                        }
-                      }
-                    },
-                    {
-                      "id": "HlYU0",
-                      "type": "ref",
-                      "ref": "nvKZd",
-                      "name": "Desktop · Rotation · Empty"
+                      ]
                     }
                   ]
                 }
@@ -93318,7 +95384,7 @@
           "ref": "LwUBU",
           "name": "Empty and error states · Dark",
           "x": 0,
-          "y": 5679,
+          "y": 10110,
           "theme": {
             "mode": "dark"
           }
