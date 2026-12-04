@@ -61,7 +61,9 @@ Dimensions are in the tokens. Rules not captured there:
   under it in footnote size, `$text-secondary` ("You have all 3"), and an optional action on the
   right (like the page header's buttons), aligned to the bottom of the title. The card below holds only the content (`$surface`, 1 px `$border`, `$radius-xl`, 16 px
   padding). No uppercase overline titles and no titles inside the card. Spacing: 2 px from title to
-  summary, 12 px from the header to its card, 24 px between sections. A summary says something
+  summary, 12 px from the header to its card, 24 px between sections on the
+  phone, 32 px on desktop. The title is `$text-title-2` bold so it reads clearly above the
+  17 px row text. A summary says something
   the card doesn't already show ("You have all 3", a date), never a bare count like "3 items".
   Rows inside a section keep their dividers.
 - Empty and error states are centered vertically in the space between the page header and the

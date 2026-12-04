@@ -12387,10 +12387,10 @@
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
                                   "content": "Equipment",
-                                  "lineHeight": "$leading-title-3",
+                                  "lineHeight": "$leading-title-2",
                                   "fontFamily": "$font-family",
-                                  "fontSize": "$text-title-3",
-                                  "fontWeight": "$weight-semibold"
+                                  "fontSize": "$text-title-2",
+                                  "fontWeight": "$weight-bold"
                                 },
                                 {
                                   "type": "text",
@@ -18739,7 +18739,7 @@
                       "name": "Prep Column",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -19303,7 +19303,7 @@
                       "name": "Shopping Column",
                       "width": 520,
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -19613,7 +19613,7 @@
                       "name": "Ingredients and equipment",
                       "width": 760,
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -20147,7 +20147,7 @@
                       "name": "Steps and storage",
                       "width": 520,
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -21230,7 +21230,7 @@
                       "name": "Column B",
                       "width": 560,
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -21416,7 +21416,7 @@
                               "name": "Needs you section",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xl",
+                              "gap": "$space-xxl",
                               "children": [
                                 {
                                   "type": "frame",
@@ -21703,7 +21703,7 @@
                               "name": "Coming up section",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xl",
+                              "gap": "$space-xxl",
                               "children": [
                                 {
                                   "type": "frame",
@@ -22935,7 +22935,7 @@
                   "name": "Sections",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-xl",
+                  "gap": "$space-xxl",
                   "children": [
                     {
                       "type": "text",
@@ -25589,7 +25589,7 @@
                       "name": "Prep Column",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "id": "cDYXi",
@@ -25678,7 +25678,7 @@
                       "name": "Shopping Column",
                       "width": 520,
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -25937,7 +25937,7 @@
                       "name": "Ingredients and equipment",
                       "width": 760,
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -26214,7 +26214,7 @@
                       "name": "Steps and storage",
                       "width": 520,
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -26717,7 +26717,7 @@
                       "name": "Column B",
                       "width": 560,
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -26820,7 +26820,7 @@
                               "name": "Needs you section",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xl",
+                              "gap": "$space-xxl",
                               "children": [
                                 {
                                   "type": "frame",
@@ -27107,7 +27107,7 @@
                               "name": "Coming up section",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xl",
+                              "gap": "$space-xxl",
                               "children": [
                                 {
                                   "type": "frame",
@@ -56208,7 +56208,7 @@
                           "name": "Today",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -56438,7 +56438,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "id": "GOwae",
@@ -57375,7 +57375,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1327,
+              "y": 1431,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this week…"
@@ -57963,7 +57963,7 @@
                   "name": "Main",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-xl",
+                  "gap": "$space-xxl",
                   "padding": [
                     "$space-xl",
                     "$page-gutter-app-narrow",
@@ -58796,7 +58796,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 2200,
+              "y": 2324,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about this recipe…"
@@ -58968,7 +58968,7 @@
                           "name": "Steps Column",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "id": "JF6zO",
@@ -59576,7 +59576,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -60143,7 +60143,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1080,
+              "y": 1084,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about a step…"
@@ -60365,7 +60365,7 @@
                       "fill": "#00000000",
                       "stroke": "$border",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -60777,7 +60777,7 @@
                       "fill": "#00000000",
                       "stroke": "$border",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -60966,7 +60966,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1728,
+              "y": 1672,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to add or swap items…"
@@ -61773,7 +61773,7 @@
                           "name": "Days",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -62241,7 +62241,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -62547,7 +62547,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1391,
+              "y": 1495,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this plan…"
@@ -64922,7 +64922,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 832,
+              "y": 840,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this draft…"
@@ -65828,7 +65828,7 @@
                   "name": "Main",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-xl",
+                  "gap": "$space-xxl",
                   "padding": [
                     "$space-xxl",
                     "$page-gutter-app-narrow",
@@ -67324,7 +67324,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1298,
+              "y": 1382,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about your nutrition…"
@@ -75088,7 +75088,7 @@
                       "name": "Review",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -76938,7 +76938,7 @@
                   "name": "Main",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-xl",
+                  "gap": "$space-xxl",
                   "padding": [
                     "$space-xxl",
                     "$page-gutter-app-narrow",
@@ -77899,7 +77899,7 @@
               "ref": "MwmRn",
               "name": "Ask Callie",
               "x": 484,
-              "y": 920,
+              "y": 984,
               "layoutPosition": "absolute",
               "descendants": {
                 "PYjWo": {
@@ -79331,7 +79331,7 @@
                           "name": "Today",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -79543,7 +79543,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "id": "OAWBM",
@@ -80378,7 +80378,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1343,
+              "y": 1443,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this week…"
@@ -80595,7 +80595,7 @@
                           "name": "Days",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -81063,7 +81063,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -81369,7 +81369,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1591,
+              "y": 1685,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to change this plan…"
@@ -82638,7 +82638,7 @@
                       "fill": "#00000000",
                       "stroke": "$border",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -83050,7 +83050,7 @@
                       "fill": "#00000000",
                       "stroke": "$border",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -83239,7 +83239,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1728,
+              "y": 1672,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to add or swap items…"
@@ -83459,7 +83459,7 @@
                       "fill": "#00000000",
                       "stroke": "$border",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -83871,7 +83871,7 @@
                       "fill": "#00000000",
                       "stroke": "$border",
                       "layout": "vertical",
-                      "gap": "$space-xl",
+                      "gap": "$space-xxl",
                       "children": [
                         {
                           "type": "frame",
@@ -84060,7 +84060,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1728,
+              "y": 1672,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to add or swap items…"
@@ -132855,7 +132855,7 @@
                           "name": "Preview",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -133029,7 +133029,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 875,
+              "y": 883,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about settings…"
@@ -142796,7 +142796,7 @@
                           "name": "How to connect",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -143013,7 +143013,7 @@
                           "name": "Access",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -143205,7 +143205,7 @@
                           "name": "Connected",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -143434,7 +143434,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1043,
+              "y": 1091,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about settings…"
@@ -144602,7 +144602,7 @@
                           "name": "Includes",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -144762,7 +144762,7 @@
                           "name": "Usage",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -144970,7 +144970,7 @@
                           "name": "Own agent",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -145072,7 +145072,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 850,
+              "y": 874,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about settings…"
@@ -146758,7 +146758,7 @@
                           "name": "Groups",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-xl",
+                          "gap": "$space-xxl",
                           "children": [
                             {
                               "type": "frame",
@@ -148429,7 +148429,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 2077,
+              "y": 2301,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie about settings…"
