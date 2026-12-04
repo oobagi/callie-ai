@@ -41,7 +41,7 @@ Django table split may differ as long as these contracts hold.
 | ConnectedAgent | Household + OAuth client; name, scope (read, or read and write), last used, revoked. |
 | Rotation | Household (one per household); on/off, the Monday it was turned on. |
 | RotationEntry | Rotation + position; either a PlanTemplate or a Callie request (prompt, days, meals) for a fresh draft. |
-| RotationRun | Rotation + week start (unique together); skipped flag; result (placed, skipped, draft waiting, failed); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
+| RotationRun | Rotation + week start (unique together); skipped flag; result (placed, skipped, draft waiting, not approved, failed; a draft still waiting when its week ends becomes not approved); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
 
 - Unique constraints: RotationRun (rotation, week start), seed slugs, shopping line identity
   (plan, ingredient, unit dimension) for plan lines, prep task (batch, step).

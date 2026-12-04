@@ -14,7 +14,7 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
   goes on your planner."
 - **List:** one row per week, in order. Each row shows the plan's picture and name, the week's
   dates and its result ("Nov 16–22 · This week", "Nov 23–29 · On your planner", "Dec 7–13 ·
-  Skipped", "Dec 7–13 · Draft waiting"), a drag handle to reorder, and a ⋯ menu.
+  Skipped", "Nov 23–29 · Draft waiting"), a drag handle to reorder, and a ⋯ menu.
 - **Add a plan:** the last row. Under the list: "Then it starts over with Weeknight bowls."
 - **Past weeks:** a link at the bottom to earlier weeks and their results.
 - **Empty:** "No rotation yet", "Add a few saved plans and Callie puts one on your planner each
@@ -32,8 +32,9 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
 - **A new plan from Callie:** asks "What should Callie plan?" and adds a row named "New plan from
   Callie". Each time that row comes up, Callie drafts a fresh plan from the saved prompt a week
   ahead ([AI generation](ai.md#generation-pipeline)); it counts toward the weekly
-  [AI limits](ai.md#limits). The draft needs approval; if it isn't approved by the week's start,
-  nothing lands and Today shows "draft waiting".
+  [AI limits](ai.md#limits). The draft needs approval; until it's approved, the row reads "Draft waiting" with a Review
+  button and Today links to it. If the week ends before it's approved, nothing lands and the week
+  reads "Not approved".
 - Drafts and archived plans can't join the rotation.
 
 ## Row menu
@@ -63,10 +64,13 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
 
 ## Results and review
 
-- Each week's result (placed, skipped, draft waiting, failed) shows on its row and in Past weeks.
-  A failed week (for example a Callie row when the weekly plan limit is used up: "Couldn't make
-  this week's plan: weekly limit reached") offers Try again, which reruns it if the limit allows.
-  Today shows "draft waiting" and failures.
+- Each week's result (placed, skipped, draft waiting, not approved, failed) shows on its row and
+  in Past weeks.
+- A failed week (for example a Callie row when the weekly plan limit is used up) reads "Nov 23–29
+  · Couldn't make this week's plan" with the reason as a footnote ("Weekly plan limit reached.")
+  and a Try again button, which reruns it if the limit allows.
+- Today's Callie Summary links to a waiting draft ("Callie drafted next week's plan (Nov 23–29).
+  Review") and a failed week ("Couldn't make next week's plan: weekly limit reached. Try again").
 - Callie drafts are previewed, edited, and approved like any AI draft
   ([Library](library.md#generate-and-preview)). Approving places it on that week; approving after
   the week has started places only the days from today on.
