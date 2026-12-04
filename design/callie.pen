@@ -6549,311 +6549,6 @@
             },
             {
               "type": "frame",
-              "id": "IDsEr",
-              "name": "Callie Summary · Desktop",
-              "width": "fill_container",
-              "layout": "vertical",
-              "gap": "$space-row",
-              "children": [
-                {
-                  "type": "text",
-                  "id": "ORVZN",
-                  "name": "Section Title",
-                  "fill": "$text-primary",
-                  "content": "Callie Summary · Desktop",
-                  "lineHeight": "$leading-title-3",
-                  "fontFamily": "$font-family",
-                  "fontSize": "$text-title-3",
-                  "fontWeight": "$weight-semibold"
-                },
-                {
-                  "type": "text",
-                  "id": "SxjbD",
-                  "name": "Section Note",
-                  "fill": "$text-secondary",
-                  "textGrowth": "fixed-width",
-                  "width": 880,
-                  "content": "Desktop Planner only. One full-width card under the page header: 32 px Callie, the summary lines, and an optional action on the right. Phone keeps the Callie Summary bubble.",
-                  "lineHeight": "$leading-footnote",
-                  "fontFamily": "$font-family",
-                  "fontSize": "$text-footnote",
-                  "fontWeight": "$weight-regular"
-                },
-                {
-                  "type": "rectangle",
-                  "id": "wN3KY",
-                  "name": "Rule",
-                  "fill": "$border",
-                  "width": "fill_container",
-                  "height": 1
-                },
-                {
-                  "type": "frame",
-                  "id": "ujyaj",
-                  "name": "Summary Row",
-                  "width": "fill_container",
-                  "layout": "vertical",
-                  "gap": "$space-xl",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "g53vs",
-                      "name": "Callie Summary · Desktop",
-                      "reusable": true,
-                      "width": 1200,
-                      "fill": "$surface",
-                      "cornerRadius": "$radius-xl",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "gap": "$space-md",
-                      "padding": "$space-lg",
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "pArkS",
-                          "name": "Mascot",
-                          "width": 32,
-                          "height": 32,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "assets/mascot-callie-v3.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "frame",
-                          "id": "KJ18U",
-                          "name": "Text",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": "$space-xs",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "iMQtn",
-                              "name": "Summary",
-                              "gap": "$space-xs",
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "eCasc",
-                                  "name": "Underlined",
-                                  "stroke": "$accent-text",
-                                  "strokeWidth": {
-                                    "bottom": 1
-                                  },
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "bRPBc",
-                                      "name": "Link",
-                                      "fill": "$accent-text",
-                                      "content": "13 items",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-semibold"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "w80geP",
-                                  "name": "Text",
-                                  "fill": "$text-primary",
-                                  "content": "to buy before",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-regular"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "VnNEI",
-                                  "name": "Group",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "m4Kpc",
-                                      "name": "Underlined",
-                                      "stroke": "$accent-text",
-                                      "strokeWidth": {
-                                        "bottom": 1
-                                      },
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "s7i8uG",
-                                          "name": "Link",
-                                          "fill": "$accent-text",
-                                          "content": "Sunday's cook day",
-                                          "lineHeight": "$leading-callout",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-callout",
-                                          "fontWeight": "$weight-semibold"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "O7X1kp",
-                                      "name": "Text",
-                                      "fill": "$text-primary",
-                                      "content": ".",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-regular"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "NarmU",
-                                  "name": "Text",
-                                  "fill": "$text-primary",
-                                  "content": "Next week's draft is",
-                                  "lineHeight": "$leading-callout",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-callout",
-                                  "fontWeight": "$weight-regular"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "ru2H1",
-                                  "name": "Group",
-                                  "children": [
-                                    {
-                                      "type": "frame",
-                                      "id": "Ddtzp",
-                                      "name": "Underlined",
-                                      "stroke": "$accent-text",
-                                      "strokeWidth": {
-                                        "bottom": 1
-                                      },
-                                      "children": [
-                                        {
-                                          "type": "text",
-                                          "id": "GeIjO",
-                                          "name": "Link",
-                                          "fill": "$accent-text",
-                                          "content": "ready to review",
-                                          "lineHeight": "$leading-callout",
-                                          "fontFamily": "$font-family",
-                                          "fontSize": "$text-callout",
-                                          "fontWeight": "$weight-semibold"
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "qITmp",
-                                      "name": "Text",
-                                      "fill": "$text-primary",
-                                      "content": ".",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-regular"
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "uxdSh",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Title",
-                              "enabled": false,
-                              "fill": "$text-primary",
-                              "content": "Today is cook day.",
-                              "lineHeight": "$leading-body",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-body",
-                              "fontWeight": "$weight-semibold"
-                            },
-                            {
-                              "type": "text",
-                              "id": "R4gMa",
-                              "x": 0,
-                              "y": 0,
-                              "name": "Detail",
-                              "enabled": false,
-                              "fill": "$text-secondary",
-                              "content": "5 prep steps, about 1h 50m.",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-regular"
-                            }
-                          ]
-                        },
-                        {
-                          "id": "p3L43",
-                          "type": "ref",
-                          "ref": "a3yBr0",
-                          "name": "Action",
-                          "enabled": false,
-                          "height": 36,
-                          "padding": [
-                            0,
-                            "$space-lg"
-                          ],
-                          "descendants": {
-                            "ePlN6": {
-                              "enabled": true,
-                              "icon": "chef-hat",
-                              "width": 16,
-                              "height": 16
-                            },
-                            "Qyskc": {
-                              "content": "Start prep",
-                              "fontSize": "$text-callout",
-                              "lineHeight": "$leading-callout"
-                            }
-                          }
-                        }
-                      ]
-                    },
-                    {
-                      "id": "q3jMe9",
-                      "type": "ref",
-                      "ref": "g53vs",
-                      "name": "Callie Summary · Desktop · Cook day",
-                      "descendants": {
-                        "pArkS": {
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "assets/mascot-callie-cooking-trim.png",
-                            "mode": "contain"
-                          }
-                        },
-                        "iMQtn": {
-                          "enabled": false
-                        },
-                        "uxdSh": {
-                          "enabled": true
-                        },
-                        "R4gMa": {
-                          "enabled": true
-                        },
-                        "p3L43": {
-                          "enabled": true
-                        }
-                      }
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
               "id": "jzrTE",
               "name": "Navigation",
               "width": "fill_container",
@@ -55349,13 +55044,6 @@
                       }
                     },
                     {
-                      "id": "Jvo5B",
-                      "type": "ref",
-                      "ref": "g53vs",
-                      "name": "Callie Summary",
-                      "width": "fill_container"
-                    },
-                    {
                       "type": "frame",
                       "id": "n83aCU",
                       "name": "Week",
@@ -56752,6 +56440,189 @@
                           "layout": "vertical",
                           "gap": "$space-xl",
                           "children": [
+                            {
+                              "id": "GOwae",
+                              "type": "ref",
+                              "ref": "uramP",
+                              "name": "Callie Summary",
+                              "width": "fill_container",
+                              "alignItems": "start",
+                              "gap": "$space-md",
+                              "descendants": {
+                                "daXFL": {
+                                  "width": 64,
+                                  "height": 64
+                                },
+                                "MdTN4": {
+                                  "width": "fill_container",
+                                  "padding": "$space-lg"
+                                },
+                                "YzMK8": {
+                                  "type": "frame",
+                                  "id": "n3nDt",
+                                  "name": "Summary",
+                                  "layout": "vertical",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "JrCnB",
+                                      "name": "Line 1",
+                                      "gap": "$space-xs",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "goZZW",
+                                          "name": "Underlined",
+                                          "stroke": "$accent-text",
+                                          "strokeWidth": {
+                                            "bottom": 1
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "DodCl",
+                                              "name": "Link",
+                                              "fill": "$accent-text",
+                                              "content": "13 items",
+                                              "lineHeight": "$leading-callout",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-callout",
+                                              "fontWeight": "$weight-semibold"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "lrDUp",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "to buy before",
+                                          "lineHeight": "$leading-callout",
+                                          "fontFamily": "$font-family",
+                                          "fontSize": "$text-callout",
+                                          "fontWeight": "$weight-regular"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "RbBks",
+                                      "name": "Line 2",
+                                      "gap": "$space-xs",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "kbaUG",
+                                          "name": "Group",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "RTRl8",
+                                              "name": "Underlined",
+                                              "stroke": "$accent-text",
+                                              "strokeWidth": {
+                                                "bottom": 1
+                                              },
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "ETwuj",
+                                                  "name": "Link",
+                                                  "fill": "$accent-text",
+                                                  "content": "Sunday's cook day",
+                                                  "lineHeight": "$leading-callout",
+                                                  "fontFamily": "$font-family",
+                                                  "fontSize": "$text-callout",
+                                                  "fontWeight": "$weight-semibold"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "T1FRl",
+                                              "name": "Text",
+                                              "fill": "$text-primary",
+                                              "content": ".",
+                                              "lineHeight": "$leading-callout",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-callout",
+                                              "fontWeight": "$weight-regular"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Sn4qO",
+                                      "name": "Line 3",
+                                      "gap": "$space-xs",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "MWWLS",
+                                          "name": "Text",
+                                          "fill": "$text-primary",
+                                          "content": "Next week's draft is",
+                                          "lineHeight": "$leading-callout",
+                                          "fontFamily": "$font-family",
+                                          "fontSize": "$text-callout",
+                                          "fontWeight": "$weight-regular"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "a58PG",
+                                      "name": "Line 4",
+                                      "gap": "$space-xs",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "vCxXO",
+                                          "name": "Group",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "FfL5X",
+                                              "name": "Underlined",
+                                              "stroke": "$accent-text",
+                                              "strokeWidth": {
+                                                "bottom": 1
+                                              },
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "bIfUW",
+                                                  "name": "Link",
+                                                  "fill": "$accent-text",
+                                                  "content": "ready to review",
+                                                  "lineHeight": "$leading-callout",
+                                                  "fontFamily": "$font-family",
+                                                  "fontSize": "$text-callout",
+                                                  "fontWeight": "$weight-semibold"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "XGEFA",
+                                              "name": "Text",
+                                              "fill": "$text-primary",
+                                              "content": ".",
+                                              "lineHeight": "$leading-callout",
+                                              "fontFamily": "$font-family",
+                                              "fontSize": "$text-callout",
+                                              "fontWeight": "$weight-regular"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            },
                             {
                               "type": "frame",
                               "id": "xFeD9",
@@ -78292,35 +78163,6 @@
                       }
                     },
                     {
-                      "id": "eUMB5",
-                      "type": "ref",
-                      "ref": "g53vs",
-                      "name": "Callie Cook Day",
-                      "width": "fill_container",
-                      "descendants": {
-                        "pArkS": {
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "assets/mascot-callie-cooking-trim.png",
-                            "mode": "contain"
-                          }
-                        },
-                        "iMQtn": {
-                          "enabled": false
-                        },
-                        "uxdSh": {
-                          "enabled": true
-                        },
-                        "R4gMa": {
-                          "enabled": true
-                        },
-                        "p3L43": {
-                          "enabled": true
-                        }
-                      }
-                    },
-                    {
                       "type": "frame",
                       "id": "nRptu",
                       "name": "Week",
@@ -79703,6 +79545,87 @@
                           "layout": "vertical",
                           "gap": "$space-xl",
                           "children": [
+                            {
+                              "id": "OAWBM",
+                              "type": "ref",
+                              "ref": "uramP",
+                              "name": "Callie Cook Day",
+                              "width": "fill_container",
+                              "alignItems": "start",
+                              "gap": "$space-md",
+                              "descendants": {
+                                "daXFL": {
+                                  "width": 64,
+                                  "height": 64,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "assets/mascot-callie-cooking-trim.png",
+                                    "mode": "contain"
+                                  }
+                                },
+                                "MdTN4": {
+                                  "width": "fill_container",
+                                  "padding": "$space-lg",
+                                  "gap": "$space-xs"
+                                },
+                                "YzMK8": {
+                                  "content": "Today is cook day.",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "fontSize": "$text-body",
+                                  "lineHeight": "$leading-body"
+                                },
+                                "lJFMJ": {
+                                  "type": "frame",
+                                  "id": "H3R6L",
+                                  "name": "Detail and action",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": "$space-md",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "i2Fzk",
+                                      "name": "Detail",
+                                      "fill": "$text-secondary",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "5 prep steps, about 1h 50m.",
+                                      "lineHeight": "$leading-footnote",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-footnote",
+                                      "fontWeight": "$weight-regular"
+                                    },
+                                    {
+                                      "id": "U8Iq6",
+                                      "type": "ref",
+                                      "ref": "a3yBr0",
+                                      "name": "Start Prep",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "padding": [
+                                        0,
+                                        "$space-lg"
+                                      ],
+                                      "descendants": {
+                                        "ePlN6": {
+                                          "enabled": true,
+                                          "icon": "chef-hat",
+                                          "width": 20,
+                                          "height": 20
+                                        },
+                                        "Qyskc": {
+                                          "content": "Start prep",
+                                          "fontSize": "$text-callout",
+                                          "lineHeight": "$leading-callout"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            },
                             {
                               "type": "frame",
                               "id": "dkyvL",
@@ -87219,7 +87142,7 @@
           "reusable": true,
           "clip": true,
           "width": 1440,
-          "height": 1453,
+          "height": 1515,
           "fill": "$background",
           "cornerRadius": "$radius-lg",
           "layout": "none",
@@ -87235,23 +87158,21 @@
               "height": "fit_content",
               "clip": false,
               "descendants": {
-                "Jvo5B/iMQtn": {
+                "n3nDt": {
                   "type": "frame",
-                  "id": "XDLjb",
+                  "id": "r276W",
                   "name": "Summary",
                   "layout": "vertical",
-                  "gap": "$space-xs",
                   "children": [
                     {
                       "type": "frame",
-                      "id": "nyref",
+                      "id": "DrPqS",
                       "name": "Line 1",
                       "gap": "$space-xs",
-                      "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "UPE0m",
+                          "id": "k67AQ",
                           "name": "Underlined",
                           "stroke": "$accent-text",
                           "strokeWidth": {
@@ -87260,7 +87181,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "kli6u",
+                              "id": "oyPOF",
                               "name": "Link",
                               "fill": "$accent-text",
                               "content": "13 items",
@@ -87273,7 +87194,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "k6LLNS",
+                          "id": "HR7R0",
                           "name": "Text",
                           "fill": "$text-primary",
                           "content": "to buy before",
@@ -87281,15 +87202,23 @@
                           "fontFamily": "$font-family",
                           "fontSize": "$text-callout",
                           "fontWeight": "$weight-regular"
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I5W0uR",
+                      "name": "Line 2",
+                      "gap": "$space-xs",
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "NdESi",
+                          "id": "FIsAg",
                           "name": "Group",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "FKqkm",
+                              "id": "P7mS4P",
                               "name": "Underlined",
                               "stroke": "$accent-text",
                               "strokeWidth": {
@@ -87298,7 +87227,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "IT3Np",
+                                  "id": "tieyu",
                                   "name": "Link",
                                   "fill": "$accent-text",
                                   "content": "Sunday's cook day",
@@ -87311,7 +87240,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "lmfo3",
+                              "id": "HPx6R",
                               "name": "Text",
                               "fill": "$text-primary",
                               "content": ".",
@@ -87326,17 +87255,35 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Ku2jg",
-                      "name": "Line 2",
+                      "id": "bdAcK",
+                      "name": "Line 3",
                       "gap": "$space-xs",
-                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
-                          "id": "Md8zi",
+                          "id": "J1Tki",
                           "name": "Text",
                           "fill": "$text-primary",
-                          "content": "Callie drafted next week's plan (Nov 23–29).",
+                          "content": "Callie drafted next week's plan",
+                          "lineHeight": "$leading-callout",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Kidqh",
+                      "name": "Line 4",
+                      "gap": "$space-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MepQI",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "(Nov 23–29).",
                           "lineHeight": "$leading-callout",
                           "fontFamily": "$font-family",
                           "fontSize": "$text-callout",
@@ -87344,7 +87291,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "ZKsLI",
+                          "id": "I2LObH",
                           "name": "Underlined",
                           "stroke": "$accent-text",
                           "strokeWidth": {
@@ -87353,7 +87300,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "OOMWZ",
+                              "id": "pyDIA",
                               "name": "Link",
                               "fill": "$accent-text",
                               "content": "Review",
@@ -87404,7 +87351,7 @@
           "reusable": true,
           "clip": true,
           "width": 1440,
-          "height": 1453,
+          "height": 1515,
           "fill": "$background",
           "cornerRadius": "$radius-lg",
           "layout": "none",
@@ -87420,23 +87367,21 @@
               "height": "fit_content",
               "clip": false,
               "descendants": {
-                "Jvo5B/iMQtn": {
+                "n3nDt": {
                   "type": "frame",
-                  "id": "KYd6W",
+                  "id": "Pz1Pm",
                   "name": "Summary",
                   "layout": "vertical",
-                  "gap": "$space-xs",
                   "children": [
                     {
                       "type": "frame",
-                      "id": "VJ8tl",
+                      "id": "eO4HA",
                       "name": "Line 1",
                       "gap": "$space-xs",
-                      "alignItems": "center",
                       "children": [
                         {
                           "type": "frame",
-                          "id": "xyK4z",
+                          "id": "aJHhg",
                           "name": "Underlined",
                           "stroke": "$accent-text",
                           "strokeWidth": {
@@ -87445,7 +87390,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "C4Grb",
+                              "id": "P3HQwB",
                               "name": "Link",
                               "fill": "$accent-text",
                               "content": "13 items",
@@ -87458,7 +87403,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "Q45vuc",
+                          "id": "mqHXG",
                           "name": "Text",
                           "fill": "$text-primary",
                           "content": "to buy before",
@@ -87466,15 +87411,23 @@
                           "fontFamily": "$font-family",
                           "fontSize": "$text-callout",
                           "fontWeight": "$weight-regular"
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OBcS8",
+                      "name": "Line 2",
+                      "gap": "$space-xs",
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "ugbpq",
+                          "id": "FRrvQ",
                           "name": "Group",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "jI5nn",
+                              "id": "CTWhV",
                               "name": "Underlined",
                               "stroke": "$accent-text",
                               "strokeWidth": {
@@ -87483,7 +87436,7 @@
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "RXPBP",
+                                  "id": "abf9H",
                                   "name": "Link",
                                   "fill": "$accent-text",
                                   "content": "Sunday's cook day",
@@ -87496,7 +87449,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "GFApX",
+                              "id": "FoDNu",
                               "name": "Text",
                               "fill": "$text-primary",
                               "content": ".",
@@ -87511,25 +87464,51 @@
                     },
                     {
                       "type": "frame",
-                      "id": "GXW0p",
-                      "name": "Line 2",
+                      "id": "L6jBlO",
+                      "name": "Line 3",
                       "gap": "$space-xs",
-                      "alignItems": "center",
                       "children": [
                         {
                           "type": "text",
-                          "id": "obkhP",
+                          "id": "qtVK4",
                           "name": "Text",
                           "fill": "$text-primary",
-                          "content": "Couldn't make next week's plan: weekly limit reached.",
+                          "content": "Couldn't make next week's",
                           "lineHeight": "$leading-callout",
                           "fontFamily": "$font-family",
                           "fontSize": "$text-callout",
                           "fontWeight": "$weight-regular"
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CDpoB",
+                      "name": "Line 4",
+                      "gap": "$space-xs",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "In5uW",
+                          "name": "Text",
+                          "fill": "$text-primary",
+                          "content": "plan: weekly limit reached.",
+                          "lineHeight": "$leading-callout",
+                          "fontFamily": "$font-family",
+                          "fontSize": "$text-callout",
+                          "fontWeight": "$weight-regular"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "U98EXp",
+                      "name": "Line 5",
+                      "gap": "$space-xs",
+                      "children": [
                         {
                           "type": "frame",
-                          "id": "V1n5li",
+                          "id": "EmBtu",
                           "name": "Underlined",
                           "stroke": "$accent-text",
                           "strokeWidth": {
@@ -87538,7 +87517,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "dsiYd",
+                              "id": "pBZKh",
                               "name": "Link",
                               "fill": "$accent-text",
                               "content": "Try again",
@@ -89138,9 +89117,6 @@
                               "ref": "yjZm7",
                               "name": "Desktop · Planner · Nothing on this day",
                               "descendants": {
-                                "Jvo5B": {
-                                  "enabled": false
-                                },
                                 "uhvyE": {
                                   "enabled": false
                                 },
@@ -89179,6 +89155,9 @@
                                       "content": "Place a saved plan"
                                     }
                                   }
+                                },
+                                "GOwae": {
+                                  "enabled": false
                                 },
                                 "FIRfI": {
                                   "y": 1251
