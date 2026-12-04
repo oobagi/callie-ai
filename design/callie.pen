@@ -59999,7 +59999,7 @@
           "ref": "yjZm7",
           "name": "Desktop · Planner · Dark",
           "x": 0,
-          "y": 1722,
+          "y": 1828,
           "theme": {
             "mode": "dark"
           },
@@ -62820,7 +62820,7 @@
                       "type": "ref",
                       "ref": "SG8ZU",
                       "name": "Page Header",
-                      "width": "fill_container",
+                      "width": 800,
                       "descendants": {
                         "Ddv06": {
                           "content": "Shopping"
@@ -62865,7 +62865,7 @@
                       "type": "frame",
                       "id": "pOGB3",
                       "name": "Add Item",
-                      "width": "fill_container",
+                      "width": 800,
                       "height": 56,
                       "fill": "$surface",
                       "cornerRadius": "$radius-full",
@@ -62922,9 +62922,10 @@
                       "type": "frame",
                       "id": "f53gR",
                       "name": "List",
-                      "width": "fill_container",
+                      "width": 800,
                       "fill": "#00000000",
                       "stroke": "$border",
+                      "layout": "vertical",
                       "gap": "$space-xl",
                       "children": [
                         {
@@ -63064,21 +63065,7 @@
                                   "content": "2 bags"
                                 }
                               }
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "m7hyhj",
-                          "name": "Column 2",
-                          "clip": true,
-                          "width": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-xl",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "layout": "vertical",
-                          "children": [
+                            },
                             {
                               "id": "q3xld",
                               "type": "ref",
@@ -63230,7 +63217,7 @@
                       "type": "frame",
                       "id": "ryB3x",
                       "name": "Bought Heading",
-                      "width": "fill_container",
+                      "width": 800,
                       "padding": [
                         "$space-lg",
                         "$space-lg",
@@ -63269,9 +63256,10 @@
                       "id": "oe9Gj",
                       "name": "Bought",
                       "opacity": 0.8,
-                      "width": "fill_container",
+                      "width": 800,
                       "fill": "#00000000",
                       "stroke": "$border",
+                      "layout": "vertical",
                       "gap": "$space-xl",
                       "children": [
                         {
@@ -63358,21 +63346,7 @@
                                   "fill": "$text-secondary"
                                 }
                               }
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "yoLq0",
-                          "name": "Column 2",
-                          "clip": true,
-                          "width": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-xl",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "layout": "vertical",
-                          "children": [
+                            },
                             {
                               "id": "aOtyW",
                               "type": "ref",
@@ -63438,7 +63412,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1082,
+              "y": 1646,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to add or swap items…"
@@ -90573,7 +90547,7 @@
                       "type": "ref",
                       "ref": "SG8ZU",
                       "name": "Page Header",
-                      "width": "fill_container",
+                      "width": 800,
                       "descendants": {
                         "Ddv06": {
                           "content": "Shopping"
@@ -90618,7 +90592,7 @@
                       "type": "frame",
                       "id": "xJZ6y",
                       "name": "Add Item",
-                      "width": "fill_container",
+                      "width": 800,
                       "height": 56,
                       "fill": "$surface",
                       "cornerRadius": "$radius-full",
@@ -90675,9 +90649,10 @@
                       "type": "frame",
                       "id": "nKDb5",
                       "name": "List",
-                      "width": "fill_container",
+                      "width": 800,
                       "fill": "#00000000",
                       "stroke": "$border",
+                      "layout": "vertical",
                       "gap": "$space-xl",
                       "children": [
                         {
@@ -90817,21 +90792,7 @@
                                   "content": "2 bags"
                                 }
                               }
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "P2gVe",
-                          "name": "Column 2",
-                          "clip": true,
-                          "width": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-xl",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "layout": "vertical",
-                          "children": [
+                            },
                             {
                               "id": "V5fxF",
                               "type": "ref",
@@ -90983,7 +90944,7 @@
                       "type": "frame",
                       "id": "qb7BN",
                       "name": "Bought Heading",
-                      "width": "fill_container",
+                      "width": 800,
                       "padding": [
                         "$space-lg",
                         "$space-lg",
@@ -91022,9 +90983,10 @@
                       "id": "ae5Ro",
                       "name": "Bought",
                       "opacity": 0.8,
-                      "width": "fill_container",
+                      "width": 800,
                       "fill": "#00000000",
                       "stroke": "$border",
+                      "layout": "vertical",
                       "gap": "$space-xl",
                       "children": [
                         {
@@ -91111,21 +91073,7 @@
                                   "fill": "$text-secondary"
                                 }
                               }
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "lWhP2",
-                          "name": "Column 2",
-                          "clip": true,
-                          "width": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-xl",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "layout": "vertical",
-                          "children": [
+                            },
                             {
                               "id": "g4UTR8",
                               "type": "ref",
@@ -91191,7 +91139,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1082,
+              "y": 1646,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to add or swap items…"
@@ -91302,7 +91250,7 @@
                       "type": "ref",
                       "ref": "SG8ZU",
                       "name": "Page Header",
-                      "width": "fill_container",
+                      "width": 800,
                       "descendants": {
                         "Ddv06": {
                           "content": "Shopping"
@@ -91350,7 +91298,7 @@
                       "type": "frame",
                       "id": "HZb9K",
                       "name": "Add Item",
-                      "width": "fill_container",
+                      "width": 800,
                       "height": 56,
                       "fill": "$surface",
                       "cornerRadius": "$radius-full",
@@ -91407,9 +91355,10 @@
                       "type": "frame",
                       "id": "jEouf",
                       "name": "List",
-                      "width": "fill_container",
+                      "width": 800,
                       "fill": "#00000000",
                       "stroke": "$border",
+                      "layout": "vertical",
                       "gap": "$space-xl",
                       "children": [
                         {
@@ -91549,21 +91498,7 @@
                                   "content": "2 bags"
                                 }
                               }
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "vsXUC",
-                          "name": "Column 2",
-                          "clip": true,
-                          "width": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-xl",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "layout": "vertical",
-                          "children": [
+                            },
                             {
                               "id": "tEAZx",
                               "type": "ref",
@@ -91715,7 +91650,7 @@
                       "type": "frame",
                       "id": "hHwtF",
                       "name": "Bought Heading",
-                      "width": "fill_container",
+                      "width": 800,
                       "padding": [
                         "$space-lg",
                         "$space-lg",
@@ -91754,9 +91689,10 @@
                       "id": "H43K5Z",
                       "name": "Bought",
                       "opacity": 0.8,
-                      "width": "fill_container",
+                      "width": 800,
                       "fill": "#00000000",
                       "stroke": "$border",
+                      "layout": "vertical",
                       "gap": "$space-xl",
                       "children": [
                         {
@@ -91843,21 +91779,7 @@
                                   "fill": "$text-secondary"
                                 }
                               }
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "NUlHt",
-                          "name": "Column 2",
-                          "clip": true,
-                          "width": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-xl",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "layout": "vertical",
-                          "children": [
+                            },
                             {
                               "id": "uF0qS",
                               "type": "ref",
@@ -91923,7 +91845,7 @@
               "name": "Ask Callie",
               "layoutPosition": "absolute",
               "x": 484,
-              "y": 1082,
+              "y": 1646,
               "descendants": {
                 "PYjWo": {
                   "content": "Ask Callie to add or swap items…"
@@ -92392,7 +92314,7 @@
           "ref": "BKT0K",
           "name": "Desktop · Planner · Cook day · Dark",
           "x": 0,
-          "y": 9269,
+          "y": 9375,
           "theme": {
             "mode": "dark"
           }
@@ -92469,7 +92391,7 @@
           "ref": "H55oEd",
           "name": "Desktop · Shopping · Several cook days · Dark",
           "x": 13680,
-          "y": 8956,
+          "y": 9540,
           "theme": {
             "mode": "dark"
           }
@@ -92480,7 +92402,7 @@
           "ref": "fkUtp",
           "name": "Desktop · Shopping · No cook day ahead · Dark",
           "x": 15200,
-          "y": 8956,
+          "y": 9540,
           "theme": {
             "mode": "dark"
           }
