@@ -60,8 +60,10 @@ Dimensions are in the tokens. Rules not captured there:
   header at a smaller size: a bold title in `$text-primary` with an optional one-line summary
   under it in footnote size, `$text-secondary` ("You have all 3"), and an optional action on the
   right (like the page header's buttons), aligned to the bottom of the title. The card below holds only the content (`$surface`, 1 px `$border`, `$radius-xl`, 16 px
-  padding). No uppercase overline titles and no titles inside the card. Rows inside a section
-  keep their dividers.
+  padding). No uppercase overline titles and no titles inside the card. Spacing: 2 px from title to
+  summary, 12 px from the header to its card, 24 px between sections. A summary says something
+  the card doesn't already show ("You have all 3", a date), never a bare count like "3 items".
+  Rows inside a section keep their dividers.
 - Empty and error states are centered vertically in the space between the page header and the
   Ask Callie bar (or the bottom of the page when there's no bar), never pinned to the top: a small
   gray icon in a 48 px circle (no mascot), a short callout-size title, one subhead-size sentence on

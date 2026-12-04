@@ -9562,7 +9562,7 @@
                       "reusable": true,
                       "width": 388,
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "Buqsk",
@@ -12682,7 +12682,7 @@
                               "name": "Titles",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-xs",
+                              "gap": "$space-xxs",
                               "children": [
                                 {
                                   "type": "text",
@@ -12695,7 +12695,7 @@
                                   "lineHeight": "$leading-title-3",
                                   "fontFamily": "$font-family",
                                   "fontSize": "$text-title-3",
-                                  "fontWeight": "$weight-bold"
+                                  "fontWeight": "$weight-semibold"
                                 },
                                 {
                                   "type": "text",
@@ -12743,7 +12743,7 @@
                           "name": "Example · Equipment",
                           "width": 360,
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "k7WyfZ",
@@ -12844,7 +12844,7 @@
                           "name": "Example · History",
                           "width": 360,
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "AvxbH",
@@ -19044,7 +19044,7 @@
                       "name": "Prep Column",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-lg",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -19269,7 +19269,7 @@
                           "name": "Steps",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "S8Nc4",
@@ -19282,7 +19282,8 @@
                                   "content": "Steps"
                                 },
                                 "JmH2W": {
-                                  "content": "5 steps"
+                                  "content": "5 steps",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -19607,7 +19608,7 @@
                       "name": "Shopping Column",
                       "width": 520,
                       "layout": "vertical",
-                      "gap": "$space-md",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -19615,7 +19616,7 @@
                           "name": "Produce",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "Z7YNK",
@@ -19628,7 +19629,8 @@
                                   "content": "Produce"
                                 },
                                 "JmH2W": {
-                                  "content": "3 items"
+                                  "content": "3 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -19753,7 +19755,7 @@
                           "name": "Pantry",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "CHZSS",
@@ -19766,7 +19768,8 @@
                                   "content": "Pantry"
                                 },
                                 "JmH2W": {
-                                  "content": "2 items"
+                                  "content": "2 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -19915,7 +19918,7 @@
                       "name": "Ingredients and equipment",
                       "width": 760,
                       "layout": "vertical",
-                      "gap": "$space-row",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -19923,7 +19926,7 @@
                           "name": "Ingredients",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "hb7Cc",
@@ -20137,7 +20140,7 @@
                           "name": "Equipment",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "xgsG1",
@@ -20150,7 +20153,8 @@
                                   "content": "Equipment"
                                 },
                                 "JmH2W": {
-                                  "content": "4 items"
+                                  "content": "4 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -20448,7 +20452,7 @@
                       "name": "Steps and storage",
                       "width": 520,
                       "layout": "vertical",
-                      "gap": "$space-lg",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -20456,7 +20460,7 @@
                           "name": "Steps",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "n0IT7",
@@ -20584,7 +20588,7 @@
                           "reusable": true,
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "U10Tu",
@@ -20949,7 +20953,7 @@
                       "name": "Meal Slots",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "GT9fa",
@@ -21216,7 +21220,7 @@
                       "name": "History",
                       "width": 440,
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "NW8ud",
@@ -21531,7 +21535,7 @@
                       "name": "Column B",
                       "width": 560,
                       "layout": "vertical",
-                      "gap": "$space-row",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -21539,7 +21543,7 @@
                           "name": "Rotation",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "J7tVT",
@@ -21717,7 +21721,7 @@
                               "name": "Needs you section",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-xl",
                               "children": [
                                 {
                                   "type": "frame",
@@ -21725,7 +21729,7 @@
                                   "name": "Needs you",
                                   "width": "fill_container",
                                   "layout": "vertical",
-                                  "gap": "$space-sm",
+                                  "gap": "$space-md",
                                   "children": [
                                     {
                                       "id": "v53jbm",
@@ -22004,7 +22008,7 @@
                               "name": "Coming up section",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-xl",
                               "children": [
                                 {
                                   "type": "frame",
@@ -22012,7 +22016,7 @@
                                   "name": "Upcoming",
                                   "width": "fill_container",
                                   "layout": "vertical",
-                                  "gap": "$space-sm",
+                                  "gap": "$space-md",
                                   "children": [
                                     {
                                       "id": "G3Fs5",
@@ -23236,7 +23240,7 @@
                   "name": "Sections",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-lg",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "text",
@@ -23256,7 +23260,7 @@
                       "id": "AvM3i",
                       "name": "Row",
                       "width": "fill_container",
-                      "gap": "$space-xl",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "o4aRs",
@@ -23269,7 +23273,7 @@
                           "name": "Example · Equipment",
                           "width": 360,
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "MS9Kw",
@@ -23370,7 +23374,7 @@
                           "name": "Example · History",
                           "width": 360,
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "EEBam",
@@ -25890,7 +25894,7 @@
                       "name": "Prep Column",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-lg",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "id": "cDYXi",
@@ -25903,7 +25907,7 @@
                           "name": "Steps",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "xcrKJ",
@@ -25916,7 +25920,8 @@
                                   "content": "Steps"
                                 },
                                 "JmH2W": {
-                                  "content": "5 steps"
+                                  "content": "5 steps",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -25978,7 +25983,7 @@
                       "name": "Shopping Column",
                       "width": 520,
                       "layout": "vertical",
-                      "gap": "$space-md",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -25986,7 +25991,7 @@
                           "name": "Produce",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "dO5lM",
@@ -25999,7 +26004,8 @@
                                   "content": "Produce"
                                 },
                                 "JmH2W": {
-                                  "content": "3 items"
+                                  "content": "3 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -26073,7 +26079,7 @@
                           "name": "Pantry",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "ZlbAZ",
@@ -26086,7 +26092,8 @@
                                   "content": "Pantry"
                                 },
                                 "JmH2W": {
-                                  "content": "2 items"
+                                  "content": "2 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -26235,7 +26242,7 @@
                       "name": "Ingredients and equipment",
                       "width": 760,
                       "layout": "vertical",
-                      "gap": "$space-row",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -26243,7 +26250,7 @@
                           "name": "Ingredients",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "Joxs8",
@@ -26405,7 +26412,7 @@
                           "name": "Equipment",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "W5HVHZ",
@@ -26418,7 +26425,8 @@
                                   "content": "Equipment"
                                 },
                                 "JmH2W": {
-                                  "content": "4 items"
+                                  "content": "4 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -26511,7 +26519,7 @@
                       "name": "Steps and storage",
                       "width": 520,
                       "layout": "vertical",
-                      "gap": "$space-lg",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -26519,7 +26527,7 @@
                           "name": "Steps",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "zodRt",
@@ -26644,7 +26652,7 @@
                       "name": "Meal Slots",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "fRiAi",
@@ -26763,7 +26771,7 @@
                       "name": "History",
                       "width": 440,
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "SsFXR",
@@ -27014,7 +27022,7 @@
                       "name": "Column B",
                       "width": 560,
                       "layout": "vertical",
-                      "gap": "$space-row",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -27022,7 +27030,7 @@
                           "name": "Rotation",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "N2nB8B",
@@ -27117,7 +27125,7 @@
                               "name": "Needs you section",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-xl",
                               "children": [
                                 {
                                   "type": "frame",
@@ -27125,7 +27133,7 @@
                                   "name": "Needs you",
                                   "width": "fill_container",
                                   "layout": "vertical",
-                                  "gap": "$space-sm",
+                                  "gap": "$space-md",
                                   "children": [
                                     {
                                       "id": "Fut3L",
@@ -27404,7 +27412,7 @@
                               "name": "Coming up section",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-xl",
                               "children": [
                                 {
                                   "type": "frame",
@@ -27412,7 +27420,7 @@
                                   "name": "Upcoming",
                                   "width": "fill_container",
                                   "layout": "vertical",
-                                  "gap": "$space-sm",
+                                  "gap": "$space-md",
                                   "children": [
                                     {
                                       "id": "X5lJC0",
@@ -28428,7 +28436,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-md",
+              "gap": "$space-xl",
               "padding": [
                 "$space-sm",
                 "$space-lg",
@@ -28846,7 +28854,7 @@
                   "name": "Meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "kftFU",
@@ -28997,7 +29005,7 @@
                   "name": "Today's nutrition",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "ixVG9",
@@ -29298,7 +29306,7 @@
                   "name": "Tomorrow meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "OY0xf",
@@ -29637,7 +29645,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-md",
+              "gap": "$space-xl",
               "padding": [
                 "$space-sm",
                 "$space-lg",
@@ -29819,7 +29827,7 @@
                   "name": "Meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "f85Ss",
@@ -30247,7 +30255,7 @@
                   "fill": "#00000000",
                   "stroke": "$border",
                   "layout": "vertical",
-                  "gap": "$space-md",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -30255,7 +30263,7 @@
                       "name": "Produce",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "uPoqd",
@@ -30268,7 +30276,8 @@
                               "content": "Produce"
                             },
                             "JmH2W": {
-                              "content": "4 items"
+                              "content": "4 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -30372,7 +30381,7 @@
                       "name": "Protein",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "l88ElW",
@@ -30385,7 +30394,8 @@
                               "content": "Protein"
                             },
                             "JmH2W": {
-                              "content": "2 items"
+                              "content": "2 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -30449,7 +30459,7 @@
                       "name": "Dairy",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "NXcWO",
@@ -30462,7 +30472,8 @@
                               "content": "Dairy"
                             },
                             "JmH2W": {
-                              "content": "2 items"
+                              "content": "2 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -30526,7 +30537,7 @@
                       "name": "Pantry",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "tUW74",
@@ -30539,7 +30550,8 @@
                               "content": "Pantry"
                             },
                             "JmH2W": {
-                              "content": "5 items"
+                              "content": "5 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -30663,7 +30675,7 @@
                       "name": "Bought",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "epabg",
@@ -30676,7 +30688,8 @@
                               "content": "Bought"
                             },
                             "JmH2W": {
-                              "content": "5 items"
+                              "content": "5 items",
+                              "enabled": false
                             },
                             "Gt4vN": {
                               "enabled": true
@@ -30968,7 +30981,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-row",
+              "gap": "$space-xl",
               "padding": [
                 "$space-row",
                 "$space-lg",
@@ -30982,7 +30995,7 @@
                   "name": "You'll need",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "u6SnIG",
@@ -30995,7 +31008,8 @@
                           "content": "You'll need"
                         },
                         "JmH2W": {
-                          "content": "3 items"
+                          "content": "3 items",
+                          "enabled": false
                         }
                       }
                     },
@@ -31112,7 +31126,7 @@
                   "name": "Steps",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "RZvK1",
@@ -31125,7 +31139,8 @@
                           "content": "Steps"
                         },
                         "JmH2W": {
-                          "content": "5 steps"
+                          "content": "5 steps",
+                          "enabled": false
                         }
                       }
                     },
@@ -32011,7 +32026,7 @@
                   "name": "Storage",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "TiEVS",
@@ -32622,7 +32637,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-md",
+              "gap": "$space-xl",
               "padding": [
                 "$space-lg",
                 "$space-lg",
@@ -32708,7 +32723,7 @@
                   "name": "Meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "K1Xcea",
@@ -32826,7 +32841,7 @@
                   "name": "Meals 2",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "AeI3w",
@@ -33876,7 +33891,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-lg",
+              "gap": "$space-xl",
               "padding": [
                 "$space-lg",
                 "$space-lg",
@@ -34078,7 +34093,7 @@
                   "name": "Ingredients",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "PG0jL",
@@ -34335,7 +34350,7 @@
                   "name": "Upcoming uses",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "uSUI6",
@@ -35869,7 +35884,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-lg",
+              "gap": "$space-xl",
               "padding": [
                 "$space-lg",
                 "$space-lg",
@@ -36038,7 +36053,7 @@
                   "name": "Monday meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "Qm0tv",
@@ -36135,7 +36150,7 @@
                   "name": "Tuesday meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "RqW06",
@@ -37173,7 +37188,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-lg",
+              "gap": "$space-xl",
               "padding": [
                 "$space-lg",
                 "$space-lg",
@@ -37214,7 +37229,7 @@
                   "name": "Average",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "FWiPj",
@@ -37501,7 +37516,7 @@
                   "name": "By day",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "McjwM",
@@ -38225,7 +38240,7 @@
                   "name": "Meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "GfrOx",
@@ -44795,7 +44810,7 @@
                   "name": "Review",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-md",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -44803,7 +44818,7 @@
                       "name": "Household",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "DxxaP",
@@ -45016,7 +45031,7 @@
                       "name": "Food",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "bWhRu",
@@ -45324,7 +45339,7 @@
                       "name": "Cooking",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "CVSRn",
@@ -46742,7 +46757,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-lg",
+              "gap": "$space-xl",
               "padding": [
                 "$space-lg",
                 "$space-lg",
@@ -46804,7 +46819,7 @@
                   "name": "People",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "u2e5t0",
@@ -47260,7 +47275,7 @@
                   "name": "Meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "f92IEt",
@@ -47788,7 +47803,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-md",
+              "gap": "$space-xl",
               "padding": [
                 "$space-lg",
                 "$space-lg",
@@ -47853,7 +47868,7 @@
                   "name": "Meals",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "ASnHq",
@@ -47971,7 +47986,7 @@
                   "name": "Meals 2",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "CMTu1",
@@ -49290,7 +49305,7 @@
                   "fill": "#00000000",
                   "stroke": "$border",
                   "layout": "vertical",
-                  "gap": "$space-md",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -49298,7 +49313,7 @@
                       "name": "Produce",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "LHLec",
@@ -49311,7 +49326,8 @@
                               "content": "Produce"
                             },
                             "JmH2W": {
-                              "content": "4 items"
+                              "content": "4 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -49415,7 +49431,7 @@
                       "name": "Protein",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "ozC07",
@@ -49428,7 +49444,8 @@
                               "content": "Protein"
                             },
                             "JmH2W": {
-                              "content": "2 items"
+                              "content": "2 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -49492,7 +49509,7 @@
                       "name": "Dairy",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "EEeks",
@@ -49505,7 +49522,8 @@
                               "content": "Dairy"
                             },
                             "JmH2W": {
-                              "content": "2 items"
+                              "content": "2 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -49569,7 +49587,7 @@
                       "name": "Pantry",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "LgDrA",
@@ -49582,7 +49600,8 @@
                               "content": "Pantry"
                             },
                             "JmH2W": {
-                              "content": "5 items"
+                              "content": "5 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -49706,7 +49725,7 @@
                       "name": "Bought",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "xJ9Ry",
@@ -49719,7 +49738,8 @@
                               "content": "Bought"
                             },
                             "JmH2W": {
-                              "content": "5 items"
+                              "content": "5 items",
+                              "enabled": false
                             },
                             "Gt4vN": {
                               "enabled": true
@@ -50084,7 +50104,7 @@
                   "fill": "#00000000",
                   "stroke": "$border",
                   "layout": "vertical",
-                  "gap": "$space-md",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -50092,7 +50112,7 @@
                       "name": "Produce",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "Xwqjx",
@@ -50105,7 +50125,8 @@
                               "content": "Produce"
                             },
                             "JmH2W": {
-                              "content": "4 items"
+                              "content": "4 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -50209,7 +50230,7 @@
                       "name": "Protein",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "EcF0M",
@@ -50222,7 +50243,8 @@
                               "content": "Protein"
                             },
                             "JmH2W": {
-                              "content": "2 items"
+                              "content": "2 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -50286,7 +50308,7 @@
                       "name": "Dairy",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "RimmB",
@@ -50299,7 +50321,8 @@
                               "content": "Dairy"
                             },
                             "JmH2W": {
-                              "content": "2 items"
+                              "content": "2 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -50363,7 +50386,7 @@
                       "name": "Pantry",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "fXXDS",
@@ -50376,7 +50399,8 @@
                               "content": "Pantry"
                             },
                             "JmH2W": {
-                              "content": "5 items"
+                              "content": "5 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -50500,7 +50524,7 @@
                       "name": "Bought",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "o8Zc3A",
@@ -50513,7 +50537,8 @@
                               "content": "Bought"
                             },
                             "JmH2W": {
-                              "content": "5 items"
+                              "content": "5 items",
+                              "enabled": false
                             },
                             "Gt4vN": {
                               "enabled": true
@@ -50809,7 +50834,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-lg",
+              "gap": "$space-xl",
               "padding": [
                 "$space-lg",
                 "$space-lg",
@@ -51032,7 +51057,7 @@
                   "name": "Equipment",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "j18VhG",
@@ -51045,7 +51070,8 @@
                           "content": "Equipment"
                         },
                         "JmH2W": {
-                          "content": "3 items"
+                          "content": "3 items",
+                          "enabled": false
                         }
                       }
                     },
@@ -51141,7 +51167,7 @@
                   "name": "Steps",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "flbyJ",
@@ -56494,7 +56520,7 @@
                           "name": "Today",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-md",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -56502,7 +56528,7 @@
                               "name": "Meals",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "nWlJN",
@@ -56724,7 +56750,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-md",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -56732,7 +56758,7 @@
                               "name": "Household Nutrition",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "g2uldm",
@@ -57194,7 +57220,7 @@
                               "name": "Next Cook Day",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "O6ez5",
@@ -58066,7 +58092,7 @@
                   "name": "Main",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-row",
+                  "gap": "$space-xl",
                   "padding": [
                     "$space-xl",
                     "$page-gutter-app-narrow",
@@ -58347,7 +58373,7 @@
                       "name": "Ingredients",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "tBu6A",
@@ -58543,7 +58569,7 @@
                       "name": "Equipment",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "t9tRV9",
@@ -58556,7 +58582,8 @@
                               "content": "Equipment"
                             },
                             "JmH2W": {
-                              "content": "3 items"
+                              "content": "3 items",
+                              "enabled": false
                             }
                           }
                         },
@@ -58652,7 +58679,7 @@
                       "name": "Steps",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "B6vemN",
@@ -58735,7 +58762,7 @@
                       "name": "Upcoming uses",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "j9GAY",
@@ -59070,7 +59097,7 @@
                           "name": "Steps Column",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-md",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "id": "JF6zO",
@@ -59100,7 +59127,7 @@
                               "name": "Steps",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "WRgym",
@@ -59113,7 +59140,8 @@
                                       "content": "Steps"
                                     },
                                     "JmH2W": {
-                                      "content": "5 steps"
+                                      "content": "5 steps",
+                                      "enabled": false
                                     }
                                   }
                                 },
@@ -59677,7 +59705,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-md",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -59685,7 +59713,7 @@
                               "name": "You'll need",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "ai4OR",
@@ -59698,7 +59726,8 @@
                                       "content": "You'll need"
                                     },
                                     "JmH2W": {
-                                      "content": "3 items"
+                                      "content": "3 items",
+                                      "enabled": false
                                     }
                                   }
                                 },
@@ -59793,7 +59822,7 @@
                               "name": "Storage",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "Z6PEiQ",
@@ -60473,7 +60502,7 @@
                           "name": "Produce",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "pA8ya",
@@ -60486,7 +60515,8 @@
                                   "content": "Produce"
                                 },
                                 "JmH2W": {
-                                  "content": "4 items"
+                                  "content": "4 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -60586,7 +60616,7 @@
                           "name": "Protein",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "fE5Gg",
@@ -60599,7 +60629,8 @@
                                   "content": "Protein"
                                 },
                                 "JmH2W": {
-                                  "content": "2 items"
+                                  "content": "2 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -60661,7 +60692,7 @@
                           "name": "Dairy",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "qEcnk",
@@ -60674,7 +60705,8 @@
                                   "content": "Dairy"
                                 },
                                 "JmH2W": {
-                                  "content": "2 items"
+                                  "content": "2 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -60736,7 +60768,7 @@
                           "name": "Pantry",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "L2MaHD",
@@ -60749,7 +60781,8 @@
                                   "content": "Pantry"
                                 },
                                 "JmH2W": {
-                                  "content": "5 items"
+                                  "content": "5 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -60881,7 +60914,7 @@
                           "name": "Column 1",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "Qjgh0",
@@ -60894,7 +60927,8 @@
                                   "content": "Bought"
                                 },
                                 "JmH2W": {
-                                  "content": "5 items"
+                                  "content": "5 items",
+                                  "enabled": false
                                 },
                                 "Gt4vN": {
                                   "enabled": true
@@ -61868,7 +61902,7 @@
                           "name": "Days",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-lg",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -61876,7 +61910,7 @@
                               "name": "Monday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "EwrTL",
@@ -61967,7 +62001,7 @@
                               "name": "Tuesday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "aDpnE",
@@ -62061,7 +62095,7 @@
                               "name": "Wednesday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "z5I9x0",
@@ -62152,7 +62186,7 @@
                               "name": "Thursday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "YDF2X",
@@ -62243,7 +62277,7 @@
                               "name": "Friday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "j5dIj",
@@ -62336,7 +62370,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-lg",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -62344,7 +62378,7 @@
                               "name": "At a glance",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "j0ciI",
@@ -62429,7 +62463,7 @@
                               "name": "Equipment",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "justifyContent": "space_between",
                               "children": [
                                 {
@@ -62537,7 +62571,7 @@
                               "name": "History",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "Ofgz6",
@@ -64841,7 +64875,7 @@
                           "name": "Cook day card",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "oFkOO",
@@ -65923,7 +65957,7 @@
                   "name": "Main",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-row",
+                  "gap": "$space-xl",
                   "padding": [
                     "$space-xxl",
                     "$page-gutter-app-narrow",
@@ -66035,7 +66069,7 @@
                       "name": "Average",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "b6EzqI",
@@ -66322,7 +66356,7 @@
                       "name": "By day",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "fla7X",
@@ -67046,7 +67080,7 @@
                       "name": "Meals",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "sH0Ky",
@@ -75183,7 +75217,7 @@
                       "name": "Review",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-md",
+                      "gap": "$space-xl",
                       "children": [
                         {
                           "type": "frame",
@@ -75191,7 +75225,7 @@
                           "name": "Household",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "cg98e",
@@ -75404,7 +75438,7 @@
                           "name": "Food",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "SNuQI",
@@ -75712,7 +75746,7 @@
                           "name": "Cooking",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "gPGOi",
@@ -77033,7 +77067,7 @@
                   "name": "Main",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-row",
+                  "gap": "$space-xl",
                   "padding": [
                     "$space-xxl",
                     "$page-gutter-app-narrow",
@@ -77166,7 +77200,7 @@
                       "name": "People",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "LCimD",
@@ -77622,7 +77656,7 @@
                       "name": "Meals",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "mCMHy",
@@ -79455,7 +79489,7 @@
                           "name": "Today",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-md",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -79463,7 +79497,7 @@
                               "name": "Meals",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "hgepa",
@@ -79667,7 +79701,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-md",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -79675,7 +79709,7 @@
                               "name": "Household Nutrition",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "LIqaB",
@@ -80137,7 +80171,7 @@
                               "name": "Next Cook Day",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "VfMsl",
@@ -80638,7 +80672,7 @@
                           "name": "Days",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-lg",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -80646,7 +80680,7 @@
                               "name": "Monday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "Mxd70",
@@ -80737,7 +80771,7 @@
                               "name": "Tuesday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "n32qc",
@@ -80831,7 +80865,7 @@
                               "name": "Wednesday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "tVnJh",
@@ -80922,7 +80956,7 @@
                               "name": "Thursday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "iagIN",
@@ -81013,7 +81047,7 @@
                               "name": "Friday",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "wOGFj",
@@ -81106,7 +81140,7 @@
                           "name": "Side",
                           "width": 400,
                           "layout": "vertical",
-                          "gap": "$space-lg",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -81114,7 +81148,7 @@
                               "name": "At a glance",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "jojV5",
@@ -81199,7 +81233,7 @@
                               "name": "Equipment",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "justifyContent": "space_between",
                               "children": [
                                 {
@@ -81307,7 +81341,7 @@
                               "name": "History",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "nf9aC",
@@ -82689,7 +82723,7 @@
                           "name": "Produce",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "D5McGa",
@@ -82702,7 +82736,8 @@
                                   "content": "Produce"
                                 },
                                 "JmH2W": {
-                                  "content": "4 items"
+                                  "content": "4 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -82802,7 +82837,7 @@
                           "name": "Protein",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "wIpkL",
@@ -82815,7 +82850,8 @@
                                   "content": "Protein"
                                 },
                                 "JmH2W": {
-                                  "content": "2 items"
+                                  "content": "2 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -82877,7 +82913,7 @@
                           "name": "Dairy",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "pecVD",
@@ -82890,7 +82926,8 @@
                                   "content": "Dairy"
                                 },
                                 "JmH2W": {
-                                  "content": "2 items"
+                                  "content": "2 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -82952,7 +82989,7 @@
                           "name": "Pantry",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "i7m53T",
@@ -82965,7 +83002,8 @@
                                   "content": "Pantry"
                                 },
                                 "JmH2W": {
-                                  "content": "5 items"
+                                  "content": "5 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -83097,7 +83135,7 @@
                           "name": "Column 1",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "GhHbB",
@@ -83110,7 +83148,8 @@
                                   "content": "Bought"
                                 },
                                 "JmH2W": {
-                                  "content": "5 items"
+                                  "content": "5 items",
+                                  "enabled": false
                                 },
                                 "Gt4vN": {
                                   "enabled": true
@@ -83505,7 +83544,7 @@
                           "name": "Produce",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "oU95g",
@@ -83518,7 +83557,8 @@
                                   "content": "Produce"
                                 },
                                 "JmH2W": {
-                                  "content": "4 items"
+                                  "content": "4 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -83618,7 +83658,7 @@
                           "name": "Protein",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "sSwFG",
@@ -83631,7 +83671,8 @@
                                   "content": "Protein"
                                 },
                                 "JmH2W": {
-                                  "content": "2 items"
+                                  "content": "2 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -83693,7 +83734,7 @@
                           "name": "Dairy",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "F3WTV8",
@@ -83706,7 +83747,8 @@
                                   "content": "Dairy"
                                 },
                                 "JmH2W": {
-                                  "content": "2 items"
+                                  "content": "2 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -83768,7 +83810,7 @@
                           "name": "Pantry",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "aBeXG",
@@ -83781,7 +83823,8 @@
                                   "content": "Pantry"
                                 },
                                 "JmH2W": {
-                                  "content": "5 items"
+                                  "content": "5 items",
+                                  "enabled": false
                                 }
                               }
                             },
@@ -83913,7 +83956,7 @@
                           "name": "Column 1",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-md",
                           "children": [
                             {
                               "id": "c6KXNJ",
@@ -83926,7 +83969,8 @@
                                   "content": "Bought"
                                 },
                                 "JmH2W": {
-                                  "content": "5 items"
+                                  "content": "5 items",
+                                  "enabled": false
                                 },
                                 "Gt4vN": {
                                   "enabled": true
@@ -132832,7 +132876,7 @@
                           "name": "Preview",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -132840,7 +132884,7 @@
                               "name": "Restrictions",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "j1yQw",
@@ -133387,7 +133431,7 @@
                   "name": "Preview",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -133395,7 +133439,7 @@
                       "name": "Restrictions",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "xT5Hb",
@@ -142773,7 +142817,7 @@
                           "name": "How to connect",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -142781,7 +142825,7 @@
                               "name": "Steps",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "rBgZI",
@@ -142990,7 +143034,7 @@
                           "name": "Access",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -142998,7 +143042,7 @@
                               "name": "Scopes",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "R9TWxk",
@@ -143182,7 +143226,7 @@
                           "name": "Connected",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -143190,7 +143234,7 @@
                               "name": "Agents",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "tfdeB",
@@ -143541,7 +143585,7 @@
                   "name": "How to connect",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -143549,7 +143593,7 @@
                       "name": "Steps",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "q4Tep",
@@ -143758,7 +143802,7 @@
                   "name": "Access",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -143766,7 +143810,7 @@
                       "name": "Scopes",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "fUhFc",
@@ -143950,7 +143994,7 @@
                   "name": "Connected",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -143958,7 +144002,7 @@
                       "name": "Agents",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "eBRlf",
@@ -144579,7 +144623,7 @@
                           "name": "Includes",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -144587,7 +144631,7 @@
                               "name": "Included",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "dZfpH",
@@ -144739,7 +144783,7 @@
                           "name": "Usage",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -144747,7 +144791,7 @@
                               "name": "Meters",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "kmrTx",
@@ -144947,7 +144991,7 @@
                           "name": "Own agent",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-sm",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -144955,7 +144999,7 @@
                               "name": "Agent",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "TksMT",
@@ -145135,7 +145179,7 @@
                   "name": "Includes",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -145143,7 +145187,7 @@
                       "name": "Included",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "OqXG0",
@@ -145295,7 +145339,7 @@
                   "name": "Usage",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -145303,7 +145347,7 @@
                       "name": "Meters",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "FSlOU",
@@ -145503,7 +145547,7 @@
                   "name": "Own agent",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-xl",
                   "children": [
                     {
                       "type": "frame",
@@ -145511,7 +145555,7 @@
                       "name": "Agent",
                       "width": "fill_container",
                       "layout": "vertical",
-                      "gap": "$space-sm",
+                      "gap": "$space-md",
                       "children": [
                         {
                           "id": "eqYh4",
@@ -146735,7 +146779,7 @@
                           "name": "Groups",
                           "width": "fill_container",
                           "layout": "vertical",
-                          "gap": "$space-md",
+                          "gap": "$space-xl",
                           "children": [
                             {
                               "type": "frame",
@@ -146743,7 +146787,7 @@
                               "name": "household",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "dLpWW",
@@ -146926,7 +146970,7 @@
                               "name": "people",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "Wmc1K",
@@ -147096,7 +147140,7 @@
                               "name": "food",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "wAmaP",
@@ -147328,7 +147372,7 @@
                               "name": "cooking",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "xo0Hg",
@@ -147511,7 +147555,7 @@
                               "name": "planning",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "jpoSi",
@@ -147694,7 +147738,7 @@
                               "name": "account",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "S2Z3V",
@@ -147851,7 +147895,7 @@
                               "name": "plan",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "OTxFa",
@@ -148147,7 +148191,7 @@
                               "name": "agents",
                               "width": "fill_container",
                               "layout": "vertical",
-                              "gap": "$space-sm",
+                              "gap": "$space-md",
                               "children": [
                                 {
                                   "id": "f8vq6S",
@@ -148486,7 +148530,7 @@
               "width": "fill_container",
               "height": "fill_container",
               "layout": "vertical",
-              "gap": "$space-md",
+              "gap": "$space-xl",
               "padding": [
                 "$space-lg",
                 "$space-lg",
@@ -148500,7 +148544,7 @@
                   "name": "household",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "J1FAR",
@@ -148683,7 +148727,7 @@
                   "name": "people",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "O0ioj",
@@ -148853,7 +148897,7 @@
                   "name": "food",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "GAHf8",
@@ -149085,7 +149129,7 @@
                   "name": "cooking",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "I25hDs",
@@ -149268,7 +149312,7 @@
                   "name": "planning",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "X1fCD",
@@ -149451,7 +149495,7 @@
                   "name": "account",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "U92Zu0",
@@ -149608,7 +149652,7 @@
                   "name": "plan",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "xDzij",
@@ -149905,7 +149949,7 @@
                   "name": "agents",
                   "width": "fill_container",
                   "layout": "vertical",
-                  "gap": "$space-sm",
+                  "gap": "$space-md",
                   "children": [
                     {
                       "id": "qTrH4",
