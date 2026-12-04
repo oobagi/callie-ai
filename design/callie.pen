@@ -34923,118 +34923,6 @@
                       }
                     }
                   ]
-                },
-                {
-                  "type": "frame",
-                  "id": "yDfCd",
-                  "name": "New ingredients",
-                  "clip": true,
-                  "width": "fill_container",
-                  "fill": "$surface",
-                  "cornerRadius": "$radius-xl",
-                  "stroke": "$border",
-                  "strokeWidth": 1,
-                  "layout": "vertical",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "o6hjt",
-                      "name": "Head",
-                      "width": "fill_container",
-                      "stroke": "$border",
-                      "strokeWidth": {
-                        "bottom": 1
-                      },
-                      "padding": "$space-lg",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "DXeJG",
-                          "name": "Overline",
-                          "fill": "$text-secondary",
-                          "content": "NEW INGREDIENTS",
-                          "lineHeight": "$leading-caption",
-                          "fontFamily": "$font-family",
-                          "fontSize": "$text-caption",
-                          "fontWeight": "$weight-bold",
-                          "letterSpacing": 0.8
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "G4scuE",
-                      "name": "Yuzu kosho",
-                      "width": "fill_container",
-                      "gap": "$space-md",
-                      "padding": "$space-lg",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "dGex3",
-                          "name": "Icon",
-                          "width": 20,
-                          "height": 20,
-                          "icon": "leaf",
-                          "library": "lucide",
-                          "fill": "$text-secondary"
-                        },
-                        {
-                          "type": "frame",
-                          "id": "Jbtxd",
-                          "name": "Text",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": "$space-xs",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "vu4uO",
-                              "name": "Title",
-                              "fill": "$text-primary",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Yuzu kosho",
-                              "lineHeight": "$leading-callout",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-callout",
-                              "fontWeight": "$weight-semibold"
-                            },
-                            {
-                              "type": "text",
-                              "id": "NDkOM",
-                              "name": "Sub",
-                              "fill": "$text-secondary",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "In Sesame soba noodles",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-regular"
-                            },
-                            {
-                              "id": "dxpGw",
-                              "type": "ref",
-                              "ref": "hFBQo",
-                              "name": "New: check allergens Badge",
-                              "fill": "$warning-muted",
-                              "descendants": {
-                                "Ti1M9": {
-                                  "icon": "triangle-alert",
-                                  "fill": "$text-primary"
-                                },
-                                "yUx9K": {
-                                  "content": "New: check allergens",
-                                  "fill": "$text-primary"
-                                }
-                              }
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
                 }
               ]
             },
@@ -51011,7 +50899,7 @@
           "fill": "#8E8E93",
           "textGrowth": "fixed-width",
           "width": 440,
-          "content": "From: Recipe → ingredient marked “New: check allergens”",
+          "content": "From: Review allergens, or editing an ingredient Callie added",
           "fontFamily": "Inter",
           "fontSize": 24,
           "fontWeight": "600"
@@ -51059,7 +50947,7 @@
                   "content": "Edit ingredient"
                 },
                 "QTPrx": {
-                  "content": "Only your household has this ingredient. Its tags drive allergen checks."
+                  "content": "Callie added this ingredient and guessed its allergens. Fix anything that's wrong."
                 },
                 "g78hN": {
                   "type": "frame",
@@ -55390,7 +55278,7 @@
                               "fill": "$text-primary",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Yuzu kosho is a new ingredient",
+                              "content": "Yuzu kosho is new, so Callie guessed its allergens: none found.",
                               "lineHeight": "$leading-callout",
                               "fontFamily": "$font-family",
                               "fontSize": "$text-callout",
@@ -55401,7 +55289,7 @@
                               "id": "AeqrC",
                               "name": "Link",
                               "fill": "$accent-text",
-                              "content": "Check allergens",
+                              "content": "Review allergens",
                               "lineHeight": "$leading-callout",
                               "fontFamily": "$font-family",
                               "fontSize": "$text-callout",
@@ -67337,118 +67225,6 @@
                                   "icon": "chevron-down",
                                   "library": "lucide",
                                   "fill": "$text-secondary"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "Xm7Tm",
-                          "name": "New ingredients",
-                          "clip": true,
-                          "width": "fill_container",
-                          "fill": "$surface",
-                          "cornerRadius": "$radius-xl",
-                          "stroke": "$border",
-                          "strokeWidth": 1,
-                          "layout": "vertical",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "FVvOB",
-                              "name": "Head",
-                              "width": "fill_container",
-                              "stroke": "$border",
-                              "strokeWidth": {
-                                "bottom": 1
-                              },
-                              "padding": "$space-lg",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "SKroE",
-                                  "name": "Overline",
-                                  "fill": "$text-secondary",
-                                  "content": "NEW INGREDIENTS",
-                                  "lineHeight": "$leading-caption",
-                                  "fontFamily": "$font-family",
-                                  "fontSize": "$text-caption",
-                                  "fontWeight": "$weight-bold",
-                                  "letterSpacing": 0.8
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "F2Dy3V",
-                              "name": "Yuzu kosho",
-                              "width": "fill_container",
-                              "gap": "$space-md",
-                              "padding": "$space-lg",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "ur27b",
-                                  "name": "Icon",
-                                  "width": 20,
-                                  "height": 20,
-                                  "icon": "leaf",
-                                  "library": "lucide",
-                                  "fill": "$text-secondary"
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "FaWs8",
-                                  "name": "Text",
-                                  "width": "fill_container",
-                                  "layout": "vertical",
-                                  "gap": "$space-xs",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "lzPOv",
-                                      "name": "Title",
-                                      "fill": "$text-primary",
-                                      "textGrowth": "fixed-width",
-                                      "width": "fill_container",
-                                      "content": "Yuzu kosho",
-                                      "lineHeight": "$leading-callout",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-callout",
-                                      "fontWeight": "$weight-semibold"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "dcg5N",
-                                      "name": "Sub",
-                                      "fill": "$text-secondary",
-                                      "textGrowth": "fixed-width",
-                                      "width": "fill_container",
-                                      "content": "In Sesame soba noodles",
-                                      "lineHeight": "$leading-footnote",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-footnote",
-                                      "fontWeight": "$weight-regular"
-                                    },
-                                    {
-                                      "id": "NmNZx",
-                                      "type": "ref",
-                                      "ref": "hFBQo",
-                                      "name": "New: check allergens Badge",
-                                      "fill": "$warning-muted",
-                                      "descendants": {
-                                        "Ti1M9": {
-                                          "icon": "triangle-alert",
-                                          "fill": "$text-primary"
-                                        },
-                                        "yUx9K": {
-                                          "content": "New: check allergens",
-                                          "fill": "$text-primary"
-                                        }
-                                      }
-                                    }
-                                  ]
                                 }
                               ]
                             }
@@ -88154,7 +87930,7 @@
           "y": 7660,
           "name": "Row label · From: Recipe → ingredient marked “New: check allergens”",
           "fill": "#8E8E93",
-          "content": "From: Recipe → ingredient marked “New: check allergens”",
+          "content": "From: Review allergens, or editing an ingredient Callie added",
           "fontFamily": "Inter",
           "fontSize": 24,
           "fontWeight": "600"
@@ -88203,7 +87979,7 @@
                   "content": "Edit ingredient"
                 },
                 "G3VhaS": {
-                  "content": "Only your household has this ingredient. Its tags drive allergen checks."
+                  "content": "Callie added this ingredient and guessed its allergens. Fix anything that's wrong."
                 },
                 "XP5Wt": {
                   "type": "frame",
@@ -92773,7 +92549,7 @@
                               "fill": "$text-primary",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "Yuzu kosho is a new ingredient",
+                              "content": "Yuzu kosho is new, so Callie guessed its allergens: none found.",
                               "lineHeight": "$leading-callout",
                               "fontFamily": "$font-family",
                               "fontSize": "$text-callout",
@@ -92784,7 +92560,7 @@
                               "id": "wu69L",
                               "name": "Link",
                               "fill": "$accent-text",
-                              "content": "Check allergens",
+                              "content": "Review allergens",
                               "lineHeight": "$leading-callout",
                               "fontFamily": "$font-family",
                               "fontSize": "$text-callout",

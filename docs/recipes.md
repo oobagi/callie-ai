@@ -16,7 +16,7 @@ exclusion tags, and optional reviewed nutrient values with their USDA FoodData C
 ([Nutrition](nutrition.md#data-source)). AI-written recipes may use ingredients that aren't in
 the catalog: unknown ones are auto-created as household-only ingredients with a guessed category,
 guessed exclusion tags (allergens included), and no nutrient values. Firm-exclusion checks use
-those tags, and the AI preview marks each new ingredient "new: check allergens". Users can rename
+those tags, and the plan preview lists each one under "things to check" in plain words ("Yuzu kosho is new, so Callie guessed its allergens: none found.") with a "Review allergens" link that opens Edit ingredient. There is no separate new-ingredients section. Users can rename
 them and fix their tags later.
 
 **Equipment** is have or don't have. Recipes that need equipment the household doesn't have are
