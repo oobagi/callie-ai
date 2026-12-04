@@ -61321,115 +61321,6 @@
                           "gap": "$space-md",
                           "children": [
                             {
-                              "type": "frame",
-                              "id": "p1g0g",
-                              "name": "You'll need",
-                              "width": "fill_container",
-                              "fill": "$surface",
-                              "cornerRadius": "$radius-xl",
-                              "stroke": "$border",
-                              "strokeWidth": 1,
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "frame",
-                                  "id": "UWFCc",
-                                  "name": "Head",
-                                  "width": "fill_container",
-                                  "padding": "$space-lg",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "pxLr1",
-                                      "name": "Title",
-                                      "fill": "$text-secondary",
-                                      "content": "YOU'LL NEED",
-                                      "lineHeight": "$leading-caption",
-                                      "fontFamily": "$font-family",
-                                      "fontSize": "$text-caption",
-                                      "fontWeight": "$weight-bold",
-                                      "letterSpacing": 0.8
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "U9yCFJ",
-                                  "name": "Items",
-                                  "width": "fill_container",
-                                  "gap": "$space-md",
-                                  "padding": [
-                                    0,
-                                    "$space-lg",
-                                    "$space-lg",
-                                    "$space-lg"
-                                  ],
-                                  "children": [
-                                    {
-                                      "id": "wQddW",
-                                      "type": "ref",
-                                      "ref": "plQzr",
-                                      "name": "Rice cooker",
-                                      "descendants": {
-                                        "OMO1h": {
-                                          "name": "rice-cooker",
-                                          "fill": {
-                                            "type": "image",
-                                            "enabled": true,
-                                            "url": "assets/equipment/rice-cooker.png",
-                                            "mode": "contain"
-                                          }
-                                        },
-                                        "p0GeX": {
-                                          "content": "Rice cooker"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "id": "ti3zd",
-                                      "type": "ref",
-                                      "ref": "plQzr",
-                                      "name": "Sheet pan",
-                                      "descendants": {
-                                        "OMO1h": {
-                                          "name": "sheet-pan",
-                                          "fill": {
-                                            "type": "image",
-                                            "enabled": true,
-                                            "url": "assets/equipment/sheet-pan.png",
-                                            "mode": "contain"
-                                          }
-                                        },
-                                        "p0GeX": {
-                                          "content": "Sheet pan"
-                                        }
-                                      }
-                                    },
-                                    {
-                                      "id": "M96fs",
-                                      "type": "ref",
-                                      "ref": "plQzr",
-                                      "name": "Large pot",
-                                      "descendants": {
-                                        "OMO1h": {
-                                          "name": "large-pot",
-                                          "fill": {
-                                            "type": "image",
-                                            "enabled": true,
-                                            "url": "assets/equipment/large-pot.png",
-                                            "mode": "contain"
-                                          }
-                                        },
-                                        "p0GeX": {
-                                          "content": "Large pot"
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              ]
-                            },
-                            {
                               "id": "JF6zO",
                               "type": "ref",
                               "ref": "NOtEn",
@@ -61999,6 +61890,115 @@
                           "layout": "vertical",
                           "gap": "$space-md",
                           "children": [
+                            {
+                              "type": "frame",
+                              "id": "p1g0g",
+                              "name": "You'll need",
+                              "width": "fill_container",
+                              "fill": "$surface",
+                              "cornerRadius": "$radius-xl",
+                              "stroke": "$border",
+                              "strokeWidth": 1,
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "UWFCc",
+                                  "name": "Head",
+                                  "width": "fill_container",
+                                  "padding": "$space-lg",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "pxLr1",
+                                      "name": "Title",
+                                      "fill": "$text-secondary",
+                                      "content": "YOU'LL NEED",
+                                      "lineHeight": "$leading-caption",
+                                      "fontFamily": "$font-family",
+                                      "fontSize": "$text-caption",
+                                      "fontWeight": "$weight-bold",
+                                      "letterSpacing": 0.8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "U9yCFJ",
+                                  "name": "Items",
+                                  "width": "fill_container",
+                                  "gap": "$space-md",
+                                  "padding": [
+                                    0,
+                                    "$space-lg",
+                                    "$space-lg",
+                                    "$space-lg"
+                                  ],
+                                  "children": [
+                                    {
+                                      "id": "wQddW",
+                                      "type": "ref",
+                                      "ref": "plQzr",
+                                      "name": "Rice cooker",
+                                      "descendants": {
+                                        "OMO1h": {
+                                          "name": "rice-cooker",
+                                          "fill": {
+                                            "type": "image",
+                                            "enabled": true,
+                                            "url": "assets/equipment/rice-cooker.png",
+                                            "mode": "contain"
+                                          }
+                                        },
+                                        "p0GeX": {
+                                          "content": "Rice cooker"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "ti3zd",
+                                      "type": "ref",
+                                      "ref": "plQzr",
+                                      "name": "Sheet pan",
+                                      "descendants": {
+                                        "OMO1h": {
+                                          "name": "sheet-pan",
+                                          "fill": {
+                                            "type": "image",
+                                            "enabled": true,
+                                            "url": "assets/equipment/sheet-pan.png",
+                                            "mode": "contain"
+                                          }
+                                        },
+                                        "p0GeX": {
+                                          "content": "Sheet pan"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "M96fs",
+                                      "type": "ref",
+                                      "ref": "plQzr",
+                                      "name": "Large pot",
+                                      "descendants": {
+                                        "OMO1h": {
+                                          "name": "large-pot",
+                                          "fill": {
+                                            "type": "image",
+                                            "enabled": true,
+                                            "url": "assets/equipment/large-pot.png",
+                                            "mode": "contain"
+                                          }
+                                        },
+                                        "p0GeX": {
+                                          "content": "Large pot"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
                             {
                               "type": "frame",
                               "id": "tg9Fx",
