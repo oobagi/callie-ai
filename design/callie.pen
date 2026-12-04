@@ -57845,73 +57845,11 @@
                     },
                     {
                       "type": "frame",
-                      "id": "ZWyOm",
-                      "name": "Plan span",
-                      "width": "fill_container",
-                      "height": 28,
-                      "layout": "none",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "l4Y61W",
-                          "x": 4,
-                          "y": 0,
-                          "name": "Plan bar",
-                          "width": 849,
-                          "height": 28,
-                          "fill": "$primary-muted",
-                          "cornerRadius": "$radius-full",
-                          "gap": "$space-xs",
-                          "padding": [
-                            0,
-                            10
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "D6oIec",
-                              "name": "Plan icon",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "notebook-text",
-                              "library": "lucide",
-                              "fill": "$accent-text"
-                            },
-                            {
-                              "type": "text",
-                              "id": "HzEbc",
-                              "name": "Plan name",
-                              "fill": "$accent-text",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Weeknight bowls",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-semibold"
-                            },
-                            {
-                              "type": "icon",
-                              "id": "DrRfD",
-                              "name": "Chevron",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "chevron-right",
-                              "library": "lucide",
-                              "fill": "$accent-text"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "n83aCU",
                       "name": "Week",
                       "clip": true,
                       "width": "fill_container",
-                      "height": 425,
+                      "height": 459,
                       "fill": "$surface",
                       "cornerRadius": "$radius-xl",
                       "stroke": "$border",
@@ -57974,7 +57912,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -58136,7 +58074,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -58297,7 +58235,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -58461,7 +58399,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -58622,7 +58560,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -58760,7 +58698,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -58895,7 +58833,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -59001,6 +58939,57 @@
                                   }
                                 }
                               ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LqH8B",
+                          "layoutPosition": "absolute",
+                          "x": 8,
+                          "y": 52,
+                          "name": "Plan bar",
+                          "width": 841,
+                          "height": 26,
+                          "fill": "$primary-muted",
+                          "cornerRadius": "$radius-full",
+                          "gap": "$space-xs",
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "WF3zz",
+                              "name": "Plan icon",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "notebook-text",
+                              "library": "lucide",
+                              "fill": "$accent-text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "a5DqR",
+                              "name": "Plan name",
+                              "fill": "$accent-text",
+                              "content": "Weeknight bowls",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "f5PSZ",
+                              "name": "Chevron",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "chevron-right",
+                              "library": "lucide",
+                              "fill": "$accent-text"
                             }
                           ]
                         }
@@ -84513,73 +84502,11 @@
                     },
                     {
                       "type": "frame",
-                      "id": "GrtAm",
-                      "name": "Plan span",
-                      "width": "fill_container",
-                      "height": 28,
-                      "layout": "none",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "Qxtye",
-                          "x": 4,
-                          "y": 0,
-                          "name": "Plan bar",
-                          "width": 849,
-                          "height": 28,
-                          "fill": "$primary-muted",
-                          "cornerRadius": "$radius-full",
-                          "gap": "$space-xs",
-                          "padding": [
-                            0,
-                            10
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "YFLlD",
-                              "name": "Plan icon",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "notebook-text",
-                              "library": "lucide",
-                              "fill": "$accent-text"
-                            },
-                            {
-                              "type": "text",
-                              "id": "xTVPX",
-                              "name": "Plan name",
-                              "fill": "$accent-text",
-                              "textGrowth": "fixed-width",
-                              "width": "fill_container",
-                              "content": "Weeknight bowls",
-                              "lineHeight": "$leading-footnote",
-                              "fontFamily": "$font-family",
-                              "fontSize": "$text-footnote",
-                              "fontWeight": "$weight-semibold"
-                            },
-                            {
-                              "type": "icon",
-                              "id": "XydaQ",
-                              "name": "Chevron",
-                              "width": 14,
-                              "height": 14,
-                              "icon": "chevron-right",
-                              "library": "lucide",
-                              "fill": "$accent-text"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "nRptu",
                       "name": "Week",
                       "clip": true,
                       "width": "fill_container",
-                      "height": 425,
+                      "height": 459,
                       "fill": "$surface",
                       "cornerRadius": "$radius-xl",
                       "stroke": "$border",
@@ -84642,7 +84569,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -84804,7 +84731,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -84966,7 +84893,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -85131,7 +85058,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -85293,7 +85220,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -85432,7 +85359,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -85567,7 +85494,7 @@
                               "layout": "vertical",
                               "gap": "$space-sm",
                               "padding": [
-                                "$space-md",
+                                46,
                                 "$space-sm",
                                 "$space-lg",
                                 "$space-sm"
@@ -85673,6 +85600,57 @@
                                   }
                                 }
                               ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KUI8i",
+                          "layoutPosition": "absolute",
+                          "x": 8,
+                          "y": 52,
+                          "name": "Plan bar",
+                          "width": 841,
+                          "height": 26,
+                          "fill": "$primary-muted",
+                          "cornerRadius": "$radius-full",
+                          "gap": "$space-xs",
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "k1NlKo",
+                              "name": "Plan icon",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "notebook-text",
+                              "library": "lucide",
+                              "fill": "$accent-text"
+                            },
+                            {
+                              "type": "text",
+                              "id": "cHwQi",
+                              "name": "Plan name",
+                              "fill": "$accent-text",
+                              "content": "Weeknight bowls",
+                              "lineHeight": "$leading-footnote",
+                              "fontFamily": "$font-family",
+                              "fontSize": "$text-footnote",
+                              "fontWeight": "$weight-semibold"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "hGDUH",
+                              "name": "Chevron",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "chevron-right",
+                              "library": "lucide",
+                              "fill": "$accent-text"
                             }
                           ]
                         }
