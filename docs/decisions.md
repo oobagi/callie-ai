@@ -20,15 +20,15 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
   ([Plan history](data.md#plan-history)).
 - **Stable IDs, not names.** Recipes, components, meals, and batches are referenced by ID. Titles
   and ingredient names are editable display text; two dishes can share a name.
-- **Save is not schedule.** Generating, saving, and placing on the calendar are separate actions.
-  Only a dated plan has batches, a shopping list, and prep progress. See [Library](library.md).
+- **Save is not place.** Generating, saving, and placing on the calendar are separate actions.
+  Only a dated plan has batches, shopping lines, and prep progress. See [Library](library.md).
 - **Callie acts; Undo covers it.** Edits by hand, by Callie, or by a connected agent apply
   directly and can be undone. Callie asks first only for what Undo can't bring back
   ([AI](ai.md#tools)). A generated plan is a new draft and stays a preview until Save; a failed,
   cancelled, or discarded generation never touches saved data.
-- **Edits keep progress.** When a plan changes, its batches, prep steps, and shopping list
+- **Edits keep progress.** When a plan changes, its batches, prep steps, and shopping lines
   recalculate. Checks and user edits stay on the steps and lines that still exist.
-- **Warn, don't block or rewrite.** Diet conflicts, food-safety limits, and long cook days show
+- **Warn, don't block or rewrite.** Diet conflicts and food-safety limits show
   warnings with suggested fixes. The user can still save, and nothing changes planned meals
   automatically. The one automatic step is freezing a meal that would outlast its fridge life;
   that changes storage, not the meal ([Prep](prep.md#storage-guidance)).
@@ -40,6 +40,9 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
   ingredients](data.md#invariants)); soft preferences can be overridden per request.
 - **Provider independence.** PydanticAI with a configurable provider; no automatic fallback to an
   unrelated provider.
+
+- **One shopping list (Dec 3).** One household list chosen by date window replaces per-plan
+  lists, because people shop by date, not by plan ([Shopping](shopping.md)).
 
 ## Changes from the proposal
 

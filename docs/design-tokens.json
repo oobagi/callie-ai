@@ -151,6 +151,11 @@
       "lineHeight": 23,
       "fontWeight": "400"
     },
+    "subhead": {
+      "fontSize": 16,
+      "lineHeight": 22,
+      "fontWeight": "400"
+    },
     "footnote": {
       "fontSize": 15,
       "lineHeight": 20,

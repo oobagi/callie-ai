@@ -26,7 +26,7 @@ map to its views so the assignment's page names work.
 ## Household ownership
 
 Every read and write derives the household from the authenticated owner. Validate every nested
-ID (recipe, profile, plan, batch, shopping, schedule) against that household, for server and
+ID (recipe, profile, plan, batch, shopping, rotation) against that household, for server and
 AI-assisted actions alike. Another household's ID returns no private details and cannot be used
 to build a mixed-ownership draft.
 
@@ -53,8 +53,8 @@ success/failure.
 - Callie or a connected agent can start it when asked; it always asks first
   ([AI](ai.md#tools)). In the app the confirm step asks for the password; over MCP the user's
   own agent confirms.
-- Explain the effect on the household, saved plans/recipes, progress, and schedules.
-- Cancel pending jobs, pause schedules, revoke sessions and connected agents, then delete household-private records
+- Explain the effect on the household, saved plans/recipes, progress, and the rotation.
+- Cancel pending jobs, turn the rotation off, revoke sessions and connected agents, then delete household-private records
   per their foreign-key policy. Shared seed recipes stay.
 - In-flight work rechecks that its actor and household still exist before saving, so delayed
   jobs cannot recreate deleted data.

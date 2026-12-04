@@ -24,7 +24,7 @@ is one plain `/healthz/` view that pings the database.
 ## Application layout
 
 One Django project with apps for accounts/households, recipe catalog and seeds, planning (plans,
-batches, prep, shopping), schedules, and AI jobs. Domain rules and calculations live in a service
+batches, prep, shopping), the rotation, and AI jobs. Domain rules and calculations live in a service
 layer outside views and provider adapters. Saved plans stay separate from dated plans
 ([Data](data.md)).
 
@@ -38,7 +38,7 @@ layer outside views and provider adapters. Saved plans stay separate from dated 
   a per-token rate limit.
 - Long AI calls never hold a user HTTP request or a database transaction open.
 - Recheck ownership and plan revision before the final save.
-- A daily periodic task places schedule weeks ([Schedules](schedules.md#execution-rules)).
+- A daily periodic task places rotation weeks ([Rotation](schedules.md#execution-rules)).
 
 ## Deployment
 

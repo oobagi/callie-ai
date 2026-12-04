@@ -1,42 +1,47 @@
 # Nutrition
 
-Estimated calories, carbs, protein, and fat for a dated plan, computed from sourced ingredient
-data. Numbers never come from the AI ([No invented facts](decisions.md#principles)).
+Estimated calories, carbs, protein, and fat for a week of meals on the household calendar,
+computed from sourced ingredient data. Numbers never come from the AI ([No invented facts](decisions.md#principles)).
 
 ## User goal
 
-See roughly what a planned week adds up to, per person and per eater, and which meals carry the
-most calories, without logging food or setting targets.
+See roughly what each person's week adds up to, compare the household, and spot which meals
+carry the most calories, without logging food or setting targets.
 
 ## What it shows
 
-Opened from the Nutrition link in the nav bar (desktop) and the Planner header (phone), at
+Opened from the Nutrition item in the sidebar (desktop) and the Planner header (phone), at
 `/nutrition/`. Matches the
 Desktop and Mobile "Nutrition" screens in `design/callie.pen`.
 
-- **Header:** "Nutrition", the plan name and dates (phone: dates and the selected view). The plan
-  is chosen as on [Shopping List](shopping.md#list-scope-and-identity): the current or next
-  upcoming dated plan by default, any dated plan by picker.
-- **View tabs:** "Per person", then one tab per eater on the plan.
-  - **Per person:** one standard serving (portion size 1) of every meal in the plan.
+- **Header:** "Nutrition" and the week's dates ("Nov 16–22"), with a week picker
+  ("‹ This week ›") that steps a week at a time. The week covers every dated meal on the
+  household calendar, whatever plan it came from. No plan picker.
+- **View tabs:** one tab per eater ("You" first, via `is_owner`, then the others by name), then
+  "Everyone". The account holder's tab is selected by default.
   - **An eater:** only the meals that eater is on, scaled by their
     [portion size](data.md#portions). With a servings override, their share scales by the
     override divided by the meal's default servings.
-- **Daily average card:** kcal a day; a split bar and legend for carbs, protein, and fat with
-  grams and percent of macro calories, in the `macroDefaults` colors
-  ([Design](design.md#look)).
-- **Calories by day:** one stacked bar per plan day (carbs, protein, fat), with the day's kcal
-  total above it.
-- **Per meal:** each recipe in the plan with its thumbnail, name, and kcal per serving for the
-  selected view, or "No data yet".
+  - **Everyone:** a Daily average card with one row per eater (kcal, split bar, grams), and the
+    list below in household totals. No chart.
+- **Daily average card** (an eater): kcal a day; a split bar and legend for carbs, protein, and
+  fat with grams and percent of macro calories, in the `macroDefaults` colors
+  ([Design](design.md#look)). Days with no counted meals don't count toward the average.
+- **Calories by day** (an eater): one stacked bar per day, Mon to Sun (carbs, protein, fat),
+  with the day's kcal total above it.
+- **Highest in calories:** the week's recipes, highest kcal per serving for the selected view
+  first, each with thumbnail, name, meal and days ("Lunch · Mon, Tue, Wed"), and kcal. Recipes
+  with no data are left out of the list and named in the partial-data note.
 - **Partial-data note** (when needed): "Counts 9 of 10 meals. Edamame has no nutrition data yet."
 - **Source line:** "Estimates from USDA FoodData Central ingredient data. Not medical advice."
 - The Ask Callie bar floats at the bottom as on other pages.
 
 The same numbers appear elsewhere through two shared controls:
 
-- **Macro Bar** (desktop): on a recipe page, kcal and grams per serving; on Planner Today's side
-  panel, "Today's nutrition, per person".
+- **Macro Bar** (desktop): on a recipe page, kcal and grams per serving; Planner Today's side
+  panel shows "Today's nutrition" with one row per eater on today's meals (the account holder's
+  own profile first, as "You"): kcal, a split bar, and carbs, protein, and fat grams, each
+  scaled by that eater's portion. A Details link opens the Nutrition page.
 - **Macro Mini** (phone): kcal and C/P/F grams on Planner meal rows, per standard serving.
 
 Both are hidden, not zeroed, when the recipe or day has no data.
@@ -63,9 +68,9 @@ Python only, in `planning/services/`:
 1. **Recipe per serving:** flatten the recipe version ([components](data.md#components)) to raw
    ingredient amounts per serving and sum amount x value. A component's share is its ingredients
    scaled by the amount used over its recorded yield.
-2. **Meal:** recipe per serving x the view's servings (1 for Per person; the eater's share
-   otherwise).
-3. **Day:** sum of counted meals on that date. **Daily average:** plan total / plan days.
+2. **Meal:** recipe per serving x the eater's share; Everyone sums every eater's share.
+3. **Day:** sum of counted meals on that date. **Daily average:** week total / days with at
+   least one counted meal.
 4. **Macro percent:** carbs x 4, protein x 4, fat x 9, each over the sum of the three.
 5. **Display:** kcal rounded to the nearest 10, grams to the nearest 1 g, percent to whole
    numbers. Compute in full precision; round only for display.
@@ -79,9 +84,9 @@ page says "estimates".
   Otherwise it shows "No data yet" and adds nothing to any total; no partial sums.
 - If any meal is left out, show the note "Counts N of M meals." and name up to two recipes
   without data.
-- No dated plan: empty state offering Generate plan and calendar placement (as on Shopping).
-- No meal in the plan has data: hide the cards and show "No nutrition data for this plan yet."
-- An eater on no meals: "Not on any meals in this plan."
+- No meals that week: empty state offering Generate plan and calendar placement (as on Shopping).
+- No meal that week has data: hide the cards and show "No nutrition data for this week yet."
+- An eater on no meals: "Not on any meals this week."
 - Plan edits recalculate on the next page load; nothing is stored.
 
 ## Not included
@@ -97,7 +102,7 @@ any AI-estimated or user-entered values. Callie can quote these numbers only thr
   protein, 0.3 g fat), 150 g per serving: 195 kcal shown as "200 kcal", 42 g carbs, 4 g protein,
   0 g fat.
 - **Eater scaling:** that rice in a meal for Jaden (1.0) and Anwaar (0.5). Jaden's tab counts
-  200 kcal, Anwaar's 100 kcal; Per person counts 200 kcal.
+  200 kcal, Anwaar's 100 kcal; Everyone counts 300 kcal.
 - **Component counted once per serving:** a bowl using 150 g of a rice component that yields
   1,000 g from 330 g raw rice counts 49.5 g raw rice per serving, not the full batch.
 - **Missing data:** a plan with 10 meals where one snack uses a household-only ingredient shows

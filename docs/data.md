@@ -10,15 +10,15 @@ Django table split may differ as long as these contracts hold.
   and storage rules are read-only reference data owned by no household. Household-only
   ingredients and edited recipe versions are private.
 - RecipeVersion is immutable once saved, so a recipe change never rewrites a placed meal or a
-  shopping list.
+  plan's shopping lines.
 - Ownership and references are foreign keys. Relational data never lives only in AI transcripts.
 
 ## Entities
 
 | Entity | Purpose and relationships |
 | --- | --- |
-| Household | Owner User; timezone, display units, theme, planning goals, cook days and available time, owned equipment, onboarding progress. |
-| HouseholdMember | Household; name, portion size, preferences/exclusions. |
+| Household | Owner User; timezone, display units, theme, planning goals, cook days, Effort (low, medium, high), owned equipment, onboarding progress. |
+| HouseholdMember | Household; name, portion size, preferences/exclusions; `is_owner` (the account holder's own profile, exactly one per household). |
 | Ingredient | Name, aliases, category, unit dimension (mass, volume, or count), exclusion tags. Shared catalog, or household-only when created for an AI recipe. Optional nutrient values (kcal, carbs, protein, fat per 100 g, 100 mL, or 1 count) with FDC ID and portion weight; shared catalog only ([Nutrition](nutrition.md#data-source)). |
 | Equipment | Shared list of equipment; each household marks what it has. |
 | StorageRule | Reviewed reference: food type, fridge days, freezer days or none, reheat note, source. |
@@ -29,22 +29,22 @@ Django table split may differ as long as these contracts hold.
 | FavoriteRecipe | Household + Recipe. |
 | PlanTemplate | Saved plan, or an unsaved AI draft: household, name, 1-7 days, relative cook days, favorite, archived, draft flag, hidden flag for one-recipe plans. |
 | TemplateMeal | PlanTemplate + RecipeVersion; relative day 0-6, meal slot and slot index, eaters, servings override. |
-| MealPlan | Dated plan: household, source PlanTemplate, start date, 1-7 days, cook dates, state, revision number. No FK to ScheduledRun: the run that placed it, if any, is read through ScheduledRun's reverse accessor (`plan.scheduled_run`). |
+| MealPlan | Dated plan: household, source PlanTemplate, start date, 1-7 days, cook dates, state, revision number. No FK to RotationRun: the run that placed it, if any, is read through RotationRun's reverse accessor (`plan.rotation_run`). |
 | Meal | MealPlan + RecipeVersion; date, meal slot and slot index, eaters (members), servings override, frozen flag (set by the planner from fridge life). |
 | CookingBatch | MealPlan + RecipeVersion + cook date; computed amount; state. |
 | MealAllocation | Supplying CookingBatch + consumer (a Meal or a downstream CookingBatch); computed amount. |
 | PrepTask | CookingBatch; kind (recipe step or thaw), PrepStep for recipe steps, the frozen meal for thaw; checked state. |
-| ShoppingItem | MealPlan; ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. |
+| ShoppingItem | Household (required); MealPlan (nullable, null for user-added items); ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. The Shopping List page merges plan lines across plans by cook day ([Shopping](shopping.md)). |
 | PlanChange | MealPlan or PlanTemplate (exactly one); actor, time, summary, source (manual, Callie, connected agent, calendar clash), the run that made it if any, before-snapshot. |
-| GenerationRun | Household, actor; kind (new plan, agent turn, schedule run), conversation for agent turns, request snapshot, state, draft, tool-call log (tool, arguments, result), a pending confirmation if any, models, tokens, cost, latency, error summary, cancel flag. |
+| GenerationRun | Household, actor; kind (new plan, agent turn, rotation run), conversation for agent turns, request snapshot, state, draft, tool-call log (tool, arguments, result), a pending confirmation if any, models, tokens, cost, latency, error summary, cancel flag. |
 | Conversation | Household; the Callie chat's message history, trimmed to a bounded window. |
 | ConnectedAgent | Household + OAuth client; name, scope (read, or read and write), last used, revoked. |
-| Schedule | Household; name, mode (fixed, library, fresh), start date, every N weeks, paused, fresh-mode request (prompt, days, meals). |
-| ScheduleEntry | Schedule + PlanTemplate; position in the rotation. |
-| ScheduledRun | Schedule + week start (unique together); result (placed, skipped, draft waiting, nothing fits, failed); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
+| Rotation | Household (one per household); on/off, the Monday it was turned on. |
+| RotationEntry | Rotation + position; either a PlanTemplate or a Callie request (prompt, days, meals) for a fresh draft. |
+| RotationRun | Rotation + week start (unique together); skipped flag; result (placed, skipped, draft waiting, not approved, failed; a draft still waiting when its week ends becomes not approved); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
 
-- Unique constraints: ScheduledRun (schedule, week start), seed slugs, shopping line identity
-  (plan, ingredient, unit dimension), prep task (batch, step).
+- Unique constraints: RotationRun (rotation, week start), seed slugs, shopping line identity
+  (plan, ingredient, unit dimension) for plan lines, prep task (batch, step).
 - Index household/date/state lookups and reference joins.
 - Transactions protect writes. Define on-delete behavior before the first migration.
 
@@ -71,8 +71,8 @@ Django table split may differ as long as these contracts hold.
 - PlanTemplate uses relative days 0-6 and has no dates. An unsaved AI draft is a PlanTemplate
   with the draft flag set; Save clears it.
 - Placing a saved plan copies its meals onto dates as a new MealPlan with its own batches,
-  shopping list, and prep progress. Later edits on either side don't affect the other.
-- A recipe placed or scheduled on its own becomes a hidden 1-day PlanTemplate
+  shopping lines, and prep progress. Later edits on either side don't affect the other.
+- A recipe placed or added to the rotation on its own becomes a hidden 1-day PlanTemplate
   ([Library](library.md)).
 - Clashes are checked per date, meal slot, and slot index across the household's dated plans
   ([Calendar placement](library.md#calendar-placement)).
@@ -104,14 +104,14 @@ Django table split may differ as long as these contracts hold.
   grams needs the recipe's recorded yield.
 - **Example:** two meals need 600 g and 400 g of cooked rice, so one 1,000 g rice batch is cooked.
   Raw rice is counted once, for the batch, not again for each meal.
-- Shopping walks the plan's batches. Each batch expands once; inputs supplied by another batch
+- A plan's shopping lines come from its batches. Each batch expands once; inputs supplied by another batch
   are excluded from the receiving batch's raw ingredients.
 
 ## Lifecycle and deletion
 
 States:
 
-- **Dated plan:** scheduled → done (all its dates have passed), or removed.
+- **Dated plan:** upcoming → done (all its dates have passed), or removed.
 - **Batch:** not started → in progress → done, following its checked prep tasks.
 - **Generation run:** queued → running → ready (draft to review) → accepted, discarded, failed,
   or cancelled.
@@ -121,9 +121,9 @@ States:
 Favorite, archived, draft, and paused are flags, not states.
 
 - Removing a dated plan takes it off the calendar, Today, and Shopping; its history stays.
-- Archiving a saved plan hides it from lists and library mode. A schedule rotation that lists it
-  must be edited first.
-- Protect recipe versions used by meals. Household deletion cancels jobs and pauses schedules
+- Archiving a saved plan hides it from lists. If the rotation lists it, archiving asks first and
+  removes its rows.
+- Protect recipe versions used by meals. Household deletion cancels jobs and turns the rotation off
   before removing private content ([Accounts](accounts.md#account-deletion)).
 
 ## Invariants
@@ -137,7 +137,7 @@ Favorite, archived, draft, and paused are flags, not states.
 - Firm exclusions apply to flattened ingredients, including nested sauces and components.
 - Quantities are positive decimals in stored metric units, with no conversion across dimensions.
 - Nutrient values exist only on reviewed shared catalog ingredients; AI and users never write them.
-- A schedule places each week at most once.
+- The rotation places each week at most once.
 - Every write rechecks actor, household, and plan revision at commit, whoever made it.
 - A failed or cancelled generation never writes plan data. An agent turn's writes are each one
   transaction, logged on the run; a failed or cancelled turn keeps only writes that fully landed.

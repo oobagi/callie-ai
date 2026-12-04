@@ -9,8 +9,8 @@ and storage/reheating notes.
 - The user checks steps off as they go. Steps that others depend on come first
   ([Data](data.md#invariants)).
 - Shared component work appears once (one pot of rice), then each meal it feeds with its portion.
-- Each step has active and hands-off minutes. If a cook day's active minutes exceed the
-  household's available time for that day, the day shows a warning.
+- Each step has active and hands-off minutes; the day shows its total time. There are no time
+  limits or time warnings: the household's Effort setting shapes how much Callie plans per cook day.
 - Progress survives navigation, logout, and restart. It belongs to the dated plan, so placing a
   saved plan again starts fresh ([Library](library.md#calendar-placement)).
 - Batch states follow the checks ([states](data.md#lifecycle-and-deletion)).

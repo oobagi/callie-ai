@@ -196,11 +196,11 @@ is the buffer for failures, not room for new scope.
 
 Nine lanes. Only 5 builders run at once (rule 15), so lanes take turns. Apps are the five from
 [Architecture](architecture.md#application-layout): `accounts`, `catalog`, `planning`,
-`schedules`, `ai`. `config/` below means the Django project package #3 creates.
+`rotation`, `ai`. `config/` below means the Django project package #3 creates.
 
 | Lane | Owns | Issues, in order |
 | --- | --- | --- |
-| **Domain** | `config/` until #3 merges; `accounts/`; all `models.py`, `migrations/`, `fixtures/` in `catalog/`, `planning/`, `schedules/`; `schedules/services/` | #3, #5, #6, #53, #69, #41, #42, #44, #43, #70d, #65a, #65b |
+| **Domain** | `config/` until #3 merges; `accounts/`; all `models.py`, `migrations/`, `fixtures/` in `catalog/`, `planning/`, `rotation/`; `rotation/services/` | #3, #5, #6, #53, #69, #41, #42, #44, #43, #70d, #65a, #65b |
 | **Engine** | `planning/services/` (quantities, graph, batches, prep, shopping, warnings, edits, placement, library, nutrition) and their tests | #14, #15, #16, #54, #18, #55, Refs 59, #19, #20, #68e, #56; then verification and fixes |
 | **Catalog** | `seed/`, `catalog/seed/` (validators), `catalog/services/`, `catalog/management/commands/load_seed.py`, `tests/acceptance/` | #21, #22, #24, #23, Refs 34, #25 and #26, acceptance specs; then verification and fixes |
 | **AI** | `ai/` (models, run jobs, agent, tools, generation, eval) | #27, #28, #57, #29, #30, #31a, #31b, #64, #71, #32a, #32b |
@@ -241,7 +241,7 @@ issue's Result line; a change to one after merge needs a note to every consumer 
 | #69 | `loaddata sample_plan` (inputs only) and a test helper that builds a dated plan from it | every Engine test, UI page work |
 | #16 | `PlanView` (saved plans, drafts, dated plans); `compute_batches(view)`; `rebuild_batches(plan)` | #54, #18, #55, #68e |
 | #54 | `rebuild_prep(plan)`, `compute_prep(view)`, `set_prep_check(task, checked, actor)` | #55, #19, #39, #56, #31b |
-| #18 | `rebuild_shopping(plan)`, `grocery_estimate(template)`, `set_item_checked`, `set_user_amount`, `add_custom_item` | #19, #38, #57, #59, #31b |
+| #18 | `rebuild_shopping(plan)`, `household_shopping(household, start, end)`, `grocery_estimate(template)`, `set_item_checked`, `set_user_amount`, `add_custom_item` | #19, #38, #57, #59, #31b |
 | #55 | `plan_warnings(plan_or_view)` | #20, #29, #35, #37, #39, #42, #59 |
 | Refs 34 | `catalog/services/recipes.py`: `create_private_version`, rename and retag a household ingredient, `toggle_favorite`, `recipe_list` | #34 |
 | Refs 59 | `planning/services/library.py`: duplicate, favorite, archive, list with next use | #59 |
@@ -255,7 +255,7 @@ issue's Result line; a change to one after merge needs a note to every consumer 
 | #64 | `Conversation`; `start_turn(conversation, text, context)`; confirm and cancel; `callie_budget_left(household)` | #66, #70u |
 | #70d | `delete_account` | #66b, #70u, #71 |
 | #65a | `revoke_connected_agent(user, agent_id)`; account deletion revokes every token | #65b, #67 |
-| #41, #42, #44, #43 | `rotation_item`, `next_occurrence`; `place_schedule_weeks(today)`; `skip_week`, `pause`, `resume`; `approve_scheduled_draft(run)` | #45, #71 |
+| #41, #42, #44, #43 | `entry_for_week`, `row_weeks`; `place_rotation_weeks(today)`; `skip_week`, `unskip_week`, `turn_on`, `turn_off`, `add_to_rotation`, `remove_entry`, `move_entry`; `approve_rotation_draft(run)` | #45, #71 |
 | #47 | Production image, `/healthz/`, `/server_info/` | #63, #48 |
 | #63 | Written decision: MCP and OAuth libraries; Gunicorn or a second ASGI process | #65, #49 (process shape) |
 
@@ -270,7 +270,7 @@ The only PRs that change models, strictly in this order. One open at a time.
 | M3 | #6 | Catalog models, plus the household owned-equipment link | Domain |
 | M4 | #53 | Plan models | Domain |
 | M5 | #27 | `GenerationRun`, with its draft link to `PlanTemplate`, and `PlanChange.run` | AI |
-| M6 | #41 | `Schedule`, `ScheduleEntry`, `ScheduledRun`, and any missing planning field | Domain |
+| M6 | #41 | `Rotation`, `RotationEntry`, `RotationRun`, and any missing planning field | Domain |
 | M7 | #64 | `Conversation`; turn fields on `GenerationRun` | AI |
 | M8 | #65a | `ConnectedAgent` (and the OAuth provider app) | Domain |
 
@@ -287,8 +287,8 @@ The only PRs that change models, strictly in this order. One open at a time.
 - **M2 #5:** Household and HouseholdMember store every answer in
   [onboarding steps](onboarding.md#steps): planning goals, meal occasions and snack count,
   dietary patterns (firm or preference), allergens and exclusions per person and household with
-  "unanswered" distinct from "none known", dislikes, cuisines and description, cook days with
-  minutes per day, complexity, repeat tolerance, intentional leftovers. A typed
+  "unanswered" distinct from "none known", dislikes, cuisines and description, cook days,
+  Effort (low/medium/high), repeat tolerance, intentional leftovers. A typed
   `OnboardingAnswers` and `create_account(answers, email, password)`. Owned equipment is #6's
   link, not a Household field.
 - **M3 #6:** stable slugs on Ingredient, Equipment, StorageRule, and Recipe, unique where owner
@@ -302,13 +302,15 @@ The only PRs that change models, strictly in this order. One open at a time.
   checked; `revision` on MealPlan and PlanTemplate; unique (plan, recipe version, cook date) on
   CookingBatch; unique (batch, step) and, for thaw tasks, (batch, meal) on PrepTask; partial
   unique (plan, ingredient, unit dimension) on ShoppingItem; nullable `MealPlan.placement_key`
-  unique per household. **No** `PlanChange.run` and **no** schedule FK.
+  unique per household. **No** `PlanChange.run` and **no** rotation FK.
 - **M5 #27:** nullable `PlanChange.run`; `draft_meta` JSON; tool-call log (tool, arguments,
   result, caller); pending-confirmation field; `record_usage`; exported `PlanRequest`; agent
   factory that accepts a per-agent FunctionModel under `AI_MODEL=test`; `start_run(...,
   wait=True)` queues behind the household lock.
-- **M6 #41:** Schedule `paused`; the five ScheduledRun results; `ScheduledRun.meal_plan`
-  (one-to-one, nullable) and `ScheduledRun.generation_run` (nullable), with no FK on MealPlan
+- **M6 #41:** one Rotation per household with on/off and `started_on`; RotationEntry with
+  `position` and exactly one of a PlanTemplate or a Callie request (prompt, days, meals);
+  RotationRun `skipped` and the four results; `RotationRun.meal_plan` (one-to-one, nullable)
+  and `RotationRun.generation_run` (nullable), with no FK on MealPlan
   ([Data model](data.md#entities)).
 - **M7 #64 and M8 #65a:** as issued; `callie_budget_left(household)`;
   `revoke_connected_agent`; account deletion revokes tokens.
@@ -317,28 +319,32 @@ The only PRs that change models, strictly in this order. One open at a time.
 
 Every UI issue builds from named frames in `design/callie.pen`. Agents read them with the pencil
 MCP on the copy open in pen.dev (`get_app_state` lists frames; read or export a frame by its node
-ID) and never edit the file (the `design` lock). Each frame's dark copy sits beside it on the
-canvas. Shared controls are on the Callie · Components board. The PR evidence in loop step 3
+ID) and never edit the file (the `design` lock). The file has pages: Foundations, Components, Mobile app,
+Desktop app (each with landing, sign up and log in further down), States (every empty and error
+state), Popups (every dialog, sheet, and menu), Settings (every settings and account screen), App
+map, Research. On the Mobile app and Desktop app pages each frame's
+dark copy sits right below it; the Popups page keeps its dark copies in a block below the light
+ones, the Settings page to the right, and the States page below the board. Shared controls are on the Components page. The PR evidence in loop step 3
 puts the app screenshot next to an export of the same frame.
 
 | Issue | Desktop frames | Mobile frames | Key components |
 | --- | --- | --- | --- |
-| #4 Base layout | Landing `CVmAC`, Not found `b6XwT2` | Landing `DpjwC`, Menu `XHcwT`, Not found `Q52Xny` | Navbar `wjcyi`, Account Menu `Xoh36`, Mobile Top Bar `E2v97I` and `/Detail` `zOXRG` (its Callie button `nYqFP` shows on pages without the Ask Callie bar), Site Footer `G6h9v`, Button/Primary `a3yBr0`, Secondary `dkxuO`, Ghost `v5MmJ`, Icon `k4xdty`, Input `W370QN`, Chip `J7WEPR`, Selection Row `KKHj2`, Checkbox `eDZDR`, Select `offov`, Alert `ueRW2`, Toast `zW1w7` |
-| #5 Accounts | Log in `i8FiQu`, Reset password `WjrBJ` | Log in `r1hhV7`, Reset password `wRxmS` | Password Field `P4lfF`, Form Error Summary `k8gcIW` |
+| #4 Base layout | Landing `CVmAC`, Not found `b6XwT2`, Something went wrong (States `dkJSK`) | Landing `DpjwC`, Menu `XHcwT` (opened by the menu button), Not found `Q52Xny`, Something went wrong (States `dkJSK`) | Sidebar `MonSm` (signed-in desktop nav), Navbar `wjcyi` (signed-out pages only), Account Menu `Xoh36`, Mobile Top Bar `E2v97I` and `/Detail` `zOXRG` (menu button on top-level pages; its Callie button `nYqFP` stays hidden because Ask Callie is always docked), Site Footer `G6h9v`, Button/Primary `a3yBr0`, Secondary `dkxuO`, Ghost `v5MmJ`, Icon `k4xdty`, Input `W370QN`, Chip `J7WEPR`, Selection Row `KKHj2`, Checkbox `eDZDR`, Select `offov`, Alert `ueRW2`, Toast `zW1w7`; Dialog `R5c2x`, Sheet `tb9El`, Menu `MlAIm`, Menu Item `J6GQs` (Components board Callie · Popups `W0rQed`); every empty and error state on the States page (board `LwUBU`) Also (desktop): Something went wrong `j4bCEh` (States). |
+| #5 Accounts | Log in `i8FiQu`, Reset password `WjrBJ`, Set new password `E6YNA`, Reset link expired `xNupn`, Log in · Password changed `wllPH`, Email verified `cekHj`, Email link expired `kD3wP`, Logged out (States `R4o2hE`) | Log in `r1hhV7`, Reset password `wRxmS`, Set new password `SkLPv`, Reset link expired `tNt8W`, Log in · Password changed `H8Pbbo`, Email verified `r2kNf`, Email link expired `h4ZiP6`, Logged out (States `R4o2hE`) | Password Field `P4lfF`, Form Error Summary `k8gcIW` Also (desktop): Logged out `J0PZC` (States). |
 | #33 Onboarding | Onboarding · Intro `A6KiCR`, Account `qU8mg`, Household `DebWc`, People `NAzeb`, Goals `pU8Qu`, Meals `HEJIg`, Diet `DMbii`, Allergens `Lf7gE`, Dislikes `NiB4U`, Cuisines `bUUl7`, Cooking `t491Yq`, Repetition `XTRz4`, Review `tp4tC`, Done `gBlQf` | Onboarding · Intro `B4JHD`, Account `Asl0W`, Household `oVxH6`, People `EV6B5`, Goals `hhUuW`, Meals `Z6dQ1`, Diet `IMU7M`, Allergens `QK5Bq`, Dislikes `bggzN`, Cuisines `BUGvE`, Cooking `oy2aM`, Repetition `q3JRps`, Review `Dc7rd`, Done `qZIh3` | Onboarding Header `y3cUfM`, Onboarding Footer `qSxqn`, Mobile Onboarding Footer `Kz9nV`, Progress Bar `tbHBS`, Eater Row `SByHj`, Chip Input `unWbT`, Callie Prompt `uramP` |
-| #34 Recipes | Recipes `j8qlZ`, Recipe `p9cguf`, Recipe · Edit `BIV5d` | Recipes `jMRqH`, Recipe `SMxx7`, Recipe · Edit `dEJrv` | Recipe Card `uN4xU`, Ingredient Row `tg2W3`, Recipe Step `XoqFZ`, Storage Card `sc36v`, Equipment Item `plQzr`, Search Field `hIOrD` |
-| #35 Planner | Planner `yjZm7`, Planner · Empty `ozp5h` | Planner `M0Fuzq`, Planner · Cook day `tptMY`, Planner · Empty `Fd4k6` | Meal Card `ew0uk`, Calendar Day `L43d9h`, Meal Chip `Ylt9P`, Cook Day Chip `ZZ6sB`, Date Navigator `SiiLX`, Mobile Week Strip `vtC8D`, Mobile Meal Row `gqj0p`, Empty State `HME7l` |
-| #36 Generation | New plan `E1j3SM`, Generating `BVdQl`, Plan preview `rHyHz`, Generation failed `V5K9N` | New plan `Su2DB`, Generating `l5yPar`, Plan preview `dbKXj`, Generation failed `cWsgf` | Generation Progress `QVz6h` |
-| #37 Plan editor | Plan `IwYgc` | Plan `K0LOfQ` | Edit Bar `D6HZ2`, Meal Slot Row `CvX6R`, History Item `M1LKvi`, Segmented Tabs `Cenlc`, Plan Actions Menu `l09Nt` (More button) |
-| #38 Shopping List | Shopping `qiWZm` | Shopping List `u9RUn` | Shopping Category `d796EX`, Shopping Item `JYde9` |
-| #39 Prep | Prep `HmOXr` | Prep `Tii8Z` | Prep Summary `NOtEn`, Prep Step `b4cGf`, Equipment Tile `MdJSh`, Ingredient Tip `OW0gE` |
-| #45 Schedules | Schedules `LZUGa`, Add to schedule `J30hS7` | Schedules `f8rAfF`, Add to schedule `bpY15` | Schedule Card `d1j6k`, Rotation Item `sntzm` |
-| #58 Settings, #67 Connected agents, #70 Deletion and usage | Settings `yZEE2`, Delete account `Cxu4N` | Settings `DXOT3`, Settings · Plan and agents `nita8` (scrolled), Delete account `hzdtt` | Toggle Row `NB6xM`, Number Stepper `pnw4f`, Password Field `P4lfF` |
-| #59 Saved plans | Saved plans `aQ5L6`, Plan `IwYgc`, Add to schedule `J30hS7` | Saved plans `xuUfK`, Plan `K0LOfQ`, Add to schedule `bpY15` | Saved Plan Card `zwR4P`, Search Field `hIOrD` |
-| #60 Placement | Recipe · Clash `kKsYV` | Recipe · Clash `xjquG` | Clash Dialog `BCaI6`, Date Picker `bKMcT`, Meal Slot Picker `iSpvM` |
+| #34 Recipes | Recipes `j8qlZ`, Recipe `p9cguf`, Recipe · Edit `BIV5d`, Recipe · New `vikrt`, Ingredient · Edit `y7t1M5`, No matches (States `b3Dhd`) | Recipes `jMRqH`, Recipe `SMxx7`, Recipe · Edit `dEJrv`, Recipe · New `aGO1o`, Recipe · Steps tab `AC9GW`, Ingredient · Edit `B3CTg`, No matches (States `b3Dhd`) | Recipe Card `uN4xU`, Ingredient Row `tg2W3`, Recipe Step `XoqFZ`, Storage Card `sc36v`, Equipment Item `plQzr`, Search Field `hIOrD` Also: Recipes · Search · Keyboard `JzlCa` (phone). Also (desktop): Recipes · No matches `NxAy1` (States). |
+| #35 Planner | Planner `yjZm7`, Planner · Empty `ozp5h`, Planner · Cook day `BKT0K`, Nothing on this day (States `sjTbF`) | Planner `M0Fuzq`, Planner · Cook day `tptMY`, Planner · Empty `Fd4k6`, Nothing on this day (States `sjTbF`) | Meal Card `ew0uk`, Calendar Day `L43d9h`, Meal Chip `Ylt9P`, Cook Day Chip `ZZ6sB`, Date Navigator `SiiLX`, Mobile Week Strip `vtC8D`, Mobile Meal Row `gqj0p`, Empty State `HME7l`; Meal ⋯ menu and meal popups are under #37 Also: Planner · Account menu `LzoZ1` (desktop); Planner · Callie working `t1ssoh`, Callie reply waiting `ALQMI`, Callie changed `ONqq5` (phone). Also (desktop): Planner · Nothing on this day `mSpGX` (States), Planner · Callie working `TElpz`, Callie reply waiting `TY8WF`, Callie changed `vMDiX`. Also: plan bar cases (part of a week, two plans, overlapping with "+1" and This week's plans popup, across weeks, no plan): States Section · Plan bar `FVtxf`. |
+| #36 Generation | New plan `E1j3SM`, Generating `BVdQl`, Plan preview `rHyHz`, Generation failed `V5K9N`, Plan preview · Menu `O5Wsas`, Plan preview · Discard `DAj9A`, New plan · Dates `xo4pr`, Meals `K7Ep7`, Cook days `OQP0a`, Callie unavailable (States `a6yvT`), Plan limit reached (States `id9hZ`), Already making a plan (States `Wm5x1`) | New plan `Su2DB`, Generating `l5yPar`, Plan preview `dbKXj`, Generation failed `cWsgf`, Plan preview · Menu `lupUZ`, Plan preview · Discard `M33sS`, New plan · Dates `KkiER`, Meals `iXkAM`, Cook days `xJShx`, same three States frames | Generation Progress `QVz6h` Also: Plan preview · Checks expanded `BHENM` (desktop), `e8Duk7` (phone); Confirmations row on Popups: Save `BJobE`/`iUICy`, Save and add to rotation `y5dfij`/`RBxH7`. Also (desktop): Plan limit reached `CdOyG`, Already making a plan `pSoU1` (States). |
+| #37 Plan editor | Plan `IwYgc`, Plan · Dated `btkKj`, Plan · Remove `hM3KM`, Plan · History `d5MCR0`, Plan · Add a cook day `XddbY`, Plan · Move meal (saved) `fjcb8`, Planner · Meal menu `PrUUb`, Meal deleted `HXWOs`, Servings `NXLon`, Eaters `tcsRU`, Move meal `e3fzZ`, Add a meal `niCQQ`, Recipe picker `keeXM` | Plan `K0LOfQ`, Plan · Dated `EKmFD`, Plan · Menu (dated) `X2FnpT`, Plan · Remove `Bs79Z`, Plan · History `t0YAT`, Plan · Add a cook day `UeKkT`, Plan · Move meal (saved) `cu7xV`, Planner · Meal menu `ASlkz`, Meal deleted `QKNj5`, Servings `ikSCN`, Eaters `oiGDS`, Move meal `s7JQQ8`, Add a meal `UNUpv`, Recipe picker `VKVkA` | Edit Bar `D6HZ2`, Meal Slot Row `CvX6R`, History Item `M1LKvi`, Segmented Tabs `Cenlc`, Plan Actions Menu `l09Nt` (More button); Popups page |
+| #38 Shopping List | Shopping `qiWZm`, Shopping · Several cook days `H55oEd`, No cook day ahead `fkUtp`, Edit amount `HBK2b`, Add item `G9q4k`, Nothing to buy (States `rLpYV`) | Shopping List `u9RUn`, Shopping · Several cook days `G4gCAn`, No cook day ahead `hqJ6h`, Edit amount `nNQ2b`, Add item `dvcSv`, Nothing to buy (States `rLpYV`) | Shopping Category `d796EX`, Shopping Item `JYde9` Also: Shopping · Add item · Keyboard `t1l4K` (phone); Confirmations: add item `oHc3b`/`n3dVPC`. Also (desktop): Shopping · Nothing to buy `S0Fh3` (States). |
+| #39 Prep | Prep `HmOXr` | Prep `Tii8Z` | Prep Summary `NOtEn`, Prep Step `b4cGf`, Equipment Tile `MdJSh`, Ingredient Tip `OW0gE` Also: Prep · Done `pWm2Q` (desktop), `eut3c` (phone); Prep · Ingredient amount `jb5KR` (phone). No time warnings. Also (desktop): Prep · Ingredient amount `JK5DO`. |
+| #45 Rotation | Rotation `LZUGa` (dark `X6TsNr`), Rotation · Off `z9bv9F`, Rotation · Draft waiting `JdcPK`, Rotation · Empty `nvKZd`, Rotation · Row menu `PJ6Ab`, Row menu · Skipped week `Uqf70`, Add a plan picker `tapni` (dark `SQYyb`), New plan from Callie `wxARk` (dark `e1vqbo`), Skip a week on the planner `Z1VRri`, Past weeks `eUwJ1`, Rotation empty (States `HlYU0`) | Rotation `f8rAfF` (dark `o01m0c`), Rotation · Off `H4qK0W`, Rotation · Draft waiting `RE7nM`, Rotation · Row menu `J8BxW`, Row menu · Skipped week `QyEez`, Add a plan picker `dkKjO` (dark `r6G7UK`), New plan from Callie `Z61kna` (dark `yTFgH`), Skip a week on the planner `sEAIm`, Past weeks `yp9vT`, Rotation empty (States `d2ebxp`) | Rotation rows, switch, and Add a plan row (page frames), Rotation Item `sntzm`. Also: Add to rotation toast; Save and add to rotation confirm `y5dfij`/`RBxH7` (Popups). Also: Rotation · Week failed desktop `V8bmq` / phone `yTNIY`; Planner · Rotation draft waiting desktop `DDia8` / phone `T2WJDq`; Planner · Rotation week failed desktop `T7Xtv3` / phone `jj8vu`. |
+| #58 Settings, #67 Connected agents, #70 Deletion and usage | Settings `yZEE2`, Delete account `Cxu4N`, Settings page: Household `n9oNzH`, People `Lgaye`, eater edit `K44lQU`, Add person `BjsXm`, Remove eater `uAfe5`, Diet `J8hax`, Remove firm rule `HoFAC`, Allergens `P7jUM`, Dislikes `jt04t`, Cuisines `MvNVM`, Equipment `R4qP0`, Cook days `kL8ZK`, Planning goals `K3Sa5`, Meals and snacks `fBJ1r`, Repetition `NAkhX`, Effort `BlSts`, Email `EGcZ2`, Check inbox `KPhaM`, Password `z6eOq`, Save failed `B5fZj0`, Discard changes `GjfP7`, Callie plan `xu8M3`, Use your own agent `y506SW`, Revoke agent `NJO1n` (each edit screen also has a "· Saved" frame) | Settings `DXOT3`, Settings · Plan and agents `nita8` (scrolled), Delete account `hzdtt`, Settings page: Household `fdZO6`, People `e3xr1`, eater edit `jlvqH`, Add person `ci4T1`, Remove eater `OnFyQ`, Diet `rlS5F`, Remove firm rule `EKMyT`, Allergens `IYeJK`, Dislikes `HDjKj`, Cuisines `fVqdG`, Equipment `fqFfS`, Cook days `FT9Cp`, Planning goals `etHNz`, Meals and snacks `Uaajm`, Repetition `dezsG`, Recipe complexity `t5AoTW`, Email `u4YlQJ`, Check inbox `POend`, Password `TvKTs`, Save failed `zQNGb`, Discard changes `yf6rH`, Callie plan `LJOv1`, Use your own agent `N8E9HO`, Revoke agent `VWpVH` | Toggle Row `NB6xM`, Number Stepper `pnw4f`, Password Field `P4lfF` |
+| #59 Saved plans | Saved plans `aQ5L6`, Plan `IwYgc`, Plan · Menu (saved) `nyLbY`, Plan · Archive in rotation `dWdwR`, None yet (States `XhNCG`) | Saved plans `xuUfK`, Plan `K0LOfQ`, Plan · Menu (saved) `jMKRD`, Plan · Archive blocked `x41Z1H`, None yet (States `XhNCG`) | Saved Plan Card `zwR4P`, Search Field `hIOrD` Also: States page section Saved plans · Search and filters `Y9eyW` (no results, no favorites, no drafts, no archived); Confirmations: Duplicate `H6madF`/`E060Z6`, Archive `F2dhv`/`hh1wF`, Favorite `OhnQK`/`Xy7y3`. Also (desktop): Saved plans · None yet `AWOyH` (States). |
+| #60 Placement | Planner · Place recipe `M6T1o`, Place recipe (taken slot) `N2mdx`, Place plan `g2uVA0`, Place plan · Clashes `YJz3X`, Clash popover `LwEIJ`, Fridge life warning `l9xjo`, Diet warning `o7DoF` | Planner · Place recipe `XGbol`, Place recipe (taken slot) `pUEzF`, Place plan `md96K`, Place plan · Clashes `gW4YY`, Clash popover `savKo`, Fridge life warning `Y7wQYU`, Diet warning `klow0` | Clash Dialog `BCaI6`, Date Picker `bKMcT`, Meal Slot Picker `iSpvM`; placement uses a week grid showing existing meals Also: Confirmations: Place `BU6is`/`OyUXq`. |
 | #65 MCP sign-in | Connect agent `K7iSw` (next to Log in) | Connect agent `FQTfT` | Selection Row `KKHj2` and `/Selected` `OTdI0` |
-| #66 Chat | Callie `wHKOq`, Callie · Confirm `QdQeO` (floating panel over the Planner), Callie · Minimized `hri5u`, Callie · Left `b4eFV` (panel on the left over a Recipe) | Callie `yvvjX`, Callie · Confirm `kCzL2` | Callie · Chat Components board `VYnPs`: Chat/User Message `LYd1e`, Chat/Callie Message `sjMTN`, Chat/Step `ita9q`, Chat/Change Summary `kazjl`, Chat/Change Row `L9Kmyp`, Chat/Confirm Card `rbEvZ`, Chat/Header `w9qNf` (centered avatar; Move and Minimize on desktop; no usage in the chat), Chat/Context Chip `l3zK7`, Ask Callie Dock/Status `UkPS0` (minimized), ⌘K hint on desktop docks; limit and failed-turn states on the same board; Ask Callie Dock `MwmRn`; Live Update Banner `b6EBL` on the Callie · Plan menu and live updates board `UjAsY` |
-| #68 Nutrition | Nutrition `n3Vx1I` | Nutrition `zKaFf` | Macro Bar `I8y8Uv`, Macro Mini `l30TA` |
+| #66 Chat | Callie `wHKOq`, Callie · Confirm `QdQeO` (floating panel over the Planner), Callie · Minimized `hri5u`, Callie · Left `b4eFV` (panel on the left over a Recipe), Callie · Narrow window `zzbv7` (below 1200 px) | Callie `yvvjX`, Callie · Confirm `kCzL2` | Callie · Chat Components board `VYnPs`: Chat/User Message `LYd1e`, Chat/Callie Message `sjMTN`, Chat/Step `ita9q`, Chat/Change Summary `kazjl`, Chat/Change Row `L9Kmyp`, Chat/Confirm Card `rbEvZ`, Chat/Header `w9qNf` (centered avatar; Move and Minimize on desktop; no usage in the chat), Chat/Context Chip `l3zK7`, Ask Callie Dock/Status `UkPS0` (minimized), ⌘K hint on desktop docks; limit and failed-turn states on the same board; Ask Callie Dock `MwmRn`; Live Update Banner `b6EBL` on the Callie · Plan menu and live updates board `UjAsY` Also: Desktop Callie · Minimized · Reply waiting `NXZdX`, First open `SxEFq`, Menu `BsVX4`; Mobile Callie · First open `YRnqe`, Menu `liOwd`, Typing (keyboard) `joynG`. The What changed card has one Undo. Also (desktop): Callie is unavailable `htOhu` (States); Planner · Callie working `TElpz`, reply waiting `TY8WF`, changed `vMDiX`. |
+| #68 Nutrition | Nutrition `n3Vx1I` (You), Nutrition · Everyone `FhUSD`, Nothing planned (States `tRQeI`), No data (States `pygZf`), Not on any meals (States `M7qjs`) | Nutrition `zKaFf`, Nutrition · Everyone `E74cS`, same three States frames | Macro Bar `I8y8Uv`, Macro Mini `l30TA` Also (desktop): Nutrition · Nothing planned `ie9x4`, No data `eVHPa`, Not on any meals `xAhbb` (States). |
 | #40 Accessibility | Every frame above, light and dark | same | |
 
 ## Stages
@@ -414,14 +420,14 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
 | 1 | Refs 34 Recipe services | Catalog | #6 | none |
 | 1 | #34 Recipes pages | UI-1 | #4, #23, #14, Refs 34 | none |
 | 1 | #58 Settings (part a: fields, units, theme, timezone, password) | UI-2 | #33 | none |
-| 1 | #41 Schedule models | Domain | #53; PR opens after #27 merges | migrations (M6) |
+| 1 | #41 Rotation models | Domain | #53; PR opens after #27 merges | migrations (M6) |
 | 2 | #54 Prep tasks | Engine | #16 | none |
 | 2 | #18 Shopping list | Engine | #16 | none |
 | 3 | #55 Warnings | Engine | #54 | none |
 
 - **Parallel and safe:** Engine is one serial chain in `planning/services/` (stack #54 and #18
   on #16). The others are in `seed/`, `catalog/services/`, `ai/`, page templates, and
-  `schedules/`.
+  `rotation/`.
 - **Merge order:** #16, then #54 and #18, then #55. #41 takes the train slot after #27.
 - **Waits on humans:** none. A reviewer agent on a different model checks the one
   seed-recipes PR (all 48 recipes, closing #25 and #26) and sets `reviewed: true`; a verifier
@@ -444,7 +450,7 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
 | 2 | #29 Draft validation | AI | #57, #55 | none |
 | 2 | #39 Prep page | UI-3 | #4, #54, #55 | none |
 | 3 | #30 Draft preview and save | AI | #29 | none |
-| 3 | #42 Schedule placement | Domain | #41, #20, #7, #55 | none |
+| 3 | #42 Rotation placement | Domain | #41, #20, #7, #55 | none |
 
 - **Parallel and safe:** Engine, AI, and Domain each run a serial chain in their own app. UI-1
   and UI-3 work on different pages; a shared control either needs goes through a small UI-1 PR
@@ -462,7 +468,7 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
 | 1 | #37 Plan editor | UI-1 | #59, #19, #55; Remove and Save to library are the last commit, after #20 | none |
 | 1 | #35 Today and Calendar | UI-2 | #4, #14, #55, #69 | none |
 | 1 | #56 Sample plan test | Engine | #55, #20, #69 | none |
-| 1 | #44 Skip and pause | Domain | #42 | none |
+| 1 | #44 Skip, on/off, and rotation edits | Domain | #42 | none |
 | 2 | #60 Placement flow | UI-2 | #20, #34, #59, #35 | none |
 | 3 | #36 Generation pages | UI-1 | #30, #59 | none |
 
@@ -473,7 +479,7 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
   manual-edit and Undo part of 5, checked by a verifier against `design/callie.pen`.
   `pytest` green, including the #56 test.
 
-### Stage 6: Cloud, Callie, schedules, MCP
+### Stage 6: Cloud, Callie, rotation, MCP
 
 Two tracks in parallel. They share only the `image` and `settings` locks.
 
@@ -493,18 +499,18 @@ The agent posts the exact commands, with the cost of each line, before each yes 
 | Order | Issue | Lane | After | Locks |
 | --- | --- | --- | --- | --- |
 | 1 | #31a Callie core (`Refs #31`) | AI | #20, #27, #30 | none |
-| 1 | #43 Library and fresh modes | Domain | #42, #30 | none |
+| 1 | #43 Callie rows in the rotation | Domain | #42, #30 | none |
 | 1 | #68e Nutrition service (`Refs #68`) | Engine | #16, #24 | none |
 | 1 | `/mcp` nginx route (`Refs #65`) | Infra-App | #47, #63 | image |
 | 1 | CI e2e job | Infra-App | capture tooling | deps-tooling |
 | 2 | #31b Callie tools (`Closes #31`, `Refs #68`) | AI | #31a, #68e | none |
 | 2 | #64 Chat turns | AI | #27, #31a | migrations (M7) |
 | 2 | #70d Deletion service (`Refs #70`) | Domain | #27, #41 | none |
-| 2 | #45 Schedules pages | UI-2 | #43, #44, #36 | none |
+| 2 | #45 Rotation page | UI-2 | #43, #44, #36 | none |
 | 2 | #68u Nutrition page (`Closes #68`) | UI-3 | #34, #35, #68e | none |
 | 3 | #65a OAuth and ConnectedAgent (`Refs #65`) | Domain | #63, #64 | migrations (M8), settings, deps-reqs |
 | 3 | #66a Chat panel (`Refs #66`) | UI-1 | #64 | ui-shared |
-| 3 | #71 Schedule and account tools | AI | #31, #43, #44, #70 | none |
+| 3 | #71 Rotation and account tools | AI | #31, #43, #44, #70 | none |
 | 3 | #70u Settings Plan and Delete account (`Closes #70`) | UI-3 | #58, #70d, #64 | none |
 | 3 | #32a Eval command on TestModel (`Refs #32`) | AI | #30, #31 | none |
 | 4 | #65b MCP endpoint (`Closes #65`) | Domain | #65a, #31, `/mcp` route | settings |
@@ -598,7 +604,7 @@ The agent posts the exact commands, with the cost of each line, before each yes 
   mismatch on a demo screen (landing, login, onboarding, any Stage 5 or 6 page); storage days or
   nutrients without a cited source; onboarding losing an answer on Back or resume; `load_seed`
   not idempotent; Undo reverting only part of a turn; a live update swapping a form being
-  edited; the panel losing a running turn on navigation; placement or a schedule placing twice;
+  edited; the panel losing a running turn on navigation; placement or the rotation placing a week twice;
   nutrition that differs from the [Nutrition](nutrition.md) examples; a limit message naming the
   wrong limit.
 - **P2:** off-demo-path bugs, minor visual mismatch, rare edge cases, admin cosmetics, fixture
@@ -705,7 +711,7 @@ demo). Anwaar about 8 h (testing and narrating).
 
 Applied Nov 13: about 20 blocker corrections, text that contradicted the docs, and three splits:
 #69 sample-plan fixture (from #56), #70 account deletion and Plan usage (from #58), and #71
-Callie schedule and account tools (from #31). Replan, Nov 30: the issues' `Blocked by`, locks,
+Callie rotation and account tools (from #31). Replan, Nov 30: the issues' `Blocked by`, locks,
 and "Done when" lines are edited to match this page, including the PR splits in [Lanes](#lanes).
 
 ## Open questions
