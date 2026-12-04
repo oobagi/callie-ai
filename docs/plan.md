@@ -104,7 +104,7 @@ dates; most should land earlier.
 | 4 Edit, place, generate | Sun Dec 6 06:00 | #19, #20, #29, #30, #38, #39, #42, #57, #59 | A draft generates and saves; plans place and undo |
 | 5 Core flow in the browser | **Mon Dec 7** | #35, #36, #37, #44, #56, #60 | Generate, save, place, shop, and prep work locally |
 | 6 Cloud | **Sun Dec 6** (latest Mon Dec 7) | #48, #49, #50, #61 | Live on our domain over HTTPS |
-| 6 Callie, schedules, MCP | **Tue Dec 8** morning (latest Tue 18:00) | #31, #32, #43, #45, #64, #65, #66, #67, #68, #70, #71 | Scenarios 5, 9, 10, 11 pass locally; default models set |
+| 6 Callie, rotation, MCP | **Tue Dec 8** morning (latest Tue 18:00) | #31, #32, #43, #45, #64, #65, #66, #67, #68, #70, #71 | Scenarios 5, 9, 10, 11 pass locally; default models set |
 | 7 Harden and hand off | **Thu Dec 10** | #40 (Tue Dec 8), #51 | Acceptance passes on the live site; code freeze |
 
 - Bug bash A on the live site Wed Dec 9, bug bash B Thu Dec 10 morning. Submit Fri Dec 11.

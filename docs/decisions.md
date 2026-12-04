@@ -20,7 +20,7 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
   ([Plan history](data.md#plan-history)).
 - **Stable IDs, not names.** Recipes, components, meals, and batches are referenced by ID. Titles
   and ingredient names are editable display text; two dishes can share a name.
-- **Save is not schedule.** Generating, saving, and placing on the calendar are separate actions.
+- **Save is not place.** Generating, saving, and placing on the calendar are separate actions.
   Only a dated plan has batches, shopping lines, and prep progress. See [Library](library.md).
 - **Callie acts; Undo covers it.** Edits by hand, by Callie, or by a connected agent apply
   directly and can be undone. Callie asks first only for what Undo can't bring back

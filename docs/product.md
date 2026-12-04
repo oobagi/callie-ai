@@ -15,7 +15,7 @@ much do I make, and what do I need to buy?
 3. Preview shared recipes/components, servings, prep steps, and groceries. Edit by hand or ask
    Callie.
 4. Save it to the [library](library.md), then place it on calendar dates now or later.
-5. Optionally add saved plans or recipes to a weekly [schedule](schedules.md).
+5. Optionally add saved plans or recipes to the weekly [rotation](schedules.md).
 6. Shop from the plan's [list](shopping.md), cook shared batches, and portion meals
    ([Prep](prep.md)). Progress saves and resumes.
 
@@ -33,14 +33,14 @@ much do I make, and what do I need to buy?
 - Cooking batches sized from each meal's eaters and servings; a step-by-step prep walkthrough
   with saved progress and food-safety warnings.
 - Manual edits plus Callie, an agent that makes changes across plans, the calendar, shopping,
-  schedules, and household settings when asked, with Undo and change history ([AI](ai.md)).
+  the rotation, and household settings when asked, with Undo and change history ([AI](ai.md)).
 - An MCP server, so a user's own ChatGPT or Claude agent can use the same tools
   ([AI](ai.md#mcp-server)).
 - One editable, categorized shopping checklist per dated plan ([Shopping](shopping.md)).
 - A library of favorite recipes and saved plans. Each dated use has its own batches, shopping
   list, and prep progress.
-- Weekly schedules with fixed, library, and fresh modes and a looping rotation of saved plans or
-  recipes.
+- One weekly rotation per household: a looping list of saved plans, recipes, or "New plan from
+  Callie" rows.
 - Estimated calories and macros per plan, eater, and recipe, computed from sourced ingredient
   data ([Nutrition](nutrition.md)).
 - Metric or US display units; light and dark themes.
@@ -69,11 +69,11 @@ incompatible requirements. Limits are in [AI](ai.md#limits).
 - Intake logging, photo-based meal estimates, biometric calorie calculations, nutrition targets,
   weight coaching, live grocery prices, and medical diet planning. Nutrition stays an estimate
   ([Nutrition](nutrition.md#not-included)).
-- Outbound notifications for schedule results.
+- Outbound notifications for rotation results.
 
 ## First release is done when
 
 A user can create and save a valid 7-day batch-cooking plan, have Callie edit it and undo the
-edit, get correct shopping quantities, follow component-aware prep steps, set up a weekly schedule,
-and revisit saved plans and schedule results after an app restart or redeploy. Full checks:
+edit, get correct shopping quantities, follow component-aware prep steps, set up the weekly rotation,
+and revisit saved plans and rotation results after an app restart or redeploy. Full checks:
 [Acceptance](acceptance.md).

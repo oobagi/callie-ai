@@ -1,6 +1,6 @@
 # Screens and navigation
 
-On desktop, a left sidebar holds the Callie logo, then Planner, Shopping, Recipes, Schedules, and
+On desktop, a left sidebar holds the Callie logo, then Planner, Shopping, Recipes, Rotation, and
 Nutrition, with the account avatar at the bottom (Settings, theme, Log out). The current section is
 highlighted green. Signed-out pages keep a top bar. Planner has three views: Today, Calendar, and
 Saved plans. Visual rules are in the [Design system](design.md).
@@ -45,37 +45,37 @@ Callie is part of every app page, not a separate screen
 | Public landing / About | Explains the service and meal prep; Get started (onboarding) or Login. | [Accounts](accounts.md) |
 | Join / Login / reset | Django account forms. Join is the last onboarding step; Login opens the planner or the requested authorized page. | [Accounts](accounts.md) |
 | Onboarding | Focused setup steps, progress, editable answers, final review, then account creation. | [Onboarding](onboarding.md) |
-| Planner: Today | On the phone the header is the selected day ("Today" / "Wed, Nov 18"; "Tomorrow" or the date for other days), not "Planner". Desktop keeps "Planner" and the week's dates. On both, the plan placed this week shows as a green bar spanning its days (like a multi-day calendar event: under the phone week strip; on desktop inside the week grid, right under the day headers) with its name; tapping it opens the plan. No bar when nothing is placed. A Callie Summary line under the page header (today's cooking, items left to buy before the next cook day, a waiting draft or failed schedule week, as links), today's meals, today's prep steps, and warnings. Desktop adds today's nutrition per eater and the next cook day. | |
+| Planner: Today | On the phone the header is the selected day ("Today" / "Wed, Nov 18"; "Tomorrow" or the date for other days), not "Planner". Desktop keeps "Planner" and the week's dates. On both, the plan placed this week shows as a green bar spanning its days (like a multi-day calendar event: under the phone week strip; on desktop inside the week grid, right under the day headers) with its name; tapping it opens the plan. No bar when nothing is placed. A Callie Summary line under the page header (today's cooking, items left to buy before the next cook day, a waiting draft or failed rotation week, as links), today's meals, today's prep steps, and warnings. Desktop adds today's nutrition per eater and the next cook day. | |
 | Planner: Calendar | One week at a time, Mon to Sun: dated meals and snacks, cook days, clashes, warning badges; place a saved plan or recipe. A meal shows who's eating only when it isn't everyone ("Just you", "Ava only"). Desktop moves between weeks with the week picker ("‹ This week ›") in the header, the same control as Nutrition; the phone swipes the week strip. | [Library](library.md#calendar-placement) |
-| Planner: Saved plans | Searchable library: name, length, favorites, next scheduled use. | [Library](library.md#saved-plans-view) |
-| Plan page | Meals, Prep, and Groceries for a dated plan, saved plan, or draft; manual edits, Ask Callie, Undo, History. Saved plans add Place, Add to schedule, Duplicate, Favorite, Archive. | [Library](library.md#editing) |
-| Generation / preview | Plan request, progress/cancel, preview, Save, Save and schedule, Edit, Discard. | [Library](library.md#generate-and-preview) |
+| Planner: Saved plans | Searchable library: name, length, favorites, next use. | [Library](library.md#saved-plans-view) |
+| Plan page | Meals, Prep, and Groceries for a dated plan, saved plan, or draft; manual edits, Ask Callie, Undo, History. Saved plans add Place, Add to rotation, Duplicate, Favorite, Archive. | [Library](library.md#editing) |
+| Generation / preview | Plan request, progress/cancel, preview, Save, Save and add to rotation, Edit, Discard. | [Library](library.md#generate-and-preview) |
 | Prep | Cook-day walkthrough: equipment, ordered steps to check off, saved progress. | [Prep](prep.md) |
-| Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to schedule. | [Recipes](recipes.md) |
+| Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to rotation. | [Recipes](recipes.md) |
 | Shopping List | One household list with a tab per upcoming cook day (next one by default), merged across plans: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
-| Schedules | Start day and every N weeks, mode, rotation, pause/resume, Skip, upcoming weeks and results. | [Schedules](schedules.md) |
+| Rotation | One list of plans that repeats weekly: on/off switch, rows with dates and results, Add a plan, reorder, Skip, Remove, Past weeks. | [Rotation](schedules.md) |
 | Nutrition | A week picker; for each eater, daily average, macro split, and calories by day; an Everyone view comparing eaters; and the week's highest-calorie meals, from USDA ingredient data. | [Nutrition](nutrition.md) |
 | Settings | Household and eater preferences, portion sizes, units, theme, timezone, email, password, plan and usage, connected agents, deletion. | [Accounts](accounts.md#settings) |
-| Add to schedule | Start date, every N weeks, mode (Fixed, Library, Fresh), rotation; opened from Schedules, a saved plan, or a recipe. | [Schedules](schedules.md#setting-up-a-schedule) |
+| Add to rotation | One tap from a saved plan, recipe, or preview; from the Rotation page, a picker with "A new plan from Callie" and saved plans. | [Rotation](schedules.md#adding-plans) |
 | Recipe edit | Name, servings per batch, ingredients and amounts, steps; saving makes a household-private version. | [Recipes](recipes.md#versions-and-edits) |
 | Delete account | What gets deleted, then the password and a red Delete account button. | [Accounts](accounts.md#account-deletion) |
 | Connect agent | The OAuth approval page for an MCP client: signed-in account, Read only or Read and write, Allow or Cancel. | [AI](ai.md#mcp-server) |
 | Not found / error | 404 for a missing page or another household's item (never 403, so nothing leaks); 500 with a way back to the Planner. | |
 
 Recipe and meal details show ingredients/components, per-serving and batch quantities,
-equipment, active and hands-off time, assembly, storage guidance, and scheduled uses. Nutrition
+equipment, active and hands-off time, assembly, storage guidance, and rotation weeks. Nutrition
 and cost totals appear only when backed by real data.
 
 ## Empty, loading, and conflict states
 
 | Situation | Behavior |
 | --- | --- |
-| No saved plan | Offer generation or a recipe. Never show an empty schedule as active. |
+| No saved plan | Offer generation or a recipe. Never show an empty rotation as on. |
 | No meals today | Offer date navigation and calendar placement. |
 | Calendar clash | Keep existing, Replace, or Keep both ([Library](library.md#calendar-placement)). |
 | Meal breaks a diet rule | Warning badge; edit or ask Callie ([Onboarding](onboarding.md#saving-and-later-changes)). |
 | Meal past fridge life | Frozen automatically with a thaw step; if it can't be frozen, a warning with an "Add a cook day" fix ([Prep](prep.md#storage-guidance)). |
-| Fresh draft not approved | Today shows "draft waiting" ([Schedules](schedules.md#recipe-modes)). |
+| Fresh draft not approved | Today shows "draft waiting" ([Rotation](schedules.md#adding-plans)). |
 | Plan changed mid-turn | Callie re-reads the plan and retries; it never writes over a newer revision ([Data](data.md#plan-history)). |
 | Callie needs a yes | Removing a dated plan or a firm exclusion, generating a plan, deleting the account, and changing the email or password pause with Confirm / Cancel in the chat ([AI](ai.md#tools)). |
 | AI limit reached | Say which limit and when it frees up ([AI](ai.md#limits)). |

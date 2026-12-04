@@ -11,7 +11,7 @@ One line per page: `- [Title](path.md) — what it covers`. Keep this file a tab
 - [Accounts](accounts.md) — login/signup/reset flows, household ownership, settings, and deletion
 - [Design system](design.md) — visual and interaction rules; values in [design-tokens.json](design-tokens.json)
 - [Library](library.md) — generate/preview/save, saved plans, calendar placement and clashes, editing
-- [Schedules](schedules.md) — weekly repeats, fixed/library/fresh modes, rotations, skip/pause, worker
+- [Rotation](schedules.md) — one weekly list of plans on repeat, Callie rows, skip, on/off, worker
 - [Shopping](shopping.md) — one household list by date window: math, checks, edits, and recalculation
 - [Nutrition](nutrition.md): estimated calories and macros per plan, eater, and recipe from USDA ingredient data
 - [Prep](prep.md) — cook-day walkthrough, progress, and food-safety warnings

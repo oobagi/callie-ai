@@ -9,7 +9,7 @@ provider-neutral integration with a configurable model/provider.
 
 | Path | Who runs the model | What it covers |
 | --- | --- | --- |
-| Callie plan | We do, on our keys | Ask Callie on every app page, New plan generation, fresh-mode schedules. Sized for $20/month ([Limits](#limits)). |
+| Callie plan | We do, on our keys | Ask Callie on every app page, New plan generation, "New plan from Callie" rotation rows. Sized for $20/month ([Limits](#limits)). |
 | Your own agent | The user's ChatGPT or Claude plan | The same tools over [MCP](#mcp-server). The user's agent does the thinking; it never spends our model budget. |
 
 Nobody is charged in the first release: every household gets the Callie plan limits, and there
@@ -40,13 +40,13 @@ bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#
   to the model as hints; the model reads details through the normal read tools, so context never
   grants access. MCP calls have no page context.
 - **Live page updates.** When a turn finishes, the page gets an htmx event naming what changed
-  (plan, shopping list, schedule) and refreshes those parts. A part with a form being edited is
+  (plan, shopping list, rotation) and refreshes those parts. A part with a form being edited is
   not swapped; it shows the live-update banner with Refresh instead.
 - **Across pages.** The turn runs in the worker, not the page, so navigating mid-turn is safe: the
   panel on the next page reads the conversation and resumes showing the running turn.
 - **Undo per turn.** The reply lists what changed, with one Undo button that reverts that turn's
   plan changes. Asking Callie to undo ("undo that") calls the same undo tool. The Plan page's
-  Undo and History still work. Changed items are tinted with an "Updated" badge on the page.
+  Undo and History still work. Changed items get a soft green tint that fades after about 5 seconds, or when you leave the page (like Apple Notes highlights or the yellow fade). No badge, so nothing shifts; the reply's What changed card and History keep the record.
 - **Memory.** The conversation is stored per household and trimmed to a bounded window. Facts
   that matter (preferences, exclusions) are saved to the household through tools, never left
   only in the transcript.
@@ -57,11 +57,11 @@ The in-app agent and the MCP server share one tool set.
 
 | Group | Tools | Rule |
 | --- | --- | --- |
-| Read | Household, members, preferences, equipment; recipes (search, read); calendar and plans; shopping list; prep; schedules; nutrition estimates (computed, see [Nutrition](nutrition.md)); usage left | Bounded results. Predictable context is prefetched instead of spending model turns. |
+| Read | Household, members, preferences, equipment; recipes (search, read); calendar and plans; shopping list; prep; rotation; nutrition estimates (computed, see [Nutrition](nutrition.md)); usage left | Bounded results. Predictable context is prefetched instead of spending model turns. |
 | Plan edits | Change a meal's recipe, servings, eaters, or day/slot; add or delete a meal; add a cook day; substitute an ingredient (creates a private recipe version); create a recipe | Acts now. Carries the plan revision it read; one PlanChange per call. |
 | Library and calendar | Save a draft, rename, duplicate, favorite, archive; place a saved plan or recipe on dates with a clash choice | Acts now. A Replace is undoable in the old plan. |
 | Shopping | Add an item, change an amount, check or uncheck, on the household list ([Shopping](shopping.md)) | Acts now. |
-| Schedules | Create, edit the rotation, pause, resume, skip a week | Acts now. Skipping a week that already landed asks first. |
+| Rotation | Add or remove plans, reorder, turn on or off, skip a week | Acts now. Skipping a week that already landed asks first. |
 | Household | Portion sizes, preferences, cook days, equipment; add an exclusion | Acts now. |
 | Account | Delete the account or household; change the login email; send a password reset link | Asks first. |
 | Build a plan | Submit a typed plan draft (meals, cook days, new recipes) for validation and math | Returns a draft to review; nothing saved changes. |
@@ -112,7 +112,7 @@ second process behind nginx.
 
 ## Generation pipeline
 
-Runs from the New plan screen, a fresh-mode schedule, or Callie's generate tool. Uses the
+Runs from the New plan screen, a "New plan from Callie" rotation row, or Callie's generate tool. Uses the
 stronger model.
 
 1. **Freeze a request snapshot.** This is the model's context: members and portion sizes, firm
@@ -145,7 +145,7 @@ All values are config, tuned from measured runs.
 
 - 1 running AI job at a time. A second request is refused while one is queued or running;
   scheduled runs wait their turn.
-- 5 plans per week. New-plan generations, Callie's generate tool, and fresh-mode schedule runs
+- 5 plans per week. New-plan generations, Callie's generate tool, and "New plan from Callie" rotation runs
   count.
 - A weekly Callie budget of $2.00 of model cost for everything else (chat turns and reworks).
   Settings shows it as a meter, not dollars; the chat doesn't show usage, only limit messages.
@@ -186,7 +186,7 @@ Record tokens, cost, and latency on every run. Over a limit, the run stops with 
 - Cancel sets a flag that the task checks before each tool call and before saving a draft, so
   cancelled work stops there.
 - Accepting a draft twice returns the same result.
-- Fresh-mode schedules use the generation pipeline ([Schedules](schedules.md)).
+- "New plan from Callie" rotation rows use the generation pipeline ([Rotation](schedules.md)).
 
 ## Failures
 

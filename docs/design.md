@@ -22,7 +22,7 @@ shared controls with Django templates, django-bootstrap5, CSS, and JavaScript.
 - Token values are CSS px. Implement spacing and type in rem so layout follows the user's text size.
 - Center a readable onboarding column on desktop.
 - Signed-in desktop pages use the left Sidebar (88 px): logo, Planner, Shopping, Recipes,
-  Schedules, Nutrition, and the account avatar at the bottom. The current section gets the green
+  Rotation, Nutrition, and the account avatar at the bottom. The current section gets the green
   pill. Signed-out pages keep the top Navbar.
 - A sticky footer reserves its own height below the content, plus the `screen` spacing tokens;
   an optional fade softens the transition.
@@ -46,14 +46,19 @@ Dimensions are in the tokens. Rules not captured there:
   desktop. No Callie buttons in page headers and no sticky bottom action bars on phones; page
   actions sit in the page under its header, and form buttons sit at the end of the form.
 - The Callie mascot comes in four sizes only: 32 px inline (chat), 40 px in the Ask Callie dock
-  and logos, 64 px next to a speech bubble, 160 x 136 px as an illustration (empty, error,
-  generating, onboarding).
+  and logos, 64 px next to a speech bubble, 160 x 136 px as an illustration (generating and
+  onboarding only; empty and error states use an icon).
 - Phone and desktop have the same content and abilities on every page; only the layout differs.
 - Popups use three shared components: Dialog (desktop, centered over a scrim), Sheet (phone, from
   the bottom), and Menu (desktop popover; on phones its items go in a Sheet).
+- Footnotes (a plain note under a section, like "Uses 1 plan. You'll have 2 of 5 left this week." or
+  a data source) use the footnote style: `$text-footnote`, `$leading-footnote`, regular weight,
+  `$text-secondary`, full sentences ending in a period, inset to line up with the text inside the
+  card above (`$space-lg`). Caption size is only for overlines, field helper text, and field errors.
 - Empty and error states are centered vertically in the space between the page header and the
-  Ask Callie bar (or the bottom of the page when there's no bar), never pinned to the top: mascot,
-  title, one line on what happened and what's safe, then the actions. Every one is on the States
+  Ask Callie bar (or the bottom of the page when there's no bar), never pinned to the top: a small
+  gray icon in a 48 px circle (no mascot), a short callout-size title, one subhead-size sentence on
+  what happened and what's safe, then compact 36 px buttons side by side (never full width). Every one is on the States
   page of the design file.
 - Toolbar controls stay compact: search fields and filter chips are 36 px tall, segmented tabs
   44 px. Don't stretch them to 16 px top and bottom.
@@ -75,13 +80,11 @@ means something is wrong, green means done, on the calendar, or running, and gra
 | 10 min hands-off (gray) | Time you can walk away while it simmers or bakes. | Recipe pages. |
 | Clash (red) | A meal breaks a diet or allergen rule, or goes on slots that already have meals. | Calendar meals and plan placement; opening it shows the fix. |
 | Draft (yellow) | A plan Callie made that isn't approved yet. | Saved plans and the planner header. |
-| Draft waiting (yellow) | A schedule made next week's draft and it needs your OK before it goes in your planner. | Schedules and the planner. |
-| Failed (red) | A schedule couldn't make this week's plan; retry or pick one. | Schedules. |
+| Draft waiting (yellow) | Callie made next week's draft for the rotation and it needs your OK before it goes in your planner. | Rotation and the planner. |
+| Failed (red) | The rotation couldn't make this week's plan; retry or pick one. | Rotation. |
 | In planner (green) | The saved plan is in your planner for specific dates. | Saved plans. |
 | Dated (green) | The plan was made for specific dates. | Saved plans. |
-| Skipped (gray) | This week is skipped in a schedule, so nothing is made. | Schedules. |
-| Fixed rotation (green) | The schedule cycles through saved plans in order. | Schedule cards. |
-| Active (gray) | The schedule is on and runs on its next date. | Schedule cards. |
+| Skipped (gray) | This week is skipped in the rotation, so nothing lands. | Rotation. |
 | Saved (gray) | It's in the library. | Meal cards and recipes. |
 
 ## Motion
@@ -102,8 +105,8 @@ things come from and what changed; nothing is decorative.
   `primaryMuted` tint that fades out (`highlight`), so you can see what Callie touched.
 - **Minimized bar.** Spinner while a turn runs; a dot when a reply is waiting.
 - **Reduced motion.** With `prefers-reduced-motion`, no slides or scaling: the panel and content
-  appear in place, the spinner stays (slowed), and changed items show a static "Updated" badge
-  instead of the tint.
+  appear in place, the spinner stays (slowed), and the change tint appears and disappears without
+  a fade.
 
 ## Interaction and accessibility
 
