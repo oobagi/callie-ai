@@ -55,6 +55,13 @@ Dimensions are in the tokens. Rules not captured there:
   a data source) use the footnote style: `$text-footnote`, `$leading-footnote`, regular weight,
   `$text-secondary`, full sentences ending in a period, inset to line up with the text inside the
   card above (`$space-lg`). Caption size is only for overlines, field helper text, and field errors.
+- Sections (any titled group on a page: You'll need, Storage, At a glance, Equipment, settings
+  groups, and so on) are one card styled like a saved plan card: `$surface` fill, 1 px
+  `$border`, `$radius-xl`, 16 px padding. The title sits inside the card at the top in body size,
+  semibold, `$text-primary`, with an optional one-line summary under it in footnote size,
+  `$text-secondary` ("You have all 3"), and an optional link or button on the right. No
+  uppercase overline titles and no titles outside the card. Rows inside a section keep their
+  dividers.
 - Empty and error states are centered vertically in the space between the page header and the
   Ask Callie bar (or the bottom of the page when there's no bar), never pinned to the top: a small
   gray icon in a 48 px circle (no mascot), a short callout-size title, one subhead-size sentence on
