@@ -62691,6 +62691,7 @@
                     "$page-bottom",
                     "$page-gutter-app"
                   ],
+                  "alignItems": "center",
                   "children": [
                     {
                       "id": "zmPcw",
@@ -90295,6 +90296,7 @@
                     "$page-bottom",
                     "$page-gutter-app"
                   ],
+                  "alignItems": "center",
                   "children": [
                     {
                       "id": "lDtTG",
@@ -90998,6 +91000,7 @@
                     "$page-bottom",
                     "$page-gutter-app"
                   ],
+                  "alignItems": "center",
                   "children": [
                     {
                       "id": "gUsPv",
