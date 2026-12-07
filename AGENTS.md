@@ -46,7 +46,7 @@ Django meal-prep planner, built by AI agents from GitHub issues. Humans (Jaden, 
   force-push `main`, never use `--no-verify` or `--admin`.
 - **The repo is public:** no keys, passwords, tokens, real emails, or personal data in code,
   commits, PRs, issues, or screenshots. GitHub blocks pushes with secrets.
-- **Design:** read `design/callie.pen` only through the pencil MCP. Never edit it.
+- **Design:** read the [Penpot file](design/README.md) only through the Penpot MCP. Never edit it.
 - **Local:** `make setup`, `make db`, `make check`. Don't start a dev server; evidence
   screenshots come from the one shared server (the `capture` lock).
 - **Ask a human first** before creating cloud resources, spending money, exposing a server

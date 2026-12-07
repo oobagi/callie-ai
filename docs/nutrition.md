@@ -12,7 +12,7 @@ carry the most calories, without logging food or setting targets.
 
 Opened from the Nutrition item in the sidebar (desktop) and the Planner header (phone), at
 `/nutrition/`. Matches the
-Desktop and Mobile "Nutrition" screens in `design/callie.pen`.
+Desktop and Mobile "Nutrition" screens in the [Penpot design](../design/README.md).
 
 - **Header:** "Nutrition" and the week's dates ("Nov 16–22"), with a week picker
   ("‹ This week ›") that steps a week at a time. The week covers every dated meal on the

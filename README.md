@@ -76,7 +76,7 @@ The full spec lives in [`docs/`](docs/index.md):
 - **Process:** [team plan](docs/plan.md), [build pipeline](docs/pipeline.md),
   [decisions](docs/decisions.md)
 
-Designs are in [`design/callie.pen`](design/README.md), made with [pen.dev](https://pen.dev).
+Designs are in [Penpot](https://design.penpot.app/#/workspace?team-id=5b5434ad-cdfe-80c3-8009-0dee48e7c116&file-id=7d5e2cb5-c062-80eb-8009-0f50126c0091); see [`design/README.md`](design/README.md).
 
 ## Team
 
