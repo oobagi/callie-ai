@@ -16,8 +16,8 @@ test what they ship. Edit this page freely.
 
 ## How we run it
 
-One orchestrator runs on Jaden's Mac around the clock (it needs pen.dev open to read the
-design, and the Mac must stay awake).
+One orchestrator runs on Jaden's Mac around the clock (agents read the design from
+Penpot, and the Mac must stay awake).
 
 1. The orchestrator starts every issue whose blockers have merged, up to 5 at once.
 2. An agent builds it on a branch and opens a PR (`Closes #N`) with screenshots, a short video,
@@ -42,8 +42,8 @@ design, and the Mac must stay awake).
 - An issue that fails twice is labeled `needs-human` and skipped, so nothing loops.
 - Agents read the current official docs before building, follow the approach those projects
   recommend, and list their sources in the PR. A second agent reviews every PR before it merges.
-- One person edits `design/callie.pen` at a time, opened from the repo in pen.dev (no other
-  copies). Pull first, commit when done.
+- Design changes happen in the [Penpot file](../design/README.md); Penpot saves and syncs on
+  its own.
 - `main` only accepts PRs whose lint and test checks pass.
 - The orchestrator posts a daily summary: what merged, what's stuck, what's next.
 
@@ -56,7 +56,7 @@ on GitHub, and has a "by" time. Full list:
 **Before the orchestrator starts (Jaden)**
 
 - [ ] Merge the replan PRs.
-- [ ] Mac on power, pen.dev open on the repo's `design/callie.pen`.
+- [ ] Mac on power, Penpot MCP signed in.
 - [ ] Check Claude and Codex quota.
 - [ ] Answer the [open questions](pipeline.md#open-questions) or accept the defaults.
 

@@ -6,8 +6,8 @@ own when a PR is green and its evidence is attached. Humans-only tasks are in
 [Where the pipeline waits on humans](#where-the-pipeline-waits-on-humans). Every open issue is
 required; none is stretch, and nothing is cut or deferred.
 
-The orchestrator runs around the clock on Jaden's Mac, with pen.dev open so agents can read
-`design/callie.pen`. Screenshots and recordings come from Playwright in the `capture` slot
+The orchestrator runs around the clock on Jaden's Mac; agents read the
+[Penpot design](../design/README.md) through the Penpot MCP. Screenshots and recordings come from Playwright in the `capture` slot
 (rule 16). Times are Pacific. Humans are around about 09:00 to 21:00; anything that waits on a
 human waits overnight.
 
@@ -59,7 +59,7 @@ is the buffer for failures, not room for new scope.
    | `image` | `Dockerfile`, nginx config, `scripts/deploy.sh` | Infra-App |
    | `cloud` | any gcloud call that changes something, deploys included | Infra-Cloud |
    | `capture` | the one dev server plus Playwright (rule 16) | whoever is capturing |
-   | `design` | `design/callie.pen` | humans only |
+   | `design` | the Penpot design file | humans only |
 
    - Page components in `templates/cotton/<area>/`, page styles in `static/css/pages/<area>.css`,
      and page scripts in `static/js/<area>.js` belong to the issue that makes them and need no
@@ -139,8 +139,8 @@ is the buffer for failures, not room for new scope.
       next human block (cloud yes batches, #63's client step, account setup), (3) the rest, oldest
       unblocked first. A running agent is never preempted. A P0 bug jumps to tier 1.
 16. **Evidence.** At T0 one agent exports every frame in [Design screens](#design-screens),
-    light and dark, through the pencil MCP to `~/.cache/callie/frames/`, so evidence never waits
-    on pen.dev.
+    light and dark, through the Penpot MCP to `~/.cache/callie/frames/`, so evidence never waits
+    on Penpot.
     - Builders test in their own worktree with pytest and the Django test client, without a dev
       server.
     - Screenshots and recordings happen only while holding `capture` (about 15 to 20 minutes):
@@ -317,9 +317,9 @@ The only PRs that change models, strictly in this order. One open at a time.
 
 ## Design screens
 
-Every UI issue builds from named frames in `design/callie.pen`. Agents read them with the pencil
-MCP on the copy open in pen.dev (`get_app_state` lists frames; read or export a frame by its node
-ID) and never edit the file (the `design` lock). The file has pages: Foundations, Components, Mobile app,
+Every UI issue builds from named frames in the [Penpot design](../design/README.md). Agents read
+them with the Penpot MCP (list a page's boards; read or export a board by name or ID) and never
+edit the file (the `design` lock). The file has pages: Foundations, Components, Mobile app,
 Desktop app (each with landing, sign up and log in further down), States (every empty and error
 state), Popups (every dialog, sheet, and menu), Settings (every settings and account screen), App
 map, Research. On the Mobile app and Desktop app pages each frame's
@@ -476,7 +476,7 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
 - **Runs beside it:** #31a and #43 start as soon as their blockers merge.
 - **Gate (S5):** on a fresh database with `load_seed`, in the browser, with `AI_MODEL=test`:
   [acceptance](acceptance.md) scenarios 1, 2, 3, 4, 6, 7, and 8 pass locally, plus the
-  manual-edit and Undo part of 5, checked by a verifier against `design/callie.pen`.
+  manual-edit and Undo part of 5, checked by a verifier against the Penpot design.
   `pytest` green, including the #56 test.
 
 ### Stage 6: Cloud, Callie, rotation, MCP
@@ -670,7 +670,7 @@ schedule.
 | Starts when | Task | By | Blocks if late |
 | --- | --- | --- | --- |
 | Before the orchestrator starts | Merge the replan PRs | Start | Everything |
-| Before the orchestrator starts | Mac on power and awake, pen.dev open on the repo's `design/callie.pen` (the orchestrator runs `caffeinate` and Docker) | Start | The whole run |
+| Before the orchestrator starts | Mac on power and awake, Penpot MCP signed in (the orchestrator runs `caffeinate` and Docker) | Start | The whole run |
 | Before the orchestrator starts | Check Claude and Codex quota for about 410 agent-hours over 8 days | Start | The whole run |
 | Before the orchestrator starts | Answer the [open questions](#open-questions) or accept the defaults | Start | Nothing (defaults apply) |
 | Pinged before #48 | Sign in to Google Cloud in the browser window the agent opens (school account) | Thu Dec 3 18:00 | #48 and the cloud chain |
