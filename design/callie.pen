@@ -33672,34 +33672,28 @@
                   "id": "tRI6c",
                   "name": "Kcal",
                   "width": "fill_container",
-                  "gap": "$space-sm",
-                  "padding": [
-                    0,
-                    "$space-lg"
-                  ],
-                  "alignItems": "center",
                   "children": [
                     {
-                      "type": "text",
-                      "id": "TZ1NJ",
-                      "name": "Kcal",
-                      "fill": "$text-primary",
-                      "content": "480 kcal",
-                      "lineHeight": "$leading-callout",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-callout",
-                      "fontWeight": "$weight-semibold"
-                    },
-                    {
-                      "type": "text",
-                      "id": "S3fzp",
-                      "name": "Per",
-                      "fill": "$text-secondary",
-                      "content": "per serving · C 68 g · P 38 g · F 12 g",
-                      "lineHeight": "$leading-footnote",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-footnote",
-                      "fontWeight": "$weight-regular"
+                      "id": "tRI6cM",
+                      "type": "ref",
+                      "ref": "I8y8Uv",
+                      "width": "fill_container",
+                      "padding": "$space-lg",
+                      "gap": "$space-md",
+                      "descendants": {
+                        "HBePw": {
+                          "content": "480 kcal"
+                        },
+                        "MD2uI": {
+                          "width": 165
+                        },
+                        "U9lH8": {
+                          "width": 92
+                        },
+                        "awXUG": {
+                          "width": "fill_container"
+                        }
+                      }
                     }
                   ]
                 },
@@ -50615,34 +50609,28 @@
                   "id": "LluLp",
                   "name": "Kcal",
                   "width": "fill_container",
-                  "gap": "$space-sm",
-                  "padding": [
-                    0,
-                    "$space-lg"
-                  ],
-                  "alignItems": "center",
                   "children": [
                     {
-                      "type": "text",
-                      "id": "lotDZ",
-                      "name": "Kcal",
-                      "fill": "$text-primary",
-                      "content": "480 kcal",
-                      "lineHeight": "$leading-callout",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-callout",
-                      "fontWeight": "$weight-semibold"
-                    },
-                    {
-                      "type": "text",
-                      "id": "Zbodk",
-                      "name": "Per",
-                      "fill": "$text-secondary",
-                      "content": "per serving · C 68 g · P 38 g · F 12 g",
-                      "lineHeight": "$leading-footnote",
-                      "fontFamily": "$font-family",
-                      "fontSize": "$text-footnote",
-                      "fontWeight": "$weight-regular"
+                      "id": "LluLpM",
+                      "type": "ref",
+                      "ref": "I8y8Uv",
+                      "width": "fill_container",
+                      "padding": "$space-lg",
+                      "gap": "$space-md",
+                      "descendants": {
+                        "HBePw": {
+                          "content": "480 kcal"
+                        },
+                        "MD2uI": {
+                          "width": 165
+                        },
+                        "U9lH8": {
+                          "width": 92
+                        },
+                        "awXUG": {
+                          "width": "fill_container"
+                        }
+                      }
                     }
                   ]
                 },
