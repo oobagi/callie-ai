@@ -19,7 +19,7 @@ test what they ship. Edit this page freely.
 One orchestrator runs on Jaden's Mac around the clock (agents read the design from
 Penpot, and the Mac must stay awake).
 
-1. The orchestrator starts every issue whose blockers have merged, up to 5 at once.
+1. The orchestrator dispatches ready work to its owning lane, up to 5 builders at once. Follow the [stage rows](pipeline.md#stages) for split or bundled issues. The Catalog lane takes #25 and #26 together after #23 and #24.
 2. An agent builds it on a branch and opens a PR (`Closes #N`) with screenshots, a short video,
    and a live link once the site is up.
 3. When CI passes, a second agent's review is clean, and the "Done when" checks out, it
