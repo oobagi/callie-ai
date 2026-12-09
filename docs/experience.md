@@ -36,7 +36,7 @@ Callie is part of every app page, not a separate screen
 - **Changes show up live.** Each reply shows the steps taken and what changed, and the page
   behind updates the affected parts without a reload. If you're mid-edit in a form on that page,
   it doesn't swap under you: a banner says Callie changed it, and Refresh loads the new version.
-  Asking Callie to undo reverts the turn.
+  The What changed card offers one Undo for a turn with reversible plan changes. Selecting it or asking Callie to undo uses the same turn-level action.
 
 ## Pages
 

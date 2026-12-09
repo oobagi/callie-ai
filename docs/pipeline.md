@@ -72,11 +72,15 @@ is the buffer for failures, not room for new scope.
    low, bundle small issues into one PR when they share a lane and locks, all their blockers
    have merged, neither changes models or migrations, and the combined diff stays reviewable
    (about 800 lines). The body closes each issue and checks each `Done when` separately.
+   The Stage 3 seed bundle has one owner and one PR. Its external blockers are #23 and #24.
+   The builder completes the #25 components before the #26 dishes within that PR.
 6. **Stacking.** A lane may build its next issue on a branch stacked on its own open PR, as a
    draft PR. Drafts merge in order. A stacked migration issue stays a local branch (no PR) until
    the migration PR ahead of it merges, then it rebases and regenerates its migration.
-7. **Rebase** every open branch on `main` after each merge. CI runs
-   `makemigrations --check --dry-run`, so a stale branch fails loudly.
+7. **Rebase when needed.** Update a branch when a dependency it consumes lands, a migration
+   changes its base, a merge conflict appears, or integration needs checking. Keep migration
+   PRs in train order and run required CI on the head proposed for merge, including
+   `makemigrations --check --dry-run`.
 8. **Views call services.** UI agents never edit `services/` or models. A missing service
    function is a request to the owning lane, not a workaround in a view. A fix PR may touch the
    owning lane's paths when that lane is busy, with the same locks.
@@ -167,7 +171,7 @@ is the buffer for failures, not room for new scope.
    Needs a human, or Blocked.
 4. Squash-merge and post a one-line summary for the humans: PR link, what changed, what to
    try.
-5. After merge: rebase open branches, release locks, run any checkpoint whose issues are now
+5. After merge: release locks, update affected branches under rule 7, run any checkpoint whose issues are now
    all merged, triage new bugs, re-run step 2.
 6. Once a day, post: merged, stuck, next, open P0 and P1 bugs, and days of slack on the
    critical path.
@@ -248,7 +252,7 @@ issue's Result line; a change to one after merge needs a note to every consumer 
 | #19 | `Actor`; `apply_edit(plan, op, revision, actor)` (add meal included); `undo(plan, revision, actor)`; `recalculate(plan)` | #20, #31, #37, #64 |
 | #20 | `preview_placement(...)` with warnings, `apply_placement(preview, choices)`, `remove_plan`, `save_to_library` | #31, #35, #37, #42, #43, #60 |
 | #7 | Worker, periodic-task registration, htmx polling pattern | #27, #42 |
-| #27 | `GenerationRun`; `PlanRequest`; `start_run(household, kind, request)` and `start_run(..., wait=True)`; `record_usage(run, usage)`; agent factory that returns the test model when `AI_MODEL=test` and accepts a per-agent FunctionModel; `AI_TEST_DELAY_MS`; run states | #28, #57, #30, #31, #43, #64, #70 |
+| #27 | `GenerationRun`; the shared `PlanRequest` schema in `ai/requests.py`; `start_run(household, kind, request)` and `start_run(..., wait=True)`; `record_usage(run, usage)`; agent factory that returns the test model when `AI_MODEL=test` and accepts a per-agent FunctionModel; `AI_TEST_DELAY_MS`; run states | #28, #57, #30, #31, #43, #64, #70 |
 | #28 | `build_snapshot(household, request)`, `shortlist(snapshot)`; consumes `PlanRequest` | #57 |
 | #30 | `draft_preview(run)`, `save_draft(run)`, `discard_draft(run)` | #36, #43, #31 |
 | #31a, #31b | Shared tool set (read, plan edits, library and calendar, shopping, household, build a plan, heavy work, `read_nutrition`); turn Undo | #64, #65, #32 |
@@ -281,41 +285,15 @@ The only PRs that change models, strictly in this order. One open at a time.
 - Third-party apps that bring their own tables (#7 procrastinate, #5 allauth, #65a OAuth) hold
   the `settings` and `deps-reqs` locks while open.
 
-**Train reviewer checklist.** The reviewer of each train PR checks every line for its slot:
-
-- **M1 #3:** `User` email unique case-insensitively (a `Lower("email")` UniqueConstraint).
-- **M2 #5:** Household and HouseholdMember store every answer in
-  [onboarding steps](onboarding.md#steps): planning goals, meal occasions and snack count,
-  dietary patterns (firm or preference), allergens and exclusions per person and household with
-  "unanswered" distinct from "none known", dislikes, cuisines and description, cook days,
-  Effort (low/medium/high), repeat tolerance, intentional leftovers. A typed
-  `OnboardingAnswers` and `create_account(answers, email, password)`. Owned equipment is #6's
-  link, not a Household field.
-- **M3 #6:** stable slugs on Ingredient, Equipment, StorageRule, and Recipe, unique where owner
-  is null; Recipe provenance; `RecipeVersion.content_hash`; Ingredient aliases, exclusion tags,
-  category, unit dimension, FDC ID and FDC data type; Recipe kind, yield amount and output
-  dimension, required equipment, storage rule FK, cuisine and dietary tags; PrepStep order,
-  dependencies, active and hands-off minutes; household owned-equipment link declared in
-  `catalog/`.
-- **M4 #53:** MealAllocation with nullable `meal` and `batch` and an exactly-one check; Meal
-  `frozen`; PrepTask kind (step or thaw) with the thaw meal FK; ShoppingItem name, user amount,
-  checked; `revision` on MealPlan and PlanTemplate; unique (plan, recipe version, cook date) on
-  CookingBatch; unique (batch, step) and, for thaw tasks, (batch, meal) on PrepTask; partial
-  unique (plan, ingredient, unit dimension) on ShoppingItem; nullable `MealPlan.placement_key`
-  unique per household. **No** `PlanChange.run` and **no** rotation FK.
-- **M5 #27:** nullable `PlanChange.run`; `draft_meta` JSON; tool-call log (tool, arguments,
-  result, caller); pending-confirmation field; `record_usage`; exported `PlanRequest`; agent
-  factory that accepts a per-agent FunctionModel under `AI_MODEL=test`; `start_run(...,
-  wait=True)` queues behind the household lock.
-- **M6 #41:** one Rotation per household with on/off and `started_on`; RotationEntry with
-  `position` and exactly one of a PlanTemplate or a Callie request (prompt, days, meals);
-  RotationRun `skipped` and the four results; `RotationRun.meal_plan` (one-to-one, nullable)
-  and `RotationRun.generation_run` (nullable), with no FK on MealPlan
-  ([Data model](data.md#entities)).
-- **M7 #64 and M8 #65a:** as issued; `callie_budget_left(household)`;
-  `revoke_connected_agent`; account deletion revokes tokens.
+**Train review.** Use the slot table above, the owning issue’s acceptance checklist and the
+[data model](data.md#entities). For M4, verify the [planning constraints](data.md#planning-migration-constraints)
+against the migration and the workflow fixture. For every slot, exercise its constraints on a
+fresh database and verify that the next lane can use the published interface. Keep each issue’s
+field-level checks in one place and attach the result to its PR.
 
 ## Design screens
+
+This table owns the issue-to-frame lists. Use each issue’s named row and resolve frames by page, name and theme in the Callie file when a legacy ID differs.
 
 Every UI issue builds from named frames in the [Penpot design](../design/README.md). Agents read
 them with the Penpot MCP (list a page's boards; read or export a board by name or ID) and never
@@ -416,7 +394,7 @@ dates. "After" lists the merged issues it needs and matches the issues' `Blocked
 | --- | --- | --- | --- | --- |
 | 1 | #16 Servings and batches | Engine | #15, #53, #69 | none |
 | 1 | #25 Starter components and #26 Starter dishes, one PR | Catalog | #23, #24 | none |
-| 1 | #28 Request snapshot | AI | #5, #23, #15 | none |
+| 1 | #28 Request snapshot | AI | #5, #23, #15, #27 | none |
 | 1 | Refs 34 Recipe services | Catalog | #6 | none |
 | 1 | #34 Recipes pages | UI-1 | #4, #23, #14, Refs 34 | none |
 | 1 | #58 Settings (part a: fields, units, theme, timezone, password) | UI-2 | #33 | none |
@@ -541,8 +519,11 @@ The agent posts the exact commands, with the cost of each line, before each yes 
 
 - #40 ships in two PRs. Part 1 (`Refs #40`) starts once #33, #58, #34, #59, #37, #35, #60, #36,
   #38, #39 merge. The closing PR follows once #68, #45, #66, #67, #70 merge; target Tue Dec 8.
-  It checks every page in [Design screens](#design-screens) at 320, 390, and 1440 wide in both
-  themes beside the frames, with axe reporting zero serious or critical issues.
+  Use the existing 390 and 1440 px captures for each unchanged screen in both themes. Link
+  the source PR and SHA. Add 320 px in both themes and recapture missing or affected views,
+  including pages affected by shared layout, component or token changes. Run the keyboard,
+  focus, contrast, long-label, reduced-motion and footer checks on the integrated build. Axe
+  must report zero serious or critical issues.
 - From Tue Dec 8, fixes take every free builder slot. The [Bug policy](#bug-policy) sets what
   may merge after that. Each merge is redeployed with `scripts/deploy.sh`.
 - **Waits on humans:** click through scenarios 1 to 12 on the live site (Thu Dec 10 morning,

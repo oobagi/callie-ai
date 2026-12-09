@@ -34,7 +34,7 @@ Django table split may differ as long as these contracts hold.
 | CookingBatch | MealPlan + RecipeVersion + cook date; computed amount; state. |
 | MealAllocation | Supplying CookingBatch + consumer (a Meal or a downstream CookingBatch); computed amount. |
 | PrepTask | CookingBatch; kind (recipe step or thaw), PrepStep for recipe steps, the frozen meal for thaw; checked state. |
-| ShoppingItem | Household (required); MealPlan (nullable, null for user-added items); ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. The Shopping List page merges plan lines across plans by cook day ([Shopping](shopping.md)). |
+| ShoppingItem | Household (required); MealPlan (nullable, null for user-added items); ingredient (or a name for user-added items), unit dimension, category, computed amount, user amount, checked state. Computed lines require the batch’s household-local cook date (`cook_date`). Household-added items have no plan or cook date. See [Shopping](shopping.md#list-scope-and-identity). |
 | PlanChange | MealPlan or PlanTemplate (exactly one); actor, time, summary, source (manual, Callie, connected agent, calendar clash), the run that made it if any, before-snapshot. |
 | GenerationRun | Household, actor; kind (new plan, agent turn, rotation run), conversation for agent turns, request snapshot, state, draft, tool-call log (tool, arguments, result), a pending confirmation if any, models, tokens, cost, latency, error summary, cancel flag. |
 | Conversation | Household; the Callie chat's message history, trimmed to a bounded window. |
@@ -44,9 +44,19 @@ Django table split may differ as long as these contracts hold.
 | RotationRun | Rotation + week start (unique together); skipped flag; result (placed, skipped, draft waiting, not approved, failed; a draft still waiting when its week ends becomes not approved); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
 
 - Unique constraints: RotationRun (rotation, week start), seed slugs, shopping line identity
-  (plan, ingredient, unit dimension) for plan lines, prep task (batch, step).
+  (plan, cook date, ingredient, unit dimension) for computed lines, prep task (batch, step).
 - Index household/date/state lookups and reference joins.
 - Transactions protect writes. Define on-delete behavior before the first migration.
+
+### Planning migration constraints
+
+The M4 migration creates these relationships before downstream services use them.
+
+- Both plan types have a revision. A template has draft and hidden flags. Each PlanChange targets exactly one of a template or dated plan. A nullable dated-plan placement key is unique per household for repeat submissions (#20).
+- A batch is unique per dated plan, recipe version and cook date. An allocation consumes output for exactly one meal or downstream batch. Meals record whether they are frozen.
+- A prep task records its kind. Step tasks are unique per batch and step when the step is present. Thaw tasks reference a meal and are unique per batch and meal.
+- Each ShoppingItem belongs to a household. A computed row requires a plan, cook date and ingredient. Enforce the computed-line key above in the database. Household-added rows use a name and can have a user amount and a check.
+- Set deletion behavior for every relation. The generation-run link on PlanChange belongs to M5. RotationRun owns its link to MealPlan in M6.
 
 ## Portions
 
