@@ -69,10 +69,25 @@
   overflow-y: auto;
 }
 
-.place-page .place {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
+/* Tabbing to a choice never leaves it under the sticky Place footer. */
+.place--dialog,
+html:has(.place-page) {
+  scroll-padding-bottom: 10rem;
+}
+
+/* On phones the page reads like the sheet: no card around it, so the choices get the width. */
+@media (max-width: 991.98px) {
+  .place-page .place__footer {
+    background: var(--background);
+  }
+}
+
+@media (min-width: 992px) {
+  .place-page .place {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
 }
 
 .place__form {
@@ -392,11 +407,13 @@ a.place-slot:hover {
 
 .place-clash {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
   padding: var(--space-sm);
   border: 2px solid var(--error);
   border-radius: var(--radius-lg);
-  background: var(--primary-muted);
+  /* Tint over solid surface, as in the sheet, so the red line keeps its contrast. */
+  background: linear-gradient(var(--primary-muted), var(--primary-muted)), var(--surface);
 }
 
 .place-clash__text--phone {
@@ -822,7 +839,7 @@ a.place-slot:hover {
     padding: 0 var(--space-xs);
     border-radius: var(--radius-full);
     background: var(--error);
-    color: var(--static-white);
+    color: var(--text-inverse);
     font-size: var(--text-overline);
     line-height: var(--leading-overline);
     font-weight: 600;

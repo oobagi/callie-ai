@@ -14,6 +14,7 @@ import pytest
 from django.conf import settings
 from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY
 from django.contrib.sessions.backends.db import SessionStore
+from django.db import connection
 from django.utils import timezone
 
 from tests.helpers import sample_plan
@@ -327,6 +328,19 @@ def browser(axe_source):
         browser.close()
 
 
+def _long_labels(sp):
+    """Stretch the names people type, so the narrow checks also cover long labels."""
+    long_name = "Grandma Josephine's extra crunchy sheet pan chicken with roasted root vegetables"
+    sp.template.__class__.objects.filter(pk=sp.template.pk).update(name=f"{long_name} week")
+    sp.plan.__class__.objects.filter(pk=sp.plan.pk).update(name=f"{long_name} week")
+    version = sp.versions["chicken-rice-bowl"]
+    with connection.cursor() as cursor:  # versions are immutable through the ORM
+        table = version._meta.db_table
+        cursor.execute(f"UPDATE {table} SET title = %s WHERE id = %s", [long_name, version.pk])
+    member = sp.members["jo"]
+    member.__class__.objects.filter(pk=member.pk).update(name="Josephine Alexandria-Montgomery")
+
+
 @pytest.mark.parametrize("theme", THEMES)
 def test_signed_in_pages(live_server, browser, theme):
     sp = sample_plan()
@@ -334,6 +348,7 @@ def test_signed_in_pages(live_server, browser, theme):
     household.theme = theme
     household.onboarding_completed_at = timezone.now()
     household.save()
+    _long_labels(sp)
     cookie = _session_cookie(household.owner, live_server.url)
     problems = _audit(browser, live_server.url, signed_in_pages(sp), theme, True, cookie)
     assert problems == [], "\n".join(problems)
@@ -343,3 +358,23 @@ def test_signed_in_pages(live_server, browser, theme):
 def test_signed_out_pages(live_server, browser, theme):
     problems = _audit(browser, live_server.url, SIGNED_OUT + ONBOARDING, theme, False)
     assert problems == [], "\n".join(problems)
+
+
+def test_reduced_motion(live_server, browser):
+    """With reduced motion, presses and panels don't move; spinners keep turning, slower."""
+    context = browser.new_context(reduced_motion="reduce")
+    page = context.new_page()
+    page.goto(live_server.url + "/login/")
+    motion = page.evaluate(
+        """() => {
+          const root = getComputedStyle(document.documentElement);
+          const button = getComputedStyle(document.querySelector('.btn'));
+          return {
+            panel: root.getPropertyValue('--motion-panel-duration').trim(),
+            enter: root.getPropertyValue('--motion-enter-duration').trim(),
+            button: button.transitionDuration,
+          };
+        }"""
+    )
+    context.close()
+    assert motion == {"panel": "0ms", "enter": "0ms", "button": "0s, 0s"}

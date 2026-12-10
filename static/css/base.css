@@ -1509,6 +1509,14 @@ textarea.form-control {
   cursor: pointer;
 }
 
+/* On a 320 px phone a long option wraps to two lines instead of cutting off. */
+@media (max-width: 22.49rem) {
+  .segmented__option span {
+    padding-inline: var(--space-sm);
+    white-space: normal;
+  }
+}
+
 .segmented__option input:checked + span,
 .segmented__option[aria-current="page"] span {
   background: var(--surface);
