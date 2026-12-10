@@ -78,6 +78,11 @@
   gap: var(--space-sm);
 }
 
+/* The frames wrap the question like plain text, not balanced lines. */
+.connect-agent .callie-prompt__title {
+  text-wrap: wrap;
+}
+
 /* Phone: the bubble is just the question; the top bar names the agent. */
 @media (max-width: 991.98px) {
   .connect-agent--consent .callie-prompt__body {
@@ -88,6 +93,7 @@
 @media (min-width: 992px) {
   .connect-agent {
     gap: var(--space-xl);
+    padding-top: var(--space-xxl);
   }
 
   .connect-agent__form {
