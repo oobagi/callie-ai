@@ -92,14 +92,25 @@ class Placed:
         return bool(self.error) or any(run.result == RunResult.FAILED for run in self.runs)
 
 
-def _place_now(rotation: Rotation, today: datetime.date) -> tuple[list[RotationRun], str]:
+def _place_now(
+    rotation: Rotation, today: datetime.date, held=None
+) -> tuple[list[RotationRun], str]:
     """Place what is due now, after the edit commits. Returns the runs made and an error message
     if placing stopped; the edit stands either way and the hourly task catches up."""
     try:
-        return place_due_weeks(rotation, today), ""
+        return place_due_weeks(rotation, today, held), ""
     except Exception:
         logger.exception("Rotation %s: placing after an edit failed", rotation.pk)
         return [], PLACE_LATER
+
+
+def _held(rotation: Rotation, run: RotationRun) -> dict:
+    """A week before the last row edit's anchor had its row settled by what it stored, not by
+    the week math (which uses the new order). Putting it back keeps that row, if it's still
+    there."""
+    if run.entry_id and rotation.anchor_week and run.week_start < rotation.anchor_week:
+        return {run.week_start: run.entry}
+    return {}
 
 
 def _check_monday(start) -> datetime.date:
@@ -262,8 +273,9 @@ def unskip_week(
             return []
         if start <= today:
             raise EditError("This week has started, so it stays skipped.")
+        held = _held(rotation, run)
         run.delete()
-    return _place_now(rotation, today)[0]
+    return _place_now(rotation, today, held)[0]
 
 
 def retry_week(
@@ -286,8 +298,9 @@ def retry_week(
             raise EditError("Only a week that failed can be tried again.")
         if start <= today:
             raise EditError("This week has started.")
+        held = _held(rotation, run)
         run.delete()
-    return _place_now(rotation, today)[0]
+    return _place_now(rotation, today, held)[0]
 
 
 # On and off

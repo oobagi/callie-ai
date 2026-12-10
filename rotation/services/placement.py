@@ -46,8 +46,10 @@ def _weeks(started_on: datetime.date, today: datetime.date) -> list[datetime.dat
     return [started_on + WEEK * k for k in range(count)]
 
 
-def _pending(rotation: Rotation, today: datetime.date):
-    """(week start, row) for each week that needs a run now. Empty when the rotation is off."""
+def _pending(rotation: Rotation, today: datetime.date, held=None):
+    """(week start, row) for each week that needs a run now. Empty when the rotation is off.
+    `held` maps a week to the row it keeps (Don't skip or Try again on a week settled before the
+    last row edit), in place of the row the week math gives."""
     if not rotation.is_on or rotation.started_on is None:
         return []
     entries = list(rotation.entries.order_by("position", "id"))
@@ -61,7 +63,7 @@ def _pending(rotation: Rotation, today: datetime.date):
     )
     pending = []
     for start in weeks:
-        entry = entry_for_week(rotation, start, entries)
+        entry = (held or {}).get(start) or entry_for_week(rotation, start, entries)
         if start in taken or entry is None or entry.is_callie:  # Callie rows: #43
             continue
         pending.append((start, entry))
@@ -86,13 +88,13 @@ def _place(household: Household, entry, start: datetime.date, actor: Actor):
     return apply_placement(preview, choices, actor)
 
 
-def place_due_weeks(rotation: Rotation, today: datetime.date) -> list[RotationRun]:
+def place_due_weeks(rotation: Rotation, today: datetime.date, held=None) -> list[RotationRun]:
     """Make the runs `rotation` needs on the household's date `today`, and return them.
 
     Started weeks with no run get result skipped (`skipped` stays false: that flag is the user's
     Skip). The due week is placed, or gets result failed with a reason if placement can't be made.
     """
-    if not _pending(rotation, today):
+    if not _pending(rotation, today, held):
         return []
     with transaction.atomic():
         # Lock order matches apply_placement: the household row first.
@@ -104,7 +106,7 @@ def place_due_weeks(rotation: Rotation, today: datetime.date) -> list[RotationRu
         rotation = Rotation.objects.get(pk=rotation.pk)  # reread under the lock
         actor = Actor(household.owner, ChangeSource.MANUAL)  # Keep both writes no History entry
         runs = []
-        for start, entry in _pending(rotation, today):
+        for start, entry in _pending(rotation, today, held):
             run = RotationRun(rotation=rotation, week_start=start, entry=entry)
             if start <= today:
                 run.result = RunResult.SKIPPED

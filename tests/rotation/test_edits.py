@@ -963,3 +963,25 @@ def test_archive_and_add_at_once_leave_no_archived_row(tsp):
     )
     a.refresh_from_db()
     assert not (a.is_archived and RotationEntry.objects.filter(template=a).exists())
+
+
+def test_dont_skip_a_landed_week_after_a_reorder_keeps_its_row(sp):
+    # The round 2 re-review's case: A, B, C from Dec 21. On Dec 22, with Dec 28 already landed
+    # as B, move C to spot 1, skip Dec 28, then Don't skip. Dec 28 lands B again, not C.
+    a, b, c = one_day(sp, "A"), one_day(sp, "B"), one_day(sp, "C")
+    rotation = rotate(sp, a, b, c)
+    place_due_weeks(rotation, DUE)
+    today = STARTED + DAY
+    place_due_weeks(rotation, today)
+    assert week_rows(rotation, after=STARTED) == [(STARTED + WEEK, "B")]
+    move_entry(rotation.entries.get(template=c), 0, today=today)
+    skip_week(rotation, STARTED + WEEK, today=today, confirm=True)
+
+    [run] = unskip_week(rotation, STARTED + WEEK, today=today)
+    place_due_weeks(rotation, STARTED + WEEK)
+
+    assert run.result == RunResult.PLACED
+    assert week_rows(rotation, after=STARTED)[:2] == [
+        (STARTED + WEEK, "B"),
+        (STARTED + 2 * WEEK, "C"),
+    ]
