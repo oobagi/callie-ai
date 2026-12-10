@@ -105,10 +105,63 @@ Callie exposes the same tools to the user's own agent.
   typed draft, and Python does the math.
 - **Rate limit:** per token, so a looping agent can't flood the app.
 
-Candidates: django-oauth-toolkit for OAuth (3.4+ has dynamic client registration and the
-metadata endpoints) and the MCP Python SDK or django-mcp-server for the endpoint. Spike first:
-confirm the endpoint runs under our Gunicorn setup; if it needs ASGI, serve `/mcp` from a small
-second process behind nginx.
+### Decision (spike #63)
+
+Proven locally in the production image (nginx + Gunicorn) with MCP Inspector 2.18.0, a
+scripted client, and the SDK's own client. Spike code: branch `spike/63-mcp`.
+
+- **Libraries:** `mcp==2.3.0` (official Python SDK, `MCPServer`; v2 renamed `FastMCP` and uses
+  snake_case types) and `django-oauth-toolkit==3.4.2` (DOT). DOT covers RFC 7591 registration,
+  RFC 8414 and RFC 9728 metadata, PKCE S256, RFC 8707 resource binding, and RFC 9207 `iss`.
+  django-mcp-server is not used (last release Oct 2025, SDK v1).
+- **Process:** no second process. `/mcp` is a plain Django view in Gunicorn. Each POST runs the
+  SDK's stateless, JSON-response app once under `async_to_sync` with a fresh session manager,
+  then returns the body. GET and DELETE answer 405. nginx needs no change. Through nginx:
+  about 270 calls/s at 8 concurrent, p50 15 ms. A uvicorn sidecar was about 3x faster but adds
+  a process and a route; not needed for our load.
+- **Protocol versions:** 2025-06-18 and 2025-11-25 (handshake) and 2026-07-28 (stateless
+  POSTs) all worked.
+- **Endpoints:** `/.well-known/oauth-protected-resource/mcp` and
+  `/.well-known/oauth-authorization-server` at the root (DOT `metadata_urlpatterns`); DOT under
+  `/o/` (`authorize/`, `token/`, `register/`, `revoke_token/`); `/mcp`. An unauthenticated
+  call gets 401 with `WWW-Authenticate: Bearer ... resource_metadata="..."`.
+- **Flow:** 401, protected resource metadata, server metadata, open registration (public client,
+  `token_endpoint_auth_method: none`), `/o/authorize/` sends a logged-out user to `LOGIN_URL`
+  (Callie's `/login/` on main; the spike used admin login), consent, code with PKCE S256 and
+  `resource`, token, refresh with rotation, then tool calls.
+- **Token check:** an SDK `TokenVerifier` looks up the DOT access token by its SHA-256 checksum
+  through `sync_to_async(thread_sensitive=True)`. It rejects expired tokens, tokens with no
+  user (DOT's registration tokens), and tokens bound to a `resource` other than `/mcp`. The
+  SDK then enforces the `read` scope; tools read the caller with `get_access_token()`.
+
+**What #65 adds**
+
+- Dependencies: `mcp==2.3.0`, `django-oauth-toolkit==3.4.2` (they bring starlette, uvicorn,
+  oauthlib, jwcrypto, cryptography). No a2wsgi, no sidecar.
+- Settings: `oauth2_provider` app and migrations; one `SITE_URL` that sets `OIDC_ISS_ENDPOINT`
+  and `OAUTH2_PROTECTED_RESOURCE_IDENTIFIER` (pin both: nginx's `Host $host` drops a non-default
+  port, so derived values drift); `SCOPES` read and write; `PKCE_REQUIRED`; `DCR_ENABLED` with
+  `AllowAllDCRPermission`; response type `code`; grants `authorization_code` and
+  `refresh_token`; `ROTATE_REFRESH_TOKEN`; the `COMPLIANT_BCP_RFC9700_*` gates for PKCE method,
+  implicit, password, and `AUTHZ_RESPONSE_ISS` (so ChatGPT uses its stable redirect).
+- Tools are `async def` and call services through `sync_to_async(thread_sensitive=True)`. A
+  sync tool runs on an anyio thread whose database connection Django never closes.
+- The Connect agent page replaces DOT's consent template and lets the user lower the requested
+  scope to read only. Inspector asks for `read write` by default.
+
+**Risks**
+
+- Open registration lets anyone create client rows: rate-limit `/o/register/` and prune
+  clients that never got a token.
+- DOT treats a token with no `resource` as unrestricted. #65's verifier should require it; the
+  spike did not.
+- One MCP call holds one Gunicorn thread until it ends. Fine while MCP makes no model calls.
+- No server-to-client messages (no SSE, elicitation, or progress). No tool needs them.
+- CIMD (client ID metadata documents) is in DOT but left off; Claude and ChatGPT fall back to
+  registration. Turn it on later only with a host allowlist.
+
+**Still open:** the hosted client check over a temporary cloudflared tunnel, with Jaden adding
+the connector in Claude or ChatGPT. Steps are in the #63 PR.
 
 ## Generation pipeline
 
