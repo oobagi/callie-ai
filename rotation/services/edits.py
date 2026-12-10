@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from django.db import transaction
 
 from accounts.models import Household
+from ai.requests import MAX_PROMPT
 from catalog.models import Recipe, RecipeVersion
 from planning.models import MAX_DAYS, ChangeSource, MealSlot, PlanState, PlanTemplate
 from planning.services.batches import ViewMeal
@@ -359,6 +360,8 @@ def _callie_row(request) -> dict:
     prompt = prompt.strip() if isinstance(prompt, str) else ""
     if not prompt:
         raise EditError("Tell Callie what to plan.")
+    if len(prompt) > MAX_PROMPT:
+        raise EditError(f"Keep it under {MAX_PROMPT} characters.")
     days = request.get("days")
     if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= MAX_DAYS:
         raise EditError(f"Pick 1 to {MAX_DAYS} days.")
