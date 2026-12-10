@@ -112,6 +112,7 @@ WEB_CONCURRENCY: "2"
 AI_MODEL: "test"
 EMAIL_BACKEND: "django.core.mail.backends.dummy.EmailBackend"
 DEFAULT_FROM_EMAIL: "$FROM_EMAIL"
+SITE_URL: "https://$service_host"
 EOF
 }
 
