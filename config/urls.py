@@ -10,17 +10,15 @@ from accounts import views as accounts_views
 from config import views
 
 # OAuth for connected agents (docs/ai.md#mcp-server). Callie's consent page and registration
-# view replace DOT's; the management, OIDC, device, and introspection views stay off.
+# view replace DOT's. The management, RFC 7592 update, OIDC, device, and introspection views
+# stay off.
 oauth2_patterns = [
     path("authorize/", accounts_views.ConnectAgentView.as_view(), name="authorize"),
     path("token/", oauth2_views.TokenView.as_view(), name="token"),
     path("revoke_token/", oauth2_views.RevokeTokenView.as_view(), name="revoke-token"),
     path("register/", accounts_views.RegisterClientView.as_view(), name="dcr-register"),
-    path(
-        "register/<str:client_id>/",
-        oauth2_views.DynamicClientRegistrationManagementView.as_view(),
-        name="dcr-register-management",
-    ),
+    # DOT reverses this name while registering; RFC 7592 updates stay off.
+    path("register/<str:client_id>/", accounts_views.not_found, name="dcr-register-management"),
 ]
 
 urlpatterns = [

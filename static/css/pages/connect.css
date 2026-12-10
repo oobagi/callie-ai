@@ -80,7 +80,7 @@
 
 /* Phone: the bubble is just the question; the top bar names the agent. */
 @media (max-width: 991.98px) {
-  .connect-agent .callie-prompt__body {
+  .connect-agent--consent .callie-prompt__body {
     display: none;
   }
 }

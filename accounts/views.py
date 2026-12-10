@@ -17,7 +17,8 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 from django.views.generic import TemplateView
-from oauth2_provider.models import get_application_model
+from oauth2_provider.models import get_access_token_model, get_application_model
+from oauth2_provider.settings import oauth2_settings
 from oauth2_provider.views import AuthorizationView
 from oauth2_provider.views.dynamic_client_registration import DynamicClientRegistrationView
 from pydantic import ValidationError as SchemaError
@@ -389,6 +390,7 @@ class ComponentsView(TemplateView):
 # --- Connected agents (docs/ai.md#mcp-server) --------------------------------------------------
 
 LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+ALLOWED_GRANTS = {"authorization_code", "refresh_token"}
 
 
 class ConnectAgentView(AuthorizationView):
@@ -398,6 +400,13 @@ class ConnectAgentView(AuthorizationView):
     """
 
     template_name = "oauth2_provider/authorize.html"
+
+    def get(self, request, *args, **kwargs):
+        # DOT only refuses `plain` at the token step; say so before the user approves.
+        if request.GET.get("code_challenge_method") != "S256":
+            error = {"error": "invalid_request", "description": "This agent must use PKCE S256."}
+            return self.render_to_response({"error": error}, status=400)
+        return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -423,25 +432,60 @@ class ConnectAgentView(AuthorizationView):
 
 
 class RegisterClientView(DynamicClientRegistrationView):
-    """Open client registration (RFC 7591), rate limited per IP, with http only for loopback."""
+    """Open client registration (RFC 7591), rate limited per IP.
+
+    Only the code flow (with PKCE) and refresh are allowed, and http redirects only for loopback
+    hosts. RFC 7592 updates are off, so these checks can't be skipped later: the registration
+    access token DOT issues is deleted and left out of the response.
+    """
 
     def post(self, request, *args, **kwargs):
         if not ratelimit.consume(request, action="oauth_register"):
-            return JsonResponse(
-                {"error": "slow_down", "error_description": "Too many registrations."}, status=429
-            )
+            return _registration_error("slow_down", "Too many registrations.", status=429)
         try:
-            uris = json.loads(request.body).get("redirect_uris") or []
-        except ValueError, AttributeError:
-            uris = []  # DOT reports the bad body itself
-        for uri in uris if isinstance(uris, list) else []:
-            parts = urlsplit(str(uri))
-            if parts.scheme == "http" and parts.hostname not in LOOPBACK_HOSTS:
-                return JsonResponse(
-                    {
-                        "error": "invalid_redirect_uri",
-                        "error_description": "http redirect URIs must use a loopback host.",
-                    },
-                    status=400,
-                )
-        return super().post(request, *args, **kwargs)
+            metadata = json.loads(request.body)
+        except ValueError:
+            metadata = None
+        if isinstance(metadata, dict):
+            if error := _check_client_metadata(metadata):
+                return error
+        response = super().post(request, *args, **kwargs)  # DOT reports a malformed body
+        if response.status_code != 201:
+            return response
+        data = json.loads(response.content)
+        data.pop("registration_access_token", None)
+        data.pop("registration_client_uri", None)
+        get_access_token_model().objects.filter(
+            application__client_id=data["client_id"], scope=oauth2_settings.DCR_REGISTRATION_SCOPE
+        ).delete()
+        return JsonResponse(data, status=201)
+
+
+def _registration_error(error, description, status=400):
+    return JsonResponse({"error": error, "error_description": description}, status=status)
+
+
+def _check_client_metadata(metadata: dict):
+    """The registration error for metadata Callie refuses, or None."""
+    grants = metadata.get("grant_types", ["authorization_code"])
+    responses = metadata.get("response_types", ["code"])
+    if not isinstance(grants, list) or not set(grants) <= ALLOWED_GRANTS or not grants:
+        return _registration_error(
+            "invalid_client_metadata", "Only authorization_code and refresh_token are allowed."
+        )
+    if not isinstance(responses, list) or not set(responses) <= {"code"}:
+        return _registration_error("invalid_client_metadata", "Only the code response is allowed.")
+    uris = metadata.get("redirect_uris") or []
+    if not isinstance(uris, list):
+        return None  # DOT rejects it
+    for entry in uris:
+        # DOT stores the list space-separated, so one entry could smuggle in several URIs.
+        pieces = str(entry).split()
+        if len(pieces) != 1:
+            return _registration_error("invalid_redirect_uri", "One URI per entry.")
+        parts = urlsplit(pieces[0])
+        if parts.scheme == "http" and parts.hostname not in LOOPBACK_HOSTS:
+            return _registration_error(
+                "invalid_redirect_uri", "http redirect URIs must use a loopback host."
+            )
+    return None

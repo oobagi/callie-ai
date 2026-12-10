@@ -19,7 +19,7 @@ and plain template output, never a cotton `:` attribute.
 {# A sign-in step: the Penpot frames have no Ask Callie dock. #}
 {% block dock %}{% endblock %}
 {% block content %}
-<div class="connect-agent">
+<div class="connect-agent{% if not error %} connect-agent--consent{% endif %}">
   {% if error %}
     <c-onboarding.prompt title="That connect link didn't work">
       Go back to your agent and try connecting again.

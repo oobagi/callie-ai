@@ -79,8 +79,8 @@ class Actor:
     def __post_init__(self):
         if self.source not in ChangeSource.values:
             raise ValueError(f"Unknown change source: {self.source!r}")
-        if (self.source == ChangeSource.CONNECTED_AGENT) != bool(self.agent):
-            raise ValueError("A connected agent's change needs its name, and only then.")
+        if self.source == ChangeSource.CONNECTED_AGENT and not self.agent:
+            raise ValueError("A connected agent's change needs its name.")
 
 
 # Ops. Ids may be given as ids or model instances. A dated plan's days are dates; a saved plan's

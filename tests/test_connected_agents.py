@@ -51,21 +51,16 @@ def stranger(db):
     return create_account(OnboardingAnswers(), "other@example.com", PASSWORD)
 
 
-def register(client, name="Claude", redirect=REDIRECT):
-    response = client.post(
-        "/o/register/",
-        json.dumps(
-            {
-                "client_name": name,
-                "redirect_uris": [redirect],
-                "grant_types": ["authorization_code", "refresh_token"],
-                "response_types": ["code"],
-                "token_endpoint_auth_method": "none",
-            }
-        ),
-        content_type="application/json",
-    )
-    return response
+def register(client, name="Claude", redirect=REDIRECT, **metadata):
+    body = {
+        "client_name": name,
+        "redirect_uris": [redirect],
+        "grant_types": ["authorization_code", "refresh_token"],
+        "response_types": ["code"],
+        "token_endpoint_auth_method": "none",
+        **metadata,
+    }
+    return client.post("/o/register/", json.dumps(body), content_type="application/json")
 
 
 def pkce():
@@ -139,6 +134,35 @@ def test_open_registration_makes_a_public_client(client):
     assert response.status_code == 201
     app = Application.objects.get(client_id=response.json()["client_id"])
     assert (app.name, app.client_type, app.user) == ("Claude", "public", None)
+    # No RFC 7592 updates: no registration token, no management URL.
+    assert "registration_access_token" not in response.json()
+    assert "registration_client_uri" not in response.json()
+    assert not AccessToken.objects.exists()
+    assert client.put(f"/o/register/{app.client_id}/").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        {"grant_types": ["client_credentials"], "token_endpoint_auth_method": "client_secret_post"},
+        {"grant_types": ["authorization_code", "password"]},
+        {"grant_types": ["urn:ietf:params:oauth:grant-type:device_code"]},
+        {"grant_types": []},
+        {"response_types": ["token"]},
+    ],
+)
+def test_only_the_code_flow_registers(client, metadata):
+    response = register(client, **metadata)
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_client_metadata"
+    assert not Application.objects.exists()
+
+
+def test_client_credentials_never_gets_a_token(client):
+    register(client, grant_types=["client_credentials"])
+    response = client.post("/o/token/", {"grant_type": "client_credentials", "client_id": "x"})
+    assert response.status_code in (400, 401)
+    assert not AccessToken.objects.exists()
 
 
 @pytest.mark.parametrize(
@@ -149,8 +173,12 @@ def test_https_and_loopback_redirects_register(client, redirect):
     assert register(client, redirect=redirect).status_code == 201
 
 
-def test_http_redirect_must_be_loopback(client):
-    response = register(client, redirect="http://evil.example.com/cb")
+@pytest.mark.parametrize(
+    "redirect",
+    ["http://evil.example.com/cb", "https://ok.example/cb http://evil.example.com/cb"],
+)
+def test_http_redirect_must_be_loopback(client, redirect):
+    response = register(client, redirect=redirect)
     assert response.status_code == 400
     assert response.json()["error"] == "invalid_redirect_uri"
     assert not Application.objects.exists()
@@ -195,6 +223,15 @@ def test_read_request_offers_read_only(client, owner):
     assert 'value="write"' not in html
 
 
+def test_plain_pkce_is_refused_before_consent(client, owner):
+    client_id = register(client).json()["client_id"]
+    client.force_login(owner)
+    url = authorize_url(client_id, "x" * 43).replace("method=S256", "method=plain")
+    response = client.get(url)
+    assert response.status_code == 400
+    assert "must use PKCE S256" in response.content.decode()
+
+
 def test_unknown_client_shows_the_error_page(client, owner):
     client.force_login(owner)
     response = client.get(authorize_url("nope", pkce()[1]))
@@ -211,6 +248,9 @@ def test_allow_read_and_write_issues_a_token_bound_to_mcp(client, owner):
     assert "refresh_token" in token
     access = AccessToken.objects.get(user=owner)
     assert access.allows_audience(RESOURCE)
+    # Stored as checksums only; the raw tokens are never in the database.
+    assert access.token == "" and access.token_checksum
+    assert RefreshToken.objects.get(user=owner).token == ""
     agent = ConnectedAgent.objects.get()
     assert (agent.household, agent.name, agent.scope) == (owner.household, "Claude", "read write")
     assert agent.revoked_at is None
