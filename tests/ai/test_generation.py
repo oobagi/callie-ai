@@ -4,6 +4,7 @@ Every run uses `AI_MODEL=test`: the scripted FunctionModels in `ai.scripted`, or
 manifest or recipes through them. Nothing reaches a provider.
 """
 
+import json
 import shutil
 from decimal import Decimal
 from io import StringIO
@@ -15,11 +16,14 @@ from django.conf import settings
 from django.core.management import call_command
 from django.db import connection
 from django.test import override_settings
+from pydantic import ValidationError
+from pydantic_ai.messages import ModelResponse, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import FunctionModel
 
 from accounts.models import HouseholdMember
 from ai import agents, generation, scripted, validation
 from ai.manifest import (
+    MEAL_RECIPE,
     ComponentUse,
     IngredientUse,
     MealPick,
@@ -324,6 +328,107 @@ def test_bad_meal_picks_fail(home, eaters, library, other, monkeypatch, pick, me
 
     assert run.state == RunState.FAILED
     assert message in run.error
+
+
+# Every meal needs a recipe (the Haiku 5.5 eval's only plan failure)
+
+
+def test_schema_requires_a_recipe_on_every_meal():
+    """Required in the schema, so strict structured output can't leave it out."""
+    meal = PlanManifest.model_json_schema()["$defs"]["MealPick"]
+
+    assert "recipe" in meal["required"]
+    assert "recipe_id" not in meal["properties"] and "new_recipe" not in meal["properties"]
+    shapes = [item["$ref"].rsplit("/", 1)[1] for item in meal["properties"]["recipe"]["anyOf"]]
+    assert shapes == ["ShortlistedRecipe", "RequestedRecipe"]
+
+
+@pytest.mark.parametrize(
+    "meal",
+    [
+        {"day": 4, "slot": "dinner"},
+        {"day": 4, "slot": "dinner", "recipe": {}},
+        {"day": 4, "slot": "dinner", "recipe": None},
+        {"day": 4, "slot": "dinner", "recipe_id": None, "new_recipe": None},
+    ],
+)
+def test_a_meal_with_no_recipe_names_the_meal_and_the_fix(meal):
+    with pytest.raises(ValidationError) as caught:
+        PlanManifest.model_validate({"cook_days": [0], "meals": [meal]})
+
+    [error] = caught.value.errors()
+    assert error["loc"] == ("meals", 0)
+    assert error["msg"] == f"Value error, Day 4 dinner has no recipe. {MEAL_RECIPE}"
+    assert "not both" not in error["msg"]
+
+
+def test_a_meal_with_two_recipes_says_keep_one():
+    with pytest.raises(ValidationError, match="Day 0 dinner has both recipe_id and new_recipe"):
+        MealPick(day=0, slot="dinner", recipe_id=1, new_recipe="bowl")
+
+
+def test_meals_take_either_recipe_shape():
+    nested = MealPick.model_validate({"day": 0, "slot": "dinner", "recipe": {"recipe_id": 3}})
+    flat = MealPick(day=1, slot="lunch", new_recipe="bowl")
+
+    assert (nested.recipe_id, nested.new_recipe) == (3, None)
+    assert (flat.recipe_id, flat.new_recipe) == (None, "bowl")
+    assert flat.model_dump(mode="json")["recipe"] == {"new_recipe": "bowl"}
+
+
+def test_a_component_with_no_recipe_says_so():
+    with pytest.raises(ValidationError, match="This component has no recipe. Give recipe_id"):
+        ComponentUse(amount=1, unit="g")
+
+
+def _no_recipe_then(context, fixed: bool, prompts: list):
+    """A manifest model whose first answer leaves day 2's dinner without a recipe, like Haiku
+    5.5 did. Its retry is fixed or repeats the mistake. Records each retry prompt."""
+
+    def plan(messages, info):
+        prompts.extend(
+            json.dumps(part.content)
+            for message in messages
+            for part in message.parts
+            if isinstance(part, ToolReturnPart) and part.outcome == "retried"
+        )
+        manifest = scripted.build_manifest(context).model_dump(mode="json")
+        if not prompts or not fixed:
+            del manifest["meals"][2]["recipe"]
+        return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, manifest)])
+
+    return FunctionModel(plan)
+
+
+def test_a_meal_with_no_recipe_is_retried_with_the_right_message(
+    home, eaters, library, monkeypatch
+):
+    prompts = []
+    monkeypatch.setattr(scripted, "manifest_model", lambda ctx: _no_recipe_then(ctx, True, prompts))
+
+    run = generate(home)
+
+    assert run.state == RunState.READY
+    [prompt] = prompts
+    [error] = json.loads(prompt)
+    assert error["loc"] == ["meals", 2]
+    assert error["msg"] == f"Value error, Day 2 dinner has no recipe. {MEAL_RECIPE}"
+    assert "not both" not in prompt
+
+
+def test_a_meal_still_without_a_recipe_fails_and_writes_nothing(home, eaters, library, monkeypatch):
+    prompts = []
+    monkeypatch.setattr(
+        scripted, "manifest_model", lambda ctx: _no_recipe_then(ctx, False, prompts)
+    )
+    before = counts()
+
+    run = generate(home)
+
+    assert run.state == RunState.FAILED
+    assert run.error == WENT_WRONG
+    assert len(prompts) == 1
+    assert counts() == before
 
 
 def test_at_most_twelve_new_recipes(home, eaters, library, monkeypatch):

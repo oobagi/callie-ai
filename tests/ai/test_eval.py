@@ -125,6 +125,7 @@ def test_dry_run_runs_every_scenario_and_keeps_nothing(seeded, tmp_path):
             assert result["outcome"] == PASS, (key, result["notes"])
             assert result["requests"] > 0 and result["input_tokens"] > 0
             assert result["samples"]["recipes"] and result["samples"]["prep"]
+            assert result["samples"]["meals"][0].startswith("Day 1 ")
     assert results["library-miss"]["new_ingredients"] > 0
     # The scripted chat model only reads usage, so the edits fail.
     assert results["turn-single-edit"]["outcome"] == FAIL

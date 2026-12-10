@@ -223,6 +223,29 @@ def test_last_check_shows_done(owner_client, sp):
     assert "Cook day done" in html and "Back to Planner" in html
 
 
+def test_a_finished_day_reopens_to_fix_one_step(owner_client, sp):
+    get(owner_client, SAMPLE_SUNDAY)
+    tasks = list(sunday_tasks(sp))
+    sunday_tasks(sp).update(checked=True)
+    done = get(owner_client, SAMPLE_SUNDAY)
+    review = page_url(SAMPLE_SUNDAY) + "&amp;review=1"
+    assert "Cook day done" in done and "Review steps" in done and review in done
+
+    html = owner_client.get(page_url(SAMPLE_SUNDAY) + "&review=1").content.decode()
+    assert "Cook day done" not in html
+    assert checked_ids(html) == {str(task.pk) for task in tasks}
+
+    mistaken = tasks[1]
+    response = owner_client.post(check_url(mistaken), {"checked": ""}, **HX)
+    assert response.status_code == 200
+    assert set(sunday_tasks(sp).filter(checked=True)) == set(tasks) - {mistaken}
+    assert "Cook day done" not in get(owner_client, SAMPLE_SUNDAY)
+
+    response = owner_client.post(check_url(mistaken), {"checked": "on"}, **HX)
+    assert response["HX-Redirect"] == page_url(SAMPLE_SUNDAY)
+    assert "Cook day done" in get(owner_client, SAMPLE_SUNDAY)
+
+
 def test_whole_cook_day_done_counts_fridge_and_frozen(owner_client, sp):
     get(owner_client, SAMPLE_SUNDAY)
     sunday_tasks(sp).update(checked=True)

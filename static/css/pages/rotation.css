@@ -24,6 +24,13 @@
   font-size: var(--text-body);
 }
 
+/* With no rows, the refresh wrapper fills the page so the empty state stays centered. */
+.rotation-body--empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .rotation-list {
   display: flex;
   flex-direction: column;
