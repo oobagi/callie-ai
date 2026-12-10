@@ -125,6 +125,7 @@ ACCOUNT_RATE_LIMITS = {
     "oauth_register": "10/h/ip",
     # Each connected agent's token on /mcp (ai.mcp.views).
     "mcp": "120/m/key",
+    "mcp_unknown": "30/m/ip",
 }
 LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "/"

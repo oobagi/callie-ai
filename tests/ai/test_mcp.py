@@ -1,6 +1,7 @@
 """`/mcp`: token checks, the shared tool set, scopes, hints, History, and the rate limit (#65b)."""
 
 import json
+import logging
 import secrets
 from datetime import timedelta
 from unittest import mock
@@ -8,6 +9,7 @@ from unittest import mock
 import pytest
 from asgiref.sync import sync_to_async
 from django.core.cache import cache
+from django.db import DatabaseError
 from django.utils import timezone
 from oauth2_provider.models import AccessToken, Application
 from pydantic_ai import RunContext
@@ -201,6 +203,15 @@ def test_hints_scopes_and_heavy_work(client, sp, fake_tools):
     assert call(client, give_token(owner, name="X"), "generate_plan")["isError"] is True
 
 
+def test_lowering_access_stops_an_older_write_token(client, sp, fake_tools):
+    owner = sp.household.owner
+    token = give_token(owner)
+    connect_agent(owner, ConnectedAgent.objects.get().application, "read")
+    assert set(tool_list(client, token)) == {"read_plan"}
+    assert call(client, token, "change_servings", {"servings": 3})["isError"] is True
+    assert not PlanChange.objects.exists()
+
+
 def test_household_comes_from_the_token(client, sp, fake_tools, django_user_model):
     from accounts.models import Household
 
@@ -238,6 +249,36 @@ def test_bad_arguments_and_unknown_tools_are_errors(client, sp, fake_tools):
     assert not PlanChange.objects.exists()
 
 
+def test_tool_failures_are_logged_not_leaked(client, sp, fake_tools, caplog):
+    @fake_tools.tool
+    async def broken(ctx: RunContext[CallieDeps]) -> Step:
+        """Fails inside the database."""
+        raise DatabaseError('relation "secret_internal_table" does not exist')
+
+    with caplog.at_level(logging.INFO, logger="ai.mcp.server"):
+        result = call(client, give_token(sp.household.owner), "broken")
+    assert result["isError"] is True
+    text = json.dumps(result)
+    assert "secret_internal_table" not in text
+    assert "DatabaseError" not in text
+    assert result["content"][0]["text"] == mcp_server.TOOL_FAILED
+    failure = next(r for r in caplog.records if r.exc_info)
+    assert "secret_internal_table" in str(failure.exc_info[1])
+
+
+def test_each_call_is_logged(client, sp, fake_tools, caplog):
+    token = give_token(sp.household.owner)
+    with caplog.at_level(logging.INFO, logger="ai.mcp.server"):
+        call(client, token, "change_servings", {"servings": 3})
+    line = next(r.getMessage() for r in caplog.records if "MCP tool call" in r.getMessage())
+    logged = json.loads(line.removeprefix("MCP tool call "))
+    assert logged["tool"] == "change_servings"
+    assert logged["arguments"] == {"servings": 3}
+    assert logged["caller"] == "Desk agent"
+    assert logged["error"] is False
+    assert "Changed servings to 3" in logged["result"]
+
+
 def test_asks_first_runs_on_the_agents_call(client, sp, fake_tools):
     result = call(client, give_token(sp.household.owner), "delete_account")
     assert result["structuredContent"]["summary"] == "Deleted (not really)"
@@ -266,3 +307,12 @@ def test_each_token_is_rate_limited(client, sp, settings):
     assert limited.status_code == 429
     assert limited["Retry-After"] == "60"
     assert rpc(client, other, "tools/list").status_code == 200
+
+
+def test_made_up_tokens_are_limited_by_ip(client, sp, settings):
+    settings.ACCOUNT_RATE_LIMITS = {**settings.ACCOUNT_RATE_LIMITS, "mcp_unknown": "2/m/ip"}
+    real = give_token(sp.household.owner)
+    assert rpc(client, "made-up-1", "tools/list").status_code == 401
+    assert rpc(client, "made-up-2", "tools/list").status_code == 401
+    assert rpc(client, "made-up-3", "tools/list").status_code == 429
+    assert rpc(client, real, "tools/list").status_code == 200

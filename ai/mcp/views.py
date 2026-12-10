@@ -11,6 +11,7 @@ from allauth.core import ratelimit
 from asgiref.sync import async_to_sync
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from oauth2_provider.models import get_access_token_model
 from oauth2_provider.utils import parse_bearer_token
 
 from .server import build_app, build_server
@@ -60,12 +61,17 @@ def _scope(request) -> dict:
 
 
 def _rate_limited(request) -> bool:
-    """Per token (`mcp` in ACCOUNT_RATE_LIMITS), in the shared database cache."""
+    """Per real token (`mcp`), else per client IP (`mcp_unknown`), in the shared database cache.
+
+    Keying made-up tokens by IP keeps them from writing a cache row each.
+    """
     raw = parse_bearer_token(request.headers.get("Authorization", ""))
     if raw is None:
         return False  # the SDK answers 401
-    key = hashlib.sha256(raw.encode()).hexdigest()
-    return not ratelimit.consume(request, action="mcp", key=key)
+    checksum = hashlib.sha256(raw.encode()).hexdigest()
+    if not get_access_token_model().objects.filter(token_checksum=checksum).exists():
+        return not ratelimit.consume(request, action="mcp_unknown")
+    return not ratelimit.consume(request, action="mcp", key=checksum)
 
 
 @csrf_exempt

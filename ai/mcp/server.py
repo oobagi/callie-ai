@@ -11,10 +11,16 @@ adds shows up here with no MCP code. Rules:
 - Edits are recorded as the connected agent (`CallieDeps.agent`), with the same validation,
   revision checks, snapshots, Undo, and History as the app.
 - No call reaches a model: tools get a placeholder model that is never asked anything.
+- Write tools need both a `write` token and the agent's current access, so lowering an agent to
+  read only takes effect on its next call even with an older token.
+- A tool that fails for any reason other than `ModelRetry` is logged here and the agent gets a
+  plain error, never the exception text. Every call is logged with its tool, arguments, result,
+  and caller (docs/ai.md), since an MCP call has no run to hold the log.
 """
 
 import hashlib
 import json
+import logging
 from dataclasses import dataclass, replace
 from datetime import timedelta
 
@@ -35,9 +41,16 @@ from pydantic_ai import ModelRetry, RunContext
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
-from accounts.models import ConnectedAgent, Household
+from accounts.models import AgentScope, ConnectedAgent, Household
 
 from ..tools import CallieDeps, Step, callie_tools
+
+logger = logging.getLogger(__name__)
+
+# What the agent sees when a tool fails in a way it can't fix.
+TOOL_FAILED = "That didn't work on Callie's side. Try again in a minute."
+# How much of a result goes into the call log.
+LOG_RESULT_CHARS = 500
 
 # How often a connected agent's "last used" time is written, at most.
 LAST_USED_EVERY = timedelta(minutes=1)
@@ -105,7 +118,7 @@ def _caller_from(token: AccessToken) -> Caller:
         user=agent.household.owner,
         household=agent.household,
         agent=agent,
-        can_write="write" in token.scopes,
+        can_write="write" in token.scopes and agent.scope == AgentScope.WRITE,
     )
 
 
@@ -165,6 +178,29 @@ def _result(value) -> CallToolResult:
     return CallToolResult(content=[TextContent(type="text", text=text)])
 
 
+def _error(text: str) -> CallToolResult:
+    return CallToolResult(content=[TextContent(type="text", text=text)], is_error=True)
+
+
+def _log_call(caller: Caller, name: str, arguments, result: CallToolResult) -> None:
+    text = "".join(c.text for c in result.content if isinstance(c, TextContent))
+    logger.info(
+        "MCP tool call %s",
+        json.dumps(
+            {
+                "tool": name,
+                "arguments": arguments,
+                "result": text[:LOG_RESULT_CHARS],
+                "error": bool(result.is_error),
+                "caller": caller.agent.name,
+                "agent_id": caller.agent.pk,
+                "household_id": caller.household.pk,
+            },
+            default=str,
+        ),
+    )
+
+
 class CallieMCP(MCPServer):
     """MCPServer whose tools come from `callie_tools` instead of its own registry."""
 
@@ -198,10 +234,14 @@ class CallieMCP(MCPServer):
         try:
             value = await callie_tools.call_tool(name, args, ctx, tool)
         except ModelRetry as retry:
-            return CallToolResult(
-                content=[TextContent(type="text", text=retry.message)], is_error=True
-            )
-        return _result(value)
+            result = _error(retry.message)
+        except Exception:
+            logger.exception("MCP tool %s failed for agent %s", name, caller.agent.pk)
+            result = _error(TOOL_FAILED)
+        else:
+            result = _result(value)
+        _log_call(caller, name, arguments, result)
+        return result
 
     def _tool_input_schema(self, name: str):
         tool = callie_tools.tools.get(name)
