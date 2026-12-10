@@ -122,65 +122,9 @@
   line-height: var(--leading-footnote);
 }
 
-/* ---------- Callie prompt ---------- */
-
-.callie-prompt {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-row);
-}
-
-/* The PNG has more transparent margin than Penpot's mascot, so the art is scaled up from the top
-   to match the frame's 56 px Callie. A transform never moves the bubble. */
-.callie-prompt__mascot {
-  flex: none;
-  width: 4rem;
-  height: 4rem;
-  object-fit: contain;
-  transform: scale(1.125);
-  transform-origin: 50% 0;
-}
-
 /* 24 px from the prompt to the step's first field or heading. */
 .onboarding__body > .callie-prompt {
   margin-bottom: var(--space-sm);
-}
-
-.callie-prompt__bubble {
-  position: relative;
-  min-width: 0;
-  padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-}
-
-/* The bubble's tail points at Callie. */
-.callie-prompt__bubble::before {
-  content: "";
-  position: absolute;
-  top: 1.25rem;
-  left: -0.4375rem;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-left: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  transform: rotate(45deg);
-}
-
-.callie-prompt__title {
-  margin: 0;
-  font-size: var(--text-title-3);
-  line-height: var(--leading-title-3);
-  font-weight: var(--weight-title-3);
-}
-
-.callie-prompt__body {
-  margin: var(--space-xxs) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--text-subhead);
-  line-height: var(--leading-subhead);
 }
 
 /* Intro and Done: the bubble sits above a large Callie, centered on the page. */
@@ -190,32 +134,6 @@
   align-items: center;
   justify-content: center;
   padding-block: var(--space-xxxl);
-}
-
-.callie-prompt--lg {
-  flex-direction: column-reverse;
-  align-items: center;
-  gap: var(--space-xl);
-  max-width: 19.5rem;
-  text-align: center;
-}
-
-/* 160 wide shows the frame's 128 px Callie; height follows the image's own ratio. */
-.callie-prompt--lg .callie-prompt__mascot {
-  width: 10rem;
-  height: auto;
-  transform: none;
-}
-
-.callie-prompt--lg .callie-prompt__bubble {
-  padding: var(--space-md) var(--space-row);
-}
-
-.callie-prompt--lg .callie-prompt__bubble::before {
-  top: auto;
-  bottom: -0.4375rem;
-  left: calc(50% - 0.375rem);
-  transform: rotate(-45deg);
 }
 
 /* ---------- Footer ---------- */
@@ -257,10 +175,6 @@
   /* Penpot: 36 px from the header to the prompt. */
   .onboarding__body {
     padding-top: 2.25rem;
-  }
-
-  .callie-prompt--lg {
-    max-width: 24.5rem;
   }
 
   .onboarding-footer {
@@ -804,65 +718,6 @@ a.list-card__row:focus-visible {
 
 /* ---------- Review ---------- */
 
-.review-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
 .review-group + .review-group {
   margin-top: var(--space-sm);
-}
-
-@media (min-width: 768px) {
-  .review-group + .review-group {
-    margin-top: var(--space-lg);
-  }
-}
-
-.review-group__title {
-  margin: 0;
-  font-size: var(--text-title-2);
-  line-height: var(--leading-title-2);
-}
-
-.review-group > p {
-  margin: calc(-1 * var(--space-sm)) 0 0;
-}
-
-.review-row__text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.review-row__label {
-  color: var(--text-secondary);
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-}
-
-.review-row__value {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  overflow-wrap: anywhere;
-}
-
-.review-row__warning {
-  display: flex;
-  gap: var(--space-xs);
-  margin-top: var(--space-xs);
-  color: var(--text-secondary);
-  font-size: var(--text-caption);
-  font-weight: 600;
-}
-
-.review-row__warning .icon {
-  color: var(--warning);
-}
-
-.review-row__chevron {
-  flex: none;
-  color: var(--text-secondary);
 }

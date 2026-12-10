@@ -1,0 +1,10 @@
+{% comment %}
+Status Pill: a 26 px pill that states something, never a button. At most one per row.
+  tone   gray (default, plain info) | yellow (do something soon) | green (done, on the calendar,
+         running) | red (something is wrong)
+  icon   optional Lucide name, shown before the text
+  as     element: span (default) or li inside a list of pills
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars tone="gray" icon="" as="span" class="" />
+<{% if as == "li" %}li{% else %}span{% endif %} class="status-pill status-pill--{{ tone }} {{ class }}" {{ attrs }}>{% if icon %}<c-icon name="{{ icon }}" />{% endif %}{{ slot }}</{% if as == "li" %}li{% else %}span{% endif %}>

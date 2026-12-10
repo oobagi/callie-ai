@@ -3,7 +3,7 @@
 {% block title %}Log in{% endblock %}
 {% block content %}
 <div class="mx-auto" style="max-width: 28rem">
-  <h1 class="h3 mb-4 text-center">Log in</h1>
+  <c-callie-prompt title="Welcome back!" class="mb-4">Log in to see this week's plan.</c-callie-prompt>
   <form method="post" action="{% url 'account_login' %}" novalidate>
     {% csrf_token %}
     <c-form-error-summary :form="form" title="We couldn't log you in." />
