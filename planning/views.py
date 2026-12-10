@@ -47,10 +47,12 @@ from planning.models import (
     PlanTemplate,
     ShoppingItem,
 )
+from planning.nutrition_views import today_rows
 from planning.services import library
 from planning.services.batches import PlanView, compute_batches
 from planning.services.buy_units import buy_amount, buy_quantity
 from planning.services.edits import Actor, EditError, NothingToUndo, undo
+from planning.services.nutrition import recipe_nutrition
 from planning.services.prep import compute_prep
 from planning.services.quantities import COUNT, format_quantity, split_quantity
 from planning.services.shopping import (
@@ -551,6 +553,7 @@ class MealItem:
     batch_date: datetime.date | None = None
     clash: bool = False
     up_next: bool = False
+    macros: object = None  # Macro Mini on the Up next card (#68)
     # Keep both left two plans in this slot: the first-placed plan's meals and the rest (#60).
     clash_existing: list = field(default_factory=list)
     clash_new: list = field(default_factory=list)
@@ -779,6 +782,9 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             context["up_next"] = _up_next(selected_day, household)
             if context["up_next"]:
                 context["up_next"].up_next = True
+                context["up_next"].macros = recipe_nutrition(context["up_next"].meal.recipe_version)
+        if selected == today and selected_day.meals:
+            context["today_nutrition"] = today_rows(household, today)
         if context["day_is_empty"]:
             context["next_up"] = _next_up(household, selected)
         return context

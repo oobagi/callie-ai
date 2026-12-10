@@ -1,0 +1,26 @@
+{% comment %}
+Eater rows: one row per eater with kcal, a split bar, and grams. Nutrition's Everyone card and
+Planner's "Today's nutrition" share it.
+  rows   dicts from planning.nutrition_views._eater_row: member, label, kcal, split, on_meals
+{% endcomment %}
+<c-vars rows />
+<ul class="nutrition-card eater-rows" role="list">
+  {% for row in rows %}
+    <li class="eater-row">
+      <span class="eater-row__avatar{% if not row.member.is_owner %} eater-row__avatar--other{% endif %}" aria-hidden="true">{{ row.member.name|slice:":1"|upper }}</span>
+      <div class="eater-row__body">
+        <p class="eater-row__head">
+          <span class="eater-row__name">{{ row.label }}</span>
+          {% if row.kcal is not None %}<span class="eater-row__kcal">{{ row.kcal|floatformat:"0g" }} kcal</span>{% endif %}
+        </p>
+        {% if row.split %}
+          <c-nutrition.split :split="row.split" :compact="True" :short="True" />
+        {% elif row.on_meals %}
+          <p class="eater-row__note">No data yet</p>
+        {% else %}
+          <p class="eater-row__note">Not on any meals this week.</p>
+        {% endif %}
+      </div>
+    </li>
+  {% endfor %}
+</ul>

@@ -98,6 +98,12 @@ next cook day on the right.
       </div>
       <aside class="planner-day__side">
         {% if is_today and not day_is_empty %}{% include "planning/_summary.html" with class="callie-summary--desktop" %}{% endif %}
+        {% if today_nutrition %}
+          <section class="today-nutrition" aria-labelledby="today-nutrition-title">
+            <c-section-header title="Today's nutrition" id="today-nutrition-title"><a class="today-nutrition__details" href="{% url 'planning:nutrition' %}">Details</a></c-section-header>
+            <c-nutrition.eater-rows :rows="today_nutrition" />
+          </section>
+        {% endif %}
         {% if next_cook %}
           <section class="next-cook">
             <h2 class="planner-section-title">Next cook day</h2>

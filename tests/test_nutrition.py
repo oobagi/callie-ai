@@ -19,6 +19,7 @@ from planning.services.nutrition import (
     week_nutrition,
     week_nutrition_by_eater,
 )
+from rotation.services.weeks import household_today, week_start
 from tests.test_recipes import ingredient, make_recipe
 
 pytestmark = pytest.mark.django_db
@@ -279,7 +280,7 @@ def test_everyone_shows_a_row_per_eater_and_no_chart(client, home, rice):
     meal(plan(home), rice)
     response = client.get(URL, {"week": MONDAY.isoformat(), "eater": "everyone"})
     rows = response.context["eater_rows"]
-    assert [(row["label"], row["average"].kcal_shown) for row in rows] == [
+    assert [(row["label"], row["kcal"]) for row in rows] == [
         ("You", 200),
         ("Anwaar", 100),
     ]
@@ -303,6 +304,7 @@ def test_empty_states(client, home, rule, rice):
     response = client.get(URL, {"week": MONDAY.isoformat()})
     assert response.context["state"] == "nothing_planned"
     assert "Nothing planned this week" in response.content.decode()
+    assert 'aria-label="Whose nutrition"' not in response.content.decode()
 
     edamame = ingredient("edamame", owner=home, name="Edamame")
     _, snack = make_recipe("edamame-snack", rule, owner=home, lines=[(edamame, "50")])
@@ -311,10 +313,15 @@ def test_empty_states(client, home, rule, rice):
     assert response.context["state"] == "no_data"
     assert "No nutrition data for this week yet" in response.content.decode()
 
+    assert 'aria-label="Whose nutrition"' not in response.content.decode()
+
+    meal(plan(home), rice, eaters=[member(home, "Jaden")])
     anwaar = member(home, "Anwaar")
     response = client.get(URL, {"week": MONDAY.isoformat(), "eater": anwaar.pk})
     assert response.context["state"] == "not_on_meals"
-    assert "Not on any meals this week" in response.content.decode()
+    body = response.content.decode()
+    assert "Anwaar isn't on any meals this week" in body
+    assert "Open planner" in body
 
 
 def test_the_week_picker_steps_a_week_at_a_time(client, home):
@@ -387,3 +394,27 @@ def test_macro_mini_renders_nothing_without_data(rice):
     shown = template.render({"macros": recipe_nutrition(rice)})
     assert "200 kcal" in shown and "42" in shown
     assert template.render({"macros": None}).strip() == ""
+
+
+# Planner
+
+
+def test_planner_today_shows_todays_nutrition_per_eater(client, home, rice):
+    today = household_today(home)
+    meal(plan(home, start=week_start(today)), rice, day=today.weekday())
+    response = client.get(reverse("planning:planner"))
+    rows = response.context["today_nutrition"]
+    assert [(row["label"], row["kcal"]) for row in rows] == [("You", 200), ("Anwaar", 100)]
+    body = response.content.decode()
+    assert "Today&#x27;s nutrition" in body
+    assert reverse("planning:nutrition") in body
+
+
+def test_planner_hides_todays_nutrition_without_data(client, home, rule):
+    edamame = ingredient("edamame", owner=home, name="Edamame")
+    _, snack = make_recipe("edamame-snack", rule, owner=home, lines=[(edamame, "50")])
+    today = household_today(home)
+    meal(plan(home, start=week_start(today)), snack, day=today.weekday())
+    response = client.get(reverse("planning:planner"))
+    assert response.context["today_nutrition"] == []
+    assert "Today&#x27;s nutrition" not in response.content.decode()
