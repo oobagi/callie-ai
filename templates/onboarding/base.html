@@ -20,10 +20,10 @@ Steps fill `prompt_title`, `prompt_body`, and `fields`; `footer` defaults to Con
     {% if to_review %}<input type="hidden" name="return" value="review">{% endif %}
     <div class="onboarding__body">
       <p class="visually-hidden">Step {{ step_number }} of {{ step_total }}</p>
-      <c-onboarding.prompt>
+      <c-callie-prompt>
         <c-slot name="heading">{% block prompt_title %}{% endblock %}</c-slot>
         {% block prompt_body %}{% endblock %}
-      </c-onboarding.prompt>
+      </c-callie-prompt>
       {% if errors %}
         <div class="visually-hidden" role="alert">This step has {{ errors|length }} problem{{ errors|length|pluralize }}. Each one is shown next to its answer.</div>
       {% endif %}

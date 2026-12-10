@@ -106,6 +106,48 @@
       <c-alert>Callie updated this plan. Refresh to see it.</c-alert>
     </section>
 
+    <section class="stack" aria-labelledby="sg-blocks">
+      <h2 class="t-title-2 t-bold" id="sg-blocks">Sections, rows, and states</h2>
+      <c-callie-prompt title="Who are you cooking for?" level="3" />
+      <div class="row row-cols-1 row-cols-lg-2 g-4">
+        <div class="col">
+          <c-section-header title="Equipment" summary="You have all 3" level="3" />
+          <ul class="list-card">
+            <li><c-settings-row label="Household name" value="The Watsons" href="#" /></li>
+            <li><c-settings-row label="Units" value="US (cups, oz, lb)" href="#" /></li>
+          </ul>
+        </div>
+        <div class="col">
+          <c-section-header title="History" level="3"><a class="t-subhead t-bold" href="#">See all</a></c-section-header>
+          <ul class="list-card">
+            <li><c-settings-row layout="stacked" label="Household" value="The Watsons · US (cups, oz, lb)" href="#" /></li>
+            <li><c-settings-row layout="stacked" label="Allergens" value="Peanuts, “nightshades”" href="#" warning="Confirm what “nightshades” covers" /></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cluster">
+        <c-status-pill icon="bookmark">Saved</c-status-pill>
+        <c-status-pill tone="yellow" icon="pencil">Draft</c-status-pill>
+        <c-status-pill tone="green" icon="calendar-check">Dated</c-status-pill>
+        <c-status-pill tone="red" icon="triangle-exclamation-point">Clash</c-status-pill>
+        <c-status-pill icon="snowflake">Freezes Wed</c-status-pill>
+        <c-status-pill tone="green" icon="check">In planner</c-status-pill>
+        <c-status-pill icon="skip-forward">Skipped</c-status-pill>
+        <c-status-pill tone="yellow" icon="hourglass">Draft waiting</c-status-pill>
+        <c-status-pill tone="red" icon="circle-x">Failed</c-status-pill>
+      </div>
+      <div class="cluster">
+        <c-recipe-thumb size="sm" />
+        <c-recipe-thumb />
+        <c-recipe-thumb kind="component" />
+        <c-recipe-thumb kind="snack" />
+      </div>
+      <c-empty-state icon="notebook-text" title="No saved plans yet" level="3">
+        Generate a plan or start from a recipe you like.
+        <c-slot name="actions"><c-button variant="primary" size="xs">New plan</c-button></c-slot>
+      </c-empty-state>
+    </section>
+
     <section class="stack" aria-labelledby="sg-popups">
       <h2 class="t-title-2 t-bold" id="sg-popups">Popups</h2>
       <div class="cluster">
