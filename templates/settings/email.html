@@ -1,0 +1,8 @@
+{% extends "settings/_edit.html" %}
+{% block summary %}<p class="page-header__summary">Now {{ user.email }}</p>{% endblock %}
+{% block fields %}
+  <c-input :field="form.email" autocomplete="email" />
+  <c-password-field :field="form.password" label="Current password" autocomplete="current-password" />
+  <p class="settings-hint">We'll send a link to the new address. Your email changes when you open it.</p>
+{% endblock %}
+{% block save_label %}Send link{% endblock %}

@@ -1,6 +1,6 @@
 {% comment %}
-The avatar at the bottom of the sidebar and its menu: the name and household, then Settings and
-Log out. The theme item comes back with #58, which saves it to the household.
+The avatar at the bottom of the sidebar and its menu: the name and household, then Settings,
+Dark or Light mode, and Log out. The theme is saved on the household (#58) and the page reloads in it.
 Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
 {% endcomment %}
 <c-vars user />
@@ -16,6 +16,14 @@ Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
   </li>
   <li class="account-menu__divider" role="separator"></li>
   <c-menu-item href="{% url 'accounts:settings' %}" icon="settings">Settings</c-menu-item>
+  <li>
+    <form method="post" action="{% url 'accounts:settings_theme' %}">
+      {% csrf_token %}
+      <input type="hidden" name="theme" value="{% if theme == 'dark' %}light{% else %}dark{% endif %}">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="dropdown-item"><c-icon name="{% if theme == 'dark' %}sun{% else %}moon{% endif %}" /><span>{% if theme == 'dark' %}Light mode{% else %}Dark mode{% endif %}</span></button>
+    </form>
+  </li>
   <li>
     <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}

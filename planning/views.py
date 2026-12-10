@@ -344,6 +344,8 @@ def _history(template, household, user, today):
     rows = []
     for change in template.changes.select_related("actor"):
         who, icon = _SOURCES.get(change.source, ("", "user"))
+        if change.source == ChangeSource.CONNECTED_AGENT and change.agent:
+            who = f"{change.agent} (connected agent)"
         if not who:
             who = _person(change.actor, household, user)
         summary = change.summary[:1].lower() + change.summary[1:]

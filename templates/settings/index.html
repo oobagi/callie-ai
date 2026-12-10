@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Settings{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{% url 'planning:planner' %}" />{% endblock %}
+{% block topbar_title %}Settings{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
+{% block content %}
+  <div class="settings-page settings-page--overview">
+    <h1 class="t-large-title settings-page__title">Settings</h1>
+
+    {% for key, title, rows in groups %}
+      <section class="settings-group" aria-labelledby="group-{{ key }}">
+        <c-section-header title="{{ title }}" id="group-{{ key }}" />
+        <ul class="list-card">
+          {% include "settings/_rows.html" %}
+          {% if key == "people" and can_add_person %}
+            <li><a class="settings-row settings-row--add" href="{% url 'accounts:settings_person_add' %}"><c-icon name="plus" /><span>Add person</span></a></li>
+          {% endif %}
+        </ul>
+      </section>
+    {% endfor %}
+
+    <section class="settings-group" aria-labelledby="group-account">
+      <c-section-header title="Account" id="group-account" />
+      <ul class="list-card">
+        <li><c-settings-row label="Email" value="{{ user.email }}{% if pending_email %} · change pending{% endif %}" href="{% if pending_email %}{% url 'accounts:settings_email_sent' %}{% else %}{% url 'accounts:settings_email' %}{% endif %}" /></li>
+        <li><c-settings-row label="Password" value="" href="{% url 'accounts:settings_password' %}" /></li>
+        <li>
+          <form method="post" action="{% url 'accounts:settings_theme' %}" class="settings-row settings-row--inline settings-row--switch">
+            {% csrf_token %}
+            <input type="hidden" name="theme" value="{% if theme == 'dark' %}light{% else %}dark{% endif %}">
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <span class="settings-row__text"><span class="settings-row__label" id="dark-mode-label">Dark mode</span></span>
+            <button type="submit" class="settings-switch" role="switch" aria-checked="{% if theme == 'dark' %}true{% else %}false{% endif %}" aria-labelledby="dark-mode-label"><span class="settings-switch__knob"></span></button>
+          </form>
+        </li>
+      </ul>
+    </section>
+
+    <section class="settings-group" aria-labelledby="group-plan">
+      <c-section-header title="Plan and usage" id="group-plan" />
+      <ul class="list-card">
+        <li><c-settings-row label="Callie plan" value="$20/month" href="{% url 'accounts:settings_plan' %}" /></li>
+        {% include "settings/_usage_meters.html" %}
+      </ul>
+    </section>
+
+    <a class="settings-danger-row" href="{% url 'accounts:settings_delete' %}">Delete account</a>
+  </div>
+{% endblock %}
