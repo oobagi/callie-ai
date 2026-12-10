@@ -57,42 +57,6 @@
   color: var(--macro-fats);
 }
 
-.date-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-md);
-  height: var(--button-height-md);
-  padding: 0 var(--space-md);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  background: var(--surface);
-}
-
-.date-nav__step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: var(--radius-full);
-  color: var(--text-primary);
-  font-size: var(--text-subhead);
-  text-decoration: none;
-}
-
-.date-nav__step:hover {
-  background: var(--surface-pressed);
-  color: var(--text-primary);
-}
-
-.date-nav__label {
-  min-width: 5.25rem;
-  text-align: center;
-  font-size: var(--text-callout);
-  line-height: var(--leading-callout);
-  font-weight: 600;
-}
-
 /* ---------- Plan bar ---------- */
 
 .plan-bar {
@@ -508,6 +472,10 @@
   line-height: var(--leading-footnote);
 }
 
+.meal-card__macros {
+  margin: var(--space-md) 0 0;
+}
+
 .meal-card__eaters,
 .meal-row__eaters {
   display: inline-flex;
@@ -861,6 +829,17 @@
     flex-direction: column;
     gap: var(--space-xxl);
     margin-top: var(--space-xs);
+  }
+
+  .today-nutrition__details {
+    color: var(--accent-text);
+    font-size: var(--text-subhead);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .today-nutrition__details:hover {
+    text-decoration: underline;
   }
 
   .planner-section-title {
