@@ -7,7 +7,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}">{% endblock %}
 {% block content %}
   {% include "recipes/_breadcrumb.html" with current=ingredient.name %}
-  <header class="page-header page-header--desktop"><h1>Edit ingredient</h1></header>
+  <c-page-header title="Edit ingredient" />
   <div class="recipe-panel recipe-panel--padded">
     {% include "recipes/_ingredient_form.html" %}
   </div>

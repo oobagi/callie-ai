@@ -7,9 +7,7 @@
 {% block main_class %}page--narrow shop-page{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/shopping.css' %}">{% endblock %}
 {% block content %}
-  <header class="page-header page-header--desktop">
-    <h1>{{ target.name }}</h1>
-  </header>
+  <c-page-header title="{{ target.name }}" />
   <div class="card-surface shop-edit-page">
     {% include "planning/shopping/edit_form.html" %}
   </div>

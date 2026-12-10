@@ -2,10 +2,11 @@
 {% load static %}
 {% block title %}Recipes{% endblock %}
 {% block topbar_title %}Recipes{% endblock %}
+{% block topbar_subtitle %}{{ library_label }}{% endblock %}
 {% block topbar_actions %}<c-button variant="secondary" size="sm" icon="plus" label="New recipe" href="{% url 'catalog:recipe_new' %}" />{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}">{% endblock %}
 {% block content %}
-  <c-page-header title="Recipes">
+  <c-page-header title="Recipes" summary="{{ library_label }}">
     <c-button variant="primary" size="md" icon="plus" href="{% url 'catalog:recipe_new' %}">New recipe</c-button>
   </c-page-header>
   <form class="recipes-toolbar" method="get" action="{% url 'catalog:recipes' %}" role="search"

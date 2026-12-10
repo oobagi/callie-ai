@@ -3,10 +3,6 @@
 
 /* ---------- Saved plans list ---------- */
 
-.plans-header {
-  align-items: center;
-}
-
 .plans-toolbar {
   display: flex;
   flex-wrap: wrap;

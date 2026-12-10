@@ -38,6 +38,13 @@ FILTERS = [
 ]
 
 
+def _library_label(count: int) -> str:
+    """The Recipes header line: "24 recipes", "1 recipe", "No recipes yet"."""
+    if not count:
+        return "No recipes yet"
+    return f"{count} recipe{'' if count == 1 else 's'}"
+
+
 def _page(section_title, **context):
     return {"nav_section": "recipes", "page_title": section_title, **context}
 
@@ -54,6 +61,11 @@ def recipe_list(request):
     context = _page("Recipes", cards=cards, query=query, show=show, filters=FILTERS)
     if request.htmx and request.htmx.target == "recipe-results":
         return render(request, "recipes/_results.html", context)
+    # The header line counts the whole library, not the current search.
+    everything = cards if show == service.Show.ALL and not query else None
+    if everything is None:
+        everything = service.recipe_list(household, service.RecipeFilters())
+    context["library_label"] = _library_label(len(everything))
     return render(request, "recipes/list.html", context)
 
 

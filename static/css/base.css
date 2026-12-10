@@ -271,8 +271,6 @@ main:focus {
 :root {
   --page-padding-top: var(--space-lg);
   --page-header-gap: var(--space-xl);
-  /* The title plus one summary line, so content starts at the same height on every section. */
-  --page-header-min-height: calc(var(--leading-large-title) + var(--space-xs) + var(--leading-body));
 }
 
 @media (min-width: 992px) {
@@ -345,10 +343,6 @@ main:focus {
   margin-bottom: var(--page-header-gap);
 }
 
-.app .page-header {
-  min-height: var(--page-header-min-height);
-}
-
 .page-header__text {
   align-self: flex-start;
   min-width: 0;
@@ -365,10 +359,6 @@ main:focus {
 @media (max-width: 991.98px) {
   .app .page-header--desktop {
     display: none;
-  }
-
-  .app .page-header--phone-actions {
-    min-height: 0;
   }
 
   .app .page-header--phone-actions .page-header__text {
@@ -646,11 +636,9 @@ main:focus {
   flex: none;
 }
 
-/* Always room for a subtitle line, so the title sits at the same height on every page (#192). */
 .top-bar__heading {
   flex: 1;
   min-width: 0;
-  min-height: calc(var(--leading-callout) + var(--leading-caption));
   display: flex;
   flex-direction: column;
 }
@@ -2249,6 +2237,14 @@ html:not(.js) .stepper [data-stepper-up] {
     left: var(--sidebar-width);
     padding: 0 var(--space-xl) var(--space-xxxl);
     background: none;
+  }
+
+  /* Narrow pages sit on the left of the wide frame (Page shell), so the dock centers under
+     their reading column, not the frame. Padding percents are of the viewport here. */
+  .app:has(> .sidebar):has(> .page--narrow) .ask-dock-slot {
+    --frame-inset: max(var(--space-xl), calc((100% - var(--sidebar-width) - var(--page-width-wide)) / 2));
+    padding-left: var(--frame-inset);
+    padding-right: max(var(--frame-inset), calc(100% - var(--sidebar-width) - var(--frame-inset) - var(--page-width-narrow)));
   }
 
   .ask-dock__shortcut {
