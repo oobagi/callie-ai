@@ -129,6 +129,24 @@ ACCOUNT_LOGOUT_REDIRECT_URL = "/"
 # `tasks.py` is found automatically; project-wide jobs live in config/tasks.py.
 PROCRASTINATE_IMPORT_PATHS = ["config.tasks"]
 
+# AI (docs/ai.md#limits). "test" runs PydanticAI's test model: no keys, no network. Otherwise a
+# PydanticAI model name such as "anthropic:claude-haiku-5-5". AI_MODEL runs chat turns;
+# AI_PLAN_MODEL runs plan generation and reworks. AI_TEST_DELAY_MS slows each test-model step.
+AI_MODEL = env.str("AI_MODEL", default="test")
+AI_PLAN_MODEL = env.str("AI_PLAN_MODEL", default=AI_MODEL)
+AI_TEST_DELAY_MS = env.int("AI_TEST_DELAY_MS", default=0)
+# Per household. The week starts Monday in the household's timezone.
+AI_PLANS_PER_WEEK = env.int("AI_PLANS_PER_WEEK", default=5)
+AI_WEEKLY_BUDGET_USD = env.str("AI_WEEKLY_BUDGET_USD", default="2.00")
+# Per generation run. The timeout stays under the worker's stop timeout so a deploy lets it end.
+AI_RUN_REQUEST_LIMIT = env.int("AI_RUN_REQUEST_LIMIT", default=6)
+AI_RUN_MAX_OUTPUT_TOKENS = env.int("AI_RUN_MAX_OUTPUT_TOKENS", default=6000)
+AI_RUN_TIMEOUT_SECONDS = env.int("AI_RUN_TIMEOUT_SECONDS", default=120)
+# Per agent turn.
+AI_TURN_REQUEST_LIMIT = env.int("AI_TURN_REQUEST_LIMIT", default=8)
+AI_TURN_TOOL_CALLS_LIMIT = env.int("AI_TURN_TOOL_CALLS_LIMIT", default=12)
+AI_TURN_TIMEOUT_SECONDS = env.int("AI_TURN_TIMEOUT_SECONDS", default=60)
+
 # Password reset email. Console locally; the deploy step picks a real provider.
 MAILERS = {
     "default": {

@@ -1,0 +1,105 @@
+"""Starting, finding, and cancelling AI runs (docs/ai.md#jobs, docs/ai.md#limits).
+
+`start_run` is the only way a run begins. It locks the household's row, so concurrent starts for
+one household check the limits one at a time and can't both pass:
+
+- one AI job at a time: a second request is refused while one is queued or running;
+- AI_PLANS_PER_WEEK plan runs per household-local week.
+
+`wait=True` (rotation weeks) skips the first check and queues behind the running job instead;
+the weekly plan limit still applies. The job is deferred in the same transaction, with
+procrastinate's per-household `lock`, so jobs for one household never run side by side.
+"""
+
+from django.conf import settings
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.utils import timezone
+from procrastinate.contrib.django import app
+from procrastinate.exceptions import AlreadyEnqueued
+from pydantic import BaseModel
+
+from accounts.models import Household
+from accounts.scoping import get_for_household_or_404
+
+from .limits import (
+    LimitReached,
+    one_job_limit,
+    plans_used_this_week,
+    week_start,
+    weekly_plans_limit,
+)
+from .models import ACTIVE_STATES, PLAN_KINDS, GenerationRun, RunKind, RunState
+from .requests import PlanRequest
+from .tasks import household_lock, run_ai_job
+
+__all__ = ["LimitReached", "cancel_run", "get_run", "start_run"]
+
+
+def start_run(
+    household: Household,
+    kind: str,
+    request: BaseModel | dict | None = None,
+    *,
+    actor=None,
+    wait: bool = False,
+) -> GenerationRun:
+    """Queue a run and return it. Raises `LimitReached` naming the limit that refused it.
+
+    Plan kinds take a `PlanRequest` (or its dict). `actor` is the signed-in owner; scheduled
+    runs pass none.
+    """
+    kind = RunKind(kind)
+    if kind in PLAN_KINDS:
+        request = PlanRequest.model_validate(request)
+    if isinstance(request, BaseModel):
+        request = request.model_dump(mode="json")
+    if actor is not None and actor.pk != household.owner_id:
+        raise PermissionDenied("Only the household's owner can start a run.")
+    try:
+        with transaction.atomic():
+            Household.objects.select_for_update().filter(pk=household.pk).first()
+            if not wait and household.ai_runs.filter(state__in=ACTIVE_STATES).exists():
+                raise one_job_limit()
+            if kind in PLAN_KINDS and plans_used_this_week(household) >= settings.AI_PLANS_PER_WEEK:
+                raise weekly_plans_limit()
+            run = GenerationRun.objects.create(
+                household=household,
+                actor=actor,
+                kind=kind,
+                request=request or {},
+                waits_for_slot=wait,
+                week_start=week_start(household),
+            )
+            lock = household_lock(household.pk)
+            run.job_id = run_ai_job.configure(
+                lock=lock, queueing_lock=None if wait else lock
+            ).defer(run_id=run.pk)
+            run.save(update_fields=["job_id"])
+    except AlreadyEnqueued:
+        raise one_job_limit() from None
+    return run
+
+
+def get_run(household: Household, run_id) -> GenerationRun:
+    """The household's run, or Http404. Pages find runs only this way, never by job ID."""
+    return get_for_household_or_404(GenerationRun, household, pk=run_id)
+
+
+def cancel_run(run: GenerationRun) -> GenerationRun:
+    """Cancel a run. A queued or paused run ends now; a running one stops at its next check
+    (before a tool call or the final save). A finished run is left alone."""
+    with transaction.atomic():
+        locked = GenerationRun.objects.select_for_update().get(pk=run.pk)
+        if locked.state in (RunState.QUEUED, RunState.WAITING):
+            locked.cancel_requested = True
+            locked.state = RunState.CANCELLED
+            locked.finished_at = timezone.now()
+            locked.save(update_fields=["cancel_requested", "state", "finished_at"])
+            if locked.job_id:
+                # Only a job still waiting is cancelled; one a worker took sees the state.
+                app.job_manager.cancel_job_by_id(locked.job_id)
+        elif locked.state == RunState.RUNNING:
+            locked.cancel_requested = True
+            locked.save(update_fields=["cancel_requested"])
+    return locked

@@ -169,6 +169,7 @@ class RotationRun(models.Model):
     it. `meal_plan` is the dated plan the week placed, read from the plan as `plan.rotation_run`.
     `reason` explains a failed week ("Weekly plan limit reached."). `entry` is the row that made
     the run, so its status stays on that row after a reorder; it's null once the row is removed.
+    `generation_run` is the AI run that drafted a Callie row's week, if any.
     """
 
     rotation = models.ForeignKey(Rotation, on_delete=models.CASCADE, related_name="runs")
@@ -185,6 +186,13 @@ class RotationRun(models.Model):
     reason = models.CharField(max_length=200, blank=True)
     meal_plan = models.OneToOneField(
         MealPlan,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="rotation_run",
+    )
+    generation_run = models.OneToOneField(
+        "ai.GenerationRun",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -217,7 +225,7 @@ class RotationRun(models.Model):
         return f"Week of {self.week_start}: {self.get_result_display() or 'pending'}"
 
     def save(self, *args, **kwargs):
-        if _touches(kwargs, "rotation", "meal_plan", "entry"):
+        if _touches(kwargs, "rotation", "meal_plan", "entry", "generation_run"):
             self.check_household()
         super().save(*args, **kwargs)
 
@@ -228,6 +236,9 @@ class RotationRun(models.Model):
             raise ValidationError({"entry": "That row belongs to another rotation."})
         if self.meal_plan_id and self.meal_plan.household_id != self.rotation.household_id:
             raise ValidationError({"meal_plan": "That plan belongs to another household."})
+        household_id = self.rotation.household_id
+        if self.generation_run_id and self.generation_run.household_id != household_id:
+            raise ValidationError({"generation_run": "That run belongs to another household."})
 
     def clean(self):
         self.check_household()
