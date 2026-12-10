@@ -1,0 +1,2902 @@
+[
+  {
+    "model": "accounts.user",
+    "pk": 7001,
+    "fields": {
+      "password": "!",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "sample",
+      "first_name": "",
+      "last_name": "",
+      "email": "sample@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-09T12:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.household",
+    "pk": 7001,
+    "fields": {
+      "owner": 7001,
+      "name": "Sample household",
+      "timezone": "America/Los_Angeles",
+      "units": "metric",
+      "theme": "light",
+      "goals": [
+        "save_time",
+        "cook_fewer"
+      ],
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "snacks": 1,
+      "diet": [],
+      "allergens": [],
+      "dislikes": [],
+      "cuisines": [],
+      "cuisine_notes": "",
+      "cook_days": [
+        6,
+        4
+      ],
+      "effort": "medium",
+      "repeat_tolerance": "medium",
+      "leftovers": true,
+      "onboarding_step": "done",
+      "onboarding_completed_at": "2026-12-09T12:00:00Z",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.householdmember",
+    "pk": 7001,
+    "fields": {
+      "household": 7001,
+      "name": "Jo",
+      "portion_size": "1.00",
+      "is_owner": true,
+      "position": 0,
+      "diet": [],
+      "allergens": [],
+      "dislikes": [],
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.householdmember",
+    "pk": 7002,
+    "fields": {
+      "household": 7001,
+      "name": "Max",
+      "portion_size": "1.50",
+      "is_owner": false,
+      "position": 1,
+      "diet": [],
+      "allergens": [],
+      "dislikes": [],
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.householdmember",
+    "pk": 7003,
+    "fields": {
+      "household": 7001,
+      "name": "Lily",
+      "portion_size": "0.50",
+      "is_owner": false,
+      "position": 2,
+      "diet": [],
+      "allergens": [
+        {
+          "name": "Sesame",
+          "custom": false
+        }
+      ],
+      "dislikes": [],
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7001,
+    "fields": {
+      "slug": "sample-cooked-rice",
+      "food_type": "Cooked rice",
+      "fridge_days": 4,
+      "freezer_days": 180,
+      "reheat_note": "Reheat until steaming.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7002,
+    "fields": {
+      "slug": "sample-sauce",
+      "food_type": "Homemade sauces and dressings",
+      "fridge_days": 7,
+      "freezer_days": 90,
+      "reheat_note": "Stir before using.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7003,
+    "fields": {
+      "slug": "sample-cooked-vegetables",
+      "food_type": "Cooked vegetables",
+      "fridge_days": 3,
+      "freezer_days": 60,
+      "reheat_note": "Reheat or eat cold.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7004,
+    "fields": {
+      "slug": "sample-cooked-poultry",
+      "food_type": "Cooked chicken dishes",
+      "fridge_days": 3,
+      "freezer_days": 60,
+      "reheat_note": "Reheat to 165 F.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7005,
+    "fields": {
+      "slug": "sample-leftovers",
+      "food_type": "Cooked leftovers",
+      "fridge_days": 3,
+      "freezer_days": 60,
+      "reheat_note": "Reheat until steaming.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7006,
+    "fields": {
+      "slug": "sample-pasta-salad",
+      "food_type": "Tuna, egg, and pasta salads",
+      "fridge_days": 3,
+      "freezer_days": null,
+      "reheat_note": "Eat cold. Does not freeze well.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7007,
+    "fields": {
+      "slug": "sample-short-storage",
+      "food_type": "Short storage (test only)",
+      "fridge_days": 1,
+      "freezer_days": 1,
+      "reheat_note": "Test rule: past freezer days.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7008,
+    "fields": {
+      "slug": "sample-dip",
+      "food_type": "Hummus and bean dips",
+      "fridge_days": 4,
+      "freezer_days": 60,
+      "reheat_note": "Stir before serving.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 7009,
+    "fields": {
+      "slug": "sample-yogurt",
+      "food_type": "Yogurt snacks",
+      "fridge_days": 5,
+      "freezer_days": null,
+      "reheat_note": "Keep cold.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7001,
+    "fields": {
+      "owner": null,
+      "slug": "sample-white-rice",
+      "name": "White rice",
+      "aliases": [],
+      "category": "grains-pasta",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7002,
+    "fields": {
+      "owner": null,
+      "slug": "sample-chicken-thigh",
+      "name": "Chicken thigh",
+      "aliases": [],
+      "category": "meat-seafood",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "poultry",
+        "animal-product"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7003,
+    "fields": {
+      "owner": null,
+      "slug": "sample-broccoli",
+      "name": "Broccoli",
+      "aliases": [],
+      "category": "produce",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7004,
+    "fields": {
+      "owner": null,
+      "slug": "sample-carrot",
+      "name": "Carrot",
+      "aliases": [],
+      "category": "produce",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7005,
+    "fields": {
+      "owner": null,
+      "slug": "sample-olive-oil",
+      "name": "Olive oil",
+      "aliases": [],
+      "category": "oils-vinegars",
+      "unit_dimension": "volume",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7006,
+    "fields": {
+      "owner": null,
+      "slug": "sample-soy-sauce",
+      "name": "Soy sauce",
+      "aliases": [],
+      "category": "condiments-sauces",
+      "unit_dimension": "volume",
+      "exclusion_tags": [
+        "soy",
+        "wheat",
+        "gluten"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7007,
+    "fields": {
+      "owner": null,
+      "slug": "sample-sesame-oil",
+      "name": "Toasted sesame oil",
+      "aliases": [],
+      "category": "oils-vinegars",
+      "unit_dimension": "volume",
+      "exclusion_tags": [
+        "sesame"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7008,
+    "fields": {
+      "owner": null,
+      "slug": "sample-rice-vinegar",
+      "name": "Rice vinegar",
+      "aliases": [],
+      "category": "oils-vinegars",
+      "unit_dimension": "volume",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7009,
+    "fields": {
+      "owner": null,
+      "slug": "sample-ginger",
+      "name": "Fresh ginger",
+      "aliases": [],
+      "category": "produce",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7010,
+    "fields": {
+      "owner": null,
+      "slug": "sample-firm-tofu",
+      "name": "Firm tofu",
+      "aliases": [],
+      "category": "other",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "soy"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7011,
+    "fields": {
+      "owner": null,
+      "slug": "sample-flour-tortilla",
+      "name": "Flour tortilla",
+      "aliases": [],
+      "category": "bakery",
+      "unit_dimension": "count",
+      "exclusion_tags": [
+        "wheat",
+        "gluten"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7012,
+    "fields": {
+      "owner": null,
+      "slug": "sample-cheddar",
+      "name": "Cheddar",
+      "aliases": [],
+      "category": "dairy-eggs",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "milk",
+        "animal-product"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7013,
+    "fields": {
+      "owner": null,
+      "slug": "sample-black-beans",
+      "name": "Black beans",
+      "aliases": [],
+      "category": "canned-jarred",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7014,
+    "fields": {
+      "owner": null,
+      "slug": "sample-penne",
+      "name": "Penne",
+      "aliases": [],
+      "category": "grains-pasta",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "wheat",
+        "gluten"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7015,
+    "fields": {
+      "owner": null,
+      "slug": "sample-parmesan",
+      "name": "Parmesan",
+      "aliases": [],
+      "category": "dairy-eggs",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "milk",
+        "animal-product"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7016,
+    "fields": {
+      "owner": null,
+      "slug": "sample-red-lentils",
+      "name": "Red lentils",
+      "aliases": [],
+      "category": "other",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7017,
+    "fields": {
+      "owner": null,
+      "slug": "sample-onion",
+      "name": "Yellow onion",
+      "aliases": [],
+      "category": "produce",
+      "unit_dimension": "count",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7018,
+    "fields": {
+      "owner": null,
+      "slug": "sample-vegetable-broth",
+      "name": "Vegetable broth",
+      "aliases": [],
+      "category": "canned-jarred",
+      "unit_dimension": "volume",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7019,
+    "fields": {
+      "owner": null,
+      "slug": "sample-greek-yogurt",
+      "name": "Greek yogurt",
+      "aliases": [],
+      "category": "dairy-eggs",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "milk",
+        "animal-product"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7020,
+    "fields": {
+      "owner": null,
+      "slug": "sample-blueberries",
+      "name": "Blueberries",
+      "aliases": [],
+      "category": "produce",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7021,
+    "fields": {
+      "owner": null,
+      "slug": "sample-rolled-oats",
+      "name": "Rolled oats",
+      "aliases": [],
+      "category": "grains-pasta",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7022,
+    "fields": {
+      "owner": null,
+      "slug": "sample-tuna",
+      "name": "Canned tuna",
+      "aliases": [],
+      "category": "canned-jarred",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "fish",
+        "animal-product"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7023,
+    "fields": {
+      "owner": null,
+      "slug": "sample-mayonnaise",
+      "name": "Mayonnaise",
+      "aliases": [],
+      "category": "condiments-sauces",
+      "unit_dimension": "volume",
+      "exclusion_tags": [
+        "egg",
+        "animal-product"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7024,
+    "fields": {
+      "owner": null,
+      "slug": "sample-green-beans",
+      "name": "Green beans",
+      "aliases": [],
+      "category": "produce",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7025,
+    "fields": {
+      "owner": null,
+      "slug": "sample-ground-turkey",
+      "name": "Ground turkey",
+      "aliases": [],
+      "category": "meat-seafood",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "poultry",
+        "animal-product"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7026,
+    "fields": {
+      "owner": null,
+      "slug": "sample-kidney-beans",
+      "name": "Kidney beans",
+      "aliases": [],
+      "category": "canned-jarred",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7027,
+    "fields": {
+      "owner": null,
+      "slug": "sample-crushed-tomatoes",
+      "name": "Crushed tomatoes",
+      "aliases": [],
+      "category": "canned-jarred",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7028,
+    "fields": {
+      "owner": null,
+      "slug": "sample-chili-powder",
+      "name": "Chili powder",
+      "aliases": [],
+      "category": "spices-seasonings",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7029,
+    "fields": {
+      "owner": null,
+      "slug": "sample-chickpeas",
+      "name": "Chickpeas",
+      "aliases": [],
+      "category": "canned-jarred",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7030,
+    "fields": {
+      "owner": null,
+      "slug": "sample-tahini",
+      "name": "Tahini",
+      "aliases": [],
+      "category": "condiments-sauces",
+      "unit_dimension": "mass",
+      "exclusion_tags": [
+        "sesame"
+      ],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 7031,
+    "fields": {
+      "owner": null,
+      "slug": "sample-lemon",
+      "name": "Lemon",
+      "aliases": [],
+      "category": "produce",
+      "unit_dimension": "count",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7001,
+    "fields": {
+      "owner": null,
+      "slug": "sample-steamed-rice",
+      "kind": "component",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7002,
+    "fields": {
+      "owner": null,
+      "slug": "sample-sesame-ginger-sauce",
+      "kind": "component",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7003,
+    "fields": {
+      "owner": null,
+      "slug": "sample-roasted-vegetables",
+      "kind": "component",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7004,
+    "fields": {
+      "owner": null,
+      "slug": "sample-chicken-rice-bowl",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7005,
+    "fields": {
+      "owner": null,
+      "slug": "sample-sesame-tofu-rice-bowl",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7006,
+    "fields": {
+      "owner": null,
+      "slug": "sample-roasted-vegetable-pasta",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7007,
+    "fields": {
+      "owner": null,
+      "slug": "sample-black-bean-quesadillas",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7008,
+    "fields": {
+      "owner": null,
+      "slug": "sample-red-lentil-soup",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7009,
+    "fields": {
+      "owner": null,
+      "slug": "sample-tuna-pasta-salad",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7010,
+    "fields": {
+      "owner": null,
+      "slug": "sample-sesame-chicken-green-beans",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7011,
+    "fields": {
+      "owner": null,
+      "slug": "sample-turkey-chili",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7012,
+    "fields": {
+      "owner": null,
+      "slug": "sample-hummus-carrot-sticks",
+      "kind": "snack",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 7013,
+    "fields": {
+      "owner": null,
+      "slug": "sample-yogurt-parfait",
+      "kind": "snack",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7001,
+    "fields": {
+      "sealed": false,
+      "recipe": 7001,
+      "household": null,
+      "number": 1,
+      "title": "Steamed white rice",
+      "summary": "Plain rice for bowls.",
+      "yield_amount": "1000.000",
+      "yield_unit": "g",
+      "serving_amount": "150.000",
+      "storage_rule": 7001,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "component"
+      ],
+      "content_hash": "661a33d3eb5f79d1cf0af67585c6b38f9e0e5fe17d1b634dd6aee85a1f2db4ab",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7002,
+    "fields": {
+      "sealed": false,
+      "recipe": 7002,
+      "household": null,
+      "number": 1,
+      "title": "Sesame ginger sauce",
+      "summary": "Soy, sesame, and ginger.",
+      "yield_amount": "240.000",
+      "yield_unit": "mL",
+      "serving_amount": "30.000",
+      "storage_rule": 7002,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "component"
+      ],
+      "content_hash": "95dad82db63c6180e29d0422df28066b9c41aa9792042acbf997e53ed0134fd0",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7003,
+    "fields": {
+      "sealed": false,
+      "recipe": 7003,
+      "household": null,
+      "number": 1,
+      "title": "Roasted broccoli and carrots",
+      "summary": "A tray of vegetables.",
+      "yield_amount": "800.000",
+      "yield_unit": "g",
+      "serving_amount": "200.000",
+      "storage_rule": 7003,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "component"
+      ],
+      "content_hash": "dbe223689c76a8db61216efaa3e0af2e8a78dd1bad367f443b3cbbadc1a39121",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7004,
+    "fields": {
+      "sealed": false,
+      "recipe": 7004,
+      "household": null,
+      "number": 1,
+      "title": "Chicken and vegetable rice bowl",
+      "summary": "Roast chicken over rice with vegetables.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7004,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "51fd56d50a07bcdd2c95eb706c4d3f1e224bc63f34ed87f87c5f2712adb7a60c",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7005,
+    "fields": {
+      "sealed": false,
+      "recipe": 7005,
+      "household": null,
+      "number": 1,
+      "title": "Sesame tofu rice bowl",
+      "summary": "Crispy tofu over rice with sesame ginger sauce.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7005,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "cc02e463c76caa795d44a044de7a39ce0cc9472be7a4bdcfa60a4c7449a33a5f",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7006,
+    "fields": {
+      "sealed": false,
+      "recipe": 7006,
+      "household": null,
+      "number": 1,
+      "title": "Roasted vegetable pasta",
+      "summary": "Penne with roasted vegetables and parmesan.",
+      "yield_amount": "4.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7005,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "0b68ce8036d31d737e500a5331eaec6d0e26ac8fc5e4a937367150db6cabf3e2",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7007,
+    "fields": {
+      "sealed": false,
+      "recipe": 7007,
+      "household": null,
+      "number": 1,
+      "title": "Black bean quesadillas",
+      "summary": "Cheesy bean quesadillas.",
+      "yield_amount": "4.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7005,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "5350eafdc36a6291dbc47f0a125045eab6a4fb3a526f6263d7b08fea03797abb",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7008,
+    "fields": {
+      "sealed": false,
+      "recipe": 7008,
+      "household": null,
+      "number": 1,
+      "title": "Red lentil soup",
+      "summary": "A quick lentil and carrot soup.",
+      "yield_amount": "4.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7007,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "98463333ef7493589f5a24056ed362a91f8d11d2577f0e56539e10e1a790585f",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7009,
+    "fields": {
+      "sealed": false,
+      "recipe": 7009,
+      "household": null,
+      "number": 1,
+      "title": "Tuna pasta salad",
+      "summary": "Cold penne with tuna and mayo.",
+      "yield_amount": "3.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7006,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "f74511fd8d4d4ed4da8cf9247352206dabe2ae6688a7159b0e449a84945376cf",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7010,
+    "fields": {
+      "sealed": false,
+      "recipe": 7010,
+      "household": null,
+      "number": 1,
+      "title": "Sesame chicken with green beans",
+      "summary": "Stir-fried chicken and beans in sesame ginger sauce.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7004,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "10945f79a7d3ce9d39a51bcaf464707e7e98a0236e43da918e418ba88175eeb7",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7011,
+    "fields": {
+      "sealed": false,
+      "recipe": 7011,
+      "household": null,
+      "number": 1,
+      "title": "Turkey chili",
+      "summary": "Ground turkey and kidney bean chili.",
+      "yield_amount": "6.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7005,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "7407b3642cba407f41d9ae2b1c4d8e0fc259bbd8b105c784b62a0bd70401567e",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7012,
+    "fields": {
+      "sealed": false,
+      "recipe": 7012,
+      "household": null,
+      "number": 1,
+      "title": "Hummus and carrot sticks",
+      "summary": "Homemade hummus.",
+      "yield_amount": "4.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7008,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "snack"
+      ],
+      "content_hash": "a9e729af4d8940653ad0683a6385b9ce70ca71878093d0327b7bdc3821ed15e1",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7013,
+    "fields": {
+      "sealed": false,
+      "recipe": 7013,
+      "household": null,
+      "number": 1,
+      "title": "Yogurt parfait",
+      "summary": "Yogurt with berries and oats.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7009,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "snack"
+      ],
+      "content_hash": "847302966a41035692919c53af30ffb6e7c5dd295e3009d748da696fe08fb777",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7001,
+    "fields": {
+      "version": 7001,
+      "ingredient": 7001,
+      "position": 0,
+      "amount": "330.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7001,
+    "fields": {
+      "version": 7001,
+      "key": "rinse",
+      "position": 1,
+      "text": "Rinse the rice until the water runs clear.",
+      "active_minutes": 3,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7002,
+    "fields": {
+      "version": 7001,
+      "key": "simmer",
+      "position": 2,
+      "text": "Simmer covered, then rest off the heat.",
+      "active_minutes": 5,
+      "hands_off_minutes": 25,
+      "after": [
+        7001
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7002,
+    "fields": {
+      "version": 7002,
+      "ingredient": 7006,
+      "position": 0,
+      "amount": "90.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7003,
+    "fields": {
+      "version": 7002,
+      "ingredient": 7007,
+      "position": 1,
+      "amount": "45.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7004,
+    "fields": {
+      "version": 7002,
+      "ingredient": 7008,
+      "position": 2,
+      "amount": "60.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7005,
+    "fields": {
+      "version": 7002,
+      "ingredient": 7009,
+      "position": 3,
+      "amount": "20.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7003,
+    "fields": {
+      "version": 7002,
+      "key": "whisk",
+      "position": 1,
+      "text": "Grate the ginger and whisk everything together.",
+      "active_minutes": 5,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7006,
+    "fields": {
+      "version": 7003,
+      "ingredient": 7003,
+      "position": 0,
+      "amount": "450.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7007,
+    "fields": {
+      "version": 7003,
+      "ingredient": 7004,
+      "position": 1,
+      "amount": "350.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7008,
+    "fields": {
+      "version": 7003,
+      "ingredient": 7005,
+      "position": 2,
+      "amount": "30.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7004,
+    "fields": {
+      "version": 7003,
+      "key": "chop",
+      "position": 1,
+      "text": "Cut the broccoli and carrots into bite-size pieces.",
+      "active_minutes": 10,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7005,
+    "fields": {
+      "version": 7003,
+      "key": "roast",
+      "position": 2,
+      "text": "Toss with oil and roast at 220 C until browned.",
+      "active_minutes": 2,
+      "hands_off_minutes": 25,
+      "after": [
+        7004
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7009,
+    "fields": {
+      "version": 7004,
+      "ingredient": 7002,
+      "position": 0,
+      "amount": "300.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipecomponent",
+    "pk": 7001,
+    "fields": {
+      "parent": 7004,
+      "child": 7001,
+      "position": 0,
+      "amount": "400.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipecomponent",
+    "pk": 7002,
+    "fields": {
+      "parent": 7004,
+      "child": 7003,
+      "position": 1,
+      "amount": "300.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7006,
+    "fields": {
+      "version": 7004,
+      "key": "cook-chicken",
+      "position": 1,
+      "text": "Season and roast the chicken, then slice.",
+      "active_minutes": 5,
+      "hands_off_minutes": 25,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7007,
+    "fields": {
+      "version": 7004,
+      "key": "assemble",
+      "position": 2,
+      "text": "Portion rice, vegetables, and chicken into containers.",
+      "active_minutes": 5,
+      "hands_off_minutes": 0,
+      "after": [
+        7006
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7010,
+    "fields": {
+      "version": 7005,
+      "ingredient": 7010,
+      "position": 0,
+      "amount": "400.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipecomponent",
+    "pk": 7003,
+    "fields": {
+      "parent": 7005,
+      "child": 7001,
+      "position": 0,
+      "amount": "320.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipecomponent",
+    "pk": 7004,
+    "fields": {
+      "parent": 7005,
+      "child": 7003,
+      "position": 1,
+      "amount": "200.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipecomponent",
+    "pk": 7005,
+    "fields": {
+      "parent": 7005,
+      "child": 7002,
+      "position": 2,
+      "amount": "60.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7008,
+    "fields": {
+      "version": 7005,
+      "key": "crisp-tofu",
+      "position": 1,
+      "text": "Press, cube, and pan-fry the tofu until crisp.",
+      "active_minutes": 15,
+      "hands_off_minutes": 5,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7009,
+    "fields": {
+      "version": 7005,
+      "key": "assemble",
+      "position": 2,
+      "text": "Portion rice, vegetables, and tofu; add the sauce.",
+      "active_minutes": 5,
+      "hands_off_minutes": 0,
+      "after": [
+        7008
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7011,
+    "fields": {
+      "version": 7006,
+      "ingredient": 7014,
+      "position": 0,
+      "amount": "340.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7012,
+    "fields": {
+      "version": 7006,
+      "ingredient": 7015,
+      "position": 1,
+      "amount": "40.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7013,
+    "fields": {
+      "version": 7006,
+      "ingredient": 7005,
+      "position": 2,
+      "amount": "15.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.recipecomponent",
+    "pk": 7006,
+    "fields": {
+      "parent": 7006,
+      "child": 7003,
+      "position": 0,
+      "amount": "400.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7010,
+    "fields": {
+      "version": 7006,
+      "key": "boil",
+      "position": 1,
+      "text": "Boil the penne until al dente.",
+      "active_minutes": 3,
+      "hands_off_minutes": 10,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7011,
+    "fields": {
+      "version": 7006,
+      "key": "toss",
+      "position": 2,
+      "text": "Toss pasta with vegetables, oil, and parmesan.",
+      "active_minutes": 5,
+      "hands_off_minutes": 0,
+      "after": [
+        7010
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7014,
+    "fields": {
+      "version": 7007,
+      "ingredient": 7011,
+      "position": 0,
+      "amount": "8.000",
+      "unit": "count"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7015,
+    "fields": {
+      "version": 7007,
+      "ingredient": 7012,
+      "position": 1,
+      "amount": "200.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7016,
+    "fields": {
+      "version": 7007,
+      "ingredient": 7013,
+      "position": 2,
+      "amount": "400.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7012,
+    "fields": {
+      "version": 7007,
+      "key": "fill",
+      "position": 1,
+      "text": "Fill tortillas with beans and cheese.",
+      "active_minutes": 10,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7013,
+    "fields": {
+      "version": 7007,
+      "key": "griddle",
+      "position": 2,
+      "text": "Griddle until golden on both sides.",
+      "active_minutes": 15,
+      "hands_off_minutes": 0,
+      "after": [
+        7012
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7017,
+    "fields": {
+      "version": 7008,
+      "ingredient": 7016,
+      "position": 0,
+      "amount": "300.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7018,
+    "fields": {
+      "version": 7008,
+      "ingredient": 7004,
+      "position": 1,
+      "amount": "200.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7019,
+    "fields": {
+      "version": 7008,
+      "ingredient": 7017,
+      "position": 2,
+      "amount": "1.000",
+      "unit": "count"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7020,
+    "fields": {
+      "version": 7008,
+      "ingredient": 7018,
+      "position": 3,
+      "amount": "1000.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7014,
+    "fields": {
+      "version": 7008,
+      "key": "saute",
+      "position": 1,
+      "text": "Soften the onion and carrot.",
+      "active_minutes": 10,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7015,
+    "fields": {
+      "version": 7008,
+      "key": "simmer",
+      "position": 2,
+      "text": "Add lentils and broth; simmer until soft.",
+      "active_minutes": 5,
+      "hands_off_minutes": 25,
+      "after": [
+        7014
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7021,
+    "fields": {
+      "version": 7009,
+      "ingredient": 7014,
+      "position": 0,
+      "amount": "250.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7022,
+    "fields": {
+      "version": 7009,
+      "ingredient": 7022,
+      "position": 1,
+      "amount": "300.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7023,
+    "fields": {
+      "version": 7009,
+      "ingredient": 7023,
+      "position": 2,
+      "amount": "90.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7024,
+    "fields": {
+      "version": 7009,
+      "ingredient": 7031,
+      "position": 3,
+      "amount": "1.000",
+      "unit": "count"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7016,
+    "fields": {
+      "version": 7009,
+      "key": "boil",
+      "position": 1,
+      "text": "Boil the penne, then rinse cold.",
+      "active_minutes": 3,
+      "hands_off_minutes": 10,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7017,
+    "fields": {
+      "version": 7009,
+      "key": "mix",
+      "position": 2,
+      "text": "Mix pasta with tuna, mayo, and lemon juice.",
+      "active_minutes": 5,
+      "hands_off_minutes": 0,
+      "after": [
+        7016
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7025,
+    "fields": {
+      "version": 7010,
+      "ingredient": 7002,
+      "position": 0,
+      "amount": "400.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7026,
+    "fields": {
+      "version": 7010,
+      "ingredient": 7024,
+      "position": 1,
+      "amount": "300.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipecomponent",
+    "pk": 7007,
+    "fields": {
+      "parent": 7010,
+      "child": 7002,
+      "position": 0,
+      "amount": "60.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7018,
+    "fields": {
+      "version": 7010,
+      "key": "stir-fry",
+      "position": 1,
+      "text": "Stir-fry chicken, then beans, then add the sauce.",
+      "active_minutes": 15,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7027,
+    "fields": {
+      "version": 7011,
+      "ingredient": 7025,
+      "position": 0,
+      "amount": "500.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7028,
+    "fields": {
+      "version": 7011,
+      "ingredient": 7026,
+      "position": 1,
+      "amount": "400.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7029,
+    "fields": {
+      "version": 7011,
+      "ingredient": 7027,
+      "position": 2,
+      "amount": "800.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7030,
+    "fields": {
+      "version": 7011,
+      "ingredient": 7017,
+      "position": 3,
+      "amount": "1.000",
+      "unit": "count"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7031,
+    "fields": {
+      "version": 7011,
+      "ingredient": 7028,
+      "position": 4,
+      "amount": "15.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7019,
+    "fields": {
+      "version": 7011,
+      "key": "brown",
+      "position": 1,
+      "text": "Brown the turkey with the onion.",
+      "active_minutes": 10,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7020,
+    "fields": {
+      "version": 7011,
+      "key": "simmer",
+      "position": 2,
+      "text": "Add beans, tomatoes, and spices; simmer.",
+      "active_minutes": 5,
+      "hands_off_minutes": 30,
+      "after": [
+        7019
+      ]
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7032,
+    "fields": {
+      "version": 7012,
+      "ingredient": 7029,
+      "position": 0,
+      "amount": "400.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7033,
+    "fields": {
+      "version": 7012,
+      "ingredient": 7030,
+      "position": 1,
+      "amount": "60.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7034,
+    "fields": {
+      "version": 7012,
+      "ingredient": 7031,
+      "position": 2,
+      "amount": "1.000",
+      "unit": "count"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7035,
+    "fields": {
+      "version": 7012,
+      "ingredient": 7004,
+      "position": 3,
+      "amount": "300.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7021,
+    "fields": {
+      "version": 7012,
+      "key": "blend",
+      "position": 1,
+      "text": "Blend chickpeas, tahini, and lemon until smooth.",
+      "active_minutes": 10,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7022,
+    "fields": {
+      "version": 7012,
+      "key": "cut",
+      "position": 2,
+      "text": "Cut carrots into sticks and pack with the hummus.",
+      "active_minutes": 10,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7036,
+    "fields": {
+      "version": 7013,
+      "ingredient": 7019,
+      "position": 0,
+      "amount": "340.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7037,
+    "fields": {
+      "version": 7013,
+      "ingredient": 7020,
+      "position": 1,
+      "amount": "150.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 7038,
+    "fields": {
+      "version": 7013,
+      "ingredient": 7021,
+      "position": 2,
+      "amount": "40.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 7023,
+    "fields": {
+      "version": 7013,
+      "key": "layer",
+      "position": 1,
+      "text": "Layer yogurt, berries, and oats into jars.",
+      "active_minutes": 5,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7001,
+    "fields": {
+      "sealed": true,
+      "recipe": 7001,
+      "household": null,
+      "number": 1,
+      "title": "Steamed white rice",
+      "summary": "Plain rice for bowls.",
+      "yield_amount": "1000.000",
+      "yield_unit": "g",
+      "serving_amount": "150.000",
+      "storage_rule": 7001,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "component"
+      ],
+      "content_hash": "661a33d3eb5f79d1cf0af67585c6b38f9e0e5fe17d1b634dd6aee85a1f2db4ab",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7002,
+    "fields": {
+      "sealed": true,
+      "recipe": 7002,
+      "household": null,
+      "number": 1,
+      "title": "Sesame ginger sauce",
+      "summary": "Soy, sesame, and ginger.",
+      "yield_amount": "240.000",
+      "yield_unit": "mL",
+      "serving_amount": "30.000",
+      "storage_rule": 7002,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "component"
+      ],
+      "content_hash": "95dad82db63c6180e29d0422df28066b9c41aa9792042acbf997e53ed0134fd0",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7003,
+    "fields": {
+      "sealed": true,
+      "recipe": 7003,
+      "household": null,
+      "number": 1,
+      "title": "Roasted broccoli and carrots",
+      "summary": "A tray of vegetables.",
+      "yield_amount": "800.000",
+      "yield_unit": "g",
+      "serving_amount": "200.000",
+      "storage_rule": 7003,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "component"
+      ],
+      "content_hash": "dbe223689c76a8db61216efaa3e0af2e8a78dd1bad367f443b3cbbadc1a39121",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7004,
+    "fields": {
+      "sealed": true,
+      "recipe": 7004,
+      "household": null,
+      "number": 1,
+      "title": "Chicken and vegetable rice bowl",
+      "summary": "Roast chicken over rice with vegetables.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7004,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "51fd56d50a07bcdd2c95eb706c4d3f1e224bc63f34ed87f87c5f2712adb7a60c",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7005,
+    "fields": {
+      "sealed": true,
+      "recipe": 7005,
+      "household": null,
+      "number": 1,
+      "title": "Sesame tofu rice bowl",
+      "summary": "Crispy tofu over rice with sesame ginger sauce.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7005,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "cc02e463c76caa795d44a044de7a39ce0cc9472be7a4bdcfa60a4c7449a33a5f",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7006,
+    "fields": {
+      "sealed": true,
+      "recipe": 7006,
+      "household": null,
+      "number": 1,
+      "title": "Roasted vegetable pasta",
+      "summary": "Penne with roasted vegetables and parmesan.",
+      "yield_amount": "4.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7005,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "0b68ce8036d31d737e500a5331eaec6d0e26ac8fc5e4a937367150db6cabf3e2",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7007,
+    "fields": {
+      "sealed": true,
+      "recipe": 7007,
+      "household": null,
+      "number": 1,
+      "title": "Black bean quesadillas",
+      "summary": "Cheesy bean quesadillas.",
+      "yield_amount": "4.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7005,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "5350eafdc36a6291dbc47f0a125045eab6a4fb3a526f6263d7b08fea03797abb",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7008,
+    "fields": {
+      "sealed": true,
+      "recipe": 7008,
+      "household": null,
+      "number": 1,
+      "title": "Red lentil soup",
+      "summary": "A quick lentil and carrot soup.",
+      "yield_amount": "4.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7007,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "98463333ef7493589f5a24056ed362a91f8d11d2577f0e56539e10e1a790585f",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7009,
+    "fields": {
+      "sealed": true,
+      "recipe": 7009,
+      "household": null,
+      "number": 1,
+      "title": "Tuna pasta salad",
+      "summary": "Cold penne with tuna and mayo.",
+      "yield_amount": "3.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7006,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "f74511fd8d4d4ed4da8cf9247352206dabe2ae6688a7159b0e449a84945376cf",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7010,
+    "fields": {
+      "sealed": true,
+      "recipe": 7010,
+      "household": null,
+      "number": 1,
+      "title": "Sesame chicken with green beans",
+      "summary": "Stir-fried chicken and beans in sesame ginger sauce.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7004,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "10945f79a7d3ce9d39a51bcaf464707e7e98a0236e43da918e418ba88175eeb7",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7011,
+    "fields": {
+      "sealed": true,
+      "recipe": 7011,
+      "household": null,
+      "number": 1,
+      "title": "Turkey chili",
+      "summary": "Ground turkey and kidney bean chili.",
+      "yield_amount": "6.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7005,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "dish"
+      ],
+      "content_hash": "7407b3642cba407f41d9ae2b1c4d8e0fc259bbd8b105c784b62a0bd70401567e",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7012,
+    "fields": {
+      "sealed": true,
+      "recipe": 7012,
+      "household": null,
+      "number": 1,
+      "title": "Hummus and carrot sticks",
+      "summary": "Homemade hummus.",
+      "yield_amount": "4.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7008,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "snack"
+      ],
+      "content_hash": "a9e729af4d8940653ad0683a6385b9ce70ca71878093d0327b7bdc3821ed15e1",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 7013,
+    "fields": {
+      "sealed": true,
+      "recipe": 7013,
+      "household": null,
+      "number": 1,
+      "title": "Yogurt parfait",
+      "summary": "Yogurt with berries and oats.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 7009,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "snack"
+      ],
+      "content_hash": "847302966a41035692919c53af30ffb6e7c5dd295e3009d748da696fe08fb777",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.plantemplate",
+    "pk": 7001,
+    "fields": {
+      "household": 7001,
+      "name": "Sample week",
+      "days": 7,
+      "cook_days": [
+        0,
+        5
+      ],
+      "is_favorite": true,
+      "is_archived": false,
+      "is_draft": false,
+      "is_hidden": false,
+      "revision": 1,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7001,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7004,
+      "day": 0,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7002,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7005,
+      "day": 1,
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7003,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7007,
+      "day": 1,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7004,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7012,
+      "day": 1,
+      "slot": "snack",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7005,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7007,
+      "day": 2,
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7006,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7006,
+      "day": 2,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7007,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7008,
+      "day": 3,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7008,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7013,
+      "day": 3,
+      "slot": "snack",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7009,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7009,
+      "day": 4,
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7010,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7010,
+      "day": 4,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7011,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7011,
+      "day": 5,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7012,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7013,
+      "day": 5,
+      "slot": "snack",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 7013,
+    "fields": {
+      "template": 7001,
+      "recipe_version": 7011,
+      "day": 6,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.mealplan",
+    "pk": 7001,
+    "fields": {
+      "household": 7001,
+      "source_template": 7001,
+      "name": "Sample week",
+      "start_date": "2026-12-13",
+      "days": 7,
+      "cook_dates": [
+        "2026-12-13",
+        "2026-12-18"
+      ],
+      "state": "upcoming",
+      "revision": 1,
+      "placement_key": null,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7001,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7004,
+      "date": "2026-12-13",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7002,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7005,
+      "date": "2026-12-14",
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7003,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7007,
+      "date": "2026-12-14",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7004,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7012,
+      "date": "2026-12-14",
+      "slot": "snack",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7005,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7007,
+      "date": "2026-12-15",
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7006,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7006,
+      "date": "2026-12-15",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7007,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7008,
+      "date": "2026-12-16",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7008,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7013,
+      "date": "2026-12-16",
+      "slot": "snack",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7009,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7009,
+      "date": "2026-12-17",
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7010,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7010,
+      "date": "2026-12-17",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7011,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7011,
+      "date": "2026-12-18",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7012,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7013,
+      "date": "2026-12-18",
+      "slot": "snack",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 7013,
+    "fields": {
+      "plan": 7001,
+      "recipe_version": 7011,
+      "date": "2026-12-19",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        7001,
+        7002,
+        7003
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  }
+]
