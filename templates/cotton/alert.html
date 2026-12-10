@@ -3,6 +3,7 @@ A banner inside the page.
   tone     info (default) | success | warning | error
   title    bold first line; the slot is the sentence under it
   action   named slot for one button on the right
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars tone="info" title="" icon="" class="" />
 <div class="banner banner--{{ tone }} {{ class }}" role="{% if tone == 'error' %}alert{% else %}status{% endif %}" {{ attrs }}>

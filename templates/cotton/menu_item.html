@@ -2,6 +2,7 @@
 One row in a menu: a link with `href`, otherwise a button.
   icon     a Bootstrap Icons name
   danger   red label for destructive actions
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars href="" icon="" type="button" :danger="False" class="" />
 <li>

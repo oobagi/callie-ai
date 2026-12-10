@@ -27,8 +27,8 @@
       "textInverse": "#FFFFFF",
       "border": "#E2E2E2",
       "borderFocused": "#34C759",
-      "error": "#DC3545",
-      "errorMuted": "rgba(220, 53, 69, 0.12)",
+      "error": "#D0303F",
+      "errorMuted": "rgba(208, 48, 63, 0.12)",
       "success": "#28A745",
       "successMuted": "rgba(40, 167, 69, 0.12)",
       "warning": "#FFC107",
@@ -109,7 +109,7 @@
     "desktopGutterNarrow": 360,
     "pageBottom": 128,
     "labelIndent": {
-      "input": 24,
+      "input": 16,
       "segmented": 24,
       "card": 20,
       "chip": 12
@@ -185,14 +185,16 @@
     "button": {
       "defaultSize": "lg",
       "heights": {
+        "xs": 36,
         "sm": 40,
         "md": 48,
         "lg": 62
       },
       "textPaddingHorizontal": {
-        "sm": 20,
-        "md": 24,
-        "lg": 36
+        "xs": 16,
+        "sm": 16,
+        "md": 16,
+        "lg": 16
       },
       "radius": 9999,
       "fontVariant": {
@@ -270,7 +272,7 @@
     },
     "input": {
       "height": 56,
-      "paddingHorizontal": 24,
+      "paddingHorizontal": 16,
       "radius": 9999,
       "borderWidth": 1,
       "background": "surface",

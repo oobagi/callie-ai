@@ -52,7 +52,15 @@
         <option>Metric</option>
       </c-select>
       <c-checkbox name="freeze" checked>Freeze extra portions</c-checkbox>
-      <c-checkbox name="snacks">Plan snacks</c-checkbox>
+      <c-checkbox name="snacks" hint="Two a day, between meals.">Plan snacks</c-checkbox>
+      <c-checkbox name="terms" error="Check this to continue.">I read the terms</c-checkbox>
+    </section>
+
+    <section class="stack" aria-labelledby="sg-bound">
+      <h2 class="t-title-2 t-bold" id="sg-bound">Fields from a form</h2>
+      <c-input :field="form.household" />
+      <c-select :field="form.units" />
+      <c-checkbox :field="form.agree" />
     </section>
 
     <section class="stack" aria-labelledby="sg-chips">
