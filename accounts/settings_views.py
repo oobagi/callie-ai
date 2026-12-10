@@ -21,6 +21,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .account_views import plan_usage
+from .agent_views import connected_agents
 from .forms import (
     ALLERGEN_PRESETS,
     DIET_PRESETS,
@@ -244,6 +245,7 @@ def settings_index(request):
             "pending_email": pending_email(request.user),
             "can_add_person": len(member_ids) < 8,
             "usage": plan_usage(household),
+            "agents": connected_agents(household),
         },
     )
 
