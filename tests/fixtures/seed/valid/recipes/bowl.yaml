@@ -1,0 +1,17 @@
+slug: bowl
+title: Bowl
+kind: dish
+summary: Rice and egg.
+yield: {amount: 2, unit: count}
+storage_rule: leftovers
+equipment: [stovetop]
+tags: {cuisine: [japanese], category: [bowl]}
+ingredients:
+  - {ingredient: egg, amount: 2, unit: count}
+components:
+  - {recipe: rice, amount: 300, unit: g}
+steps:
+  - {id: boil, text: Boil the eggs., active_minutes: 3, hands_off_minutes: 10, after: []}
+  - {id: assemble, text: Assemble., active_minutes: 2, hands_off_minutes: 0, after: [boil]}
+provenance: {source: adapted, reference: https://example.com/bowl, notes: Fewer toppings.}
+reviewed: false

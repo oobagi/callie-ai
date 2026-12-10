@@ -7,7 +7,7 @@ cp .env.example .env   # first time only
 make setup             # .venv, pinned packages, pre-commit hooks
 make db                # local PostgreSQL in Docker; creates this checkout's database
 make check             # confirm the environment works
-.venv/bin/python manage.py migrate
+.venv/bin/python manage.py migrate && .venv/bin/python manage.py createcachetable
 make test              # pytest
 make run               # runserver on PORT from .env
 ```

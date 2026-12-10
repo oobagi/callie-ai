@@ -1,0 +1,11 @@
+ingredients:
+
+  - slug: banana
+    name: Banana
+    aliases: []
+    category: produce
+    dimension: count
+    exclusion_tags: []
+    nutrients: {fdc_id: 173944, data_type: sr_legacy, fdc_description: Banana, per: 1 count, kcal: 105, carbs_g: 27, protein_g: 1.3, fat_g: 0.4}
+    provenance: {source: USDA FoodData Central}
+    reviewed: false

@@ -1,0 +1,3 @@
+equipment:
+  - {slug: stovetop, name: Stovetop, provenance: {source: Callie team}, reviewed: true}
+  - {slug: Big Pot, name: Big pot, provenance: {source: Callie team}, reviewed: false}
