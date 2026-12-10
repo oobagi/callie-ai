@@ -17,8 +17,12 @@ from accounts.models import Household, HouseholdMember
 from accounts.onboarding import OnboardingAnswers, Step
 from accounts.services import create_account, household_answers, save_settings
 from catalog.models import Equipment, OwnedEquipment
+from planning.models import ChangeSource, PlanTemplate, TemplateMeal
+from planning.services.edits import Actor
+from planning.services.placement import apply_placement, preview_placement
 from planning.services.prep import rebuild_prep
 from planning.services.shopping import rebuild_shopping
+from rotation.models import Rotation, RotationEntry
 from tests.helpers import SAMPLE_SUNDAY, sample_plan
 
 PASSWORD = "plum-kettle-49"
@@ -530,6 +534,57 @@ def test_removing_a_meals_only_eater_changes_nothing(monkeypatch):
     response = client.post(f"/settings/people/{lily.pk}/remove/", follow=True)
     assert "only eater on some meals" in toasts(response)[0]
     assert sp.household.members.filter(pk=lily.pk).exists()
+
+
+def test_removing_a_saved_plans_only_eater_changes_nothing(monkeypatch):
+    # The dated plan has ended, so only the saved plan has Lily as an only eater.
+    sp, client = _built_sample(monkeypatch, SAMPLE_SUNDAY + datetime.timedelta(days=30))
+    lily = sp.members["lily"]
+    meal = sp.template.meals.first()
+    meal.eaters.set([lily])
+    response = client.post(f"/settings/people/{lily.pk}/remove/", follow=True)
+    assert "only eater on some meals" in toasts(response)[0]
+    assert sp.household.members.filter(pk=lily.pk).exists()
+    assert list(meal.eaters.all()) == [lily]
+    # The saved plan still places.
+    me = Actor(sp.household.owner, ChangeSource.MANUAL)
+    later = SAMPLE_SUNDAY + datetime.timedelta(days=63)
+    placed = apply_placement(preview_placement(sp.household, sp.template, later), None, me)
+    assert placed.meals.filter(eaters=lily).exists()
+
+
+def test_removing_a_rotation_recipes_only_eater_changes_nothing(monkeypatch):
+    sp, client = _built_sample(monkeypatch, SAMPLE_SUNDAY + datetime.timedelta(days=30))
+    lily = sp.members["lily"]
+    one_day = PlanTemplate.objects.create(household=sp.household, days=1, is_hidden=True)
+    meal = TemplateMeal.objects.create(
+        template=one_day, recipe_version=sp.meals["rice_600"].recipe_version, day=0, slot="dinner"
+    )
+    meal.eaters.set([lily])
+    rotation = Rotation.objects.create(
+        household=sp.household, started_on=SAMPLE_SUNDAY + datetime.timedelta(days=1)
+    )
+    RotationEntry.objects.create(rotation=rotation, position=0, template=one_day)
+    response = client.post(f"/settings/people/{lily.pk}/remove/", follow=True)
+    assert "only eater on some meals" in toasts(response)[0]
+    assert sp.household.members.filter(pk=lily.pk).exists()
+
+
+def test_saved_meals_with_other_eaters_or_set_servings_dont_block(monkeypatch):
+    sp, client = _built_sample(monkeypatch, SAMPLE_SUNDAY + datetime.timedelta(days=30))
+    lily = sp.members["lily"]
+    alone, shared = sp.template.meals.all()[:2]
+    alone.eaters.set([lily])
+    alone.servings_override = Decimal(2)
+    alone.save()
+    shared.eaters.set([lily, sp.household.members.exclude(pk=lily.pk).first()])
+    # An unsaved draft doesn't block either.
+    draft = PlanTemplate.objects.create(household=sp.household, days=1, is_draft=True)
+    TemplateMeal.objects.create(
+        template=draft, recipe_version=shared.recipe_version, day=0, slot="dinner"
+    ).eaters.set([lily])
+    client.post(f"/settings/people/{lily.pk}/remove/")
+    assert not sp.household.members.filter(pk=lily.pk).exists()
 
 
 # --- Saving is all or nothing -------------------------------------------------------------------
