@@ -1,6 +1,7 @@
 """Recipes pages and service (#34): scoping, private versions, favorites, display units."""
 
 import datetime
+import re
 from decimal import Decimal
 
 import pytest
@@ -324,15 +325,8 @@ def initial_post(response):
     """POST data from the edit page's own initial values."""
     ingredients = response.context["ingredients"]
     steps = response.context["steps"]
-    rows = [
-        {
-            "ingredient": form.initial["ingredient"].pk,
-            "amount": form.initial["amount"],
-            "exact": form.initial["exact"],
-            "shown": form.initial["shown"],
-        }
-        for form in ingredients
-    ]
+    keys = ("ingredient", "amount", "exact", "shown", "original")
+    rows = [{key: form.initial[key] for key in keys} for form in ingredients]
     step_rows = [dict(form.initial) for form in steps]
     return rows, step_rows
 
@@ -563,3 +557,183 @@ def test_detail_shows_rotation_weeks(client, me, soba):
     body = client.get(reverse("catalog:recipe", args=[recipe.pk])).content.decode()
     assert "In Noodle week" in body
     assert f"Next: {monday:%b} {monday.day}" in body
+
+
+# Follow-ups from the #117 review (#122)
+
+
+def test_huge_amount_and_overlong_step_key_are_form_errors(client, me, soba):
+    recipe, _ = soba
+    url = reverse("catalog:recipe_edit", args=[recipe.pk])
+    rows, steps = initial_post(client.get(url))
+    rows[0].update(amount="999999999 lb")
+    response = client.post(url, edit_data(rows, steps))
+    assert response.status_code == 200
+    assert "That amount is too big." in response.content.decode()
+
+    rows, steps = initial_post(client.get(url))
+    steps[0]["key"] = "k" * 61
+    response = client.post(url, edit_data(rows, steps))
+    assert response.status_code == 200
+    assert not recipe.versions.filter(household=me).exists()
+
+
+def test_service_turns_model_validation_into_an_edit_error(me, soba):
+    _, seed = soba
+    noodles = seed.ingredients.first().ingredient
+    huge = service.RecipeChanges("Huge", [service.IngredientLine(noodles, Decimal(10) ** 9)], [])
+    with pytest.raises(service.RecipeEditError):
+        service.create_private_version(me, seed, huge)
+    too_many = service.RecipeChanges("X" * 200, [], [])
+    with pytest.raises(service.RecipeEditError):
+        service.create_private_version(me, seed, too_many)
+    assert not seed.recipe.versions.filter(household=me).exists()
+
+
+def test_swapping_a_rows_ingredient_rereads_the_amount(client, me, soba):
+    recipe, _ = soba
+    tofu = ingredient("tofu")
+    url = reverse("catalog:recipe_edit", args=[recipe.pk])
+
+    # 1 green onion (count) swapped to tofu (mass) with the text left as "1": needs a unit.
+    rows, steps = initial_post(client.get(url))
+    assert rows[1]["amount"] == "1"
+    rows[1]["ingredient"] = tofu.pk
+    response = client.post(url, edit_data(rows, steps))
+    assert response.status_code == 200
+    assert "Add a unit" in response.content.decode()
+
+    # Soba "57 g" swapped to tofu: tofu gets 57 g a serving, not soba's exact 56.699 g.
+    rows, steps = initial_post(client.get(url))
+    rows[0]["ingredient"] = tofu.pk
+    assert client.post(url, edit_data(rows, steps)).status_code == 302
+    new = recipe.versions.get(household=me)
+    assert new.ingredients.get(ingredient=tofu).amount == Decimal("228")
+
+
+def test_search_announces_the_count_to_screen_readers(client, me, soba):
+    page = client.get(reverse("catalog:recipes")).content.decode()
+    assert 'id="recipe-count"' in page and 'role="status"' in page
+    assert re.search(r">1 recipe\s*</p>", page)
+    assert 'id="recipe-results" class="recipe-results" aria-label="Recipes">' in page
+
+    fragment = client.get(
+        reverse("catalog:recipes"),
+        {"q": "zzz"},
+        headers={"HX-Request": "true", "HX-Target": "recipe-results"},
+    ).content.decode()
+    assert re.search(
+        r'<p id="recipe-count" hx-swap-oob="innerHTML">No recipes match “zzz”\s*</p>', fragment
+    )
+
+
+def test_recipe_list_varies_on_htmx_headers(client, me, soba):
+    vary = client.get(reverse("catalog:recipes"))["Vary"]
+    assert "HX-Request" in vary and "HX-Target" in vary
+
+
+def test_ingredient_rename_and_retag_save_together(client, me, monkeypatch):
+    mine = ingredient("mystery", owner=me, name="Mystery")
+
+    def fail(*args, **kwargs):
+        raise service.RecipeEditError("nope")
+
+    monkeypatch.setattr(service, "retag_household_ingredient", fail)
+    response = client.post(
+        reverse("catalog:ingredient_edit", args=[mine.pk]),
+        {f"ing{mine.pk}-name": "Renamed", f"ing{mine.pk}-category": "other"},
+    )
+    assert response.status_code == 200
+    mine.refresh_from_db()
+    assert mine.name == "Mystery"
+
+
+def test_fractional_servings_survive_an_unchanged_save(client, me, rule):
+    rice = ingredient("rice")
+    recipe, version = make_recipe(
+        "half-batch", rule, yield_amount="2.5", lines=[(rice, "100")], steps=[("Cook.", 5, 0)]
+    )
+    url = reverse("catalog:recipe_edit", args=[recipe.pk])
+    rows, steps = initial_post(client.get(url))
+    assert client.get(url).context["recipe_form"].initial["servings"] == "2.5"
+    assert (
+        client.post(url, edit_data(rows, steps, title="Half batch", servings="2.5")).status_code
+        == 302
+    )
+    new = recipe.versions.get(household=me)
+    assert new.yield_amount == Decimal("2.5")
+    assert new.ingredients.get().amount == Decimal("100")
+
+
+def test_household_edit_stays_current_after_a_seed_update(client, me, soba):
+    recipe, seed = soba
+    mine = service.create_private_version(me, seed, service.RecipeChanges("My soba", [], []))
+    newer_seed = RecipeVersion.objects.create(
+        recipe=recipe,
+        number=mine.number + 1,
+        title="Sesame soba noodles v2",
+        yield_amount=Decimal(4),
+        yield_unit="count",
+        storage_rule=seed.storage_rule,
+        content_hash="v2",
+    )
+    newer_seed.seal()
+    assert client.get(reverse("catalog:recipe", args=[recipe.pk])).context["version"] == mine
+    assert titles(client.get(reverse("catalog:recipes"))) == ["My soba"]
+    edit = client.get(reverse("catalog:recipe_edit", args=[recipe.pk]))
+    assert edit.context["version"] == mine
+
+
+# Query counts stay flat as pages grow
+
+
+def queries(client, url):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    with CaptureQueriesContext(connection) as captured:
+        assert client.get(url).status_code == 200
+    return len(captured)
+
+
+def test_list_queries_do_not_grow(client, me, rule, django_assert_num_queries):
+    for n in range(3):
+        make_recipe(f"r{n}", rule, steps=[("Go.", 1, 1)])
+    url = reverse("catalog:recipes")
+    few = queries(client, url)
+    for n in range(3, 15):
+        make_recipe(f"r{n}", rule, steps=[("Go.", 1, 1)])
+    with django_assert_num_queries(few):
+        client.get(url)
+
+
+def test_detail_queries_do_not_grow(client, me, rule, django_assert_num_queries):
+    from planning.models import PlanTemplate, TemplateMeal
+    from rotation.models import Rotation, RotationEntry
+    from rotation.services.weeks import household_today, week_start
+
+    lines = [(ingredient(f"i{n}"), "10") for n in range(12)]
+    small, small_version = make_recipe("small", rule, lines=lines[:2])
+    big, big_version = make_recipe("big", rule, lines=lines)
+    rotation = Rotation.objects.create(
+        household=me, is_on=True, started_on=week_start(household_today(me))
+    )
+    for position in range(6):
+        template = PlanTemplate.objects.create(household=me, name=f"Plan {position}", days=1)
+        version = small_version if position == 0 else big_version
+        TemplateMeal.objects.create(template=template, recipe_version=version, day=0, slot="lunch")
+        RotationEntry.objects.create(rotation=rotation, position=position, template=template)
+
+    few = queries(client, reverse("catalog:recipe", args=[small.pk]))
+    with django_assert_num_queries(few):
+        body = client.get(reverse("catalog:recipe", args=[big.pk])).content.decode()
+    assert body.count('use-row__title">Rotation</span>') == 5
+
+
+def test_edit_queries_do_not_grow(client, me, rule, django_assert_num_queries):
+    lines = [(ingredient(f"i{n}"), "10") for n in range(12)]
+    small, _ = make_recipe("small", rule, lines=lines[:2])
+    big, _ = make_recipe("big", rule, lines=lines)
+    few = queries(client, reverse("catalog:recipe_edit", args=[small.pk]))
+    with django_assert_num_queries(few):
+        client.get(reverse("catalog:recipe_edit", args=[big.pk]))

@@ -213,7 +213,19 @@ def test_parse_quantity(text, dimension, base):
 
 @pytest.mark.parametrize(
     ("text", "dimension"),
-    [("2", MASS), ("2 cups", MASS), ("2 g", VOLUME), ("lots", COUNT), ("0 g", MASS), ("", COUNT)],
+    [
+        ("2", MASS),
+        ("2 cups", MASS),
+        ("2 g", VOLUME),
+        ("lots", COUNT),
+        ("0 g", MASS),
+        ("", COUNT),
+        ("1 2 cups", VOLUME),
+        ("2 3", COUNT),
+        ("1/2 1/2 cup", VOLUME),
+        ("1.5 1/2 cup", VOLUME),
+        ("1 2 3/4 cup", VOLUME),
+    ],
 )
 def test_parse_quantity_rejects(text, dimension):
     with pytest.raises(QuantityError):
