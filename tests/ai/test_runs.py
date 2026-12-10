@@ -126,6 +126,15 @@ def test_failed_and_cancelled_runs_give_their_plan_back(home):
 
 
 @pytest.mark.django_db
+def test_failed_or_cancelled_run_that_called_the_model_still_counts(home):
+    for state in (RunState.FAILED, RunState.CANCELLED):
+        run = start_run(home, RunKind.NEW_PLAN, REQUEST)
+        GenerationRun.objects.filter(pk=run.pk).update(requests=1)
+        end(refresh(run), state)
+    assert plans_used_this_week(home) == 2
+
+
+@pytest.mark.django_db
 @override_settings(AI_PLANS_PER_WEEK=2)
 def test_plan_limit_comes_from_settings(home):
     for _ in range(2):
@@ -419,6 +428,23 @@ def test_runner_error_fails_the_run_and_saves_nothing(home, runner):
 
 
 @pytest.mark.django_db(transaction=True)
+def test_unexpected_job_error_ends_the_run(home, monkeypatch):
+    from ai.tasks import run_ai_job
+
+    def crash(run_id):
+        raise RuntimeError("database went away")
+
+    monkeypatch.setattr("ai.tasks.execute_run", crash)
+    run = start_run(home, RunKind.NEW_PLAN, REQUEST)
+    with pytest.raises(RuntimeError):
+        run_ai_job(run.pk)
+    assert (refresh(run).state, run.error) == (RunState.FAILED, WENT_WRONG)
+    # procrastinate marks the job failed; then the household can start another run.
+    ProcrastinateJob.objects.filter(pk=run.job_id).update(status="failed")
+    start_run(home, RunKind.NEW_PLAN, REQUEST)
+
+
+@pytest.mark.django_db(transaction=True)
 def test_kind_without_a_runner_fails(home, monkeypatch):
     monkeypatch.setattr(work, "RUNNERS", {})
     run = start_run(home, RunKind.NEW_PLAN, REQUEST)
@@ -629,6 +655,17 @@ def test_cancel_view(owner_client, home):
     response = owner_client.post(reverse("ai:run_cancel", args=[run.pk]))
     assert response.json()["state"] == "cancelled"
     assert response.json()["done"] is True
+
+
+@pytest.mark.django_db
+def test_cancel_needs_a_csrf_token(home):
+    from django.test import Client
+
+    client = Client(enforce_csrf_checks=True)
+    client.force_login(home.owner)
+    run = start_run(home, RunKind.NEW_PLAN, REQUEST)
+    assert client.post(reverse("ai:run_cancel", args=[run.pk])).status_code == 403
+    assert refresh(run).state == RunState.QUEUED
 
 
 @pytest.mark.django_db

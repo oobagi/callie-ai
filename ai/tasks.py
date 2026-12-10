@@ -3,7 +3,7 @@
 from django.db import connection
 from procrastinate.contrib.django import app
 
-from .work import execute_run
+from .work import execute_run, fail_if_active
 
 
 def household_lock(household_id: int) -> str:
@@ -17,6 +17,9 @@ def household_lock(household_id: int) -> str:
 def run_ai_job(run_id: int) -> None:
     try:
         execute_run(run_id)
+    except Exception:
+        fail_if_active(run_id)
+        raise
     finally:
         # Sync jobs run on a pool thread. Close its connection so a dead one never lingers.
         connection.close()

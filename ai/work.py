@@ -151,6 +151,15 @@ def _fail(run_id: int, state: str, error: str = "") -> None:
             _end(run, state, error)
 
 
+def fail_if_active(run_id: int) -> None:
+    """End a run the job left queued or running after an unexpected error, so the household
+    is not locked out of AI by a run that will never finish."""
+    with transaction.atomic():
+        run = _locked(run_id)
+        if run is not None and run.state in ACTIVE_STATES:
+            _end(run, RunState.FAILED, WENT_WRONG)
+
+
 def _finish(run_id: int, outcome: Outcome | None) -> None:
     """Save the result, unless the run was cancelled or its owner changed meanwhile."""
     with transaction.atomic():
