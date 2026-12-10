@@ -1,1 +1,6 @@
-{% comment %}Save and add to rotation goes here (#45, with #44's add_to_rotation).{% endcomment %}
+{% comment %}Save and add to rotation (#45): saves the draft, adds it to the end of the rotation, and opens the saved plan.{% endcomment %}
+<form method="post" action="{% url 'rotation:add' %}">
+  {% csrf_token %}
+  <input type="hidden" name="run" value="{{ run.pk }}">
+  <c-button type="submit" variant="secondary" size="md">Save and add to rotation</c-button>
+</form>
