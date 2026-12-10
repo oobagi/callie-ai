@@ -1,0 +1,18 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}First, tell me about your household.{% endblock %}
+{% block prompt_body %}Units only change how amounts look.{% endblock %}
+{% block fields %}
+  <c-input name="household_name" label="Household name" value="{{ values.household_name }}" placeholder="The Watsons" maxlength="80" autocomplete="off" error="{{ errors.household_name }}" />
+  <c-select name="timezone" label="Time zone" error="{{ errors.timezone }}" data-detect-timezone="{{ detect_timezone|yesno:'true,false' }}">
+    {% for tz in timezones %}<option value="{{ tz }}"{% if tz == values.timezone %} selected{% endif %}>{{ tz }}</option>{% endfor %}
+    {% if values.timezone == "UTC" %}<option value="UTC" selected>UTC</option>{% else %}<option value="UTC">UTC</option>{% endif %}
+  </c-select>
+  <fieldset class="field">
+    <legend class="form-label">Units</legend>
+    <div class="segmented" role="radiogroup" aria-label="Units">
+      <label class="segmented__option"><input type="radio" name="units" value="metric"{% if values.units == "metric" %} checked{% endif %}><span>Metric</span></label>
+      <label class="segmented__option"><input type="radio" name="units" value="us"{% if values.units == "us" %} checked{% endif %}><span>US (cups, oz, lb)</span></label>
+    </div>
+    <c-onboarding.field-error id="units_error" message="{{ errors.units }}" />
+  </fieldset>
+{% endblock %}

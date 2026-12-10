@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "django_htmx",
     "allauth",
     "allauth.account",
+    "procrastinate.contrib.django",
     "accounts",
     "catalog",
     "planning",
@@ -123,6 +124,10 @@ ACCOUNT_RATE_LIMITS = {
 LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "/"
 ACCOUNT_LOGOUT_REDIRECT_URL = "/"
+
+# Background jobs (procrastinate). The queue lives in PostgreSQL; no Redis. Each app's
+# `tasks.py` is found automatically; project-wide jobs live in config/tasks.py.
+PROCRASTINATE_IMPORT_PATHS = ["config.tasks"]
 
 # Password reset email. Console locally; the deploy step picks a real provider.
 MAILERS = {

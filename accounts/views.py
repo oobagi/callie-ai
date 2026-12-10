@@ -1,17 +1,296 @@
+from decimal import Decimal
+from zoneinfo import available_timezones
+
 from allauth.decorators import rate_limit
 from django import forms
 from django.conf import settings
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_http_methods
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_http_methods
 from django.views.generic import TemplateView
+from pydantic import ValidationError as SchemaError
 
-from .forms import JoinForm
-from .onboarding import SESSION_KEY, OnboardingAnswers
+from catalog.models import Equipment
+
+from .forms import (
+    EFFORT_CHOICES,
+    GOAL_CHOICES,
+    MEAL_CHOICES,
+    REPEAT_CHOICES,
+    STEP_FORMS,
+    WEEKDAYS,
+    JoinForm,
+    format_amount,
+    serving_label,
+)
+from .onboarding import SESSION_KEY, OnboardingAnswers, Step, Units
 from .services import create_account
+
+STEPS = list(Step)
+TEN_STEPS = STEPS.index(Step.REVIEW)
+
+
+# --- Onboarding --------------------------------------------------------------------------------
+
+
+def _answers(request) -> OnboardingAnswers:
+    """Answers saved in this browser's session. Unreadable leftovers start over."""
+    try:
+        return OnboardingAnswers.from_session(request.session) or OnboardingAnswers()
+    except SchemaError:
+        request.session.pop(SESSION_KEY, None)
+        return OnboardingAnswers()
+
+
+def _step_url(step: Step) -> str:
+    if step is Step.ACCOUNT:
+        return reverse("account_signup")
+    return reverse("accounts:onboarding_step", args=[step.value])
+
+
+def _first_open(answers: OnboardingAnswers) -> Step:
+    """The step to resume at: the first one not finished yet."""
+    return answers.next_step() or Step.ACCOUNT
+
+
+def _shell(step: Step) -> dict:
+    """Progress bar and Back link for a step."""
+    index = STEPS.index(step)
+    back = reverse("accounts:onboarding") + "?start" if index == 0 else _step_url(STEPS[index - 1])
+    return {
+        "step": step.value,
+        "progress": round(100 * (index + 1) / len(STEPS)),
+        "back_url": back,
+        "step_number": index + 1,
+        "step_total": len(STEPS),
+    }
+
+
+def _equipment():
+    """The shared equipment list, each with its picture when there is one."""
+    items = list(Equipment.objects.order_by("name"))
+    for item in items:
+        path = f"img/equipment/{item.slug}.png"
+        item.image = path if finders.find(path) else ""
+    return items
+
+
+@require_GET
+def onboarding(request):
+    """The intro. A visitor with saved progress goes back to the first unfinished step."""
+    if request.user.is_authenticated:
+        return redirect("planning:planner")
+    answers = _answers(request)
+    if answers.completed_steps and "start" not in request.GET:
+        return redirect(_step_url(_first_open(answers)))
+    return render(
+        request,
+        "onboarding/intro.html",
+        {"next_url": _step_url(_first_open(answers)), "step_count": TEN_STEPS},
+    )
+
+
+@require_http_methods(["GET", "POST"])
+def onboarding_step(request, step):
+    """One wizard step. Each valid Continue saves to the session; nothing needs an account."""
+    if request.user.is_authenticated:
+        return redirect("planning:planner")
+    try:
+        step = Step(step)
+    except ValueError:
+        raise Http404 from None
+    answers = _answers(request)
+    first_open = _first_open(answers)
+    if step is Step.ACCOUNT or STEPS.index(step) > STEPS.index(first_open):
+        return redirect(_step_url(min(first_open, step, key=STEPS.index)))
+    if step is Step.REVIEW:
+        return _review(request, answers)
+
+    extra = {"equipment": _equipment()} if step is Step.COOKING else {}
+    data = request.POST if request.method == "POST" else None
+    form = STEP_FORMS[step](answers, data, **extra)
+    to_review = (data or request.GET).get("return") == "review"
+    if data is not None:
+        saved = form.skip() if data.get("action") == "skip" else form.is_valid()
+        if saved:
+            form.result.to_session(request.session)
+            following = Step.REVIEW if to_review else STEPS[STEPS.index(step) + 1]
+            return redirect(_step_url(min(following, _first_open(form.result), key=STEPS.index)))
+    context = {
+        **_shell(step),
+        **extra,
+        "form": form,
+        "values": form.values,
+        "errors": form.errors,
+        "optional": form.optional,
+        "to_review": to_review,
+        "answers": answers,
+        "goal_choices": GOAL_CHOICES,
+        "meal_choices": MEAL_CHOICES,
+        "effort_choices": EFFORT_CHOICES,
+        "repeat_choices": REPEAT_CHOICES,
+        "weekdays": list(enumerate(WEEKDAYS)),
+        "servings": _servings(answers),
+    }
+    if step is Step.HOUSEHOLD:
+        context["timezones"] = _timezones()
+        context["detect_timezone"] = Step.HOUSEHOLD not in answers.completed_steps
+    status = 400 if form.errors else 200
+    return render(request, f"onboarding/{step.value}.html", context, status=status)
+
+
+def _timezones():
+    return sorted(tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/"))
+
+
+def _servings(answers):
+    """How portion sizes add up: "1¾ servings (You 1, Ava ¾)"."""
+    total = sum((p.portion_size for p in answers.people), Decimal(0))
+    parts = ", ".join(f"{p.name} {format_amount(p.portion_size)}" for p in answers.people)
+    return f"{serving_label(total)} ({parts})"
+
+
+def _names(entries, *, firm_note=False):
+    if entries is None:
+        return None
+    return [
+        f"{e.name} (must)" if firm_note and getattr(e, "firm", False) else e.name for e in entries
+    ]
+
+
+def _review_rows(answers):
+    """Grouped summary rows. Each links to its step; `warnings` flag what needs a look."""
+    a = answers
+    unanswered = "Not answered"
+
+    def joined(items, empty="None"):
+        return unanswered if items is None else (" · ".join(items) or empty)
+
+    goal_names = dict((str(v), label) for v, label, _ in GOAL_CHOICES)
+    effort = dict((str(v), label) for v, label, _ in EFFORT_CHOICES)
+    repeat = dict((str(v), label) for v, label, _ in REPEAT_CHOICES)
+    units = "US (cups, oz, lb)" if a.units == Units.US else "Metric"
+    snacks = f"{a.snacks} snack{'' if a.snacks == 1 else 's'}"
+    meals = f"{len(a.meals)} meal{'' if len(a.meals) == 1 else 's'}"
+
+    custom = [e.name for e in a.allergens or [] if e.custom]
+    for person in a.people:
+        custom += [e.name for e in person.allergens or [] if e.custom]
+    allergen_warnings = [f"Confirm what \u201c{name}\u201d covers" for name in custom]
+    diet_warnings = [
+        f"Confirm what \u201c{e.name}\u201d means" for e in a.diet or [] if e.custom and e.firm
+    ]
+
+    def allergen_text():
+        parts = [f"Everyone: {joined(_names(a.allergens), 'No allergies')}"]
+        for person in a.people:
+            if person.allergens is not None:
+                parts.append(f"{person.name}: {joined(_names(person.allergens), 'No allergies')}")
+        return " · ".join(parts)
+
+    days = [WEEKDAYS[d] for d in a.cook_days or []]
+    tools = Equipment.objects.filter(slug__in=a.equipment or []).values_list("name", flat=True)
+    cooking = [", ".join(tools) or "No equipment", ", ".join(days) or "No cook days"]
+    if a.effort:
+        cooking.append(f"{effort[str(a.effort)]} effort")
+    return [
+        (
+            "Household",
+            [
+                ("household", "Household", f"{a.household_name or 'No name'} · {units}", []),
+                (
+                    "people",
+                    "People",
+                    " · ".join(f"{p.name} {serving_label(p.portion_size)}" for p in a.people),
+                    [],
+                ),
+                ("meals", "Meals", f"{meals} · {snacks}", []),
+                (
+                    "goals",
+                    "Planning goals",
+                    joined([goal_names[str(g)] for g in a.goals] if a.goals is not None else None),
+                    [],
+                ),
+            ],
+        ),
+        (
+            "Food",
+            [
+                ("diet", "Diet", joined(_names(a.diet, firm_note=True)), diet_warnings),
+                ("allergens", "Allergens", allergen_text(), allergen_warnings),
+                ("dislikes", "Dislikes", joined(a.dislikes), []),
+                (
+                    "cuisines",
+                    "Cuisines",
+                    joined(a.cuisines),
+                    [],
+                ),
+            ],
+        ),
+        (
+            "Cooking",
+            [
+                ("cooking", "Cooking", " · ".join(cooking), []),
+                (
+                    "repetition",
+                    "Repetition",
+                    repeat.get(str(a.repeat_tolerance or ""), unanswered)
+                    + (" · Leftovers on" if a.leftovers else ""),
+                    [],
+                ),
+            ],
+        ),
+    ]
+
+
+def _restrictions(answers):
+    """What each person can never eat: household rules plus their own. A person's entries
+    only add to the household's; they never remove one."""
+    shared_diet = [e.name for e in answers.diet or [] if e.firm]
+    shared_allergens = [e.name for e in answers.allergens or []]
+    rows = []
+    for person in answers.people:
+        diet = shared_diet + [
+            e.name for e in person.diet or [] if e.firm and e.name not in shared_diet
+        ]
+        allergens = shared_allergens + [
+            e.name for e in person.allergens or [] if e.name not in shared_allergens
+        ]
+        rows.append({"name": person.name, "rules": diet + allergens})
+    return rows
+
+
+def _review(request, answers):
+    if request.method == "POST":
+        data = answers.model_dump(mode="json")
+        data["completed_steps"] = [*data["completed_steps"], Step.REVIEW.value]
+        OnboardingAnswers.model_validate(data).to_session(request.session)
+        return redirect("account_signup")
+    groups = _review_rows(answers)
+    flagged = [label for _, rows in groups for _, label, _, warns in rows if warns]
+    return render(
+        request,
+        "onboarding/review.html",
+        {
+            **_shell(Step.REVIEW),
+            "groups": groups,
+            "flagged": flagged,
+            "restrictions": _restrictions(answers),
+        },
+    )
+
+
+@login_required
+@require_GET
+def onboarding_done(request):
+    """After the account exists. Opening the planner never starts a plan."""
+    return render(request, "onboarding/done.html", {"first_name": request.user.first_name})
 
 
 def not_found(request, *args, **kwargs):
@@ -26,9 +305,14 @@ def join(request):
     if request.user.is_authenticated:
         # A double-submitted form lands here after the first submit signed the user in.
         return redirect(settings.LOGIN_REDIRECT_URL)
+    answers = _answers(request)
+    if request.method == "GET" and _first_open(answers) is not Step.ACCOUNT:
+        # /join/ starts onboarding; the account form is its last step, after Review.
+        if answers.completed_steps:
+            return redirect(_step_url(_first_open(answers)))
+        return redirect("accounts:onboarding")
     form = JoinForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        answers = OnboardingAnswers.from_session(request.session) or OnboardingAnswers()
         try:
             user = create_account(
                 answers,
@@ -41,8 +325,8 @@ def join(request):
         else:
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             request.session.pop(SESSION_KEY, None)
-            return redirect(settings.LOGIN_REDIRECT_URL)
-    return render(request, "accounts/join.html", {"form": form})
+            return redirect("accounts:onboarding_done")
+    return render(request, "accounts/join.html", {"form": form, **_shell(Step.ACCOUNT)})
 
 
 class LandingView(TemplateView):

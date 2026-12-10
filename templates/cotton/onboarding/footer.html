@@ -1,0 +1,17 @@
+{% comment %}
+Onboarding Footer: Continue, plus "Skip for now" on optional steps.
+  label      Continue's text
+  optional   shows Skip
+  secondary  named slot for a link in Skip's place
+{% endcomment %}
+<c-vars label="Continue" :optional="False" />
+<div class="onboarding-footer">
+  <div class="onboarding-footer__inner">
+    <div class="onboarding-footer__secondary">
+      {% if optional %}
+        <button type="submit" name="action" value="skip" class="btn btn-ghost btn-md onboarding-footer__skip" formnovalidate>Skip for now</button>
+      {% elif secondary %}{{ secondary }}{% endif %}
+    </div>
+    <button type="submit" name="action" value="continue" class="btn btn-primary btn-lg onboarding-footer__continue">{{ label }}</button>
+  </div>
+</div>
