@@ -1,0 +1,14 @@
+{% comment %}Confirm revoking each connected agent: `agents`, and `back` for where it returns.{% endcomment %}
+{% for agent in agents %}
+  <c-dialog id="revoke-agent-{{ agent.pk }}" title="Revoke {{ agent.name }}?" sheet class="settings-dialog">
+    {{ agent.name }} loses access to your household now. You can connect it again later.
+    <c-slot name="actions">
+      <button type="button" class="btn btn-secondary btn-md" data-bs-dismiss="modal">Cancel</button>
+      <form method="post" action="{% url 'accounts:settings_agent_revoke' agent.pk %}" class="settings-dialog__form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ back }}">
+        <button type="submit" class="btn btn-danger btn-md">Revoke</button>
+      </form>
+    </c-slot>
+  </c-dialog>
+{% endfor %}
