@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import prep_views, views, views_generate, views_place
+from . import nutrition_views, prep_views, views, views_generate, views_place
 
 app_name = "planning"
 
@@ -37,7 +37,7 @@ urlpatterns = [
     path("shopping/clear/", views.shopping_clear, name="shopping_clear"),
     path("shopping/edit/", views.shopping_edit, name="shopping_edit"),
     path("shopping/amount/", views.shopping_amount, name="shopping_amount"),
-    path("nutrition/", views.NutritionView.as_view(), name="nutrition"),
+    path("nutrition/", nutrition_views.nutrition_page, name="nutrition"),
     path("prep/", prep_views.PrepView.as_view(), name="prep"),
     path("prep/tasks/<int:pk>/check/", prep_views.PrepCheckView.as_view(), name="prep_check"),
 ]

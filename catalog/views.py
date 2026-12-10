@@ -26,6 +26,7 @@ from catalog.forms import (
 from catalog.models import RecipeKind
 from catalog.services import recipes as service
 from catalog.templatetags.recipes import DIMENSION_FOR_UNIT
+from planning.services.nutrition import recipe_nutrition
 from rotation.services.weeks import household_today
 
 FILTERS = [
@@ -144,6 +145,7 @@ def recipe_detail(request, pk):
         sources=list(version.storage_rule.sources.all()),
         batch_dimension=batch_dimension,
         batch_amount=batch_amount,
+        nutrition=recipe_nutrition(version),
         is_favorite=service.is_favorite(household, recipe),
         meals=service.upcoming_meals(household, recipe, today),
         rotation=service.rotation_weeks(household, recipe, today),
