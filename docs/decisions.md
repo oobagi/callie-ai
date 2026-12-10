@@ -54,23 +54,21 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
 
 ## Cloud
 
-Recorded Dec 9 for #46. Details, costs, batches, and fallbacks are in [Deploy](deploy.md).
-Items marked *pending* wait on Jaden's yes. Nothing is created before the batch yes.
+Recorded Dec 9 for #46. Jaden chose Standard over Full on Dec 9. Details and costs are in
+[Deploy](deploy.md).
 
 | Item | Choice |
 | --- | --- |
 | Project | `csci565-jwatson2-f26` on Jaden's school account, $50 credit; gcloud configuration `csci565` |
 | Region | `us-central1` for everything (cheapest tier, every service we need) |
-| App servers | Regional managed instance group, 2 × `e2-small`, Container-Optimized OS with cloud-init. `e2-micro` (1 GB) is too tight for nginx, Gunicorn, the worker, and the Auth Proxy. The container startup agent is deprecated, so no `create-with-container`. |
-| Worker host | The procrastinate worker runs as a second container on each app server. No extra VM; procrastinate's PostgreSQL locks keep the two workers from running the same job. |
-| Database | Cloud SQL PostgreSQL 18, `--edition=ENTERPRISE` (18 defaults to Enterprise Plus, which has no shared-core tier), `db-f1-micro`, 10 GB SSD, automatic backups, Auth Proxy only |
+| Web | Cloud Run `callie-web`, 1 vCPU, 512 MiB, min and max 2 instances, request-based billing, default `run.app` URL |
+| Worker host | One free-tier `e2-micro` VM, Container-Optimized OS with cloud-init: the procrastinate worker plus the Auth Proxy. Not on Cloud Run, because request-based billing throttles CPU between requests. An ephemeral external IP gives it outbound access, so no NAT. |
+| Database | Cloud SQL PostgreSQL 18, `--edition=ENTERPRISE` (18 defaults to Enterprise Plus, which has no shared-core tier), `db-f1-micro`, 10 GB SSD, automatic backups, no authorized networks |
 | Images and secrets | Artifact Registry repo in `us-central1`, keep 3 images; Secret Manager |
-| Front door | Global external Application Load Balancer, reserved global static IP, Google-managed certificate, HTTP to HTTPS redirect, Cloud NAT for egress |
-| Domain | *Pending.* A `.com` at Porkbun, $11.81 a year, bought by Jaden. Cloud Domains now registers through Squarespace, so it saves nothing. Avoid cheap first-year TLDs like `.xyz`; they hurt email delivery. |
-| Email | *Pending.* Resend free plan: 3,000 emails a month, 100 a day, 3 domains. SMTP relay, so Django's built-in backend works with no new package. |
-| Spend | *Pending.* About $2.05 a day, about $32 from Dec 10 through Dec 25 ([Cost](deploy.md#cost)) |
+| Domain and email | None. No domain means no sending domain, so reset email waits on #61. |
+| Spend | About $1.17 a day, about $19 from Dec 10 through Dec 25 ([Cost](deploy.md#cost)) |
 | Spending controls | $50 budget with alerts at 50, 75, 90, and 100%; teardown by Sat Dec 26 ([Teardown](deploy.md#teardown)) |
-| Fallback | Decide Thu Dec 10 at noon: Full, Standard (Cloud Run + Cloud SQL), or Minimal ([Fallbacks](deploy.md#fallbacks)) |
+| Not chosen | Full (load balancer, instance group, NAT, domain), about $2.05 a day. Standard is a Cloud Run hybrid, not the handout's Full Deployment, so Jaden tells the instructor. |
 
 ## Open items
 

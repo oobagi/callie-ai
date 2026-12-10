@@ -119,8 +119,8 @@ dates; most should land earlier.
 | GCP project | `csci565-jwatson2-f26`, Jaden's school account | Jaden (owner), Anwaar (Editor) |
 | Billing | Jaden's $50 course credit; Anwaar's $50 can be linked if we run short | Jaden |
 
-- Full deployment costs about **$2.05 a day** (load balancer, 2 small servers, Cloud SQL, NAT),
-  about $32 from Dec 10 to Dec 25 ([Deploy](deploy.md#cost)). Budget alerts email Jaden. Delete
-  test resources right away.
+- The Standard deployment (Cloud Run, Cloud SQL, one free-tier worker VM) costs about
+  **$1.17 a day**, about $19 from Dec 10 to Dec 25 ([Deploy](deploy.md#cost)). Budget alerts
+  email Jaden. Delete test resources right away.
 - **Secrets:** local values go in `.env` (gitignored; add names to `.env.example`). Shared and
   production values go in GCP Secret Manager. Never put one in Git, a PR, an issue, or chat.
