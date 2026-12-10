@@ -522,8 +522,8 @@ class ShoppingItem(models.Model):
 class PlanChange(models.Model):
     """One change to a dated plan or a saved plan or draft (exactly one), for History and Undo.
 
-    `before` snapshots the plan's meals and cook dates before the change. The link to the
-    generation run that made it arrives with #27 (M5).
+    `before` snapshots the plan's meals and cook dates before the change. `run` is the AI run
+    that made it, if any; it stays inside the plan's household.
     """
 
     plan = models.ForeignKey(
@@ -542,6 +542,13 @@ class PlanChange(models.Model):
     source = models.CharField(max_length=16, choices=ChangeSource.choices)
     summary = models.CharField(max_length=255)
     before = models.JSONField()
+    run = models.ForeignKey(
+        "ai.GenerationRun",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="plan_changes",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -561,3 +568,19 @@ class PlanChange(models.Model):
 
     def __str__(self):
         return self.summary
+
+    def save(self, *args, **kwargs):
+        named = kwargs.get("update_fields")
+        if named is None or {"run", "run_id", "plan", "plan_id", "template", "template_id"} & set(
+            named
+        ):
+            self.check_household()
+        super().save(*args, **kwargs)
+
+    def check_household(self):
+        target = self.plan if self.plan_id else self.template if self.template_id else None
+        if self.run_id and target is not None and self.run.household_id != target.household_id:
+            raise ValidationError({"run": "That run belongs to another household."})
+
+    def clean(self):
+        self.check_household()
