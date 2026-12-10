@@ -391,8 +391,9 @@ class MealItem:
 
 @dataclass
 class CookRecipe:
-    """One recipe cooked on a cook day: its steps and active minutes across its batches."""
+    """One recipe version cooked on a cook day: its steps and active minutes across its batches."""
 
+    version_id: int
     title: str
     minutes: int = 0
     steps: int = 0
@@ -415,13 +416,13 @@ class CookDay:
     def add(self, prep) -> None:
         """Add one plan's prep for this date (a planning.services.prep.PrepDay)."""
         self.minutes += prep.active_min
-        by_title = {recipe.title: recipe for recipe in self.recipes}
+        by_version = {recipe.version_id: recipe for recipe in self.recipes}
         for item in prep.tasks:
             self.steps.append(_step_text(item))
-            title = item.batch.recipe_version.title
-            recipe = by_title.get(title)
+            version = item.batch.recipe_version
+            recipe = by_version.get(version.pk)
             if recipe is None:
-                recipe = by_title[title] = CookRecipe(title)
+                recipe = by_version[version.pk] = CookRecipe(version.pk, version.title)
                 self.recipes.append(recipe)
             recipe.minutes += item.active_min
             recipe.steps += 1

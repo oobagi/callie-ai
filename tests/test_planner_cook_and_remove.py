@@ -255,3 +255,120 @@ def test_remove_needs_post(sp, owner):
     response = owner.get(reverse("planning:meal_remove", args=[meal.pk]))
     assert response.status_code == 405
     assert MealPlan.objects.get(pk=sp.plan.pk).meals.filter(pk=meal.pk).exists()
+
+
+# ---------- Undo only brings back its own removal ----------
+
+
+def test_undo_refuses_every_other_removal(sp, owner):
+    from planning.services.edits import EditError
+    from planning.services.placement import remove_plan, restore_plan
+
+    actor = Actor(sp.household.owner, ChangeSource.MANUAL)
+    solo = place(sp, "black-bean-quesadillas", NEXT_FRIDAY, "lunch")
+    remove_plan(solo, actor)  # the plan page's Remove, a placement Undo, a skip, or Callie
+    with pytest.raises(EditError):
+        restore_plan(solo, solo.revision, actor)
+    url = reverse("planning:restore_plan", args=[solo.pk])
+    response = owner.post(url, {"revision": solo.revision}, follow=True)
+    assert response.status_code == 200
+    assert "This plan can&#x27;t be put back." in response.content.decode()
+    solo.refresh_from_db()
+    assert solo.state == PlanState.REMOVED
+
+
+def test_undo_refuses_a_rotation_week_skipped_since(sp, owner):
+    from planning.services.edits import EditError
+    from planning.services.placement import remove_meal, restore_plan
+    from rotation.models import Rotation, RotationEntry
+    from rotation.services.edits import skip_week, unskip_week
+    from rotation.services.placement import place_due_weeks
+
+    started = datetime.date(2026, 12, 21)
+    rotation = Rotation.objects.create(household=sp.household, is_on=True, started_on=started)
+    RotationEntry.objects.create(rotation=rotation, position=0, template=sp.template)
+    [run] = place_due_weeks(rotation, MONDAY)
+    week = run.meal_plan
+    actor = Actor(sp.household.owner, ChangeSource.MANUAL)
+    for meal in list(week.meals.all()):
+        week.refresh_from_db()
+        removal = remove_meal(meal, week.revision, actor)
+    assert removal.whole_plan
+    week.refresh_from_db()
+
+    skip_week(rotation, started, today=MONDAY)  # already off the planner: no confirm needed
+    with pytest.raises(EditError, match="skipped on your rotation"):
+        restore_plan(week, week.revision, actor)
+    response = owner.post(
+        reverse("planning:restore_plan", args=[week.pk]), {"revision": week.revision}, follow=True
+    )
+    assert "That week was skipped on your rotation" in response.content.decode()
+
+    unskip_week(rotation, started, today=MONDAY)
+    live = MealPlan.objects.filter(start_date=started).exclude(state=PlanState.REMOVED)
+    assert live.count() == 1
+    week.refresh_from_db()
+    with pytest.raises(EditError):  # the week was placed again as a new plan
+        restore_plan(week, week.revision, actor)
+    assert live.count() == 1
+
+
+def test_undo_of_a_rotation_week_still_on_its_run_works(sp):
+    from planning.services.placement import remove_meal, restore_plan
+    from rotation.models import Rotation, RotationEntry
+    from rotation.services.placement import place_due_weeks
+
+    rotation = Rotation.objects.create(
+        household=sp.household, is_on=True, started_on=datetime.date(2026, 12, 21)
+    )
+    RotationEntry.objects.create(rotation=rotation, position=0, template=sp.template)
+    [run] = place_due_weeks(rotation, MONDAY)
+    week = run.meal_plan
+    actor = Actor(sp.household.owner, ChangeSource.MANUAL)
+    for meal in list(week.meals.all()):
+        week.refresh_from_db()
+        remove_meal(meal, week.revision, actor)
+    week.refresh_from_db()
+    restore_plan(week, week.revision, actor)
+    assert week.state == PlanState.UPCOMING
+
+
+def test_undo_after_an_eater_left_shows_a_message_not_an_error(sp, owner):
+    solo = place(sp, "black-bean-quesadillas", NEXT_FRIDAY, "lunch")
+    meal = solo.meals.get()
+    max_ = sp.members["max"]
+    meal.eaters.set([max_])
+    remove(owner, meal)
+    solo.refresh_from_db()
+    max_.delete()  # the only eater leaves the household before Undo
+
+    url = reverse("planning:restore_plan", args=[solo.pk])
+    response = owner.post(url, {"revision": solo.revision}, follow=True)
+    assert response.status_code == 200
+    assert "Can&#x27;t undo" in response.content.decode()
+    solo.refresh_from_db()
+    assert solo.state == PlanState.REMOVED
+
+
+def test_cook_day_rows_are_per_recipe_version_not_title():
+    # A household copy and the catalog original can share a title; they stay separate rows.
+    from types import SimpleNamespace
+
+    from planning.services.prep import PrepDay
+    from planning.views import CookDay
+
+    def item(pk, minutes):
+        version = SimpleNamespace(pk=pk, title="Red lentil soup")
+        step = SimpleNamespace(text="Simmer", active_minutes=minutes, hands_off_minutes=0)
+        return SimpleNamespace(
+            batch=SimpleNamespace(recipe_version=version),
+            step=step,
+            active_min=minutes,
+            hands_off_min=0,
+        )
+
+    cook = CookDay(NEXT_FRIDAY)
+    cook.add(PrepDay(tasks=[item(1, 10), item(1, 5)]))
+    cook.add(PrepDay(tasks=[item(2, 7)]))
+    assert [(r.version_id, r.steps, r.minutes) for r in cook.recipes] == [(1, 2, 15), (2, 1, 7)]
+    assert cook.minutes == 22

@@ -792,6 +792,8 @@ def restore_plan(request, pk):
         messages.error(request, "Plan changed, reload.")
     except EditError as exc:
         messages.error(request, str(exc))
+    except PlanValidationError:
+        messages.error(request, "Can't undo: this meal no longer works with your household.")
     else:
         messages.success(request, "Undone.")
     planner = f"{reverse('planning:planner')}?{urlencode({'date': plan.start_date.isoformat()})}"

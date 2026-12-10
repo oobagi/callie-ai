@@ -72,6 +72,8 @@ from planning.services.shopping import rebuild_shopping
 from planning.services.warnings import PlanWarning, plan_warnings
 
 REMOVED_SUMMARY = "Removed from the calendar"  # remove_plan's History line
+# remove_meal's History line when it takes a plan's last meal off. Only this one can be undone.
+PLANNER_REMOVED_SUMMARY = "Removed from the planner"
 
 # Clash choices.
 KEEP_EXISTING = "keep_existing"
@@ -446,14 +448,17 @@ def apply_placement(preview: Preview, choices: Mapping[str, str] | None, actor: 
         return plan
 
 
-def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
+def remove_plan(
+    plan: MealPlan, actor: Actor, *, summary: str = REMOVED_SUMMARY, note: dict | None = None
+) -> MealPlan:
     """Take a dated plan off the calendar, Today, and Shopping. Returns the removed plan.
 
     Deletes its batches (with their allocations and prep tasks) and shopping lines; its meals and
-    history stay. History gets a "Removed from the calendar" change with the actor's user, source,
-    and run; Undo can't bring a removed plan back. Bumps the revision so open forms reload.
-    Removing a removed plan does nothing.
-    Raises `MealPlan.DoesNotExist` for a plan outside the actor's household.
+    history stay. History gets a `summary` change ("Removed from the calendar") with the actor's
+    user, source, and run, and `note` added to its before-snapshot. Plan Undo can't bring a
+    removed plan back; the one exception is `restore_plan`, for a plan whose last meal
+    `remove_meal` took off. Bumps the revision so open forms reload. Removing a removed plan does
+    nothing. Raises `MealPlan.DoesNotExist` for a plan outside the actor's household.
     """
     user = actor.user
     if user is None or not getattr(user, "is_authenticated", False):
@@ -473,8 +478,8 @@ def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
                 source=actor.source,
                 run=actor.run,  # the model refuses another household's run
                 agent=actor.agent or "",
-                summary=REMOVED_SUMMARY,
-                before=snapshot(row),
+                summary=summary,
+                before={**snapshot(row), **(note or {})},
             )
             row.state = PlanState.REMOVED
             row.revision += 1
@@ -512,17 +517,27 @@ def remove_meal(meal: Meal, revision: int | str, actor: Actor) -> MealRemoval:
         if plan.meals.exclude(pk=row.pk).exists():
             apply_edit(plan, DeleteMeal(row), plan.revision, actor)
             return MealRemoval(plan, title, whole_plan=False)
-        remove_plan(plan, actor)
+        # Note the plan's rotation week, so Undo can refuse once that week is skipped or redone.
+        run = getattr(plan, "rotation_run", None)
+        remove_plan(
+            plan,
+            actor,
+            summary=PLANNER_REMOVED_SUMMARY,
+            note={"rotation_run": run.pk if run else None},
+        )
     return MealRemoval(plan, title, whole_plan=True)
 
 
 def restore_plan(plan: MealPlan, revision: int | str, actor: Actor) -> MealPlan:
-    """Undo `remove_plan` while it is the plan's latest change: the plan goes back on the
-    calendar with its meals, cook days, batches, prep, and shopping lines. Shopping checks start
-    over. `revision` is the plan revision the caller read.
+    """Undo `remove_meal` taking a plan's last meal off, while that is the plan's latest change:
+    the plan goes back on the calendar with its meals, cook days, batches, prep, and shopping
+    lines. Prep and shopping checks start over. `revision` is the plan revision the caller read.
 
-    Raises `StaleRevision` if the plan moved on, `EditError` if its removal isn't the latest
-    change, and `MealPlan.DoesNotExist` outside the actor's household.
+    Any other removal (the plan page, a placement Undo, a rotation skip, Callie) stays removed. So
+    does a rotation week that was skipped or placed again since: its run no longer has this plan.
+    Raises `StaleRevision` if the plan moved on, `EditError` when it can't be put back,
+    `PlanValidationError` if the plan no longer works (an eater left the household), and
+    `MealPlan.DoesNotExist` outside the actor's household.
     """
     user = actor.user
     if user is None or not getattr(user, "is_authenticated", False):
@@ -537,8 +552,16 @@ def restore_plan(plan: MealPlan, revision: int | str, actor: Actor) -> MealPlan:
             raise MealPlan.DoesNotExist("Plan not found.")
         _check_revision(_Target(row), revision)
         last = row.changes.select_for_update().order_by("-id").first()
-        if row.state != PlanState.REMOVED or last is None or last.summary != REMOVED_SUMMARY:
+        if (
+            row.state != PlanState.REMOVED
+            or last is None
+            or last.summary != PLANNER_REMOVED_SUMMARY
+        ):
             raise EditError("This plan can't be put back.")
+        week = last.before.get("rotation_run")
+        run = getattr(row, "rotation_run", None)
+        if week is not None and (run is None or run.pk != week or run.skipped):
+            raise EditError("That week was skipped on your rotation, so it can't come back.")
         last.delete()
         row.state = PlanState.UPCOMING
         row.revision += 1
