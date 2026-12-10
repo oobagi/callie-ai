@@ -1,12 +1,15 @@
 {% comment %}
-A short message that floats over the page and closes itself. Place it in the base template's
-toast stack (the `messages` block), or send it with django.contrib.messages.
-  tone   info (default) | success | warning | error
+A short message that floats over the page and closes itself: a dark pill with one line and an
+optional action. Place it in the base template's toast stack (the `messages` block), or send it
+with django.contrib.messages.
+  tone     info (default) | success | warning | error; error is announced as an alert
+  action   named slot for one small button, such as Undo
+Error and action toasts also get a close button, so they can go before the 5 s timer ends.
 Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars tone="info" class="" />
 <div class="toast toast--{{ tone|default:'info' }} {{ class }}" role="{% if tone == 'error' %}alert{% else %}status{% endif %}" aria-atomic="true" data-bs-delay="5000" {{ attrs }}>
-  <i class="toast__icon bi bi-{% if tone == 'success' %}check-circle-fill{% elif tone == 'warning' %}exclamation-triangle-fill{% elif tone == 'error' %}exclamation-circle-fill{% else %}info-circle-fill{% endif %}" aria-hidden="true"></i>
   <div class="toast__text">{{ slot }}</div>
-  <button type="button" class="toast__close" data-bs-dismiss="toast" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  {% if action %}<div class="toast__action">{{ action }}</div>{% endif %}
+  {% if action or tone == 'error' %}<button type="button" class="toast__close" data-bs-dismiss="toast" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>{% endif %}
 </div>

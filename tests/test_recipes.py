@@ -744,3 +744,10 @@ def test_edit_queries_do_not_grow(client, me, rule, django_assert_num_queries):
     few = queries(client, reverse("catalog:recipe_edit", args=[small.pk]))
     with django_assert_num_queries(few):
         client.get(reverse("catalog:recipe_edit", args=[big.pk]))
+
+
+def test_edit_page_uses_the_shared_number_stepper(client, me, soba):
+    recipe, _ = soba
+    html = client.get(reverse("catalog:recipe_edit", args=[recipe.pk])).content.decode()
+    assert 'class="stepper" data-stepper data-min="1" data-max="50"' in html
+    assert 'name="servings" value="4"' in html and "data-stepper-up" in html
