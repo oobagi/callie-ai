@@ -7,12 +7,14 @@ All three ask first, and each runs the service the Settings pages use:
 - `send_password_reset_link` emails allauth's reset link to the login email. A password is never
   typed into the chat or passed through the model.
 - `delete_account` deletes the account and its household (`accounts.deletion.delete_account`).
-  In the app the confirm step asks for the password (`ask(..., password=True)`); the tool runs
-  only if the run records that check. Over MCP the user's own agent confirms, and its call is
-  the yes (docs/ai.md#mcp-server).
 
-Links point at `SITE_URL`, since a tool has no request. Each link can go out once every few
-minutes per user, like the Settings page's own limit.
+Deleting and changing the email need recent authentication (docs/accounts.md#account-deletion).
+In the app the confirm step asks for the password (`ask(..., settings_url=...)`), and the tool
+runs only if the run records that check. Over MCP neither tool acts: it returns the Settings
+page's link, where the user confirms with their password.
+
+Links point at `SITE_URL`, since a tool has no request. An email-change link shares the Settings
+page's resend limit for that address; a reset link can go out once every few minutes per user.
 """
 
 from __future__ import annotations
@@ -20,12 +22,14 @@ from __future__ import annotations
 from allauth.account.adapter import get_adapter
 from allauth.account.forms import default_token_generator
 from allauth.account.utils import user_pk_to_url_str
+from allauth.core import ratelimit
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.http import HttpRequest
 from django.urls import reverse
 from pydantic_ai import RunContext
 
@@ -36,10 +40,11 @@ from planning.services.edits import EditError
 
 from .tools import CallieDeps, Refusal, Step, ask, asks_first, callie_tools, service
 
-# Seconds before the same kind of link can go out again (allauth's confirm_email limit).
+# Seconds before another reset link can go out (allauth's confirm_email cooldown).
 RESEND_AFTER = 180
 WAIT = "A link went out a few minutes ago. Wait a few minutes before sending another."
 NEEDS_PASSWORD = "needs_password"
+USE_SETTINGS = "use_settings"
 
 
 def _owner(ctx: RunContext[CallieDeps]):
@@ -51,24 +56,55 @@ def _owner(ctx: RunContext[CallieDeps]):
     return user
 
 
-def _once(user, kind: str) -> None:
-    """Allow one `kind` of link per user every few minutes."""
-    if not cache.add(f"callie-link:{kind}:{user.pk}", True, timeout=RESEND_AFTER):
+def _site(path: str) -> str:
+    return f"{settings.SITE_URL}{path}"
+
+
+def _reset_once(user) -> None:
+    """Allow one reset link per user every few minutes."""
+    if not cache.add(f"callie-link:reset:{user.pk}", True, timeout=RESEND_AFTER):
         raise EditError(WAIT)
+
+
+def _email_once(email: str) -> None:
+    """The Settings page's resend limit for an email-change link (allauth's `confirm_email`,
+    keyed by the address), so the chat and the page share it. The limit is keyed by address
+    only, so a bare POST request stands in for the page's."""
+    request = HttpRequest()
+    request.method = "POST"
+    if not ratelimit.consume(request, action="confirm_email", key=email.lower()):
+        raise EditError(WAIT)
+
+
+def _in_settings(ctx: RunContext[CallieDeps], what: str, url_name: str) -> None:
+    """Over MCP, account changes that need recent authentication happen in Settings, where the
+    user confirms with their password. Refuse with that page's link."""
+    if ctx.deps.agent:
+        url = _site(reverse(url_name))
+        raise Refusal(
+            USE_SETTINGS,
+            f"To {what}, the user confirms with their password in Callie's Settings: {url}",
+            url=url,
+        )
+
+
+def _confirmed_with_password(ctx: RunContext[CallieDeps]) -> None:
+    """The user's yes in the app came with a password check, recorded on the run."""
+    work = ctx.deps.work
+    pending = (work.run.pending_confirmation or {}) if work else {}
+    if not (pending.get("approved") and pending.get("reauthenticated")):
+        raise Refusal(NEEDS_PASSWORD, "The user has to confirm with their password in the app.")
 
 
 def _send(template: str, email: str, context: dict) -> None:
     get_adapter().render_mail(template, email, context).send()
 
 
-def _site(path: str) -> str:
-    return f"{settings.SITE_URL}{path}"
-
-
 @asks_first(callie_tools)
 async def change_login_email(ctx: RunContext[CallieDeps], new_email: str) -> Step:
     """Change the login email. Callie sends a link to the new address and the change happens
-    when the user opens it. The user confirms first."""
+    when the user opens it. The user confirms first, with their password."""
+    _in_settings(ctx, "change the login email", "accounts:settings_email")
     email = new_email.strip().lower()
 
     def check():
@@ -86,11 +122,13 @@ async def change_login_email(ctx: RunContext[CallieDeps], new_email: str) -> Ste
         ctx,
         f"Change your login email to {email}? Callie sends a link there, and the change happens "
         "when you open it.",
+        settings_url=reverse("accounts:settings_email"),
     )
+    _confirmed_with_password(ctx)
 
     def change():
         user = check()
-        _once(user, "email")
+        _email_once(email)
         start_email_change(user, email)
         path = reverse("accounts:settings_email_confirm", args=[email_change_token(user)])
         _send("account/email/email_change", email, {"user": user, "confirm_url": _site(path)})
@@ -112,7 +150,7 @@ async def send_password_reset_link(ctx: RunContext[CallieDeps]) -> Step:
 
     def send():
         user = _owner(ctx)
-        _once(user, "reset")
+        _reset_once(user)
         uid, key = user_pk_to_url_str(user), default_token_generator.make_token(user)
         path = reverse("account_reset_password_from_key", kwargs={"uidb36": uid, "key": key})
         context = {"user": user, "password_reset_url": _site(path), "uid": uid, "key": key}
@@ -123,21 +161,12 @@ async def send_password_reset_link(ctx: RunContext[CallieDeps]) -> Step:
     return Step(summary=f"Sent a password reset link to {email}", changed=["account"], data={})
 
 
-def _confirmed_with_password(ctx: RunContext[CallieDeps]) -> bool:
-    """In the app, the user's yes came with a password check. Over MCP, the agent's call is
-    the yes."""
-    if ctx.deps.agent and ctx.deps.work is None:
-        return True
-    work = ctx.deps.work
-    pending = (work.run.pending_confirmation or {}) if work else {}
-    return bool(pending.get("approved") and pending.get("reauthenticated"))
-
-
 @asks_first(callie_tools)
 async def delete_account(ctx: RunContext[CallieDeps]) -> Step:
     """Delete the user's account and their household: saved plans and recipes, the calendar,
     shopping and prep progress, and the rotation. It can't be undone. The user confirms first,
-    with their password in the app."""
+    with their password."""
+    _in_settings(ctx, "delete the account", "accounts:settings_delete")
 
     def check():
         return _owner(ctx), household_phrase(ctx.deps.household)
@@ -147,9 +176,8 @@ async def delete_account(ctx: RunContext[CallieDeps]) -> Step:
         ctx,
         f"Delete your account and {phrase}? Saved plans and recipes, the calendar, shopping and "
         "prep progress, and the rotation all go. This can't be undone.",
-        password=True,
+        settings_url=reverse("accounts:settings_delete"),
     )
-    if not _confirmed_with_password(ctx):
-        raise Refusal(NEEDS_PASSWORD, "The user has to confirm with their password in the app.")
+    _confirmed_with_password(ctx)
     await sync_to_async(delete_user)(user)
     return Step(summary="Deleted the account", changed=["account"], data={})

@@ -158,6 +158,7 @@ def test_confirm_test_pauses_then_resumes_on_confirm(home):
     assert status["confirmation"] == {
         "questions": ["Run the confirm test step?"],
         "password": False,
+        "settings_url": "",
     }
     assert status["steps"] == [] and run.reply == ""
     first_leg = run.latency_ms

@@ -2,8 +2,11 @@
 MCP does, and through whole turns on a scripted model. Nothing reaches a provider."""
 
 import datetime
+from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
@@ -265,16 +268,33 @@ def test_skip_and_account_tools_are_destructive_over_mcp():
 # Account
 
 
+def confirmed(deps):
+    """`deps` inside a turn whose yes came with the app's password check."""
+    pending = {"approved": True, "reauthenticated": True}
+    work = SimpleNamespace(run=SimpleNamespace(pending_confirmation=pending))
+    return replace(deps, work=work)
+
+
+def mcp(deps):
+    return replace(deps, caller="Claude", agent="Claude")
+
+
 @pytest.mark.django_db
 def test_changing_the_login_email_asks_first_then_sends_a_link(sp, deps):
     with pytest.raises(ApprovalRequired) as asked:
         call(account_tools.change_login_email, deps, approved=False, new_email="New@Example.com")
-    assert asked.value.metadata["question"].startswith(
-        "Change your login email to new@example.com?"
-    )
+    assert asked.value.metadata == {
+        "question": "Change your login email to new@example.com? Callie sends a link there, and "
+        "the change happens when you open it.",
+        "password": True,
+        "settings_url": "/settings/email/",
+    }
     assert mail.outbox == [] and pending_email(sp.household.owner) is None
+    # A yes without the app's password check changes nothing.
+    error = refused(account_tools.change_login_email, deps, new_email="new@example.com")
+    assert error["error"] == "needs_password" and mail.outbox == []
 
-    step = call(account_tools.change_login_email, deps, new_email="New@Example.com")
+    step = call(account_tools.change_login_email, confirmed(deps), new_email="New@Example.com")
     assert step.summary == "Sent a link to new@example.com to confirm the new login email"
     assert pending_email(sp.household.owner) == "new@example.com"
     [sent] = mail.outbox
@@ -282,7 +302,17 @@ def test_changing_the_login_email_asks_first_then_sends_a_link(sp, deps):
     assert "/settings/email/" in sent.body and sent.body.count("http") == 1
     assert get_user_model().objects.get(pk=sp.household.owner_id).email != "new@example.com"
 
-    error = refused(account_tools.change_login_email, deps, new_email="new2@example.com")
+
+@pytest.mark.django_db
+def test_the_email_link_shares_the_settings_pages_resend_limit(sp, deps, client):
+    owner = sp.household.owner
+    client.force_login(owner)
+    response = client.post(
+        reverse("accounts:settings_email"), {"email": "new@example.com", "password": PASSWORD}
+    )
+    assert response.status_code == 302 and len(mail.outbox) == 1
+
+    error = refused(account_tools.change_login_email, confirmed(deps), new_email="new@example.com")
     assert error["message"] == account_tools.WAIT
     assert len(mail.outbox) == 1
 
@@ -310,6 +340,7 @@ def test_a_reset_link_asks_first_and_never_takes_a_password(sp, deps):
     assert step.summary == f"Sent a password reset link to {email}"
     [sent] = mail.outbox
     assert sent.to == [email] and "/password/reset/key/" in sent.body
+    assert refused(account_tools.send_password_reset_link, deps)["message"] == account_tools.WAIT
 
 
 @pytest.mark.django_db
@@ -329,20 +360,27 @@ def test_deleting_asks_first_for_the_password(sp, deps):
         "the calendar, shopping and prep progress, and the rotation all go. This can't be "
         "undone.",
         "password": True,
+        "settings_url": "/settings/delete/",
     }
-    # A yes without the app's password check (or any yes outside a turn or MCP) deletes nothing.
+    # A yes without the app's password check (or any yes outside a turn) deletes nothing.
     assert refused(account_tools.delete_account, deps)["error"] == "needs_password"
     assert Household.objects.filter(pk=sp.household.pk).exists()
 
 
-@pytest.mark.django_db(transaction=True)
-def test_an_agent_deletes_the_account_over_mcp(sp):
-    owner = sp.household.owner
-    deps = CallieDeps(household=sp.household, actor=owner, caller="Claude", agent="Claude")
-    step = call(account_tools.delete_account, deps)
-    assert step.summary == "Deleted the account"
-    assert not get_user_model().objects.filter(pk=owner.pk).exists()
-    assert not Household.objects.filter(pk=sp.household.pk).exists()
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("tool", "args", "path"),
+    [
+        (account_tools.delete_account, {}, "/settings/delete/"),
+        (account_tools.change_login_email, {"new_email": "new@example.com"}, "/settings/email/"),
+    ],
+)
+def test_over_mcp_deleting_and_email_changes_point_to_settings(sp, deps, tool, args, path):
+    error = refused(tool, mcp(deps), **args)
+    url = f"{settings.SITE_URL}{path}"
+    assert error["error"] == "use_settings" and error["url"] == url and url in error["message"]
+    assert Household.objects.filter(pk=sp.household.pk).exists()
+    assert pending_email(sp.household.owner) is None and mail.outbox == []
 
 
 def delete_turn(monkeypatch, sp):
@@ -354,7 +392,8 @@ def delete_turn(monkeypatch, sp):
     scripted(monkeypatch, model)
     run = finish(start(sp.household, "Delete my account"))
     assert run.state == RunState.WAITING
-    assert turn_status(run)["confirmation"]["password"] is True
+    confirmation = turn_status(run)["confirmation"]
+    assert confirmation["password"] is True and confirmation["settings_url"] == "/settings/delete/"
     return run
 
 
@@ -386,6 +425,29 @@ def test_in_the_app_a_yes_needs_the_password(monkeypatch, client):
     execute_run(run.pk)
     assert not get_user_model().objects.filter(pk=owner.pk).exists()
     assert not GenerationRun.objects.filter(pk=run.pk).exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_the_chat_card_points_to_settings_until_it_has_a_password_field(monkeypatch, client):
+    sp = sample_plan()
+    owner = sp.household.owner
+    owner.set_password(PASSWORD)
+    owner.save()
+    run = delete_turn(monkeypatch, sp)
+    client.force_login(owner)
+    url = reverse("ai:chat_answer", args=[run.pk])
+
+    response = client.post(url, {"approve": "yes"})
+    assert response.status_code == 200
+    page = response.content.decode()
+    assert "Do it in Settings instead" in page and 'href="/settings/delete/"' in page
+    assert GenerationRun.objects.get(pk=run.pk).state == RunState.WAITING
+
+    # Once the card sends a password (#66b), it's checked like the JSON confirm.
+    response = client.post(url, {"approve": "yes", "password": "wrong"})
+    assert "That isn&#x27;t your password." in response.content.decode()
+    client.post(url, {"approve": "yes", "password": PASSWORD})
+    assert GenerationRun.objects.get(pk=run.pk).pending_confirmation["reauthenticated"] is True
 
 
 @pytest.mark.django_db(transaction=True)

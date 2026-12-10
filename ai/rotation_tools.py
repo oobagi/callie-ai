@@ -98,6 +98,9 @@ def _read(household: Household) -> dict:
     }
 
 
+# Read-only for MCP scopes, though it first brings Callie weeks up to date with their AI runs
+# (`sync_callie_weeks`), as the Rotation page does before showing them. That writes only
+# derived results, never anything the user chose.
 @reads(callie_tools)
 async def read_rotation(ctx: RunContext[CallieDeps]) -> Step:
     """The household's rotation: on or off, and each row in order with its `entry_id`, the next

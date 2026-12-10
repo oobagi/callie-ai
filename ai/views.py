@@ -38,6 +38,7 @@ from .turns import (
     get_turn,
     needs_password,
     recent_turns,
+    settings_url,
     start_turn,
     turn_status,
     undo_turn,
@@ -87,6 +88,8 @@ def _payload(request: HttpRequest) -> dict:
 
 
 ENTER_PASSWORD = "Enter your password to confirm."
+# Until the chat card has a password field (#66b), the panel points to the Settings page.
+USE_SETTINGS = "This needs your password. Do it in Settings instead:"
 WRONG_PASSWORD = "That isn't your password."
 TOO_MANY_TRIES = "Too many tries. Wait a minute and try again."
 
@@ -201,10 +204,16 @@ def _chat_login_required(view):
 
 
 def _turn_response(
-    request: HttpRequest, run, *, sent: bool = False, notice: str = ""
+    request: HttpRequest, run, *, sent: bool = False, notice: str = "", notice_url: str = ""
 ) -> HttpResponse:
     turn = _turn_view(run)
-    context = {"turn": turn, "tz": run.household.timezone, "sent": sent, "notice": notice}
+    context = {
+        "turn": turn,
+        "tz": run.household.timezone,
+        "sent": sent,
+        "notice": notice,
+        "notice_url": notice_url,
+    }
     response = render(request, "ai/chat/_turn.html", context)
     if turn["done"] and turn["changed"]:
         # Pages refresh the parts a turn changed (docs/ai.md#the-agent, "Live page updates").
@@ -252,7 +261,10 @@ def chat_answer(request: HttpRequest, run_id: int) -> HttpResponse:
     """Confirm or Cancel from the confirm card; the turn re-renders and polls again."""
     run = get_turn(get_household(request), run_id)
     approve = request.POST.get("approve") == "yes"
-    if problem := _password_problem(request, run, approve, request.POST.get("password")):
+    password = request.POST.get("password")
+    if approve and password is None and needs_password(run):
+        return _turn_response(request, run, notice=USE_SETTINGS, notice_url=settings_url(run))
+    if problem := _password_problem(request, run, approve, password):
         return _turn_response(request, run, notice=problem)
     try:
         run = confirm_turn(run, approve, reauthenticated=needs_password(run))

@@ -81,9 +81,18 @@ class PasswordNeeded(Exception):
 
 
 def needs_password(run: GenerationRun) -> bool:
-    """The waiting ask needs the user's password to confirm (deleting the account)."""
+    """The waiting ask needs the user's password to confirm (deleting the account, changing the
+    login email)."""
     pending = run.pending_confirmation or {}
     return any(call.get("password") for call in pending.get("calls", []))
+
+
+def settings_url(run: GenerationRun) -> str:
+    """The Settings page that does the waiting ask by hand, for a call that needs a password."""
+    pending = run.pending_confirmation or {}
+    return next(
+        (call["settings_url"] for call in pending.get("calls", []) if call.get("settings_url")), ""
+    )
 
 
 def conversation_for(household: Household) -> Conversation:
@@ -190,6 +199,7 @@ def turn_status(run: GenerationRun) -> dict:
             {
                 "questions": [call["question"] for call in pending["calls"]],
                 "password": needs_password(run),
+                "settings_url": settings_url(run),
             }
             if waiting
             else None
@@ -411,6 +421,7 @@ async def run_turn(work: RunWork) -> Outcome:
                 "question": output.metadata.get(call.tool_call_id, {}).get("question")
                 or f"Go ahead and {call.tool_name.replace('_', ' ')}?",
                 "password": bool(output.metadata.get(call.tool_call_id, {}).get("password")),
+                "settings_url": output.metadata.get(call.tool_call_id, {}).get("settings_url", ""),
             }
             for call in output.approvals
         ]
