@@ -120,3 +120,20 @@ def test_production_settings_defaults(settings):
     assert settings.SESSION_ENGINE == "django.contrib.sessions.backends.db"
     assert settings.CACHES["default"]["BACKEND"] == "django.core.cache.backends.db.DatabaseCache"
     assert settings.MIDDLEWARE[0] == "config.middleware.HealthCheckMiddleware"
+
+
+@pytest.mark.django_db
+def test_server_info_names_each_cloud_run_instance(client, fake_geodata, settings, monkeypatch):
+    from config import views
+
+    settings.INSTANCE_NAME = ""
+    monkeypatch.setenv("K_REVISION", "callie-web-00042-abc")
+    views._cloud_run_instance.cache_clear()
+    response = mock.MagicMock()
+    response.__enter__.return_value.read.return_value = b"0087244a80a1b2c3d4e5f6"
+    with mock.patch("config.views.urllib.request.urlopen", return_value=response) as urlopen:
+        assert client.get("/server_info/").json()["instance"] == (
+            "callie-web-00042-abc/0087244a80a1"
+        )
+    assert urlopen.call_args_list[0].args[0].get_header("Metadata-flavor") == "Google"
+    views._cloud_run_instance.cache_clear()
