@@ -1,6 +1,7 @@
 """Scenario 7, Shopping: lines combine and group by category; overlapping plans share one rice
-line; cook-day tabs each show only their day; edit, add, check; checks and edits survive a plan
-edit and a new login, and the other cook day keeps its own (docs/shopping.md).
+line; the week picker moves by calendar week and each cook date is its own section; edit, add,
+check; checks and edits survive a plan edit and a new login, and the other cook day keeps its own
+(docs/shopping.md).
 
 Locally the plan is the `sample_plan` fixture: cook days Day 1 and Day 6, rice only on Day 1."""
 
@@ -60,19 +61,22 @@ def test_overlapping_plans_one_rice_line_grouped_by_category(site):
     if not site.hosted:
         expect(rice_amount(page)).to_have_attribute("aria-label", re.compile(r", 660 g$"))
 
-    # Grouped: each category once, with its items under it.
-    headings = main.get_by_role("heading", level=2).all_inner_texts()
+    # The Sunday cook date is its own section, grouped by category: each category once.
+    day = main.get_by_role("region", name=re.compile(r"^Sunday"))
+    headings = day.get_by_role("heading", level=3).all_inner_texts()
     assert len(headings) >= 2 and len(headings) == len(set(headings)), headings
-    produce = main.get_by_role("region", name="Produce")
+    produce = day.get_by_role("region", name="Produce")
     expect(produce.get_by_role("checkbox", name="Broccoli")).to_be_visible()
     expect(produce.get_by_role("checkbox", name=RICE_BOX)).to_have_count(0)
 
-    # Tabs: one per cook day ahead; each shows only what its own cook day needs.
-    tabs = main.get_by_role("navigation", name="Cook days").get_by_role("link")
-    assert tabs.count() >= 2, tabs.all_inner_texts()
-    tabs.nth(1).click()
-    expect(page).to_have_url(re.compile(r"day=\d{4}-\d{2}-\d{2}"))
-    expect(page.get_by_role("main").get_by_role("checkbox").first).to_be_visible()
+    # The Planner's week picker: Day 6 (Friday) is in the next calendar week.
+    weeks = main.get_by_role("navigation", name="Choose week")
+    label = weeks.locator(".date-nav__label").inner_text()
+    weeks.get_by_role("link", name="Next week").click()
+    expect(page).to_have_url(re.compile(r"week=\d{4}-\d{2}-\d{2}"))
+    main = page.get_by_role("main")
+    expect(main.locator(".date-nav__label")).not_to_have_text(label)
+    expect(main.get_by_role("region", name=re.compile(r"^Friday"))).to_be_visible()
     if not site.hosted:
         expect(rice(page)).to_have_count(0)  # the Day 6 batch is chili, no rice
 

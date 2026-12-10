@@ -1,9 +1,12 @@
 {% for day in days %}
   <div class="plan-day">
-    <h2 class="plan-day__title">Day {{ day.number }}</h2>
+    <hgroup class="plan-day__head">
+      <h2 class="plan-day__title">{{ day.title }}</h2>
+      {% if day.sub %}<p class="plan-day__date">{{ day.sub }}</p>{% endif %}
+    </hgroup>
     {% if day.meals %}
       <ul class="list-card" role="list">
-        {% for row in day.meals %}<c-plans.meal-row :row="row" />{% endfor %}
+        {% for row in day.meals %}<c-plans.meal-row :row="row" :locked="removed" revision="{{ plan.revision }}" />{% endfor %}
       </ul>
     {% else %}
       <p class="plan-day__empty">No meals this day.</p>

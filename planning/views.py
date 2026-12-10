@@ -1,5 +1,6 @@
-"""Planner pages: Today and Calendar (#35), the Saved plans list and the saved plan page (#59),
-the Shopping List (#38), plus placeholder routes for pages still to come.
+"""Planner pages: Today and Calendar (#35), the Saved plans list and its actions (#59), the
+Shopping List (#38), plus placeholder routes for pages still to come. The plan page and its
+edits are in views_plan.py.
 
 Today (`/planner/`) and Calendar (`/planner/calendar/`) share one template: the week grid (the
 phone's week strip), the selected day's meals, and the Callie Summary. Every date is the
@@ -16,7 +17,6 @@ import datetime
 from collections import defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
-from itertools import pairwise
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
@@ -46,11 +46,10 @@ from planning.models import (
     ShoppingItem,
 )
 from planning.nutrition_views import today_rows
-from planning.prep_page import equipment_tiles
 from planning.services import library
-from planning.services.batches import PlanView, compute_batches
+from planning.services.batches import PlanView
 from planning.services.buy_units import buy_amount, buy_quantity
-from planning.services.edits import Actor, EditError, NothingToUndo, undo
+from planning.services.edits import Actor, EditError
 from planning.services.nutrition import recipe_nutrition
 from planning.services.prep import compute_prep
 from planning.services.quantities import COUNT, format_quantity, split_quantity
@@ -58,13 +57,12 @@ from planning.services.shopping import (
     ShoppingError,
     add_custom_item,
     clear_bought,
-    grocery_estimate,
     household_shopping,
     set_item_checked,
     set_user_amount,
 )
 from planning.services.warnings import DIET, EQUIPMENT, FRIDGE_LIFE, plan_warnings
-from planning.views_place import PLACED, PLACED_VIEW, clash_partners, warning_popup
+from planning.views_place import PLACED, PLACED_VIEW, RESTORE, clash_partners, warning_popup
 from rotation.models import Rotation, RotationEntry, RotationRun, RunResult
 from rotation.services.callie import sync_callie_weeks
 from rotation.services.weeks import household_today, week_start
@@ -75,22 +73,13 @@ SLOT_RANK = {slot: rank for rank, slot in enumerate(MealSlot.values)}
 SLOT_ENDS = {MealSlot.BREAKFAST: 11, MealSlot.LUNCH: 15, MealSlot.DINNER: 21, MealSlot.SNACK: 24}
 WARNING_LABELS = {DIET: "Diet", FRIDGE_LIFE: "Fridge life", EQUIPMENT: "Equipment"}
 STEPS_SHOWN = 3
+RECIPES_SHOWN = 4  # a Cook Day Card's recipe rows before "N more recipes"
 
 
 class PlaceholderView(LoginRequiredMixin, TemplateView):
     """Stand-in for a page that isn't built yet. Replace the view body; keep the route name."""
 
     template_name = "pages/placeholder.html"
-
-
-class PlanDetailView(PlaceholderView):
-    """A dated plan's page (#37). Another household's plan is a 404."""
-
-    extra_context = {"page_title": "Plan", "nav_section": "planner"}
-
-    def get(self, request, *args, **kwargs):
-        get_for_household_or_404(MealPlan, get_household(request), pk=kwargs["pk"])
-        return super().get(request, *args, **kwargs)
 
 
 FILTERS = [
@@ -101,12 +90,11 @@ FILTERS = [
     (library.ARCHIVED, "Archived", "archive"),
 ]
 
-SLOT_ORDER = {slot: index for index, slot in enumerate(MealSlot.values)}
-HISTORY_SHOWN = 3
-
-# Toast actions ride on a message's extra tags: "action-<kind>-<plan id>".
+# Toast actions ride on a message's extra tags: "action-<kind>-<plan id>". An edit's Undo uses
+# "action-undo-<saved|dated>:<plan id>" and posts the plan's current revision.
 UNDO_ARCHIVE = "unarchive"
 OPEN_PLAN = "open"
+UNDO_EDIT = "undo"
 ROTATION_ADDED = "rotation"  # "Added to your rotation · Dec 14–20 · View · Undo" (#45)
 ROTATION_UNDO = "rotationundo"  # "Added for Dec 14–20 · Undo" on the Rotation page
 
@@ -130,7 +118,38 @@ class Toast:
     tone: str
     action: str = ""
     url: str = ""
+    revision: int | None = None
     undo_url: str = ""
+
+
+def _undo_target(request, ref):
+    """The Undo URL and current revision for "saved:<id>" or "dated:<id>", if it's this
+    household's plan. "dated:<id>:<change>" undoes back to that change (Undo to here)."""
+    kind, _sep, rest = ref.partition(":")
+    pk, _sep, change = rest.partition(":")
+    model, name = (MealPlan, "dated_plan") if kind == "dated" else (PlanTemplate, "plan")
+    revision = (
+        model.objects.filter(pk=pk if pk.isdigit() else 0, household__owner=request.user)
+        .values_list("revision", flat=True)
+        .first()
+    )
+    if revision is None:
+        return "", None
+    if change.isdigit():
+        return reverse(f"planning:{name}_undo_to", args=[pk, change]), revision
+    return reverse(f"planning:{name}_undo", args=[pk]), revision
+
+
+def _restore_target(request, pk):
+    """The Undo URL and current revision for a removed plan of this household."""
+    revision = (
+        MealPlan.objects.filter(pk=pk if pk.isdigit() else 0, household__owner=request.user)
+        .values_list("revision", flat=True)
+        .first()
+    )
+    if revision is None:
+        return "", None
+    return reverse("planning:restore_plan", args=[pk]), revision
 
 
 def _toasts(request):
@@ -138,6 +157,7 @@ def _toasts(request):
     toasts = []
     for message in messages.get_messages(request):
         action = url = undo_url = ""
+        revision = None
         for tag in message.extra_tags.split():
             if not tag.startswith("action-"):
                 continue
@@ -146,6 +166,12 @@ def _toasts(request):
                 action, url = "Undo", reverse("planning:plan_unarchive", args=[pk])
             elif kind == OPEN_PLAN:
                 action, url = "Open", reverse("planning:plan", args=[pk])
+            elif kind == UNDO_EDIT:
+                url, revision = _undo_target(request, pk)
+                action = "Undo" if url else ""
+            elif kind == RESTORE:  # Remove from planner took the plan's last meal (#195)
+                url, revision = _restore_target(request, pk)
+                action = "Undo" if url else ""
             elif kind == ROTATION_UNDO:
                 action, url = "Undo", reverse("rotation:remove", args=[pk])
             elif kind == ROTATION_ADDED:
@@ -155,7 +181,7 @@ def _toasts(request):
                 action, url = "View", reverse("planning:dated_plan", args=[pk])
                 if kind == PLACED:
                     undo_url = reverse("planning:unplace", args=[pk])
-        toasts.append(Toast(str(message), message.level_tag, action, url, undo_url))
+        toasts.append(Toast(str(message), message.level_tag, action, url, revision, undo_url))
     return toasts
 
 
@@ -188,175 +214,6 @@ def saved_plans(request):
     if request.htmx and request.htmx.target == "plan-results":
         return render(request, "plans/_results.html", context)
     return render(request, "plans/list.html", context)
-
-
-# ---------- Plan page ----------
-
-
-@dataclass(frozen=True)
-class MealRow:
-    meal: object  # ViewMeal
-    eaters_note: str
-
-    @property
-    def version(self):
-        return self.meal.recipe_version
-
-    @property
-    def slot_label(self):
-        return MealSlot(self.meal.slot).label
-
-
-@dataclass(frozen=True)
-class PlanDay:
-    number: int
-    meals: list
-
-
-@dataclass(frozen=True)
-class GlanceCookDay:
-    label: str
-    minutes: int
-
-
-@dataclass(frozen=True)
-class GroceryGroup:
-    label: str
-    lines: list
-
-
-@dataclass(frozen=True)
-class HistoryRow:
-    who: str
-    text: str
-    when: str
-    icon: str
-
-
-def _join(names):
-    if len(names) <= 2:
-        return " and ".join(names)
-    return ", ".join(names[:-1]) + f", and {names[-1]}"
-
-
-def _eaters_note(meal, members):
-    """Blank when everyone eats it; "Just you" for the owner alone; else their names."""
-    ids = {eater.pk for eater in meal.eaters}
-    if not ids or ids == {member.pk for member in members}:
-        return ""
-    if len(ids) == 1 and next(iter(meal.eaters)).is_owner:
-        return "Just you"
-    return _join([member.name for member in members if member.pk in ids])
-
-
-def _days(template, view, members):
-    by_day = defaultdict(list)
-    for meal in view.meals:
-        by_day[meal.day].append(meal)
-    return [
-        PlanDay(
-            number=day + 1,
-            meals=[
-                MealRow(meal, _eaters_note(meal, members))
-                for meal in sorted(
-                    by_day.get(day, ()),
-                    key=lambda meal: (SLOT_ORDER.get(meal.slot, 9), meal.slot_index),
-                )
-            ],
-        )
-        for day in range(template.days)
-    ]
-
-
-def _cook_days(prep, template):
-    one = len(template.cook_days) <= 1
-    return [
-        GlanceCookDay(
-            label="Cook day" if one else f"Day {day + 1} cook",
-            minutes=prep[day].active_min + prep[day].hands_off_min if day in prep else 0,
-        )
-        for day in sorted(template.cook_days)
-    ]
-
-
-def _groceries(template):
-    labels = dict(Category.choices)
-    groups = defaultdict(list)
-    for line in grocery_estimate(template):
-        groups[line.category].append(line)
-    return [
-        GroceryGroup(labels.get(category, category), lines) for category, lines in groups.items()
-    ]
-
-
-def _when(moment, household, today):
-    local = moment.astimezone(ZoneInfo(household.timezone))
-    clock = local.strftime("%-I:%M %p")
-    if local.date() == today:
-        return f"Today, {clock}"
-    if local.date() == today - datetime.timedelta(days=1):
-        return f"Yesterday, {clock}"
-    return f"{local:%b} {local.day}, {clock}"
-
-
-_SOURCES = {
-    ChangeSource.CALLIE: ("Callie", "sparkles"),
-    ChangeSource.CONNECTED_AGENT: ("Connected agent", "plug"),
-}
-
-
-def _person(actor, household, user):
-    """Who made a manual change: you, the household's owner by their profile name, or a name."""
-    if actor is None or actor.pk == user.pk:
-        return "You"
-    if actor.pk == household.owner_id:
-        owner = household.members.filter(is_owner=True).first()
-        if owner:
-            return owner.name
-    return actor.get_full_name() or "Someone"
-
-
-def _history(template, household, user, today):
-    rows = []
-    for change in template.changes.select_related("actor"):
-        who, icon = _SOURCES.get(change.source, ("", "user"))
-        if change.source == ChangeSource.CONNECTED_AGENT and change.agent:
-            who = f"{change.agent} (connected agent)"
-        if not who:
-            who = _person(change.actor, household, user)
-        summary = change.summary[:1].lower() + change.summary[1:]
-        rows.append(HistoryRow(who, summary, _when(change.created_at, household, today), icon))
-    return rows
-
-
-@login_required
-def plan_detail(request, pk):
-    household = get_household(request)
-    template = _template_or_404(household, pk)
-    view = PlanView.from_template(template)
-    members = list(household.members.order_by("position", "pk"))
-    batches, _errors = compute_batches(view)
-    prep = compute_prep(view)
-    today = household_today(household)
-    history = _history(template, household, request.user, today)
-    context = _page(
-        template.name or "Plan",
-        template=template,
-        in_rotation=RotationEntry.objects.filter(template=template).exists(),
-        breaks_restrictions=any(w.kind == DIET for w in plan_warnings(template)),
-        confirm_archive=request.GET.get("confirm") == "archive",
-        days=_days(template, view, members),
-        people=len({eater.pk for meal in view.meals for eater in meal.eaters}),
-        cook_days=_cook_days(prep, template),
-        equipment=equipment_tiles(batches, household),
-        prep_days=[(day + 1, prep[day]) for day in sorted(prep)],
-        groceries=_groceries(template),
-        history=history[:HISTORY_SHOWN],
-        all_history=history,
-        can_undo=bool(history),
-        toasts=_toasts(request),
-    )
-    return render(request, "plans/detail.html", context)
 
 
 # ---------- Actions ----------
@@ -452,24 +309,6 @@ def plan_rename(request, pk):
     return redirect("planning:plan", pk=pk)
 
 
-@require_POST
-@login_required
-def plan_undo(request, pk):
-    household = get_household(request)
-    template = _template_or_404(household, pk)
-    try:
-        undo(template, request.POST.get("revision", ""), _actor(request))
-    except NothingToUndo:
-        messages.info(request, "Nothing to undo.")
-    except StaleRevision:
-        messages.error(request, "Plan changed, reload.")
-    except EditError as error:
-        messages.error(request, str(error))
-    else:
-        messages.success(request, "Undone.")
-    return redirect("planning:plan", pk=pk)
-
-
 # ---------- Planner ----------
 
 
@@ -555,14 +394,54 @@ class MealItem:
 
 
 @dataclass
-class CookDay:
-    date: datetime.date
+class CookRecipe:
+    """One recipe version cooked on a cook day: its steps and active minutes across its batches."""
+
+    version_id: int
+    title: str
     minutes: int = 0
-    steps: list = field(default_factory=list)
+    steps: int = 0
 
     @property
     def duration(self) -> str:
         return _duration(self.minutes)
+
+
+@dataclass
+class CookDay:
+    """Everything cooked on one date, across every plan on the calendar (#194): separately
+    placed recipes prepped the same day share one cook day. Each batch's steps count once."""
+
+    date: datetime.date
+    minutes: int = 0
+    steps: list = field(default_factory=list)
+    recipes: list = field(default_factory=list)
+
+    def add(self, prep) -> None:
+        """Add one plan's prep for this date (a planning.services.prep.PrepDay)."""
+        self.minutes += prep.active_min
+        by_version = {recipe.version_id: recipe for recipe in self.recipes}
+        for item in prep.tasks:
+            self.steps.append(_step_text(item))
+            version = item.batch.recipe_version
+            recipe = by_version.get(version.pk)
+            if recipe is None:
+                recipe = by_version[version.pk] = CookRecipe(version.pk, version.title)
+                self.recipes.append(recipe)
+            recipe.minutes += item.active_min
+            recipe.steps += 1
+
+    @property
+    def duration(self) -> str:
+        return _duration(self.minutes)
+
+    @property
+    def shown_recipes(self):
+        return self.recipes[:RECIPES_SHOWN]
+
+    @property
+    def more_recipes(self) -> int:
+        return max(len(self.recipes) - RECIPES_SHOWN, 0)
 
     @property
     def shown_steps(self):
@@ -711,9 +590,7 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             for day, prep in compute_prep(PlanView.of(plan)).items():
                 if not monday <= day <= sunday + datetime.timedelta(days=7):
                     continue
-                cook = cook_days.setdefault(day, CookDay(day))
-                cook.minutes += prep.active_min
-                cook.steps += [_step_text(item) for item in prep.tasks]
+                cook_days.setdefault(day, CookDay(day)).add(prep)
 
         # A clash is two plans in one slot (Keep both). Two snacks from one plan are fine.
         partners = clash_partners(meals)
@@ -924,8 +801,7 @@ def _cook_day_for(household, date):
     for plan in plans:
         prep = compute_prep(PlanView.of(plan)).get(date)
         if prep:
-            cook.minutes += prep.active_min
-            cook.steps += [_step_text(item) for item in prep.tasks]
+            cook.add(prep)
     return cook
 
 
@@ -951,62 +827,25 @@ def _next_up(household, after):
 # ---------- Shopping (docs/shopping.md) ----------
 
 DAY = datetime.timedelta(days=1)
-WEEK = 7
-NO_COOK_DAY_SPAN = 7  # with no cook day ahead, the list covers the next 7 days
+WEEK = datetime.timedelta(days=7)
 
 
-@dataclass(frozen=True)
-class CookDayTab:
-    """One cook-day tab: batches cooked from `start` through `end` (the cook day)."""
-
-    label: str
-    start: datetime.date
-    end: datetime.date
-
-    @property
-    def key(self) -> str:
-        return self.end.isoformat()
+def _week_word(monday: datetime.date, today: datetime.date) -> str:
+    """The Planner's week names: "This week", "Next week", "Last week", else the dates."""
+    gap = (monday - week_start(today)).days // 7
+    words = {0: "This week", -1: "Last week", 1: "Next week"}
+    return words.get(gap, _range_label(monday, monday + 6 * DAY))
 
 
-def cook_day_tabs(household, today: datetime.date) -> list[CookDayTab]:
-    """The next cook days of the household's dated plans, as tabs.
-
-    "This week" and "Next week" for a household that cooks once a week; day names ("Wednesday",
-    "Sunday", "Next Wednesday") for one that cooks more often, up to three. Empty with no cook
-    day ahead.
-    """
+def default_shopping_week(household, today: datetime.date) -> datetime.date:
+    """The Monday of the next cook day's week, or this week's with no cook day ahead."""
     rows = (
         MealPlan.objects.filter(household=household)
         .exclude(state=PlanState.REMOVED)
         .values_list("cook_dates", flat=True)
     )
-    dates = sorted({date for cook_dates in rows for date in cook_dates if date >= today})
-    several = len(household.cook_days or []) > 1 or any(
-        (later - earlier).days < WEEK for earlier, later in pairwise(dates[:3])
-    )
-    dates = dates[: 3 if several else 2]
-
-    tabs, start = [], today
-    for index, date in enumerate(dates):
-        if several:
-            label = date.strftime("%A")
-            if (date - today).days >= WEEK:
-                label = f"Next {label}"
-        else:
-            label = ("This week", "Next week")[index]
-        tabs.append(CookDayTab(label, start, date))
-        start = date + DAY
-    return tabs
-
-
-def _short_date(date: datetime.date) -> str:
-    return f"{date:%a}, {date:%b} {date.day}"
-
-
-def _span(start: datetime.date, end: datetime.date) -> str:
-    if start.month == end.month:
-        return f"{start:%b} {start.day}–{end.day}"
-    return f"{start:%b} {start.day}–{end:%b} {end.day}"
+    ahead = [date for cook_dates in rows for date in cook_dates if date >= today]
+    return week_start(min(ahead) if ahead else today)
 
 
 # The list's sections, in store order (Penpot's Shopping board). Catalog categories fold into
@@ -1048,10 +887,10 @@ class Row:
         return f"shop-{'item' if self.custom else 'line'}-{self.ids[0]}"
 
 
-def _edit_url(ids, day: str) -> str:
+def _edit_url(ids, week: str) -> str:
     query = [("item", pk) for pk in ids]
-    if day:
-        query.append(("day", day))
+    if week:
+        query.append(("week", week))
     return f"{reverse('planning:shopping_edit')}?{urlencode(query)}"
 
 
@@ -1075,36 +914,65 @@ def _line_amount(line, units: str) -> str:
     )
 
 
-def shopping_context(household, day: str = "") -> dict:
-    """Everything the page and its htmx updates show for one cook-day tab."""
-    today = household_today(household)
-    tabs = cook_day_tabs(household, today)
-    selected = next((tab for tab in tabs if tab.key == day), tabs[0] if tabs else None)
+def _groups(to_buy: dict[str, list[Row]], prefix: str) -> list[dict]:
+    """Store sections in order, each with an id unique on the page."""
+    order = list(SECTIONS)
+    return [
+        {"key": f"{prefix}-{key}", "label": SECTIONS[key], "rows": rows}
+        for key, rows in sorted(to_buy.items(), key=lambda pair: order.index(pair[0]))
+    ]
 
-    if selected is None:
-        start, end = today, today + (NO_COOK_DAY_SPAN - 1) * DAY
-        subtitle, day = f"Next 7 days · {_span(start, end)}", ""
-    else:
-        start, end = selected.start, selected.end
-        subtitle, day = f"Buy by {_short_date(end)}", selected.key
-    # Household items show on the default tab (the next cook day) only.
-    with_custom = selected is None or selected is tabs[0]
-    shopping = household_shopping(household, start, end, with_custom=with_custom)
+
+def shopping_context(household, week: str = "") -> dict:
+    """Everything the page and its htmx updates show for one calendar week.
+
+    Weeks are the Planner's (Monday to Sunday). Each cook date in the week with shopping gets
+    its own section, so checks and edits stay on that date's lines. Cook dates before today are
+    left out. Household items show once, on the default week (the next cook day's).
+    """
+    today = household_today(household)
+    default = default_shopping_week(household, today)
+    picked = _parse_date(week)
+    monday = week_start(picked) if picked else default
+    sunday = monday + 6 * DAY
+    week = monday.isoformat()
+    with_custom = monday == default
+    shopping = household_shopping(household, max(monday, today), sunday, with_custom=with_custom)
     units = household.units
 
-    to_buy: dict[str, list[Row]] = {}
-    bought: list[Row] = []
-    for category, lines in shopping.groups:
+    by_date: dict[datetime.date, list] = defaultdict(list)
+    for _category, lines in shopping.groups:
         for line in lines:
+            by_date[line.cook_date].append(line)
+
+    days, left = [], 0
+    for date in sorted(by_date):
+        to_buy: dict[str, list[Row]] = {}
+        bought: list[Row] = []
+        for line in by_date[date]:
             row = Row(
                 ids=tuple(line.item_ids),
                 name=line.ingredient.name,
                 amount=_line_amount(line, units),
                 checked=line.checked,
                 custom=False,
-                edit_url=_edit_url(line.item_ids, day),
+                edit_url=_edit_url(line.item_ids, week),
             )
-            (bought if row.checked else to_buy.setdefault(_section(category), [])).append(row)
+            (bought if row.checked else to_buy.setdefault(_section(line.category), [])).append(row)
+        groups = _groups(to_buy, date.isoformat())
+        left += sum(len(group["rows"]) for group in groups)
+        days.append(
+            {
+                "key": date.isoformat(),
+                "weekday": f"{date:%A}",
+                "date": f"{date:%b} {date.day}",
+                "groups": groups,
+                "bought": bought,
+            }
+        )
+
+    custom: list[Row] = []
+    custom_bought: list[Row] = []
     for item in shopping.custom:
         row = Row(
             ids=(item.pk,),
@@ -1112,53 +980,56 @@ def shopping_context(household, day: str = "") -> dict:
             amount=_custom_amount(item),
             checked=item.checked,
             custom=True,
-            edit_url=_edit_url([item.pk], day),
+            edit_url=_edit_url([item.pk], week),
         )
-        (bought if row.checked else to_buy.setdefault(_section(item.category), [])).append(row)
+        (custom_bought if row.checked else custom).append(row)
+    left += len(custom)
 
-    order = list(SECTIONS)
-    groups = [
-        {"key": key, "label": SECTIONS[key], "rows": rows}
-        for key, rows in sorted(to_buy.items(), key=lambda pair: order.index(pair[0]))
-    ]
-    left = sum(len(group["rows"]) for group in groups)
+    word = _week_word(monday, today)
+    range_label = _range_label(monday, sunday)
+    nav = reverse("planning:shopping")
     return {
         "nav_section": "shopping",
-        "tabs": [
-            {"label": tab.label, "url": _tab_url(tab.key), "selected": tab is selected}
-            for tab in tabs
-        ],
-        "subtitle": subtitle,
-        "day": day,
-        "groups": groups,
-        "bought": bought,
-        "can_clear": with_custom and any(row.custom for row in bought),
+        "week": week,
+        "week_word": word,
+        "week_label": range_label,
+        "subtitle": range_label if word == range_label else f"{word} · {range_label}",
+        "prev_week_url": f"{nav}?{urlencode({'week': (monday - WEEK).isoformat()})}",
+        "next_week_url": f"{nav}?{urlencode({'week': (monday + WEEK).isoformat()})}",
+        "days": days,
+        "custom": custom,
+        "custom_bought": custom_bought,
+        "can_clear": bool(custom_bought),
         "left": left,
-        "empty": not groups and not bought,
-        "add_hint": _add_hint(tabs[0].label if tabs else ""),
+        "empty": not days and not custom and not custom_bought,
+        "add_hint": _add_hint(_week_word(default, today), default == week_start(today)),
         "display_units": units,
     }
 
 
-def _add_hint(first_tab: str) -> str:
-    """Household items stay on the default (first) tab until checked."""
-    if not first_tab:
-        return "It stays on your list until you check it."
-    owner = first_tab[0].lower() + first_tab[1:] if first_tab.startswith("This") else first_tab
-    return f"It stays on {owner}'s list until you check it."
+def _add_hint(default_word: str, this_week: bool) -> str:
+    """Household items stay on the default week's list until checked."""
+    if this_week:
+        return "It stays on this week's list until you check it."
+    if default_word.endswith("week"):
+        return f"It stays on {default_word.lower()}'s list until you check it."
+    return f"It stays on the list for {default_word} until you check it."
 
 
-def _tab_url(day: str) -> str:
+def _week_url(week: str) -> str:
     url = reverse("planning:shopping")
-    return f"{url}?{urlencode({'day': day})}" if day else url
+    return f"{url}?{urlencode({'week': week})}" if week else url
 
 
-def _day(value: str) -> str:
-    """A submitted tab key, if it is a date; anything else means the default tab."""
-    try:
-        return datetime.date.fromisoformat(value).isoformat()
-    except TypeError, ValueError:
-        return ""
+def _week(value) -> str:
+    """A submitted week (any day in it), as its Monday; anything else means the default week."""
+    date = _parse_date(value)
+    return week_start(date).isoformat() if date else ""
+
+
+def _picked_week(data) -> str:
+    """`week`, or `day` from links made before weeks (a cook day's date)."""
+    return _week(data.get("week")) or _week(data.get("day"))
 
 
 def _item_ids(values) -> list[int]:
@@ -1177,11 +1048,11 @@ def _left_text(left: int) -> str:
     return f"{left} left to buy." if left != 1 else "1 left to buy."
 
 
-def _respond(request, household, day: str, status: str = "", add_form=None):
+def _respond(request, household, week: str, status: str = "", add_form=None):
     """The updated list for htmx, or back to the page without JavaScript."""
     if not request.htmx:
-        return redirect(_tab_url(day))
-    context = shopping_context(household, day)
+        return redirect(_week_url(week))
+    context = shopping_context(household, week)
     context["add_form"] = add_form or AddItemForm()
     context["status"] = f"{status} {_left_text(context['left'])}".strip()
     return render(request, "planning/shopping/update.html", context)
@@ -1193,7 +1064,7 @@ class ShoppingView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         household = get_household(self.request)
         context = super().get_context_data(**kwargs)
-        context.update(shopping_context(household, _day(self.request.GET.get("day"))))
+        context.update(shopping_context(household, _picked_week(self.request.GET)))
         context["add_form"] = AddItemForm()
         return context
 
@@ -1215,14 +1086,14 @@ def shopping_check(request):
         raise Http404 from None
     name = _names(household, ids)
     status = f"{name} checked." if checked else f"{name} unchecked."
-    return _respond(request, household, _day(request.POST.get("day")), status)
+    return _respond(request, household, _picked_week(request.POST), status)
 
 
 @login_required
 @require_POST
 def shopping_add(request):
     household = get_household(request)
-    day = _day(request.POST.get("day"))
+    week = _picked_week(request.POST)
     form = AddItemForm(request.POST)
     if form.is_valid():
         try:
@@ -1232,24 +1103,24 @@ def shopping_add(request):
         else:
             if not request.htmx:
                 messages.success(request, f"Added {item.name}.")
-            return _saved(request, household, day, f"{item.name} added.")
+            return _saved(request, household, week, f"{item.name} added.")
     if not request.htmx:
         for error in form.errors.get("name", []):
             messages.error(request, error)
-        return redirect(_tab_url(day))
+        return redirect(_week_url(week))
     if request.POST.get("sheet"):
         # The phone sheet shows its own error; the list behind it stays as it was.
         context = {
             "add_form": form,
             "sheet": True,
-            "day": day,
-            "add_hint": shopping_context(household, day)["add_hint"],
+            "week": week,
+            "add_hint": shopping_context(household, week)["add_hint"],
         }
         response = render(request, "planning/shopping/add_form.html", context)
         response["HX-Retarget"] = "#shopping-add-body"
         response["HX-Reswap"] = "innerHTML"
         return response
-    return _respond(request, household, day, "", add_form=form)
+    return _respond(request, household, week, "", add_form=form)
 
 
 @login_required
@@ -1258,7 +1129,7 @@ def shopping_clear(request):
     household = get_household(request)
     cleared = clear_bought(household)
     status = f"Cleared {cleared} bought item{'s' if cleared != 1 else ''}."
-    return _respond(request, household, _day(request.POST.get("day")), status)
+    return _respond(request, household, _picked_week(request.POST), status)
 
 
 @dataclass(frozen=True)
@@ -1323,7 +1194,7 @@ def _amount_form(target: EditTarget, units: str, data=None) -> AmountForm:
     return AmountForm(data, initial=initial, dimension=target.dimension, units=units)
 
 
-def _edit_context(household, target: EditTarget, form, day: str) -> dict:
+def _edit_context(household, target: EditTarget, form, week: str) -> dict:
     planned = ""
     if target.planned is not None:
         planned = format_quantity(target.planned, target.dimension, household.units)
@@ -1333,8 +1204,8 @@ def _edit_context(household, target: EditTarget, form, day: str) -> dict:
         "form": form,
         "has_unit": "unit" in form.fields,
         "planned": planned,
-        "day": day,
-        "back_url": _tab_url(day),
+        "week": week,
+        "back_url": _week_url(week),
     }
 
 
@@ -1344,8 +1215,8 @@ def shopping_edit(request):
     """Edit amount: the dialog body for htmx, or a page of its own without JavaScript."""
     household = get_household(request)
     target = _edit_target(household, _item_ids(request.GET.getlist("item")))
-    day = _day(request.GET.get("day"))
-    context = _edit_context(household, target, _amount_form(target, household.units), day)
+    week = _picked_week(request.GET)
+    context = _edit_context(household, target, _amount_form(target, household.units), week)
     template = "planning/shopping/edit_form.html" if request.htmx else "planning/shopping/edit.html"
     return render(request, template, context)
 
@@ -1355,11 +1226,11 @@ def shopping_edit(request):
 def shopping_amount(request):
     household = get_household(request)
     target = _edit_target(household, _item_ids(request.POST.getlist("item")))
-    day = _day(request.POST.get("day"))
+    week = _picked_week(request.POST)
 
     if request.POST.get("reset"):
         set_user_amount(household, target.ids, None)
-        return _saved(request, household, day, f"{target.name} reset.")
+        return _saved(request, household, week, f"{target.name} reset.")
 
     form = _amount_form(target, household.units, request.POST)
     if form.is_valid():
@@ -1368,9 +1239,9 @@ def shopping_amount(request):
         except ShoppingError as error:
             form.add_error("amount", str(error))
         else:
-            return _saved(request, household, day, f"{target.name} amount saved.")
+            return _saved(request, household, week, f"{target.name} amount saved.")
 
-    context = _edit_context(household, target, form, day)
+    context = _edit_context(household, target, form, week)
     if request.htmx:
         response = render(request, "planning/shopping/edit_form.html", context)
         response["HX-Retarget"] = "#shopping-edit-body"
@@ -1379,8 +1250,8 @@ def shopping_amount(request):
     return render(request, "planning/shopping/edit.html", context, status=400)
 
 
-def _saved(request, household, day: str, status: str):
-    response = _respond(request, household, day, status)
+def _saved(request, household, week: str, status: str):
+    response = _respond(request, household, week, status)
     if request.htmx:
         response["HX-Trigger"] = "shoppingSaved"
     return response

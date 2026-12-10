@@ -1,0 +1,83 @@
+{% comment %}
+Move a meal (Penpot "Move meal", "Plan · Move meal (saved)"). Desktop: slots by days, with the meals
+already there, with a clash bar. Phone (`sheet`): day chips, then that day's slots.
+{% endcomment %}
+<form id="plan-edit-form" class="plan-edit__form" method="post" action="{{ action_url }}" hx-post="{{ action_url }}" hx-swap="outerHTML">
+  {% include "plans/edit/_form_top.html" %}
+  {% if sheet %}
+    <p class="plan-edit__sub">{{ from_text }}</p>
+    {% if form.cell.errors %}<p class="plan-edit__error" role="alert">{{ form.cell.errors|first }}</p>{% endif %}
+    <div class="move-days" role="radiogroup" aria-label="Day">
+      {% for day in phone_days %}
+        <label class="chip"><input class="chip__input" type="radio" name="move_day" value="{{ day.key }}" data-move-day{% if day.open %} checked{% endif %}><span class="chip__label">{{ day.chip }}</span></label>
+      {% endfor %}
+    </div>
+    {% for day in phone_days %}
+      <div class="move-day" data-move-panel="{{ day.key }}" role="radiogroup" aria-label="{{ day.title }}"{% if not day.open %} hidden{% endif %}>
+        <h3 class="move-day__title">{{ day.title }}</h3>
+        {% for label, cell in day.slots %}
+          <label class="move-slot{% if cell.here %} is-here{% endif %}{% if cell.clashes %} has-meal{% endif %}">
+            <input class="move-cell__input" type="radio" name="cell" value="{{ cell.value }}"{% if cell.here %} disabled{% endif %}{% if picked == cell.value %} checked{% endif %} data-where="{{ cell.where }}" data-clash="{{ cell.clash_names }}">
+            <span class="move-slot__label">{{ label }}</span>
+            <span class="move-slot__text">
+              <span class="move-slot__title">{% if cell.titles %}{{ cell.titles|join:", " }}{% else %}Open{% endif %}</span>
+              <span class="move-slot__moving">{{ meal_title }}</span>
+              {% if cell.clashes %}<span class="move-slot__clash">Replaces {{ cell.clash_names }}?</span>{% endif %}
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <div class="move-phone-bar">
+      <div class="move-phone-bar__choice" data-move-choice>
+        <c-segmented-tabs label="If the slot has a meal">
+          <c-segmented-tab name="on_clash" value="keep" checked="{% if on_clash != 'replace' %}1{% endif %}">Keep both</c-segmented-tab>
+          <c-segmented-tab name="on_clash" value="replace" checked="{% if on_clash == 'replace' %}1{% endif %}">Replace</c-segmented-tab>
+        </c-segmented-tabs>
+      </div>
+      <c-button type="submit" variant="primary" size="lg" class="w-100">Move</c-button>
+    </div>
+  {% else %}
+  <div class="move-head">
+    <p class="plan-edit__sub">{{ popup.subtitle }}</p>
+    <p class="move-head__note">{{ note }}</p>
+  </div>
+  {% if form.cell.errors %}<p class="plan-edit__error" role="alert">{{ form.cell.errors|first }}</p>{% endif %}
+  <div class="move-scroll">
+    <div class="move-grid" style="--move-days: {{ heads|length }};" role="radiogroup" aria-label="Slots">
+      <span class="move-grid__corner" aria-hidden="true"></span>
+      {% for head in heads %}<span class="move-grid__head" aria-hidden="true">{{ head }}</span>{% endfor %}
+      {% for label, cells in rows %}
+        <span class="move-grid__slot" aria-hidden="true">{{ label }}</span>
+        {% for cell in cells %}
+          <label class="move-cell{% if cell.titles %} is-filled{% endif %}{% if cell.here %} is-here{% endif %}{% if cell.clashes %} has-meal{% endif %}">
+            <input class="move-cell__input" type="radio" name="cell" value="{{ cell.value }}"{% if cell.here %} disabled{% endif %}{% if picked == cell.value %} checked{% endif %} data-where="{{ cell.where }}" data-clash="{{ cell.clash_names }}" aria-label="{{ cell.where }}{% if cell.titles %}: {{ cell.titles|join:', ' }}{% endif %}">
+            <span class="move-cell__text">{{ cell.titles|join:", " }}</span>
+            <span class="move-cell__badge" aria-hidden="true">Clash</span>
+          </label>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+  <div class="move-bar" data-move-bar>
+    <div class="move-bar__text">
+      <span class="move-bar__title" data-move-title>Tap a slot</span>
+      <span class="move-bar__where" data-move-where></span>
+    </div>
+    <div class="move-bar__choice" data-move-choice>
+      <c-segmented-tabs label="If the slot has a meal" :compact="True">
+        <c-segmented-tab name="on_clash" value="keep" checked="{% if on_clash != 'replace' %}1{% endif %}">Keep both</c-segmented-tab>
+        <c-segmented-tab name="on_clash" value="replace" checked="{% if on_clash == 'replace' %}1{% endif %}">Replace</c-segmented-tab>
+      </c-segmented-tabs>
+    </div>
+    <div class="move-bar__actions">
+      {% if in_page %}
+        <c-button variant="secondary" size="md" href="{{ cancel_url }}">Cancel</c-button>
+      {% else %}
+        <c-button variant="secondary" size="md" data-bs-dismiss="{% if sheet %}offcanvas{% else %}modal{% endif %}">Cancel</c-button>
+      {% endif %}
+      <c-button type="submit" variant="primary" size="md">Move</c-button>
+    </div>
+  </div>
+  {% endif %}
+</form>
