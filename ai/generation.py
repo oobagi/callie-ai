@@ -7,7 +7,8 @@ The runner for new-plan and rotation runs:
    requested new recipes, plus cook days.
 3. Check the manifest in Python. A recipe ID that wasn't shortlisted is never accepted. At most
    MAX_RECIPES distinct recipes and MAX_NEW_RECIPES new ones per run.
-4. Write the requested recipes in chunks of FILL_CHUNK, one model call each, all at once.
+4. Write the requested recipes in chunks of FILL_CHUNK, one model call each, all at once. Extra
+   and repeated recipes are dropped; a chunk missing some gets one more call for just those.
 5. Check those recipes in Python.
 6. Validate the full draft (`validation.validate_draft`) on a trial write that is always rolled
    back. If it has errors, make one repair call with them, check the repaired plan the same way,
@@ -355,13 +356,15 @@ async def _write_recipes(
     work: RunWork, context: Context, manifest: PlanManifest
 ) -> list[NewRecipe]:
     """Ask for the requested recipes, FILL_CHUNK per model call, all chunks at once so a run
-    stays inside its timeout. Each chunk's ingredient amounts are checked as soon as it comes
-    back; a problem fails the run and cancels the other chunks."""
+    stays inside its timeout. Recipes nobody asked for and repeated keys are dropped. If a chunk
+    comes back short, one more call asks for just the missing recipes; still missing fails the
+    run. Each chunk's ingredient amounts are checked as soon as it's whole; a problem fails the
+    run and cancels the other chunks."""
     requests = list(manifest.new_recipes)
     new_components = _new_components(manifest)
     shared = _fill_context(context, manifest)
 
-    async def write(chunk) -> list[NewRecipe]:
+    async def ask(chunk, found: dict[str, NewRecipe]) -> None:
         agent = make_agent(
             "plan-recipes",
             plan=True,
@@ -372,11 +375,21 @@ async def _write_recipes(
         prompt = _json({**shared, "write": [r.model_dump(mode="json") for r in chunk]})
         result = await work.run_agent(agent, prompt)
         asked = {r.key for r in chunk}
-        got = [recipe.key for recipe in result.output.recipes]
-        if set(got) != asked or len(got) != len(asked):
-            raise _failed("Callie wrote different recipes than it asked for.")
-        await sync_to_async(check_amounts)(work.run.household, result.output.recipes)
-        return result.output.recipes
+        for recipe in result.output.recipes:
+            if recipe.key in asked:
+                found.setdefault(recipe.key, recipe)
+
+    async def write(chunk) -> list[NewRecipe]:
+        found: dict[str, NewRecipe] = {}
+        await ask(chunk, found)
+        missing = [r for r in chunk if r.key not in found]
+        if missing:
+            await ask(missing, found)
+            if any(r.key not in found for r in chunk):
+                raise _failed("Callie wrote different recipes than it asked for.")
+        recipes = [found[r.key] for r in chunk]
+        await sync_to_async(check_amounts)(work.run.household, recipes)
+        return recipes
 
     chunks = [requests[i : i + FILL_CHUNK] for i in range(0, len(requests), FILL_CHUNK)]
     try:

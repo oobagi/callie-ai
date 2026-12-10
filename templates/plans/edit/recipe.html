@@ -1,0 +1,20 @@
+{% comment %}Choose a recipe (Penpot "Recipe picker"): search, filter chips, and a tap saves.{% endcomment %}
+<p class="plan-edit__sub">{{ popup.subtitle }}</p>
+<form id="picker-search" class="picker-search" method="get" action="{{ action_url }}" role="search"
+      hx-get="{{ action_url }}" hx-target="#picker-results" hx-swap="outerHTML"
+      hx-trigger="input delay:300ms from:input[name=q], change from:input[name=show], submit">
+  <input type="hidden" name="revision" value="{{ form.revision.value }}">
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <c-search-field name="q" value="{{ query }}" label="Search recipes" />
+  <fieldset class="picker-filters">
+    <legend class="visually-hidden">Show</legend>
+    {% for value, label in filters %}
+      <label class="chip"><input class="chip__input" type="radio" name="show" value="{{ value }}"{% if show == value %} checked{% endif %}><span class="chip__label">{{ label }}</span></label>
+    {% endfor %}
+  </fieldset>
+</form>
+<form id="plan-edit-form" class="plan-edit__form" method="post" action="{{ action_url }}" hx-post="{{ action_url }}" hx-swap="outerHTML">
+  {% include "plans/edit/_form_top.html" %}
+  {% if form.recipe.errors %}<p class="plan-edit__error" role="alert">{{ form.recipe.errors|first }}</p>{% endif %}
+  {% include "plans/edit/_picker_results.html" %}
+</form>

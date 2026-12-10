@@ -1,0 +1,11 @@
+{% comment %}Cancel and the save button: primary last in a dialog, first in a sheet.{% endcomment %}
+{% if in_page %}
+  <c-button variant="secondary" size="md" href="{{ cancel_url }}">Cancel</c-button>
+  {% if popup.submit %}<c-button type="submit" variant="primary" size="md" form="plan-edit-form">{{ popup.submit }}</c-button>{% endif %}
+{% elif sheet %}
+  {% if popup.submit %}<c-button type="submit" variant="primary" size="md" form="plan-edit-form">{{ popup.submit }}</c-button>{% endif %}
+  <c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Cancel</c-button>
+{% else %}
+  <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+  {% if popup.submit %}<c-button type="submit" variant="primary" size="md" form="plan-edit-form">{{ popup.submit }}</c-button>{% endif %}
+{% endif %}
