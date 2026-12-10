@@ -57,8 +57,17 @@ SETTINGS_SECTIONS = (
     "cook-days",
     "effort",
     "repetition",
-    "timezone",
 )
+
+
+def own_ingredient(sp):
+    """A household copy of the rice: only a household's own ingredients have an edit page."""
+    ingredient = sp.raw_rice
+    ingredient.pk = None
+    ingredient.owner = sp.household
+    ingredient.slug = "household-white-rice"
+    ingredient.save()
+    return ingredient
 
 
 def signed_in_pages(sp):
@@ -79,7 +88,7 @@ def signed_in_pages(sp):
         f"/recipes/{recipe.pk}/",
         f"/recipes/{recipe.pk}/edit/",
         "/recipes/new/",
-        f"/ingredients/{sp.raw_rice.pk}/edit/",
+        f"/ingredients/{own_ingredient(sp).pk}/edit/",
         "/settings/",
         "/settings/people/",
         "/settings/people/add/",

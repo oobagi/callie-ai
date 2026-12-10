@@ -99,6 +99,17 @@
   min-width: 0;
 }
 
+/* On a 320 px phone the stepper moves under the name instead of covering it. */
+@media (max-width: 22.49rem) {
+  .settings-page .eater-row {
+    flex-wrap: wrap;
+  }
+
+  .settings-page .eater-row__text {
+    min-width: 5rem;
+  }
+}
+
 .settings-page .eater-row:has(.eater-row__errors) {
   flex-wrap: wrap;
 }
@@ -569,6 +580,13 @@ a.settings-danger-row:hover {
 
 .settings-row--keep-label .settings-row__label {
   flex: none;
+}
+
+/* On a 320 px phone a long value goes under the label instead of squeezing into a column. */
+@media (max-width: 22.49rem) {
+  .settings-row--keep-label .settings-row__text {
+    flex-wrap: wrap;
+  }
 }
 
 .icon-row {
