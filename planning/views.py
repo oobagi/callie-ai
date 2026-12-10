@@ -1,10 +1,13 @@
-"""Planner pages: Today and Calendar (#35), the Shopping List (#38), and placeholder routes for
-pages still to come.
+"""Planner pages: Today and Calendar (#35), the Saved plans list and the saved plan page (#59),
+the Shopping List (#38), plus placeholder routes for pages still to come.
 
 Today (`/planner/`) and Calendar (`/planner/calendar/`) share one template: the week grid (the
 phone's week strip), the selected day's meals, and the Callie Summary. Every date is the
 household's own (its time zone). Rendering only reads: nothing here saves, so a reload changes
 nothing.
+
+Saved plans read and write through planning/services/library.py and the plan services; the views
+hold no plan logic.
 """
 
 from __future__ import annotations
@@ -13,12 +16,14 @@ import datetime
 from collections import defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
+from functools import lru_cache
 from itertools import pairwise
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.staticfiles import finders
 from django.db.models import Prefetch
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -26,26 +31,39 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
 from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
-from accounts.scoping import get_for_household_or_404, get_household
-from catalog.models import Category
+from accounts.scoping import StaleRevision, get_for_household_or_404, get_household
+from catalog.models import Category, OwnedEquipment
 from planning.forms import AddItemForm, AmountForm
-from planning.models import Meal, MealAllocation, MealPlan, MealSlot, PlanState, ShoppingItem
-from planning.services.batches import PlanView
+from planning.models import (
+    ChangeSource,
+    Meal,
+    MealAllocation,
+    MealPlan,
+    MealSlot,
+    PlanState,
+    PlanTemplate,
+    ShoppingItem,
+)
+from planning.services import library
+from planning.services.batches import PlanView, compute_batches
 from planning.services.buy_units import buy_amount, buy_quantity
+from planning.services.edits import Actor, EditError, NothingToUndo, undo
 from planning.services.prep import compute_prep
 from planning.services.quantities import COUNT, format_quantity, split_quantity
 from planning.services.shopping import (
     ShoppingError,
     add_custom_item,
     clear_bought,
+    grocery_estimate,
     household_shopping,
     set_item_checked,
     set_user_amount,
 )
 from planning.services.warnings import DIET, EQUIPMENT, FRIDGE_LIFE, plan_warnings
-from rotation.models import RotationRun, RunResult
+from rotation.models import RotationEntry, RotationRun, RunResult
 from rotation.services.weeks import household_today, week_start
 
 SLOT_RANK = {slot: rank for rank, slot in enumerate(MealSlot.values)}
@@ -64,12 +82,6 @@ class PlaceholderView(LoginRequiredMixin, TemplateView):
 
 class NutritionView(PlaceholderView):
     extra_context = {"page_title": "Nutrition", "nav_section": "nutrition"}
-
-
-class SavedPlansView(PlaceholderView):
-    """Saved plans (#59)."""
-
-    extra_context = {"page_title": "Saved plans", "nav_section": "planner"}
 
 
 class GenerateView(PlaceholderView):
@@ -98,6 +110,412 @@ class PlanDetailView(PlaceholderView):
     def get(self, request, *args, **kwargs):
         get_for_household_or_404(MealPlan, get_household(request), pk=kwargs["pk"])
         return super().get(request, *args, **kwargs)
+
+
+class NewPlanView(PlaceholderView):
+    """New plan (#36 builds it)."""
+
+    extra_context = {"page_title": "New plan", "nav_section": "planner"}
+
+
+class PlacePlanView(PlaceholderView):
+    """Place a saved plan on the calendar (#60 builds it)."""
+
+    extra_context = {"page_title": "Place plan", "nav_section": "planner"}
+
+
+FILTERS = [
+    (library.ALL, "All", "grid"),
+    (library.FAVORITES, "Favorites", "heart"),
+    (library.IN_PLANNER, "In planner", "calendar-check"),
+    (library.DRAFTS, "Drafts", "pencil"),
+    (library.ARCHIVED, "Archived", "archive"),
+]
+
+SLOT_ORDER = {slot: index for index, slot in enumerate(MealSlot.values)}
+HISTORY_SHOWN = 3
+
+# Toast actions ride on a message's extra tags: "action-<kind>-<plan id>".
+UNDO_ARCHIVE = "unarchive"
+OPEN_PLAN = "open"
+
+
+def _page(title, **context):
+    return {"nav_section": "planner", "page_title": title, **context}
+
+
+def _actor(request):
+    return Actor(request.user, ChangeSource.MANUAL)
+
+
+def _template_or_404(household, pk):
+    rows = PlanTemplate.objects.filter(is_hidden=False)
+    return get_for_household_or_404(rows, household, pk=pk)
+
+
+@dataclass(frozen=True)
+class Toast:
+    text: str
+    tone: str
+    action: str = ""
+    url: str = ""
+
+
+def _toasts(request):
+    """Messages as toasts; an "action-<kind>-<id>" tag adds that button."""
+    toasts = []
+    for message in messages.get_messages(request):
+        action = url = ""
+        for tag in message.extra_tags.split():
+            if not tag.startswith("action-"):
+                continue
+            _prefix, kind, pk = tag.split("-", 2)
+            if kind == UNDO_ARCHIVE:
+                action, url = "Undo", reverse("planning:plan_unarchive", args=[pk])
+            elif kind == OPEN_PLAN:
+                action, url = "Open", reverse("planning:plan", args=[pk])
+        toasts.append(Toast(str(message), message.level_tag, action, url))
+    return toasts
+
+
+@vary_on_headers("HX-Request", "HX-Target")
+@login_required
+def saved_plans(request):
+    household = get_household(request)
+    filters = library.Filters.from_mapping(request.GET)
+    cards = library.saved_plans(household, filters)
+    # The first visit to an empty library shows "No saved plans yet" in place of the toolbar.
+    empty_library = (
+        not cards
+        and not filters.query
+        and not PlanTemplate.objects.filter(household=household, is_hidden=False).exists()
+    )
+    context = _page(
+        "Saved plans",
+        cards=cards,
+        query=filters.query,
+        view=filters.view,
+        filters=FILTERS,
+        empty_library=empty_library,
+        # Everything is archived: the All view points there instead of back to itself.
+        all_archived=not cards
+        and not empty_library
+        and not filters.query
+        and filters.view == library.ALL,
+        toasts=_toasts(request),
+    )
+    if request.htmx and request.htmx.target == "plan-results":
+        return render(request, "plans/_results.html", context)
+    return render(request, "plans/list.html", context)
+
+
+# ---------- Plan page ----------
+
+
+@dataclass(frozen=True)
+class MealRow:
+    meal: object  # ViewMeal
+    eaters_note: str
+
+    @property
+    def version(self):
+        return self.meal.recipe_version
+
+    @property
+    def slot_label(self):
+        return MealSlot(self.meal.slot).label
+
+
+@dataclass(frozen=True)
+class PlanDay:
+    number: int
+    meals: list
+
+
+@dataclass(frozen=True)
+class GlanceCookDay:
+    label: str
+    minutes: int
+
+
+@dataclass(frozen=True)
+class EquipmentTile:
+    equipment: object
+    image: str
+    owned: bool
+
+
+@dataclass(frozen=True)
+class GroceryGroup:
+    label: str
+    lines: list
+
+
+@dataclass(frozen=True)
+class HistoryRow:
+    who: str
+    text: str
+    when: str
+    icon: str
+
+
+def _join(names):
+    if len(names) <= 2:
+        return " and ".join(names)
+    return ", ".join(names[:-1]) + f", and {names[-1]}"
+
+
+def _eaters_note(meal, members):
+    """Blank when everyone eats it; "Just you" for the owner alone; else their names."""
+    ids = {eater.pk for eater in meal.eaters}
+    if not ids or ids == {member.pk for member in members}:
+        return ""
+    if len(ids) == 1 and next(iter(meal.eaters)).is_owner:
+        return "Just you"
+    return _join([member.name for member in members if member.pk in ids])
+
+
+def _days(template, view, members):
+    by_day = defaultdict(list)
+    for meal in view.meals:
+        by_day[meal.day].append(meal)
+    return [
+        PlanDay(
+            number=day + 1,
+            meals=[
+                MealRow(meal, _eaters_note(meal, members))
+                for meal in sorted(
+                    by_day.get(day, ()),
+                    key=lambda meal: (SLOT_ORDER.get(meal.slot, 9), meal.slot_index),
+                )
+            ],
+        )
+        for day in range(template.days)
+    ]
+
+
+def _cook_days(prep, template):
+    one = len(template.cook_days) <= 1
+    return [
+        GlanceCookDay(
+            label="Cook day" if one else f"Day {day + 1} cook",
+            minutes=prep[day].active_min + prep[day].hands_off_min if day in prep else 0,
+        )
+        for day in sorted(template.cook_days)
+    ]
+
+
+@lru_cache(maxsize=64)
+def _equipment_image(slug):
+    path = f"img/equipment/{slug}.png"
+    return path if finders.find(path) else ""
+
+
+def _equipment(batches, household):
+    """Every piece of equipment the plan's batches use (components included), with whether the
+    household has it. Sorted by name."""
+    seen = {}
+    for batch in batches:
+        for item in batch.recipe_version.equipment.all():
+            seen[item.pk] = item
+    owned = set(
+        OwnedEquipment.objects.filter(household=household, equipment_id__in=seen).values_list(
+            "equipment_id", flat=True
+        )
+    )
+    return [
+        EquipmentTile(item, _equipment_image(item.slug), item.pk in owned)
+        for item in sorted(seen.values(), key=lambda item: item.name)
+    ]
+
+
+def _groceries(template):
+    labels = dict(Category.choices)
+    groups = defaultdict(list)
+    for line in grocery_estimate(template):
+        groups[line.category].append(line)
+    return [
+        GroceryGroup(labels.get(category, category), lines) for category, lines in groups.items()
+    ]
+
+
+def _when(moment, household, today):
+    local = moment.astimezone(ZoneInfo(household.timezone))
+    clock = local.strftime("%-I:%M %p")
+    if local.date() == today:
+        return f"Today, {clock}"
+    if local.date() == today - datetime.timedelta(days=1):
+        return f"Yesterday, {clock}"
+    return f"{local:%b} {local.day}, {clock}"
+
+
+_SOURCES = {
+    ChangeSource.CALLIE: ("Callie", "stars"),
+    ChangeSource.CONNECTED_AGENT: ("Connected agent", "plug"),
+}
+
+
+def _person(actor, household, user):
+    """Who made a manual change: you, the household's owner by their profile name, or a name."""
+    if actor is None or actor.pk == user.pk:
+        return "You"
+    if actor.pk == household.owner_id:
+        owner = household.members.filter(is_owner=True).first()
+        if owner:
+            return owner.name
+    return actor.get_full_name() or "Someone"
+
+
+def _history(template, household, user, today):
+    rows = []
+    for change in template.changes.select_related("actor"):
+        who, icon = _SOURCES.get(change.source, ("", "person"))
+        if not who:
+            who = _person(change.actor, household, user)
+        summary = change.summary[:1].lower() + change.summary[1:]
+        rows.append(HistoryRow(who, summary, _when(change.created_at, household, today), icon))
+    return rows
+
+
+@login_required
+def plan_detail(request, pk):
+    household = get_household(request)
+    template = _template_or_404(household, pk)
+    view = PlanView.from_template(template)
+    members = list(household.members.order_by("position", "pk"))
+    batches, _errors = compute_batches(view)
+    prep = compute_prep(view)
+    today = household_today(household)
+    history = _history(template, household, request.user, today)
+    context = _page(
+        template.name or "Plan",
+        template=template,
+        in_rotation=RotationEntry.objects.filter(template=template).exists(),
+        breaks_restrictions=any(w.kind == DIET for w in plan_warnings(template)),
+        confirm_archive=request.GET.get("confirm") == "archive",
+        days=_days(template, view, members),
+        people=len({eater.pk for meal in view.meals for eater in meal.eaters}),
+        cook_days=_cook_days(prep, template),
+        equipment=_equipment(batches, household),
+        prep_days=[(day + 1, prep[day]) for day in sorted(prep)],
+        groceries=_groceries(template),
+        history=history[:HISTORY_SHOWN],
+        all_history=history,
+        can_undo=bool(history),
+        toasts=_toasts(request),
+    )
+    return render(request, "plans/detail.html", context)
+
+
+# ---------- Actions ----------
+
+
+def _back(request, pk):
+    """The page to return to: the list when the action came from it, else the plan."""
+    target = request.POST.get("next", "")
+    if target == "list":
+        return redirect("planning:saved_plans")
+    return redirect("planning:plan", pk=pk)
+
+
+def _run(request, action):
+    """Run a library action; a stale or refused one shows its message as an error toast."""
+    try:
+        return action()
+    except PlanTemplate.DoesNotExist:
+        raise Http404 from None
+    except (EditError, StaleRevision) as error:
+        messages.error(request, str(error) or "Plan changed, reload.")
+        return None
+
+
+@require_POST
+@login_required
+def plan_favorite(request, pk):
+    household = get_household(request)
+    template = _template_or_404(household, pk)
+    favorite = request.POST.get("favorite") == "1"
+    _run(request, lambda: library.set_template_favorite(template, favorite, _actor(request)))
+    if request.htmx:
+        template.refresh_from_db()
+        return render(
+            request,
+            "plans/_favorite.html",
+            {"template": template, "next": request.POST.get("next", "")},
+        )
+    return _back(request, pk)
+
+
+@require_POST
+@login_required
+def plan_duplicate(request, pk):
+    household = get_household(request)
+    template = _template_or_404(household, pk)
+    copy = _run(request, lambda: library.duplicate_template(template, _actor(request)))
+    if copy is not None:
+        messages.success(request, "Copy made", extra_tags=f"action-{OPEN_PLAN}-{copy.pk}")
+    return _back(request, pk)
+
+
+@require_POST
+@login_required
+def plan_archive(request, pk):
+    household = get_household(request)
+    template = _template_or_404(household, pk)
+    confirmed = request.POST.get("remove_from_rotation") == "1"
+    in_rotation = RotationEntry.objects.filter(template=template).exists()
+    try:
+        library.archive_template(template, _actor(request), remove_from_rotation=confirmed)
+    except library.InRotation:
+        # The page asks first; without script the form lands here, so ask on the plan page.
+        return redirect(f"{reverse('planning:plan', args=[pk])}?confirm=archive")
+    except EditError as error:
+        messages.error(request, str(error))
+        return _back(request, pk)
+    # Unarchive doesn't bring rotation rows back, so a plan that left the rotation gets no Undo.
+    undo_tag = "" if in_rotation else f"action-{UNDO_ARCHIVE}-{template.pk}"
+    messages.success(request, f"Archived {template.name}", extra_tags=undo_tag)
+    return redirect("planning:saved_plans")
+
+
+@require_POST
+@login_required
+def plan_unarchive(request, pk):
+    household = get_household(request)
+    template = _template_or_404(household, pk)
+    _run(request, lambda: library.unarchive_template(template, _actor(request)))
+    if request.POST.get("next") == "plan":
+        return redirect("planning:plan", pk=pk)
+    return redirect("planning:saved_plans")
+
+
+@require_POST
+@login_required
+def plan_rename(request, pk):
+    household = get_household(request)
+    template = _template_or_404(household, pk)
+    name = request.POST.get("name", "")
+    if _run(request, lambda: library.rename_template(template, name, _actor(request))):
+        messages.success(request, "Name saved.")
+    return redirect("planning:plan", pk=pk)
+
+
+@require_POST
+@login_required
+def plan_undo(request, pk):
+    household = get_household(request)
+    template = _template_or_404(household, pk)
+    try:
+        undo(template, request.POST.get("revision", ""), _actor(request))
+    except NothingToUndo:
+        messages.info(request, "Nothing to undo.")
+    except StaleRevision:
+        messages.error(request, "Plan changed, reload.")
+    except EditError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "Undone.")
+    return redirect("planning:plan", pk=pk)
 
 
 # ---------- Planner ----------
@@ -228,7 +646,7 @@ def _plan_bars(plans, monday, sunday):
         placed.append(
             PlanBar(
                 plan=plan,
-                url=reverse("planning:plan", args=[plan.pk]),
+                url=reverse("planning:dated_plan", args=[plan.pk]),
                 column=(first - monday).days + 1,
                 span=(last - first).days + 1,
                 from_last_week=plan.start_date < monday,
@@ -243,7 +661,7 @@ def _plan_bars(plans, monday, sunday):
         host.overlaps.append(
             {
                 "plan": plan,
-                "url": reverse("planning:plan", args=[plan.pk]),
+                "url": reverse("planning:dated_plan", args=[plan.pk]),
                 "offset": (start - bar_first(host, monday)).days,
                 "range_label": _range_label(plan.start_date, plan.end_date),
             }
