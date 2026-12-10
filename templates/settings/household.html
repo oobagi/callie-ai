@@ -1,0 +1,4 @@
+{% extends "settings/_edit.html" %}
+{% block fields %}
+  {% include "onboarding/fields/household.html" with timezone_hint="Changes dates from now on. Meals already placed keep their dates." %}
+{% endblock %}

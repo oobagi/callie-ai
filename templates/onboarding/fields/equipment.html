@@ -1,0 +1,20 @@
+{% load static %}
+<fieldset class="field">
+  <legend class="form-label">Equipment you have</legend>
+  {% if equipment %}
+    <div class="equipment-grid">
+      {% for item in equipment %}
+        <label class="equipment-tile">
+          <input class="equipment-tile__input" type="checkbox" name="equipment" value="{{ item.slug }}"{% if item.slug in values.equipment %} checked{% endif %}>
+          <span class="equipment-tile__art" aria-hidden="true">
+            {% if item.image %}<img src="{% static item.image %}" alt="" width="56" height="56">{% else %}<c-icon name="cooking-pot" />{% endif %}
+            <span class="equipment-tile__check"><c-icon name="check" /></span>
+          </span>
+          <span class="equipment-tile__name">{{ item.name }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="t-footnote t-secondary">The equipment list isn't loaded yet. You can add yours later in Settings.</p>
+  {% endif %}
+</fieldset>

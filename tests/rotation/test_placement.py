@@ -208,11 +208,17 @@ def test_weeks_across_dst_and_the_new_year(sp):
 @pytest.mark.parametrize("result", RunResult.values)
 def test_a_week_with_any_run_is_left_alone(sp, result):
     rotation = rotate(sp, sp.template)
+    ai_run = None
+    if result == RunResult.DRAFT_WAITING:  # a waiting week with no AI run would fail (#43)
+        ai_run = GenerationRun.objects.create(
+            household=sp.household, kind="rotation", state="queued", week_start=STARTED
+        )
     RotationRun.objects.create(
         rotation=rotation,
         week_start=STARTED,
         skipped=result == RunResult.SKIPPED,
         result=result,
+        generation_run=ai_run,
     )
     before = calendar()
     assert place_rotation_weeks(MONDAY_LA) == []
@@ -234,18 +240,19 @@ def test_a_rotation_without_rows_places_nothing(sp):
     assert not rotation.runs.exists()
 
 
-def test_callie_rows_get_no_run_yet(sp):
+def test_callie_rows_start_a_draft_instead_of_placing(sp):
     rotation = rotate(sp, "Easy dinners", sp.template)
     before = calendar()
-    # Week of Dec 21 is the Callie row: nothing. Week of Dec 28 is the saved plan.
-    assert place_rotation_weeks(MONDAY_LA) == []
+    # Week of Dec 21 is the Callie row: a draft, nothing on the calendar. Dec 28 is the saved plan.
+    [draft] = place_rotation_weeks(MONDAY_LA)
+    assert draft.result == RunResult.DRAFT_WAITING
     assert calendar() == before
     [run] = place_rotation_weeks(MONDAY_LA + WEEK)
-    assert runs(rotation) == [(STARTED + WEEK, RunResult.PLACED, 1)]
+    assert runs(rotation)[1] == (STARTED + WEEK, RunResult.PLACED, 1)
     assert run.meal_plan.start_date == STARTED + WEEK
-    # A missed Callie week gets no skipped run either.
+    # A missed Callie week is skipped like any other.
     place_rotation_weeks(MONDAY_LA + 3 * WEEK)
-    assert [week for week, _, _ in runs(rotation)] == [STARTED + WEEK, STARTED + 3 * WEEK]
+    assert runs(rotation)[2] == (STARTED + 2 * WEEK, RunResult.SKIPPED, 0)
 
 
 # Clashes, warnings, failures
