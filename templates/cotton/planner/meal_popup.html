@@ -27,7 +27,7 @@ Clash choices post to planning:meal_clash; Add a cook day posts to planning:meal
           </form>
         {% endif %}
         <c-button variant="{% if warning.fix_day %}secondary{% else %}primary{% endif %}" size="md" href="{{ warning.ask_url }}" class="w-100">Ask Callie</c-button>
-        <c-button variant="secondary" size="md" href="{% url 'planning:dated_plan' item.meal.plan_id %}" class="w-100">Edit meal</c-button>
+        {% if item.meal.plan_id %}<c-button variant="secondary" size="md" href="{% url 'planning:dated_plan' item.meal.plan_id %}" class="w-100">Edit meal</c-button>{% endif %}
       </div>
     {% else %}
       <form method="post" action="{% url 'planning:meal_clash' item.meal.pk %}">

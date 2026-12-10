@@ -36,14 +36,24 @@ def ai_settings(**env):
     return json.loads(result.stdout)
 
 
-def gcloud_names():
+def gcloud_names(**env):
     """The names deploy/gcloud/env.sh defines. It only assigns variables, so sourcing is safe."""
     script = 'source deploy/gcloud/env.sh; printf "%s\\n" "$ANTHROPIC_KEY_SECRET" "$PROD_AI_MODEL"'
+    clean = {k: v for k, v in os.environ.items() if k != "PROD_AI_MODEL"}
     result = subprocess.run(
-        ["bash", "-c", script], capture_output=True, text=True, check=True, cwd=ROOT
+        ["bash", "-c", script],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=ROOT,
+        env=clean | env,
     )
     secret, model = result.stdout.split()
     return secret, model
+
+
+def test_prod_model_can_be_switched_off_for_one_deploy():
+    assert gcloud_names(PROD_AI_MODEL="test")[1] == "test"
 
 
 def test_settings_take_the_model_from_the_environment():

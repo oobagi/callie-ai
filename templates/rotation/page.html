@@ -85,6 +85,8 @@ the switch and rows, which htmx swaps after a drag.
       <c-button type="submit" variant="primary" size="md" form="rotation-callie-form">Add to rotation</c-button>
     </c-slot>
   </c-dialog>
+  {# rotation.js shows this when a drag can't be saved, after putting the row back. #}
+  <template id="rotation-move-error"><c-toast tone="error">Couldn't move that plan. Try again.</c-toast></template>
 {% endblock %}
 {% block extra_js %}
   <script src="{% static 'vendor/sortable-1.15.6.min.js' %}" defer></script>

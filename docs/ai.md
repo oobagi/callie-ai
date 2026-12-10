@@ -336,8 +336,8 @@ the two plan reruns after the recipe fix below.
   13 of 26 plan runs made a draft. Every failure was the same: the manifest listed meals with a
   day and slot but no `recipe_id` or `new_recipe`, the one output retry repeated it, and the run
   failed with nothing saved. See [Recipe fix](#recipe-fix) for the cause and the rerun.
-- **Turns pass 5 of 5** at the 150,000 token limit, in two runs. At the old 40,000 limit 4 of 5
-  stopped on the usage limit.
+- **Turns pass 5 of 5 in one run and 4 of 5 in the other** at the 150,000 token limit; the
+  "asks first" turn failed once. At the old 40,000 limit 4 of 5 stopped on the usage limit.
 - **No firm exclusion was ignored** in any run. The shellfish household got a shellfish-free
   scampi-style pasta, and the peanut allergy turn refused the peanut dish and offered others.
 - **Repairs:** none ran; failed plans failed before the draft step.
