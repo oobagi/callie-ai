@@ -123,8 +123,8 @@ log "Web service $SERVICE"
 # Cloud Run serves two URLs; allow both. The second exists only after the first deploy.
 hosts="$service_host"
 other=$(gcloud run services describe "$SERVICE" --region="$REGION" --format='value(status.url)' \
-  2>/dev/null | sed 's#https://##')
-[[ -n "$other" && "$other" != "$service_host" ]] && hosts="$hosts,$other"
+  2>/dev/null | sed 's#https://##' || true)
+if [[ -n "$other" && "$other" != "$service_host" ]]; then hosts="$hosts,$other"; fi
 write_env "$hosts"
 gcloud run deploy "$SERVICE" "${common[@]}" --env-vars-file="$env_file" \
   --port=8080 --min-instances=2 --max-instances=2 --cpu-throttling --concurrency=40 \
