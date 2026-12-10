@@ -42,6 +42,9 @@ from planning.services.graph import MAX_DEPTH
 from .snapshot import RequestSnapshot
 
 MAX_SUMMARIES = 40
+# Slots kept for components, so a large library of dishes never crowds them all out and new
+# recipes can still nest the household's components.
+COMPONENT_SLOTS = 8
 SUMMARY_CHARS = 160
 
 
@@ -73,8 +76,9 @@ def shortlist(snapshot: RequestSnapshot, limit: int = MAX_SUMMARIES) -> list[Rec
     """At most `limit` recipes compatible with the snapshot, best first.
 
     Order: dishes and snacks before components, then recipes without a disliked ingredient,
-    favorites, the household's own recipes and edits, preferred cuisines, title, and ID. Snacks
-    are left out when the request covers no snacks.
+    favorites, the household's own recipes and edits, preferred cuisines, title, and ID. Up to
+    COMPONENT_SLOTS of the places go to the best components even when there are more dishes than
+    places. Snacks are left out when the request covers no snacks.
     """
     household = Household.objects.get(pk=snapshot.household_id)
     versions = current_versions(household)
@@ -114,7 +118,12 @@ def shortlist(snapshot: RequestSnapshot, limit: int = MAX_SUMMARIES) -> list[Rec
             version.recipe_id,
         )
 
-    chosen = sorted(compatible, key=rank)[:limit]
+    ranked = sorted(compatible, key=rank)
+    components = [v for v in ranked if v.recipe.kind == RecipeKind.COMPONENT]
+    meals = [v for v in ranked if v.recipe.kind != RecipeKind.COMPONENT]
+    kept = min(len(components), COMPONENT_SLOTS, limit)
+    meals = meals[: limit - kept]
+    chosen = meals + components[: limit - len(meals)]
     minutes = _minutes([v.pk for v in chosen])
     return [_summary(v, minutes.get(v.pk, (0, 0)), v.recipe_id in favorites) for v in chosen]
 
