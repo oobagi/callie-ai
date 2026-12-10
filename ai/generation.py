@@ -106,8 +106,9 @@ UNIT_NAMES = {Dimension.MASS: "grams", Dimension.VOLUME: "millilitres", Dimensio
 MANIFEST_INSTRUCTIONS = """\
 You plan a household's meal prep. Return a plan manifest.
 
-- Use only recipes from the shortlist, by recipe_id. When a meal needs something the shortlist
-  doesn't have, add it to new_recipes with a short key and point the meal at that key.
+- Every meal needs a recipe: {"recipe_id": N} for a shortlist recipe, or {"new_recipe": key}
+  for one you add to new_recipes. Use only shortlist recipe_ids. When a meal needs something
+  the shortlist doesn't have, add it to new_recipes with a short key and point the meal at it.
 - New recipes may be dishes, snacks, or components (parts other recipes use, like a sauce).
   At most 12 new recipes, and at most 24 different recipes in the whole plan.
 - Fill every requested day (0 is the first day) and meal; snack slots get the requested number
@@ -138,8 +139,9 @@ Your meal-prep plan failed checks. Fix every listed error and return the whole c
 
 - Each error has a code, a target, and a message. Meal targets are meal:day:slot:index (days
   start at 0); slot targets name a day, slot, and the member who needs a meal there.
-- Keep everything that already works. Follow the same rules as before: shortlisted recipe_ids
-  only, new_recipes for anything else, every requested day, slot, and eater covered.
+- Keep everything that already works. Follow the same rules as before: every meal has a recipe
+  ({"recipe_id": N} from the shortlist or {"new_recipe": key} from new_recipes), and every
+  requested day, slot, and eater is covered.
 - recipes: write out only the new recipes you add or change, in full. New recipes you keep
   unchanged are reused as they are.
 - If the request can't be met (for example, every option breaks a firm exclusion), say which
