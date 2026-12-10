@@ -35,11 +35,11 @@
   </fieldset>
   <fieldset class="field"{% if errors.effort %} aria-describedby="effort_error"{% endif %}>
     <legend class="form-label">Effort</legend>
-    <div class="segmented" role="radiogroup" aria-label="Effort" data-describe="effort_help">
+    <c-segmented-tabs label="Effort" data-describe="effort_help">
       {% for value, label, help in effort_choices %}
-        <label class="segmented__option"><input type="radio" name="effort" value="{{ value }}" data-help="{{ help }}"{% if value == values.effort %} checked{% endif %}><span>{{ label }}</span></label>
+        <c-segmented-tab name="effort" value="{{ value }}" data-help="{{ help }}" checked="{% if value == values.effort %}1{% endif %}">{{ label }}</c-segmented-tab>
       {% endfor %}
-    </div>
+    </c-segmented-tabs>
     <p class="segmented__help" id="effort_help" aria-live="polite">{% for value, label, help in effort_choices %}{% if value == values.effort %}{{ help }}{% endif %}{% endfor %}</p>
     <c-onboarding.field-error id="effort_error" message="{{ errors.effort }}" />
   </fieldset>

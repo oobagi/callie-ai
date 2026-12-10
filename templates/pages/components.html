@@ -129,10 +129,7 @@
         </ul>
       </div>
       <div class="cluster">
-        <div class="toast toast--info show position-static" role="status" aria-atomic="true">
-          <div class="toast__text">Deleted Shrimp fried rice</div>
-          <div class="toast__action"><c-button variant="primary" size="xs">Undo</c-button></div>
-        </div>
+        <c-toast class="show position-static">Deleted Shrimp fried rice<c-slot name="action"><c-button variant="primary" size="xs">Undo</c-button></c-slot></c-toast>
       </div>
     </section>
   </div>

@@ -1,7 +1,7 @@
 {% comment %}
 One option in <c-segmented-tabs>. The label text is the slot.
   name, value   required
-  checked       picked on load
+  checked       picked on load; pass checked="{% if ... %}1{% endif %}" from a loop
 Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars name value :checked="False" />

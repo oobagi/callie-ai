@@ -355,12 +355,17 @@ def test_toast_is_a_pill_with_an_optional_action():
     )
     action = html.split('<div class="toast__action">')[1]
     assert 'class="btn btn-primary btn-xs' in action and "Undo" in action
-    assert "toast__close" not in html and "toast__icon" not in html
+    # Undo and error toasts can be closed early; a plain one just times out.
+    assert 'class="toast__close"' in html and "toast__icon" not in html
+    assert 'class="toast__close"' in render('<c-toast tone="error">Nope</c-toast>')
+    assert "toast__close" not in render("<c-toast>Saved</c-toast>")
 
 
 def test_password_field_toggle_and_error_summary(client, db):
     html = client.get(reverse("account_login")).content.decode()
     assert 'class="password-field__toggle"' in html and 'aria-label="Show password"' in html
+    # The state is read from aria-pressed alone, so the label stays put.
+    assert "Hide password" not in html
     html = client.post(reverse("account_login"), {"login": "", "password": ""}).content.decode()
     assert 'class="form-error-summary"' in html and "alert-danger" not in html
 
@@ -373,3 +378,14 @@ def test_site_footer_and_account_menu_match_the_design(client, user):
     html = client.get(reverse("planning:planner")).content.decode()
     menu = html.split('class="menu dropup')[1].split("</ul>")[0]
     assert 'class="account-menu__header"' in menu and 'role="separator"' in menu
+
+
+def test_segmented_tabs_take_a_visible_label():
+    html = render(
+        '<c-segmented-tabs labelledby="diet-0" compact>'
+        '<c-segmented-tab name="strict" value="must" checked="1">Must</c-segmented-tab>'
+        '<c-segmented-tab name="strict" value="prefer" checked="">Prefer</c-segmented-tab>'
+        "</c-segmented-tabs>"
+    )
+    assert 'aria-labelledby="diet-0"' in html and "aria-label=" not in html
+    assert html.count(" checked") == 1

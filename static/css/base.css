@@ -1072,7 +1072,7 @@ textarea.form-control {
   gap: var(--space-sm);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .form-error-summary__title .bi {
@@ -1084,12 +1084,22 @@ textarea.form-control {
 .form-error-summary__list {
   margin: 0;
   padding-left: var(--space-xl);
-  font-size: var(--text-subhead);
-  line-height: var(--leading-subhead);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
 }
 
+.form-error-summary__list li + li {
+  margin-top: var(--space-sm);
+}
+
+/* Each item links to its field; it reads as plain text until hovered, as in Penpot. */
 .form-error-summary__list a {
   color: inherit;
+  text-decoration: none;
+}
+
+.form-error-summary__list a:hover {
+  text-decoration: underline;
 }
 
 /* Search Field */
@@ -1105,7 +1115,8 @@ textarea.form-control {
   top: 50%;
   left: var(--space-md);
   color: var(--text-secondary);
-  font-size: var(--icon-small);
+  /* Penpot draws the glyph at 14 px, smaller than the 18 px small icon. */
+  font-size: 0.875rem;
   line-height: 1;
   transform: translateY(-50%);
   pointer-events: none;
@@ -1323,16 +1334,19 @@ textarea.form-control {
   align-self: flex-start;
 }
 
-.segmented--compact .segmented__option span {
-  min-width: 4.5rem;
+/* Each option sizes to its label with 16 px padding. */
+.segmented--compact .segmented__option {
+  flex: none;
 }
 
 /* ---------- Number Stepper ---------- */
 
+/* 176 px: 8 + 40 + 4 + 72 + 4 + 40 + 8, the border drawn inside as in Penpot. */
 .stepper {
   flex: none;
   align-self: flex-start;
   display: inline-flex;
+  width: 11rem;
   align-items: center;
   gap: var(--space-xs);
   height: var(--input-height);
@@ -1370,7 +1384,9 @@ textarea.form-control {
 }
 
 .stepper__input {
-  width: 3rem;
+  flex: 1;
+  width: 4.5rem;
+  min-width: 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1633,6 +1649,27 @@ textarea.form-control {
 
 .toast__action {
   flex: none;
+}
+
+.toast__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin-right: calc(-1 * var(--space-sm));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: inherit;
+  opacity: 0.7;
+  font-size: var(--text-footnote);
+}
+
+.toast__close:hover {
+  opacity: 1;
 }
 
 /* ---------- Dialog ---------- */
