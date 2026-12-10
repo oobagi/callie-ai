@@ -985,3 +985,26 @@ def test_dont_skip_a_landed_week_after_a_reorder_keeps_its_row(sp):
         (STARTED + WEEK, "B"),
         (STARTED + 2 * WEEK, "C"),
     ]
+
+
+def test_dont_skip_a_landed_week_keeps_its_row_through_off_and_on(sp):
+    # The round 3 re-review's case: the kept row must survive any placement path, not just the
+    # one Don't skip runs itself. Move C first, skip Dec 28 (B), turn off, Don't skip, turn on.
+    a, b, c = one_day(sp, "A"), one_day(sp, "B"), one_day(sp, "C")
+    rotation = rotate(sp, a, b, c)
+    place_due_weeks(rotation, DUE)
+    today = STARTED + DAY
+    place_due_weeks(rotation, today)
+    move_entry(rotation.entries.get(template=c), 1, today=today)
+    skip_week(rotation, STARTED + WEEK, today=today, confirm=True)
+    turn_off(rotation)
+    assert unskip_week(rotation, STARTED + WEEK, today=today) == []
+    turn_on(rotation, today=today)
+    place_due_weeks(rotation, STARTED + WEEK)
+    place_due_weeks(rotation, STARTED + 2 * WEEK)
+
+    assert week_rows(rotation, after=STARTED)[:3] == [
+        (STARTED + WEEK, "B"),
+        (STARTED + 2 * WEEK, "A"),
+        (STARTED + 3 * WEEK, "C"),
+    ]

@@ -92,25 +92,36 @@ class Placed:
         return bool(self.error) or any(run.result == RunResult.FAILED for run in self.runs)
 
 
-def _place_now(
-    rotation: Rotation, today: datetime.date, held=None
-) -> tuple[list[RotationRun], str]:
+def _place_now(rotation: Rotation, today: datetime.date) -> tuple[list[RotationRun], str]:
     """Place what is due now, after the edit commits. Returns the runs made and an error message
     if placing stopped; the edit stands either way and the hourly task catches up."""
     try:
-        return place_due_weeks(rotation, today, held), ""
+        return place_due_weeks(rotation, today), ""
     except Exception:
         logger.exception("Rotation %s: placing after an edit failed", rotation.pk)
         return [], PLACE_LATER
 
 
-def _held(rotation: Rotation, run: RotationRun) -> dict:
-    """A week before the last row edit's anchor had its row settled by what it stored, not by
-    the week math (which uses the new order). Putting it back keeps that row, if it's still
-    there."""
-    if run.entry_id and rotation.anchor_week and run.week_start < rotation.anchor_week:
-        return {run.week_start: run.entry}
-    return {}
+def _keep_row(rotation: Rotation, run: RotationRun, today: datetime.date) -> None:
+    """Don't skip or Try again on a week before the last row edit's anchor: that week's row was
+    settled by what it stored, not by the week math (which uses the new order). Move the anchor
+    back to that week at that row, so every placement path (now, the hourly task, turning on)
+    lands it there. Later weeks come out the same. Call with the rotation row locked."""
+    if not (run.entry_id and rotation.anchor_week and run.week_start < rotation.anchor_week):
+        return
+    rows = _rows(rotation)
+    position = next((i for i, row in enumerate(rows) if row.pk == run.entry_id), None)
+    if position is None:  # The row is gone: the week math picks, as for any other week.
+        return
+    rotation.anchor_week, rotation.anchor_position = run.week_start, position
+    rotation.save(update_fields=["anchor_week", "anchor_position", "updated_at"])
+    for later in rotation.runs.filter(
+        week_start__gt=max(today, run.week_start), meal_plan=None, generation_run=None
+    ):
+        entry = entry_for_week(rotation, later.week_start, rows)
+        if entry is not None and later.entry_id != entry.pk:
+            later.entry = entry
+            later.save(update_fields=["entry", "updated_at"])
 
 
 def _check_monday(start) -> datetime.date:
@@ -273,9 +284,9 @@ def unskip_week(
             return []
         if start <= today:
             raise EditError("This week has started, so it stays skipped.")
-        held = _held(rotation, run)
+        _keep_row(rotation, run, today)
         run.delete()
-    return _place_now(rotation, today, held)[0]
+    return _place_now(rotation, today)[0]
 
 
 def retry_week(
@@ -298,9 +309,9 @@ def retry_week(
             raise EditError("Only a week that failed can be tried again.")
         if start <= today:
             raise EditError("This week has started.")
-        held = _held(rotation, run)
+        _keep_row(rotation, run, today)
         run.delete()
-    return _place_now(rotation, today, held)[0]
+    return _place_now(rotation, today)[0]
 
 
 # On and off
