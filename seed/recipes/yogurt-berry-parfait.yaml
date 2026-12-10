@@ -1,0 +1,32 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: yogurt-berry-parfait
+title: Yogurt berry parfait
+kind: snack
+summary: Greek yogurt layered with blueberries and honey in jars.
+yield: {amount: 4, unit: count}
+storage_rule: yogurt-with-berries
+equipment: []
+tags:
+  cuisine: []
+  category: [dairy, fruit]
+ingredients:
+  - {ingredient: greek-yogurt-plain-nonfat, amount: 900, unit: g}
+  - {ingredient: blueberries, amount: 450, unit: g}
+  - {ingredient: honey, amount: 60, unit: g}
+components: []
+steps:
+  - id: rinse
+    text: Rinse the blueberries and pat them dry.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: layer
+    text: Layer the yogurt and berries in four jars and drizzle with honey.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [rinse]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

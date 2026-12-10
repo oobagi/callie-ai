@@ -1,0 +1,60 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: pork-carnitas-tacos
+title: Slow cooker pork carnitas tacos
+kind: dish
+summary: Citrus pork shoulder slow cooked, shredded, and crisped, with corn tortillas.
+yield: {amount: 8, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [slow-cooker, oven, sheet-pan]
+tags:
+  cuisine: [mexican]
+  category: [tacos]
+ingredients:
+  - {ingredient: pork-shoulder-raw, amount: 1400, unit: g}
+  - {ingredient: orange-juice, amount: 120, unit: mL}
+  - {ingredient: lime, amount: 3, unit: count}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: ground-cumin, amount: 5, unit: g}
+  - {ingredient: dried-oregano, amount: 2, unit: g}
+  - {ingredient: salt, amount: 10, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: corn-tortilla, amount: 16, unit: count}
+  - {ingredient: cilantro, amount: 20, unit: g}
+  - {ingredient: red-onion, amount: 1, unit: count}
+components: []
+steps:
+  - id: season
+    text: Cut the pork into large chunks and rub with the cumin, oregano, and salt. Quarter the yellow onion.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: slow-cook
+    text: Add the pork, yellow onion, garlic, orange juice, and the juice of two limes to the slow cooker and cook on low until it shreds easily.
+    active_minutes: 2
+    hands_off_minutes: 480
+    after: [season]
+  - id: shred
+    text: Shred the pork with two forks and toss with some of the juices.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: [slow-cook]
+  - id: crisp
+    text: Spread on the sheet pan and broil until the edges crisp.
+    active_minutes: 3
+    hands_off_minutes: 10
+    after: [shred]
+  - id: toppings
+    text: Chop the cilantro and red onion and cut the last lime into wedges.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: pack
+    text: Pack the pork in eight portions with the toppings. Keep the tortillas separate.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [crisp, toppings]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

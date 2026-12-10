@@ -1,0 +1,52 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: marinara-sauce
+title: Simple marinara sauce
+kind: component
+summary: Quick tomato sauce with garlic, oregano, and fresh basil.
+yield: {amount: 1550, unit: g}
+serving_amount: {amount: 125, unit: g}
+storage_rule: leftovers-without-meat
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [italian]
+  category: [sauce]
+ingredients:
+  - {ingredient: crushed-tomatoes-canned, amount: 1590, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: dried-oregano, amount: 2, unit: g}
+  - {ingredient: basil, amount: 10, unit: g}
+  - {ingredient: salt, amount: 6, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Dice the onion and mince the garlic.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: saute
+    text: Cook the onion in the oil over medium heat until soft, then add the garlic.
+    active_minutes: 3
+    hands_off_minutes: 6
+    after: [chop]
+  - id: simmer
+    text: Add the tomatoes and oregano and simmer, partly covered, stirring now and then.
+    active_minutes: 2
+    hands_off_minutes: 25
+    after: [saute]
+  - id: finish
+    text: Stir in the torn basil and the salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [simmer]
+  - id: cool
+    text: Divide into shallow containers and refrigerate within 2 hours.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [finish]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true
