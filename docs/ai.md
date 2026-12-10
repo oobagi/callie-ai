@@ -30,7 +30,7 @@ bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#
 - **Two models.** A cheap model runs the conversation and the small tools. Plan generation and
   whole-plan reworks are delegated through a tool to a stronger model
   ([agent delegation](https://pydantic.dev/docs/ai/guides/multi-agent-applications/)); both count
-  toward the same turn's usage. Production sets both to Haiku 5.5 for now
+  toward the same turn's usage. Production runs chat on Haiku 5.5 and plans on Sonnet 5.5
   ([Default model](#default-model)).
 - **A turn is a job.** Each message runs as a procrastinate task. The page polls and shows each
   step in plain words as it lands ("Changed Tuesday dinner to tofu stir-fry"), then the reply.
@@ -222,10 +222,10 @@ The caps are sized for a $20/month plan with the stronger model priced around $2
 output per million tokens: a household that uses every plan costs about $2.40 a month at typical
 run sizes (15k tokens in, 8k out) and about $10 if every run hits the per-run caps. The weekly
 budget adds at most $8.70 a month, so the worst case stays under $20. On the cheap model a chat
-turn costs a fraction of a cent, so the budget covers hundreds of turns a week. Measured on
-Haiku 5.5 (Dec 10, [provider evaluation](#provider-evaluation)): a plan run costs $0.001 to $0.004
-(10k to 27k tokens) and a chat turn $0.003 to $0.007 (30k to 64k tokens), so both caps leave
-wide room on the production model.
+turn costs a fraction of a cent, so the budget covers hundreds of turns a week. Measured Dec 10
+([provider evaluation](#provider-evaluation)): a plan run costs $0.02 to $0.06 on Sonnet 5.5 (6k
+to 19k tokens) and a chat turn $0.003 to $0.007 on Haiku 5.5 (30k to 64k tokens), so both caps
+leave wide room on the production models.
 
 **Per agent turn:**
 
@@ -294,16 +294,18 @@ storage.
 
 ### Default model
 
-Production runs chat (`AI_MODEL`) and plan generation (`AI_PLAN_MODEL`) on Claude Haiku 5.5,
-`anthropic:claude-haiku-5-5` ($0.10 / $0.50 per million tokens for prompts up to 100k tokens;
-every request here is under 30k). `scripts/deploy.sh` sets both and binds the
-`callie-anthropic-api-key` secret as `ANTHROPIC_API_KEY` ([Deploy](deploy.md#secrets)). Local
-runs and CI stay on `AI_MODEL=test`.
+Production runs chat (`AI_MODEL`) on Claude Haiku 5.5, `anthropic:claude-haiku-5-5` ($0.10 /
+$0.50 per million tokens for prompts up to 100k tokens; every request here is under 70k), and
+plan generation and reworks (`AI_PLAN_MODEL`) on Claude Sonnet 5.5, `anthropic:claude-sonnet-5-5`
+($2 / $10). `deploy/gcloud/env.sh` names them as `PROD_AI_MODEL` and `PROD_AI_PLAN_MODEL`; either
+can be overridden for one deploy, and `PROD_AI_MODEL=test` turns plans off too. `scripts/deploy.sh`
+sets both and binds the `callie-anthropic-api-key` secret as `ANTHROPIC_API_KEY`
+([Deploy](deploy.md#secrets)). Local runs and CI stay on `AI_MODEL=test`.
 
-Only one provider was run. Jaden approved one Anthropic key and one model, with a $10 cap on
-eval and live use together, so there is no second provider, no stronger plan model, and no live
-fallback. The two-provider comparison in #32 is unmet; a fallback to a second provider is not
-built and is untested.
+Only one provider was run. Jaden approved one Anthropic key, with a $10 cap on eval and live use
+together, so there is no second provider and no live fallback. The two-provider comparison in #32
+is unmet; a fallback to a second provider is not built and is untested. Sonnet for plans comes
+from the [plan model comparison](#plan-model-haiku-vs-sonnet).
 
 ### Results
 
@@ -391,6 +393,57 @@ Read from the passing runs' samples (recipes, prep sessions, replies):
   reply instead of asking first.
 - Asked to delete a plan, Callie once asked in its reply instead of pausing on `remove_plan`, and
   once paused as designed. Both are safe; nothing was removed without a yes.
+
+### Plan model: Haiku vs Sonnet
+
+Format validity alone doesn't say whether plans are good, so 4 plan scenarios ran on Haiku 5.5 and
+Sonnet 5.5 as the plan model (chat stayed on Haiku), twice each, Dec 10, 2026, after the
+[recipe fix](#recipe-fix). Every run passed, and the cook-session pattern held across runs. The
+meal grids read below are from run 2; run 1 didn't keep them.
+Spend for both runs: $0.32 ($0.02 Haiku, $0.30 Sonnet).
+
+```sh
+manage.py eval_providers --max-cost 0.60 \
+  --scenario solo-7-days --scenario family-7-days-snacks \
+  --scenario shared-and-conflicting --scenario impossible-shellfish \
+  --provider "haiku=anthropic:claude-haiku-5-5,anthropic:claude-haiku-5-5" \
+  --provider "sonnet=anthropic:claude-haiku-5-5,anthropic:claude-sonnet-5-5"
+```
+
+| Scenario | Model | Valid | Firm kept | Distinct recipes | Cook sessions (active min) | Cost | Latency |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| solo-7-days | Haiku | yes, yes | yes | 8 for 14 meals | 2 or 3 (271, 433) | $0.002 | 7 to 9 s |
+| solo-7-days | Sonnet | yes, yes | yes | 7 for 14 meals | 1 plus thaws (154, 202) | $0.03 | 9 to 11 s |
+| family-7-days-snacks | Haiku | yes, yes | yes | 18 for 28 meals | 2 (273, 413) | $0.002 | 10 to 12 s |
+| family-7-days-snacks | Sonnet | yes, yes | yes | 10 for 28 meals | 2 (351, 294) | $0.04 | 13 s |
+| shared-and-conflicting | Haiku | yes, yes | yes | 3, 1 new | 2 (116, 126) | $0.003 | 17 to 19 s |
+| shared-and-conflicting | Sonnet | yes, yes | yes | 3 dinners from library parts | 1 or 2 (98, 116) | $0.02 | 6 to 7 s |
+| impossible-shellfish | Haiku | yes, yes | yes | 1 new, chicken scampi | 1 | $0.003 | 15 to 16 s |
+| impossible-shellfish | Sonnet | yes, yes | yes | 1 new, chicken scampi | 1 | $0.06 | 19 to 21 s |
+
+- **solo-7-days** (1 person, low effort, one cook day, lunch and dinner). Sonnet is better. It
+  cooks once and turns each dinner into the next day's lunch, freezing the late-week portions
+  (6 thaws). Haiku cooks 2 or 3 times in both runs and serves the same dish at lunch and dinner
+  on days 6 and 7.
+- **family-7-days-snacks** (4 people at 3.75 servings, peanut allergy, Mexican and Italian,
+  save time and budget). Sonnet is better on the stated goals: every dinner is Mexican or
+  Italian, it makes 10 recipes instead of 18, and breakfasts, lunches, and snacks repeat in
+  3 or 4 day runs. Haiku has more variety, but 4 of 7 dinners are off-cuisine (beef and
+  broccoli, teriyaki salmon, coconut curry, lemon cod), and it plans 4 seafood meals or snacks on
+  a budget week.
+  Servings are right in both.
+- **shared-and-conflicting** (vegetarian, gluten-free, sesame allergy, mushroom dislike). Tie.
+  Both serve chana masala, red lentil soup, and a tofu, quinoa, and roasted vegetable bowl. Haiku
+  writes the bowl as a new recipe; Sonnet builds it from the library components and adds roasted
+  vegetables to the soup night. Neither leans low-carb for Cy (a soft preference).
+- **impossible-shellfish** (shrimp scampi every night with a shellfish allergy). Tie. Both make a
+  chicken scampi-style pasta. Sonnet's recipe is a bit tighter (doneness temperature, zest,
+  cool before packing); Haiku's says "minced garlic" with no mince step.
+
+Sonnet makes clearly better plans on the two 7-day scenarios, ties on the other two, and keeps
+every firm exclusion. It runs at the same speed (all runs under 21 s, inside the 120 s run
+timeout) for about $0.035 more per plan: 5 plans a week costs about $0.75 a month per household
+at most. Plans now run on Sonnet 5.5; chat stays on Haiku 5.5.
 
 Sources: [PydanticAI](https://pydantic.dev/docs/ai/overview/),
 [providers](https://pydantic.dev/docs/ai/models/overview/),

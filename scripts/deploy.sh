@@ -35,7 +35,8 @@ revision_prefix="$SERVICE-${sha:0:12}-"
 point_worker() {
   log "Worker VM: switch to $image"
   gcloud compute instances add-metadata "$WORKER_VM" --zone="$ZONE" \
-    --metadata="callie-image=$image,callie-ai-model=$PROD_AI_MODEL" >/dev/null
+    --metadata="callie-image=$image,callie-ai-model=$PROD_AI_MODEL,callie-ai-plan-model=$PROD_AI_PLAN_MODEL" \
+    >/dev/null
   # The VM writes its scripts from cloud-init at boot, so a changed cloud-init file needs a
   # reboot, not a service restart. Its hash in metadata says whether the VM has this one.
   local init=deploy/gcloud/worker-cloud-init.yaml want have
@@ -124,7 +125,7 @@ SECURE_SSL_REDIRECT: "True"
 SECURE_HSTS_SECONDS: "3600"
 WEB_CONCURRENCY: "2"
 AI_MODEL: "$PROD_AI_MODEL"
-AI_PLAN_MODEL: "$PROD_AI_MODEL"
+AI_PLAN_MODEL: "$PROD_AI_PLAN_MODEL"
 EMAIL_BACKEND: "django.core.mail.backends.dummy.EmailBackend"
 DEFAULT_FROM_EMAIL: "$FROM_EMAIL"
 SITE_URL: "https://$service_host"

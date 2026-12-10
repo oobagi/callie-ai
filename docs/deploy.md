@@ -191,7 +191,7 @@ instance metadata, a command line, or logs.
 | `callie-secret-key` | `SECRET_KEY` | web, migrate job, worker |
 | `callie-db-password` | `PGPASSWORD`; also the `callie` database user's password | web, migrate job, worker |
 | `callie-resend-api-key` | `RESEND_API_KEY` | web, migrate job, worker |
-| `callie-anthropic-api-key` | `ANTHROPIC_API_KEY` | web, migrate job, worker. Bound since #32; production runs `AI_MODEL` and `AI_PLAN_MODEL` on `anthropic:claude-haiku-5-5` ([AI](ai.md#provider-evaluation)). Workspace cap $10 a month, auto-reload off. |
+| `callie-anthropic-api-key` | `ANTHROPIC_API_KEY` | web, migrate job, worker. Bound since #32; production runs `AI_MODEL` (chat) on `anthropic:claude-haiku-5-5` and `AI_PLAN_MODEL` (plans and reworks) on `anthropic:claude-sonnet-5-5`, set as `PROD_AI_MODEL` and `PROD_AI_PLAN_MODEL` in `deploy/gcloud/env.sh` ([AI](ai.md#default-model)). Workspace cap $10 a month, auto-reload off. |
 
 Cloud Run reads `latest` when an instance starts; the worker reads `latest` each time its
 service starts. To rotate one, with the `cloud` lock:
