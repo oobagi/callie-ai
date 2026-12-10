@@ -24,10 +24,10 @@ JavaScript the form's Save button posts instead.
     {# Components end in a newline; cut it so no space lands before a comma. #}
     {% if row.segments %}<p class="prep-step__text">{% filter oneline %}{% for segment in row.segments %}{% if segment.tip %}<c-ingredient-tip id="tip-{{ row.key }}-{{ forloop.counter }}" :tip="segment.tip">{{ segment.text }}</c-ingredient-tip>{% else %}{{ segment.text }}{% endif %}{% endfor %}{% endfilter %}</p>{% endif %}
     <ul class="prep-step__meta" role="list">
-      <li class="prep-tag"><i class="bi bi-stopwatch" aria-hidden="true"></i>{{ row.time }}</li>
+      <li class="prep-tag"><c-icon name="timer" />{{ row.time }}</li>
       {% if row.portions %}
         {% with count=row.portions|length %}
-          <li><button type="button" class="prep-tag prep-tag--feeds" popovertarget="feeds-{{ row.key }}" aria-expanded="false"><i class="bi bi-fork-knife" aria-hidden="true"></i>Feeds {{ count }} meal{{ count|pluralize }}</button><span class="ingredient-tip ingredient-tip--list" id="feeds-{{ row.key }}" popover role="tooltip"><span class="visually-hidden">Portions: </span>{% for portion in row.portions %}<span class="ingredient-tip__row"><span class="ingredient-tip__name">{{ portion.label }}</span>{% if portion.amount %}<span class="ingredient-tip__amount">{{ portion.amount }}</span>{% endif %}</span>{% endfor %}</span></li>
+          <li><button type="button" class="prep-tag prep-tag--feeds" popovertarget="feeds-{{ row.key }}" aria-expanded="false"><c-icon name="utensils" />Feeds {{ count }} meal{{ count|pluralize }}</button><span class="ingredient-tip ingredient-tip--list" id="feeds-{{ row.key }}" popover role="tooltip"><span class="visually-hidden">Portions: </span>{% for portion in row.portions %}<span class="ingredient-tip__row"><span class="ingredient-tip__name">{{ portion.label }}</span>{% if portion.amount %}<span class="ingredient-tip__amount">{{ portion.amount }}</span>{% endif %}</span>{% endfor %}</span></li>
         {% endwith %}
       {% endif %}
     </ul>

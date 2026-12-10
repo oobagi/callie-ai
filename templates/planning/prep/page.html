@@ -15,12 +15,14 @@
   </nav>
 
   {% if not page.rows %}
-    <c-empty-state icon="calendar-check" title="Nothing to prep" body="{% if date %}No cooking or thawing on {{ date_label }}.{% else %}No cook day coming up.{% endif %}">
-      <c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button>
+    <c-empty-state icon="calendar-check" title="Nothing to prep">
+      {% if date %}No cooking or thawing on {{ date_label }}.{% else %}No cook day coming up.{% endif %}
+      <c-slot name="actions"><c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button></c-slot>
     </c-empty-state>
   {% elif page.done %}
-    <c-empty-state icon="check-lg" class="prep-done" title="Cook day done" body="{{ page.done_note }}">
-      <c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button>
+    <c-empty-state icon="check" class="prep-done" title="Cook day done">
+      {{ page.done_note }}
+      <c-slot name="actions"><c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button></c-slot>
     </c-empty-state>
   {% else %}
     <header class="prep-header">
@@ -62,8 +64,8 @@
                   <li class="prep-storage__row">
                     <span class="prep-storage__title">{{ item.title }}</span>
                     <span class="prep-storage__facts">
-                      <span class="prep-storage__fact"><i class="bi bi-door-closed" aria-hidden="true"></i>Fridge {{ item.fridge_days|keeps_for }}</span>
-                      <span class="prep-storage__fact"><i class="bi bi-snow" aria-hidden="true"></i>{% if item.can_freeze %}Freezes{% else %}Don't freeze{% endif %}</span>
+                      <span class="prep-storage__fact"><c-icon name="refrigerator" />Fridge {{ item.fridge_days|keeps_for }}</span>
+                      <span class="prep-storage__fact"><c-icon name="snowflake" />{% if item.can_freeze %}Freezes{% else %}Don't freeze{% endif %}</span>
                     </span>
                   </li>
                 {% endfor %}

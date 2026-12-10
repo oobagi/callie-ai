@@ -225,10 +225,6 @@
   line-height: var(--leading-footnote);
 }
 
-.prep-tag .bi {
-  font-size: var(--text-footnote);
-}
-
 .prep-tag--feeds {
   background: var(--primary-muted);
   color: var(--accent-text);
