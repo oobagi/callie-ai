@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+New plan (#36): notes, then Dates, Meals, Cook day, and Eating, each in its own popup
+(_settings_popups.html). Generate is the only thing that starts a paid run.
+{% endcomment %}
+{% block title %}New plan{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
+{% block topbar_title %}New plan{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block dock %}<c-ask-dock placeholder="Ask Callie a question..." />{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/generate.css' %}">
+{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs generate-crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="{% url 'planning:saved_plans' %}">Saved plans</a></li>
+      <li><span aria-current="page">New plan</span></li>
+    </ol>
+  </nav>
+  <form id="generate-form" class="generate-form" method="post" action="{% url 'planning:generate' %}" novalidate data-generate-form>
+    {% csrf_token %}
+    <c-form-error-summary :form="view.form" />
+    <c-onboarding.prompt title="What should this week look like?">I'll use your household settings for the rest.</c-onboarding.prompt>
+    <div class="field generate-notes">
+      <label class="form-label" for="id_prompt">Notes for this plan (optional)</label>
+      <textarea class="form-control{% if view.form.prompt.errors %} is-invalid{% endif %}" id="id_prompt" name="prompt" rows="4" maxlength="500" placeholder="Lots of rice bowls, one fish night, nothing too spicy."{% if view.form.prompt.errors %} aria-invalid="true" aria-describedby="id_prompt_error"{% endif %}>{{ view.form.prompt.value|default_if_none:"" }}</textarea>
+      {% if view.form.prompt.errors %}<div class="invalid-feedback d-block" id="id_prompt_error">{{ view.form.prompt.errors|join:" " }}</div>{% endif %}
+    </div>
+    <input type="hidden" name="start" id="id_start" value="{{ view.start|date:'Y-m-d' }}" data-generate-start>
+    <input type="hidden" name="days" id="id_days" value="{{ view.days }}" data-generate-days>
+    <ul class="list-card generate-settings" role="list">
+      <c-generate.setting-row name="dates" icon="calendar3" label="Dates" error="{{ view.form.start.errors|join:' ' }}{{ view.form.days.errors|join:' ' }}">{{ view.dates_label }}</c-generate.setting-row>
+      <c-generate.setting-row name="meals" icon="fork-knife" label="Meals" error="{{ view.form.meals.errors|join:' ' }}">{{ view.meals_label }}</c-generate.setting-row>
+      <c-generate.setting-row name="cook" icon="fire" label="Cook day" error="{{ view.form.cook_days.errors|join:' ' }}">{{ view.cook_label }}</c-generate.setting-row>
+      <c-generate.setting-row name="eaters" icon="people" label="Eating" error="{{ view.form.eaters.errors|join:' ' }}">{{ view.eaters_label }}</c-generate.setting-row>
+    </ul>
+    <div class="generate-footer">
+      <p class="generate-footer__note">Uses 1 plan. You'll have {{ plans_left }} of {{ plans_per_week }} left this week.</p>
+      <c-button type="submit" size="md" icon="stars" class="generate-footer__submit">Generate plan</c-button>
+    </div>
+  </form>
+{% endblock %}
+{% block overlays %}{% include "generate/_settings_popups.html" %}{% endblock %}
+{% block extra_js %}<script src="{% static 'js/generate.js' %}" defer></script>{% endblock %}

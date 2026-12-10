@@ -1,0 +1,12 @@
+{% comment %}The progress rows. htmx polls them until the run ends (planning:generate_status).{% endcomment %}
+<c-poll url="{% url 'planning:generate_status' run.pk %}" :done="done" class="progress-steps">
+  <ol class="list-card progress-steps__list">
+    {% for step in steps %}
+      <li class="progress-step{% if step.done %} is-done{% elif step.active %} is-active{% endif %}"{% if step.active %} aria-current="step"{% endif %}>
+        <span class="progress-step__mark" aria-hidden="true">{% if step.done %}<i class="bi bi-check-lg"></i>{% endif %}</span>
+        <span class="progress-step__label">{{ step.label }}</span>
+        <span class="visually-hidden">{% if step.done %}(done){% elif step.active %}(in progress){% else %}(next){% endif %}</span>
+      </li>
+    {% endfor %}
+  </ol>
+</c-poll>

@@ -1,0 +1,21 @@
+{% comment %}
+One New plan setting (Penpot "Settings Row" in New plan): icon, label, the current value, and a
+chevron. Pressing it opens that setting's popup.
+  name    the setting: dates | meals | cook | eaters (the popup is #generate-<name>)
+  icon    a Bootstrap Icons name
+  label   the setting's name
+  error   the field's error, shown under the value
+The slot is the value; generate.js rewrites it as choices change.
+{% endcomment %}
+<c-vars name icon label error="" />
+<li>
+  <button type="button" class="generate-setting{% if error %} is-invalid{% endif %}" data-bs-toggle="modal" data-bs-target="#generate-{{ name }}" aria-haspopup="dialog" id="generate-{{ name }}-row">
+    <i class="bi bi-{{ icon }} generate-setting__icon" aria-hidden="true"></i>
+    <span class="generate-setting__label">{{ label }}</span>
+    <span class="generate-setting__value">
+      <span data-generate-value="{{ name }}">{{ slot }}</span>
+      {% if error %}<span class="generate-setting__error">{{ error }}</span>{% endif %}
+    </span>
+    <i class="bi bi-chevron-right generate-setting__chevron" aria-hidden="true"></i>
+  </button>
+</li>

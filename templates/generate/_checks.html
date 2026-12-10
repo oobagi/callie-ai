@@ -1,0 +1,21 @@
+{% comment %}
+"N things to check": warnings, plan problems, and new ingredients to check for allergens.
+Shown above the tabs on phones (suffix "phone") and beside the cook day on desktop ("desktop").
+{% endcomment %}
+{% if checks %}
+  <details class="preview-checks preview-checks--{{ suffix }}">
+    <summary class="preview-checks__summary">
+      <i class="bi bi-exclamation-triangle preview-checks__icon" aria-hidden="true"></i>
+      <span class="preview-checks__count">{{ checks|length }} thing{{ checks|length|pluralize }} to check</span>
+      <i class="bi bi-chevron-down preview-checks__chevron" aria-hidden="true"></i>
+    </summary>
+    <ul class="preview-checks__list" role="list">
+      {% for check in checks %}
+        <li class="preview-checks__item">
+          <p class="preview-checks__text">{{ check.text }}</p>
+          {% if check.action %}<a class="preview-checks__action" href="{{ check.url }}">{{ check.action }}</a>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </details>
+{% endif %}

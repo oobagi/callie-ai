@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+A plan run that didn't give a draft to review: failed, cancelled, or discarded. Saved plans are
+untouched in every case. Failed and cancelled offer Try again and Edit request.
+{% endcomment %}
+{% block title %}New plan{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
+{% block topbar_title %}New plan{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block dock %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/generate.css' %}">{% endblock %}
+{% block content %}
+  <div class="generate-state">
+    {% if run.state == "discarded" or run.state == "ready" %}
+      <c-empty-state icon="trash3">
+        <c-slot name="title">This draft is gone</c-slot>
+        Your saved plans are unchanged.
+        <c-slot name="actions"><c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button></c-slot>
+      </c-empty-state>
+    {% else %}
+      <c-empty-state icon="{% if unavailable %}cloud-slash{% elif run.state == 'cancelled' %}x-circle{% else %}exclamation-triangle{% endif %}">
+        <c-slot name="title">{% if unavailable %}Callie is unavailable right now{% elif run.state == "cancelled" %}You cancelled this plan{% else %}Callie couldn't finish this plan{% endif %}</c-slot>
+        {% if unavailable %}Nothing changed, so try again in a minute or edit a plan yourself.{% elif run.state == "cancelled" %}Nothing was saved and your plans are unchanged.{% else %}{{ run.error|default:"Nothing was saved." }} Your plans are unchanged.{% endif %}
+        <c-slot name="actions">
+          <form method="post" action="{% url 'planning:generate_retry' run.pk %}">{% csrf_token %}<c-button type="submit" size="xs">Try again</c-button></form>
+          {% if unavailable %}
+            <c-button variant="secondary" size="xs" href="{% url 'planning:saved_plans' %}">Edit plan myself</c-button>
+          {% else %}
+            <c-button variant="secondary" size="xs" href="{% url 'planning:generate' %}?from={{ run.pk }}">Edit request</c-button>
+          {% endif %}
+        </c-slot>
+      </c-empty-state>
+    {% endif %}
+  </div>
+{% endblock %}

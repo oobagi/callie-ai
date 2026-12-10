@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static plans %}
+{% comment %}
+Plan preview (#36): the run's draft before it is saved. Meals (week grid on desktop, day lists
+on phones), the cook day, things to check, then Prep and Groceries from the plan page's partials.
+Save, Edit, and Discard go through ai.drafts. #45 adds Save and add to rotation in
+_rotation_action.html.
+{% endcomment %}
+{% block title %}{{ template.name|default:"New plan" }}{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
+{% block topbar_title %}{{ template.name|default:"New plan" }}{% endblock %}
+{% block topbar_subtitle %}{{ dates_label }}{% endblock %}
+{% block topbar_actions %}{% include "generate/_preview_menu.html" with place="bar" %}{% endblock %}
+{% block dock %}<c-ask-dock placeholder="Ask Callie to change it..." desktop_placeholder="Ask Callie to change this draft..." />{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/pages/plans.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/planner.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/generate.css' %}">
+{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="{% url 'planning:saved_plans' %}">Saved plans</a></li>
+      <li><a href="{% url 'planning:generate' %}">New plan</a></li>
+      <li><span aria-current="page">Preview</span></li>
+    </ol>
+  </nav>
+  <form id="preview-save" method="post" action="{% url 'planning:generate_save' run.pk %}" hidden>{% csrf_token %}</form>
+
+  <header class="plan-header preview-header">
+    <div class="plan-header__text">
+      <h1 class="plan-header__title">{{ template.name|default:"New plan" }}</h1>
+      <p class="preview-header__summary">{{ dates_label }} <span class="preview-badge"><i class="bi bi-pencil-square" aria-hidden="true"></i>Draft</span></p>
+    </div>
+    <div class="plan-header__actions">
+      <c-button type="submit" variant="secondary" size="md" form="preview-save">Save</c-button>
+      {% include "generate/_rotation_action.html" %}
+      {% include "generate/_preview_menu.html" with place="header" %}
+    </div>
+  </header>
+
+  <div class="preview-phone">
+    <p class="preview-phone__summary"><span class="preview-badge"><i class="bi bi-pencil-square" aria-hidden="true"></i>Draft</span>{% if first_cook %} Cook day {{ first_cook }}{% endif %}</p>
+    <c-button type="submit" size="md" form="preview-save" class="preview-phone__save">Save</c-button>
+    {% include "generate/_checks.html" with suffix="phone" %}
+  </div>
+
+  <c-segmented-tabs label="Plan sections" class="plan-tabs preview-tabs" data-plan-tabs="">
+    <c-segmented-tab name="section" value="meals" checked="1">Meals</c-segmented-tab>
+    <c-segmented-tab name="section" value="prep">Prep</c-segmented-tab>
+    <c-segmented-tab name="section" value="groceries">Groceries</c-segmented-tab>
+  </c-segmented-tabs>
+
+  <section class="plan-panel" data-plan-panel="meals" aria-label="Meals">
+    <div class="week-grid preview-week" style="grid-template-columns: repeat({{ grid_columns }}, minmax(0, 1fr));">
+      {% for day in days %}<div class="week-grid__col{% if day.is_cook %} is-cook{% endif %}" style="grid-column: {{ forloop.counter }};"></div>{% endfor %}
+      {% for day in days %}<span class="week-grid__head" style="grid-column: {{ forloop.counter }};"><span>{{ day.short }}</span><span>{{ day.short_number }}</span></span>{% endfor %}
+      {% for day in days %}
+        <div class="calendar-day" style="grid-column: {{ forloop.counter }};">
+          {% for item in day.items %}<c-planner.meal-chip :item="item" />{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="preview-days">
+      {% for day in days %}
+        <div class="plan-day">
+          <h2 class="plan-day__title">{{ day.heading }}</h2>
+          {% if day.subheading %}<p class="preview-days__date">{{ day.subheading }}</p>{% endif %}
+          {% if day.rows %}
+            <ul class="list-card" role="list">{% for row in day.rows %}<c-plans.meal-row :row="row" />{% endfor %}</ul>
+          {% else %}
+            <p class="plan-day__empty">No meals this day.</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="preview-below">
+      <section class="preview-cook" aria-labelledby="preview-cook-title">
+        <h2 class="preview-cook__title" id="preview-cook-title">Cook day{{ cook_days|length|pluralize }}</h2>
+        {% for cook in cook_days %}
+          <div class="preview-cook__card">
+            <i class="bi bi-fire preview-cook__icon" aria-hidden="true"></i>
+            <div class="preview-cook__text">
+              <p class="preview-cook__day">{{ cook.label }}</p>
+              <p class="preview-cook__body">{{ cook.steps }} prep step{{ cook.steps|pluralize }}, {{ cook.minutes|duration|lower }}.{% for title in cook.frozen %} {{ title }} is frozen after cooking and thawed the day before.{% endfor %}</p>
+              {% if cook.shared %}<p class="preview-cook__body">Shared: {{ cook.shared|join:"; " }}.</p>{% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="plan-day__empty">No cook day yet.</p>
+        {% endfor %}
+        {% if new_recipes %}<p class="preview-cook__new">New recipes from Callie: {{ new_recipes|join:", " }}.</p>{% endif %}
+      </section>
+      {% include "generate/_checks.html" with suffix="desktop" %}
+    </div>
+  </section>
+  <section class="plan-panel" data-plan-panel="prep" aria-label="Prep">{% include "plans/_prep.html" %}</section>
+  <section class="plan-panel" data-plan-panel="groceries" aria-label="Groceries">{% include "plans/_groceries.html" %}</section>
+{% endblock %}
+{% block overlays %}
+  <c-dialog id="preview-discard" title="Discard {{ template.name|default:'this draft' }}?" class="dialog--sheet">
+    Discard deletes the draft.
+    <c-slot name="actions">
+      <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+      <form method="post" action="{% url 'planning:generate_discard' run.pk %}">{% csrf_token %}<c-button type="submit" variant="danger" size="md">Discard</c-button></form>
+    </c-slot>
+  </c-dialog>
+{% endblock %}

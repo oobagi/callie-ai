@@ -84,12 +84,6 @@ class NutritionView(PlaceholderView):
     extra_context = {"page_title": "Nutrition", "nav_section": "nutrition"}
 
 
-class GenerateView(PlaceholderView):
-    """New plan (#36)."""
-
-    extra_context = {"page_title": "New plan", "nav_section": "planner"}
-
-
 class PlaceView(PlaceholderView):
     """Calendar placement (#60). The Planner's Place buttons link here."""
 
@@ -110,12 +104,6 @@ class PlanDetailView(PlaceholderView):
     def get(self, request, *args, **kwargs):
         get_for_household_or_404(MealPlan, get_household(request), pk=kwargs["pk"])
         return super().get(request, *args, **kwargs)
-
-
-class NewPlanView(PlaceholderView):
-    """New plan (#36 builds it)."""
-
-    extra_context = {"page_title": "New plan", "nav_section": "planner"}
 
 
 class PlacePlanView(PlaceholderView):
