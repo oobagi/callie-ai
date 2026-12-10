@@ -19,10 +19,11 @@ import datetime
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-from django.db import transaction
+from django.db import DataError, transaction
 from django.db.models import Max, Q
 
 from accounts.models import HouseholdMember
+from accounts.scoping import StaleRevision
 from catalog.models import RecipeVersion
 from planning.models import (
     ChangeSource,
@@ -47,19 +48,12 @@ from planning.services.shopping import rebuild_shopping
 type Plan = MealPlan | PlanTemplate
 
 _STORED = Decimal("0.001")  # the three decimal places of a stored amount
+_SERVINGS = Meal._meta.get_field("servings_override")
+_MAX_SERVINGS = Decimal(10) ** (_SERVINGS.max_digits - _SERVINGS.decimal_places) - _STORED
 
 
 class EditError(ValueError):
     """An edit that can't be made as asked, such as a day outside the plan."""
-
-
-class StaleRevision(EditError):
-    """The plan changed since the caller read it. A form shows "Plan changed, reload."; an agent
-    re-reads the plan and retries. `current` is the plan's revision now."""
-
-    def __init__(self, current: int):
-        self.current = current
-        super().__init__("Plan changed, reload.")
 
 
 class NothingToUndo(EditError):
@@ -223,9 +217,24 @@ def _lock(plan: Plan, user) -> _Target:
     return _Target(row)
 
 
-def _check_revision(target: _Target, revision: int) -> None:
-    if revision != target.plan.revision:
-        raise StaleRevision(target.plan.revision)
+def _revision(value) -> int:
+    """The revision the caller read: an int, or digits from a form or a tool call ("3")."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.strip().isascii() and value.strip().isdigit():
+        return int(value.strip())
+    raise EditError(f"Not a plan revision: {value!r}")
+
+
+def _check_revision(target: _Target, revision) -> None:
+    """Raise `StaleRevision` unless the locked plan is still at `revision`.
+
+    `current` on the error is the plan's revision now, so an agent can re-read and retry.
+    """
+    if _revision(revision) != target.plan.revision:
+        error = StaleRevision("Plan changed, reload.")
+        error.current = target.plan.revision
+        raise error
 
 
 def snapshot(plan: Plan) -> dict:
@@ -282,13 +291,22 @@ def _eaters(target: _Target, eaters) -> list[HouseholdMember]:
 def _servings(value) -> Decimal | None:
     if value is None:
         return None
+    if isinstance(value, bool):
+        raise EditError(f"Not a number of servings: {value!r}")
     try:
         amount = Decimal(str(value))
     except (InvalidOperation, ValueError) as exc:
         raise EditError(f"Not a number of servings: {value!r}") from exc
-    if not amount.is_finite() or amount <= 0:
-        raise EditError("Enter servings greater than zero.")
-    return amount.quantize(_STORED, rounding=ROUND_HALF_UP)
+    if not amount.is_finite():
+        raise EditError(f"Not a number of servings: {value!r}")
+    # Check the size before rounding: a huge number can't be rounded to three places.
+    if amount > _MAX_SERVINGS:
+        raise EditError("That's too many servings.")
+    if amount > 0:
+        amount = amount.quantize(_STORED, rounding=ROUND_HALF_UP)
+    if amount <= 0:
+        raise EditError("Enter servings of at least 0.001.")
+    return amount
 
 
 def _slot(value: str) -> str:
@@ -434,46 +452,54 @@ def _finish(target: _Target, caller: Plan) -> None:
     setattr(caller, days_field, getattr(plan, days_field))
 
 
-def apply_edit(plan: Plan, op: Op, revision: int, actor: Actor) -> PlanChange:
+def apply_edit(plan: Plan, op: Op, revision: int | str, actor: Actor) -> PlanChange:
     """Make one edit to a dated plan, saved plan, or draft, and return its PlanChange.
 
-    `revision` is the plan revision the caller read. Raises `StaleRevision` if the plan has moved
-    on, `EditError` for an edit that can't be made, `PlanValidationError` if the plan would have
-    errors (a meal before the first cook day, a meal with no servings), and `DoesNotExist` for
-    anything outside the actor's household. Any of these changes nothing. On success `plan`'s
-    revision and cook days are updated in place.
+    `revision` is the plan revision the caller read, as an int or digits ("3"). Raises
+    `StaleRevision` if the plan has moved on, `EditError` for an edit that can't be made,
+    `PlanValidationError` if the plan would have errors (a meal before the first cook day, a meal
+    with no servings), and `DoesNotExist` for anything outside the actor's household. Any of these
+    changes nothing. On success `plan`'s revision and cook days are updated in place.
     """
-    with transaction.atomic():
-        target = _lock(plan, actor.user)
-        _check_revision(target, revision)
-        before = snapshot(target.plan)
-        summary = _apply(target, op)
-        change = PlanChange.objects.create(
-            plan=target.plan if target.dated else None,
-            template=None if target.dated else target.plan,
-            actor=actor.user,
-            source=actor.source,
-            run=actor.run,  # the model refuses another household's run
-            summary=summary[: PlanChange._meta.get_field("summary").max_length],
-            before=before,
-        )
-        _finish(target, plan)
-        return change
+    try:
+        with transaction.atomic():
+            target = _lock(plan, actor.user)
+            _check_revision(target, revision)
+            before = snapshot(target.plan)
+            summary = _apply(target, op)
+            change = PlanChange.objects.create(
+                plan=target.plan if target.dated else None,
+                template=None if target.dated else target.plan,
+                actor=actor.user,
+                source=actor.source,
+                run=actor.run,  # the model refuses another household's run
+                summary=summary[: PlanChange._meta.get_field("summary").max_length],
+                before=before,
+            )
+            _finish(target, plan)
+            return change
+    except DataError as exc:
+        # A stored amount overflowed, such as a batch for a billion servings.
+        raise EditError("That makes amounts too large to plan.") from exc
 
 
-def undo(plan: Plan, revision: int, actor: Actor) -> PlanChange:
+def undo(plan: Plan, revision: int | str, actor: Actor) -> PlanChange:
     """Restore the plan's latest snapshot and delete that change. Returns the deleted change.
 
     Bumps the revision like any edit, so pressing Undo again steps further back. Raises
     `NothingToUndo` when the history is empty, plus the errors `apply_edit` raises.
     """
-    with transaction.atomic():
-        target = _lock(plan, actor.user)
-        _check_revision(target, revision)
-        change = target.plan.changes.select_for_update().order_by("-id").first()
-        if change is None:
-            raise NothingToUndo()
-        _restore(target, change.before)
-        change.delete()
-        _finish(target, plan)
-        return change
+    try:
+        with transaction.atomic():
+            target = _lock(plan, actor.user)
+            _check_revision(target, revision)
+            change = target.plan.changes.select_for_update().order_by("-id").first()
+            if change is None:
+                raise NothingToUndo()
+            _restore(target, change.before)
+            change.delete()
+            _finish(target, plan)
+            return change
+    except DataError as exc:
+        # A stored amount overflowed, such as a batch for a billion servings.
+        raise EditError("That makes amounts too large to plan.") from exc

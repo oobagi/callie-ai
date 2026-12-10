@@ -1,15 +1,19 @@
 """Manual edits, snapshots, revisions, and Undo (#19) on the sample plan (#69)."""
 
 import datetime
+import threading
 from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ValidationError
+from django.db import connection
 
 from accounts.models import Household, HouseholdMember
+from accounts.scoping import StaleRevision as ScopingStaleRevision
 from ai.models import GenerationRun, RunKind
+from catalog.models import Recipe, RecipeVersion, hash_content
 from planning.models import (
     ChangeSource,
     CookingBatch,
@@ -279,6 +283,16 @@ def test_bad_edits_change_nothing(sp, me):
         (MoveMeal(sp.meals["freezes"], WEDNESDAY, "brunch"), EditError),
         (ChangeServings(sp.meals["freezes"], 0), EditError),
         (ChangeServings(sp.meals["freezes"], "lots"), EditError),
+        # Too small to store, too big for the field, or not a number at all.
+        (ChangeServings(sp.meals["freezes"], "0.0001"), EditError),
+        (ChangeServings(sp.meals["freezes"], 1e10), EditError),
+        (ChangeServings(sp.meals["freezes"], "1e30"), EditError),
+        (ChangeServings(sp.meals["freezes"], "-1e30"), EditError),
+        (ChangeServings(sp.meals["freezes"], "NaN"), EditError),
+        (ChangeServings(sp.meals["freezes"], float("nan")), EditError),
+        (ChangeServings(sp.meals["freezes"], "Infinity"), EditError),
+        (ChangeServings(sp.meals["freezes"], True), EditError),
+        (AddMeal(sp.rice, WEDNESDAY, "lunch", servings="1e30"), EditError),
         (AddCookDay(outside), EditError),
         # No eaters and no servings: the plan would have a meal with no servings.
         (AddMeal(sp.rice, WEDNESDAY, "lunch"), PlanValidationError),
@@ -390,3 +404,107 @@ def test_callie_change_records_its_run_and_refuses_another_households(sp):
     with pytest.raises(ValidationError):
         edit(sp, ChangeServings(sp.meals["rice_600"], 6), Actor(owner, "callie", run=theirs))
     assert plan_state(sp.plan) == state
+
+
+def test_servings_keep_three_places(sp, me):
+    meal = sp.meals["rice_600"]
+    edit(sp, ChangeServings(meal, "0.0005"), me)
+    meal.refresh_from_db()
+    assert meal.servings_override == Decimal("0.001")
+    edit(sp, ChangeServings(meal, "1000"), me)
+    meal.refresh_from_db()
+    assert meal.servings_override == Decimal("1000")
+    # Fits the field, but its batch would not: refused, and nothing changes.
+    state = plan_state(sp.plan)
+    with pytest.raises(EditError, match="too large"):
+        edit(sp, ChangeServings(meal, "999999999.999"), me)
+    assert plan_state(sp.plan) == state
+
+
+def test_revision_can_be_digits_from_a_form(sp, me):
+    assert StaleRevision is ScopingStaleRevision
+    apply_edit(sp.plan, ChangeServings(sp.meals["rice_600"], 4), " 1 ", me)
+    assert sp.plan.revision == 2
+    undo(sp.plan, "2", me)
+    assert sp.plan.revision == 3
+    with pytest.raises(StaleRevision):
+        apply_edit(sp.plan, ChangeServings(sp.meals["rice_600"], 4), "2", me)
+    state = plan_state(sp.plan)
+    for revision in ("three", "3.0", "", "-3", "³", None, 3.0, True, [3]):
+        with pytest.raises(EditError, match="Not a plan revision"):
+            apply_edit(sp.plan, ChangeServings(sp.meals["rice_600"], 6), revision, me)
+    assert plan_state(sp.plan) == state
+
+
+def _version(sp, slug, household=None, sealed=True):
+    recipe = Recipe.objects.create(slug=slug, kind="dish", provenance_source="original")
+    version = RecipeVersion.objects.create(
+        recipe=recipe,
+        household=household,
+        number=1,
+        title=slug,
+        yield_amount=Decimal(2),
+        yield_unit="count",
+        storage_rule=sp.rice.storage_rule,
+        content_hash=hash_content(slug),
+    )
+    if sealed:
+        version.seal()
+    return version
+
+
+def test_another_households_or_unsealed_recipe_is_refused(sp, me):
+    stranger = get_user_model().objects.create_user(username="other", email="other@example.com")
+    household = Household.objects.create(owner=stranger, name="Other")
+    theirs = _version(sp, "their-private-edit", household=household)
+    draft = _version(sp, "unfinished-draft", sealed=False)
+    meal = sp.meals["rice_600"]
+    state = plan_state(sp.plan)
+
+    for op in (ChangeRecipe(meal, theirs), AddMeal(theirs, WEDNESDAY, "lunch", servings=1)):
+        with pytest.raises(RecipeVersion.DoesNotExist):
+            edit(sp, op, me)
+    for op in (ChangeRecipe(meal, draft), AddMeal(draft, WEDNESDAY, "lunch", servings=1)):
+        with pytest.raises(EditError, match="isn't finished yet"):
+            edit(sp, op, me)
+    assert plan_state(sp.plan) == state
+
+    mine = _version(sp, "my-private-edit", household=sp.household)
+    edit(sp, ChangeRecipe(meal, mine), me)
+    meal.refresh_from_db()
+    assert meal.recipe_version == mine
+
+
+@pytest.mark.django_db(transaction=True)
+def test_two_edits_at_the_same_revision_exactly_one_wins():
+    sp = sample_plan()
+    rebuild_prep(sp.plan)
+    rebuild_shopping(sp.plan)
+    me = Actor(sp.household.owner, ChangeSource.MANUAL)
+    ops = [ChangeServings(sp.meals["rice_600"], 6), DeleteMeal(sp.meals["freezes"])]
+    barrier = threading.Barrier(len(ops))
+    wins, stale = [], []
+
+    def go(op):
+        try:
+            barrier.wait()
+            wins.append(apply_edit(MealPlan.objects.get(pk=sp.plan.pk), op, 1, me))
+        except StaleRevision:
+            stale.append(op)
+        finally:
+            connection.close()
+
+    threads = [threading.Thread(target=go, args=(op,)) for op in ops]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len(wins) == 1 and len(stale) == 1
+    assert MealPlan.objects.get(pk=sp.plan.pk).revision == 2
+    assert PlanChange.objects.filter(plan=sp.plan).count() == 1
+    loser = stale[0]
+    if isinstance(loser, DeleteMeal):
+        assert Meal.objects.filter(pk=sp.meals["freezes"].pk).exists()
+    else:
+        assert Meal.objects.get(pk=sp.meals["rice_600"].pk).servings_override is None
