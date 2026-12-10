@@ -71,7 +71,7 @@ The M4 migration creates these relationships before downstream services use them
 
 - Store metric: grams, millilitres, and counts, as decimals.
 - Display follows the household setting. Metric shows g/kg and mL/L. US shows mass as oz/lb and
-  volume as cups/tbsp/tsp/fl oz. Conversion and rounding happen only at display time.
+  volume as tsp/tbsp/cups (cups up to 16), then qt and gal. Conversion and rounding happen only at display time.
 - No mass↔volume conversion and no ingredient densities. Counts stay counts.
 - Quantities merge only within one dimension; an amount in an incompatible unit stays a separate
   line.
