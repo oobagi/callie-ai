@@ -28,6 +28,9 @@ sha=$(git rev-parse --verify "$ref^{commit}") || die "no such commit: $ref"
 image="$IMAGE_BASE:$sha"
 project_number=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
 service_host="$SERVICE-$project_number.$REGION.run.app"
+# Revisions are named callie-web-<first 12 of the SHA>-<time>. Cloud Run records image digests,
+# not tags, so rollback finds a commit's revision by this name.
+revision_prefix="$SERVICE-${sha:0:12}-"
 
 point_worker() {
   log "Worker VM: switch to $image"
@@ -35,8 +38,10 @@ point_worker() {
     --metadata="callie-image=$image" >/dev/null
   if ! gcloud compute ssh "$WORKER_VM" --zone="$ZONE" --tunnel-through-iap --quiet \
       --command='sudo systemctl restart callie-worker.service' 2>/dev/null; then
-    echo "SSH failed; rebooting the VM instead (procrastinate retries stalled jobs)"
-    gcloud compute instances reset "$WORKER_VM" --zone="$ZONE" >/dev/null
+    # stop is a clean shutdown: systemd stops the worker, which gets SIGTERM to drain.
+    echo "SSH failed; stopping and starting the VM instead"
+    gcloud compute instances stop "$WORKER_VM" --zone="$ZONE" >/dev/null
+    gcloud compute instances start "$WORKER_VM" --zone="$ZONE" >/dev/null
   fi
 }
 
@@ -54,10 +59,9 @@ check_health() {
 if [[ "$mode" == rollback ]]; then
   log "Rollback to $sha"
   revision=$(gcloud run revisions list --service="$SERVICE" --region="$REGION" \
-    --sort-by='~metadata.creationTimestamp' \
-    --format='value(metadata.name,spec.containers[0].image)' \
-    | awk -v img="$image" '$2 == img {print $1; exit}')
-  [[ -n "$revision" ]] || die "no $SERVICE revision runs $image"
+    --sort-by='~metadata.creationTimestamp' --format='value(metadata.name)' \
+    | grep -m1 "^$revision_prefix" || true)
+  [[ -n "$revision" ]] || die "no $SERVICE revision named $revision_prefix*"
   gcloud run services update-traffic "$SERVICE" --region="$REGION" --to-revisions="$revision=100"
   point_worker
   check_health
@@ -132,14 +136,15 @@ if [[ -n "$other" && "$other" != "$service_host" ]]; then hosts="$hosts,$other";
 write_env "$hosts"
 gcloud run deploy "$SERVICE" "${common[@]}" --env-vars-file="$env_file" \
   --port=8080 --min-instances=2 --max-instances=2 --cpu-throttling --concurrency=40 \
-  --timeout=120 --allow-unauthenticated --quiet \
+  --timeout=120 --allow-unauthenticated --quiet --revision-suffix="${sha:0:12}-$(date +%s)" \
   --startup-probe=httpGet.path=/healthz/,httpGet.port=8080,periodSeconds=2,timeoutSeconds=2,failureThreshold=30
 gcloud run services update-traffic "$SERVICE" --region="$REGION" --to-latest --quiet >/dev/null
 other=$(gcloud run services describe "$SERVICE" --region="$REGION" --format='value(status.url)' \
   | sed 's#https://##')
 if [[ ",$hosts," != *",$other,"* ]]; then
   write_env "$hosts,$other"
-  gcloud run services update "$SERVICE" --region="$REGION" --env-vars-file="$env_file" --quiet
+  gcloud run services update "$SERVICE" --region="$REGION" --env-vars-file="$env_file" --quiet \
+    --revision-suffix="${sha:0:12}-$(date +%s)"
 fi
 
 point_worker

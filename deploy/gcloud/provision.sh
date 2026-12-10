@@ -67,7 +67,8 @@ log "Worker VM $WORKER_VM"
 if gcloud compute instances describe "$WORKER_VM" --zone="$ZONE" --format='value(status)' >/dev/null 2>&1; then
   echo "exists: $(gcloud compute instances describe "$WORKER_VM" --zone="$ZONE" --format='value(status)')"
   # Keep the boot config in sync. It takes effect on the next boot.
-  gcloud compute instances add-metadata "$WORKER_VM" --zone="$ZONE" \
+  # OS Login keeps SSH keys on the user's profile, not in project-wide metadata.
+  gcloud compute instances add-metadata "$WORKER_VM" --zone="$ZONE" --metadata=enable-oslogin=TRUE \
     --metadata-from-file=user-data=deploy/gcloud/worker-cloud-init.yaml >/dev/null
   echo "boot config synced; reboot to apply: gcloud compute instances reset $WORKER_VM --zone=$ZONE"
 else
@@ -78,7 +79,7 @@ else
     --service-account="$SA" --scopes=cloud-platform --tags=callie-worker \
     --shielded-secure-boot --shielded-vtpm --shielded-integrity-monitoring \
     --metadata-from-file=user-data=deploy/gcloud/worker-cloud-init.yaml \
-    --metadata="google-logging-enabled=true,callie-project=$PROJECT,callie-sql-connection=$SQL_CONNECTION,callie-image=${IMAGE:-}"
+    --metadata="enable-oslogin=TRUE,google-logging-enabled=true,callie-project=$PROJECT,callie-sql-connection=$SQL_CONNECTION,callie-image=${IMAGE:-}"
 fi
 
 log "Done. Next: scripts/deploy.sh"

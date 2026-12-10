@@ -16,7 +16,7 @@ Live at <https://callie-web-704484046063.us-central1.run.app>.
 
 | Piece | Choice |
 | --- | --- |
-| Image | One Docker image (nginx + Gunicorn on port 8080), built on Cloud Build for linux/amd64, tagged with the git SHA, stored in Artifact Registry repo `callie` (keeps 3) |
+| Image | One Docker image (nginx + Gunicorn on port 8080), built on Cloud Build for linux/amd64, tagged with the git SHA, stored in Artifact Registry repo `callie` (keeps the newest 5) |
 | Web | Cloud Run service `callie-web`: 1 vCPU, 512 MiB, min and max 2 instances, request-based billing, public, default `run.app` URL over HTTPS, service account `callie-app` |
 | Database | Cloud SQL `callie-db`: PostgreSQL 18, Enterprise, `db-f1-micro`, 10 GB SSD, automatic backups, deletion protection, public IP with no authorized networks. Cloud Run connects through its built-in Cloud SQL connection; the worker through the Auth Proxy. |
 | Migrations | Cloud Run job `callie-migrate`, same image, runs `migrate` and `createcachetable` before each deploy |
@@ -53,8 +53,8 @@ List prices for `us-central1`, checked Dec 9, 2026 ([Sources](#sources)). One da
 
 ## Spending controls
 
-- One budget on the billing account, scoped to the project, for $50. Email alerts at 50%, 75%,
-  90%, and 100% of actual spend, plus 100% of forecast. A budget only warns; it does not stop
+- One budget on the billing account, scoped to the project, for $50. Email alerts at 25%, 50%,
+  75%, 90%, and 100% of actual spend, plus 90% of forecast. A budget only warns; it does not stop
   spending.
 - Max instances 2 caps Cloud Run. Cloud SQL stays on the smallest tier. Cloud Build uses the
   default machine, which the free tier covers.
@@ -93,8 +93,8 @@ It refuses a dirty tree or a commit not on `origin/main`, then:
    rerun.
 4. Rolls out `callie-web`. A new revision gets traffic only after `/healthz/` answers, so the
    site stays up.
-5. Points the worker VM at the same image and restarts it over IAP SSH (reboots it if SSH
-   fails).
+5. Points the worker VM at the same image and restarts the worker over IAP SSH with OS Login.
+   If SSH fails, it stops and starts the VM, which shuts the worker down cleanly.
 6. Checks `https://<url>/healthz/`.
 
 The worker VM reads its image from instance metadata and its secrets from Secret Manager each
@@ -111,12 +111,23 @@ scripts/prod-manage.sh showmigrations
 
 ## Rollback
 
-Each deploy is a new Cloud Run revision. To send all traffic back to an earlier commit's
-revision and point the worker at that image:
+Each deploy is a new Cloud Run revision named `callie-web-<first 12 of the SHA>-<time>`. To send
+all traffic back to an earlier commit's revision and point the worker at that image:
 
 ```sh
 scripts/deploy.sh --rollback <sha>
 ```
+
+By hand, if the script can't run (the worker keeps its image):
+
+```sh
+CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud run revisions list --service=callie-web --region=us-central1
+CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud run services update-traffic callie-web \
+  --region=us-central1 --to-revisions=<revision>=100
+```
+
+The registry keeps the newest 5 images, so rollback reaches the last 5 builds. The next deploy
+sends traffic back to the newest revision.
 
 Migrations do not roll back, so each migration must work with the code before it. Restore a
 Cloud SQL backup only if data itself is broken.
@@ -140,7 +151,15 @@ gcloud secrets delete callie-db-password
 gcloud iam service-accounts delete callie-app@csci565-jwatson2-f26.iam.gserviceaccount.com
 ```
 
-Check the billing report the next day for anything left.
+OS Login keeps the SSH key on the deployer's Google profile; remove it with
+`gcloud compute os-login ssh-keys remove --key-file=~/.ssh/google_compute_engine.pub`. Check the
+billing report the next day for anything left.
+
+## Known gaps
+
+- Cloud Build runs as the Compute Engine default service account, which has `roles/editor`.
+- `callie-app` reads secrets and the registry with project-wide roles, not per secret or repo.
+- No email provider until #61.
 
 ## Not chosen
 
