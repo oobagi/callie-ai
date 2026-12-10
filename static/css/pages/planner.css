@@ -194,7 +194,7 @@
 
 /* ---------- Phone week strip ---------- */
 
-/* Seven equal day links. Each is at least 44px wide at 360 and 66px tall. */
+/* Seven equal day links: 48x70 at 360, 52x70 at 390, 58x70 at 430. */
 .week-strip {
   display: flex;
   padding-top: var(--space-xs);

@@ -117,7 +117,7 @@ def test_phone_shows_a_selected_cook_days_row(sp, owner):
     assert f'<a class="day-cook" href="{prep}">' in html
     cook = response.context["selected_day"].cook
     assert len(cook.recipes) >= 2
-    assert f'<span class="day-cook__meta">{len(cook.recipes)} recipes · ' in html
+    assert f'<span class="day-cook__meta">{len(cook.recipes)}&nbsp;recipes · ' in html
 
 
 # ---------- #195: Remove from planner ----------
