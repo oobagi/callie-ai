@@ -580,11 +580,13 @@ def test_replace_and_remove_record_who_did_it(sp):
     apply_placement(preview, {clash.key: REPLACE}, desk)
     change = PlanChange.objects.get(plan=plan)
     assert change.source == ChangeSource.CALENDAR_CLASH and change.run is None
-    assert change.summary.endswith("with Turkey chili (by Desk agent)")
+    assert change.summary.endswith("with Turkey chili")
+    assert change.agent == "Desk agent"
 
-    remove_plan(plan, callie)
+    remove_plan(plan, desk)
     removed = plan.changes.order_by("-id").first()
-    assert (removed.actor, removed.source, removed.run) == (owner, ChangeSource.CALLIE, run)
+    assert (removed.source, removed.agent) == (ChangeSource.CONNECTED_AGENT, "Desk agent")
+    assert removed.summary == "Removed from the calendar"
 
     stranger = get_user_model().objects.create_user(username="other", email="other@example.com")
     household = Household.objects.create(owner=stranger, name="Other")

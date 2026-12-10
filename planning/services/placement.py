@@ -321,15 +321,10 @@ def _hidden_template(household: Household, version: RecipeVersion, meal: ViewMea
     return template
 
 
-def _by(actor: Actor) -> str:
-    """Names a connected agent in a summary: PlanChange has no field for it yet (#19)."""
-    return f" (by {actor.agent})" if actor.agent else ""
-
-
 def _replace(clash: Clash, actor: Actor) -> None:
     """Delete the clash's old meals from their plans, each as an undoable calendar change.
 
-    The change keeps source `calendar_clash` and records the actor's user and run.
+    The change keeps source `calendar_clash` and records the actor's user, run, and agent.
     """
     clash_actor = Actor(actor.user, ChangeSource.CALENDAR_CLASH, run=actor.run, agent=actor.agent)
     where = f"{_day_label(clash.date)} {MealSlot(clash.slot).label.lower()}"
@@ -337,7 +332,7 @@ def _replace(clash: Clash, actor: Actor) -> None:
     for row in clash.existing:
         plan = MealPlan.objects.get(pk=row.plan_id)
         change = apply_edit(plan, DeleteMeal(row.pk), plan.revision, clash_actor)
-        summary = f"Replaced {row.recipe_version.title} on {where} with {new}{_by(actor)}"
+        summary = f"Replaced {row.recipe_version.title} on {where} with {new}"
         change.summary = summary[:_SUMMARY]
         change.save(update_fields=["summary"])
 
@@ -459,7 +454,8 @@ def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
                 actor=user,
                 source=actor.source,
                 run=actor.run,  # the model refuses another household's run
-                summary=f"Removed from the calendar{_by(actor)}"[:_SUMMARY],
+                agent=actor.agent or "",
+                summary="Removed from the calendar",
                 before=snapshot(row),
             )
             row.state = PlanState.REMOVED
