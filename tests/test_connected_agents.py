@@ -211,6 +211,8 @@ def test_page_names_the_agent_and_offers_both_scopes(client, owner):
     assert "&lt;b&gt;Claude&lt;/b&gt; wants to connect to your Callie account" in html
     assert "<b>Claude</b>" not in html
     assert "Signed in as cook@example.com" in html
+    # A no-referrer policy makes browsers send `Origin: null`, which fails Django's CSRF check.
+    assert 'name="referrer"' not in html
     assert 'value="read"' in html and 'value="write"' in html
     assert html.count("checked") == 1 and 'value="write" checked' in html
 

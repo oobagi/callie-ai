@@ -6,7 +6,6 @@ Connect agent: django-oauth-toolkit's consent step (accounts.views.ConnectAgentV
 and plain template output, never a cotton `:` attribute.
 {% endcomment %}
 {% block title %}{% if application %}Connect {{ application.name|truncatechars:40 }}{% else %}Connect agent{% endif %}{% endblock %}
-{% block meta %}<meta name="referrer" content="no-referrer">{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}">
   <link rel="stylesheet" href="{% static 'css/pages/connect.css' %}">
