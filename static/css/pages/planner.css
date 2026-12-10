@@ -65,7 +65,8 @@
   min-width: 0;
   margin-inline: var(--space-sm);
   border-radius: var(--radius-full);
-  background: var(--primary-muted);
+  /* The tint sits on solid surface so a tinted day cell behind it can't dim the name. */
+  background: linear-gradient(var(--primary-muted), var(--primary-muted)), var(--surface);
 }
 
 .plan-bar--from-last {
@@ -228,7 +229,7 @@
 }
 
 .week-strip__weekday.is-past {
-  opacity: 0.5;
+  color: var(--text-tertiary);
 }
 
 .week-strip__weekday.is-selected {

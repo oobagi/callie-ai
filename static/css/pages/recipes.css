@@ -681,6 +681,13 @@
   }
 }
 
+/* Under 360 px the two minute fields take a line each. */
+@media (max-width: 22.49rem) {
+  .step-row__minutes {
+    flex-wrap: wrap;
+  }
+}
+
 /* ---------- Ingredient edit ---------- */
 
 .tag-picker {

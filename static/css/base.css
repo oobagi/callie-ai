@@ -2130,6 +2130,17 @@ html:not(.js) .stepper [data-stepper-up] {
 
 /* ---------- Ask Callie dock ---------- */
 
+/* Tabbing or jumping to a control never leaves it under the dock or the phone top bar. */
+html:has(.ask-dock-slot) {
+  scroll-padding-bottom: var(--page-bottom);
+}
+
+@media (max-width: 991.98px) {
+  html:has(.top-bar) {
+    scroll-padding-top: var(--top-bar-height);
+  }
+}
+
 /* Fixed to the bottom of signed-in pages: full width less the page margins on phones, 560 px
    and centered in the content area (right of the sidebar) on desktop. The page fades out under
    it on phones. Pages keep room for it with --page-bottom. */
@@ -2746,6 +2757,13 @@ html:not(.js) .ask-dock__shortcut {
 .preview--phone .preview__canvas {
   width: 21.375rem;
   height: 17.25rem;
+}
+
+/* The 342 px collage shrinks to fit a 320 px phone inside its 16 px gutters. */
+@media (max-width: 22.49rem) {
+  .preview--phone .preview__canvas {
+    zoom: 0.84;
+  }
 }
 
 .preview--desktop .preview__canvas {
