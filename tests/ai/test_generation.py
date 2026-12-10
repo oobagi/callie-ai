@@ -793,9 +793,10 @@ def test_a_missing_recipe_is_asked_for_once_more(home, eaters, library, monkeypa
 
 
 def test_a_recipe_still_missing_after_the_retry_fails_the_run(home, eaters, library, monkeypatch):
-    asked = edit_recipe_replies(
-        monkeypatch, lambda call, recipes: [r for r in recipes if r.key != scripted.TEST_DISH]
-    )
+    def never_the_dish(call, recipes):
+        return [r for r in recipes if r.key != scripted.TEST_DISH] or [new_dish("ghost")]
+
+    asked = edit_recipe_replies(monkeypatch, never_the_dish)
     before = counts()
 
     run = generate(home)
