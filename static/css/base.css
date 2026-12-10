@@ -1615,7 +1615,8 @@ textarea.form-control {
   flex-direction: column;
   align-items: center;
   gap: var(--space-xl);
-  padding: var(--space-lg) var(--space-sm) var(--space-xxl);
+  /* Room for the pinned buttons. */
+  padding: var(--space-lg) var(--space-sm) 11rem;
   text-align: center;
 }
 
@@ -1736,8 +1737,10 @@ textarea.form-control {
 .preview--phone .preview__cook {
   top: 0.625rem;
   left: 11.625rem;
+  z-index: 1;
   flex-direction: row;
   align-items: center;
+  white-space: nowrap;
 }
 
 .preview--desktop .preview__week {
@@ -1874,11 +1877,12 @@ textarea.form-control {
   background: var(--primary);
 }
 
+/* The phone frame stops at the buttons; the three points show from tablet width up. */
 .features {
   list-style: none;
   margin: 0;
-  padding: 0 var(--space-sm) 11rem;
-  display: grid;
+  padding: 0;
+  display: none;
   gap: var(--space-xxl);
 }
 
@@ -1978,8 +1982,8 @@ textarea.form-control {
   }
 
   .features {
+    display: grid;
     grid-template-columns: repeat(3, 1fr);
-    padding: 0;
   }
 }
 
