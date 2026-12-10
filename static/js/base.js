@@ -117,8 +117,10 @@
   }
   syncDockPlaceholder();
   wide.addEventListener("change", syncDockPlaceholder);
+  // Signed in, callie.js opens the Callie panel instead.
   document.addEventListener("keydown", function (event) {
     if ((event.key || "").toLowerCase() !== "k" || !(isMac ? event.metaKey : event.ctrlKey)) return;
+    if (document.getElementById("callie")) return;
     var input = document.querySelector("[data-ask-dock]");
     if (!input) return;
     event.preventDefault();

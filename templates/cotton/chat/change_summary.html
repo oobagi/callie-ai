@@ -1,0 +1,16 @@
+{% comment %}
+Penpot "Chat/Change Summary": "What changed", how many, and a card of <c-chat.change-row>s.
+  count   how many changes
+  footer  named slot under the rows (the turn's Undo, once the undo tool lands)
+{% endcomment %}
+<c-vars count=0 class="" />
+<section class="chat-changes {{ class }}" {{ attrs }}>
+  <header class="chat-changes__header">
+    <h3 class="chat-changes__title">What changed</h3>
+    <p class="chat-changes__count">{{ count }} change{{ count|pluralize }}</p>
+  </header>
+  <div class="chat-changes__card">
+    <ul class="chat-changes__rows">{{ slot }}</ul>
+    {% if footer %}<div class="chat-changes__footer">{{ footer }}</div>{% endif %}
+  </div>
+</section>

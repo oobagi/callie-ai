@@ -1,0 +1,6 @@
+{% comment %}
+Penpot "Chat/User Message": the user's words in a green bubble on the right. The slot is user
+text; Django escapes it. Never pass it through a `:` attribute.
+{% endcomment %}
+<c-vars class="" />
+<div class="chat-user {{ class }}" {{ attrs }}><p class="chat-user__bubble">{{ slot }}</p></div>

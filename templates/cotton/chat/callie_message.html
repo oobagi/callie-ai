@@ -1,0 +1,15 @@
+{% load static %}
+{% comment %}
+Penpot "Chat/Callie Message": the mascot, "Callie", and the time, then the turn's parts in the
+slot (steps, reply, What changed, confirm card).
+  time  when Callie answered, already in the household's time zone
+{% endcomment %}
+<c-vars time="" class="" />
+<div class="chat-callie {{ class }}" {{ attrs }}>
+  <div class="chat-callie__byline">
+    <img class="chat-callie__mascot" src="{% static 'img/callie-tight.png' %}" width="29" height="25" alt="">
+    <span class="chat-callie__name">Callie</span>
+    {% if time %}<time class="chat-callie__time">{{ time }}</time>{% endif %}
+  </div>
+  {{ slot }}
+</div>
