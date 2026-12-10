@@ -5,6 +5,7 @@
 (function () {
   var root = document.documentElement;
   root.classList.add("js");
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) root.classList.add("is-mac");
   if (root.hasAttribute("data-theme-locked")) return;
   try {
     var saved = localStorage.getItem("callie-theme");

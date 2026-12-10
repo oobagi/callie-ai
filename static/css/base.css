@@ -50,6 +50,16 @@ html[data-bs-theme="dark"] {
   color-scheme: dark;
 }
 
+/* Browser autofill tint as one solid color: Chrome's blue, and the same blue over the dark
+   surface. Fields paint it with an inset shadow so the field and its wrapper match. */
+:root {
+  --autofill-bg: #E8F0FE;
+}
+
+html[data-bs-theme="dark"] {
+  --autofill-bg: #323A49;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -1094,6 +1104,27 @@ textarea.form-control {
   outline: 0;
 }
 
+/* Autofill tints the whole field, behind the eye too, the same as the plain inputs. */
+.password-field__control:has(.password-field__input:autofill),
+.search-field:has(.search-field__input:autofill) {
+  background-color: var(--autofill-bg);
+}
+
+.form-control:autofill,
+.password-field__input:autofill,
+.search-field__input:autofill {
+  box-shadow: inset 0 0 0 100vmax var(--autofill-bg);
+  -webkit-text-fill-color: var(--text-primary);
+}
+
+.form-control:autofill:focus {
+  box-shadow: inset 0 0 0 1px var(--border-focused), inset 0 0 0 100vmax var(--autofill-bg);
+}
+
+.form-control.is-invalid:autofill {
+  box-shadow: inset 0 0 0 1px var(--error), inset 0 0 0 100vmax var(--autofill-bg);
+}
+
 .password-field__toggle {
   display: flex;
   flex: none;
@@ -1719,17 +1750,14 @@ html:not(.js) .stepper [data-stepper-up] {
   outline: none;
 }
 
-.ask-dock:focus-within {
+.ask-dock:has(.ask-dock__input:focus-visible) {
   border-color: var(--border-focused);
   box-shadow: var(--shadow-md), inset 0 0 0 1px var(--border-focused);
 }
 
-/* Fixed width: base.js swaps "⌘K" for "Ctrl K" off Mac, and the input must not move. */
 .ask-dock__shortcut {
   display: none;
   flex: none;
-  width: 3.25rem;
-  text-align: center;
   padding: var(--space-xxs) var(--space-xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1754,6 +1782,14 @@ html:not(.js) .stepper [data-stepper-up] {
   .ask-dock__shortcut {
     display: block;
   }
+}
+
+/* Both hints are in the HTML; theme.js marks Macs before first paint, so nothing swaps later.
+   Without the script the shortcut does nothing, so the hint hides. */
+html.is-mac .ask-dock__key-other,
+html:not(.is-mac) .ask-dock__key-mac,
+html:not(.js) .ask-dock__shortcut {
+  display: none;
 }
 
 /* ---------- Toast ---------- */

@@ -366,6 +366,10 @@ def test_password_field_toggle_and_error_summary(client, db):
     assert 'class="password-field__toggle"' in html and 'aria-label="Show password"' in html
     # The state is read from aria-pressed alone, so the label stays put.
     assert "Hide password" not in html
+    # Both eyes are in the server HTML; CSS shows one from aria-pressed, so nothing swaps or moves.
+    toggle = html.split('class="password-field__toggle"')[1].split("</button>")[0]
+    assert 'lucide.svg#eye"' in toggle and "lucide.svg#eye-off" in toggle
+    assert "password-field__show" in toggle and "password-field__hide" in toggle
     html = client.post(reverse("account_login"), {"login": "", "password": ""}).content.decode()
     assert 'class="form-error-summary"' in html and "alert-danger" not in html
 
@@ -421,3 +425,18 @@ def test_signed_in_pages_get_the_dock_except_not_found_and_callie(client, user):
 
 def test_signed_out_pages_have_no_dock(client, db):
     assert 'class="ask-dock"' not in client.get("/").content.decode()
+
+
+def test_script_states_are_set_before_first_paint():
+    """theme.js runs in the head: it marks <html> with `js` (and `is-mac`), and CSS lays out the
+    stepper buttons and the dock's key hint from those classes instead of moving them later."""
+    theme = (ROOT / "static/js/theme.js").read_text()
+    css = (ROOT / "static/css/base.css").read_text()
+    assert 'root.classList.add("js")' in theme and 'root.classList.add("is-mac")' in theme
+    # No script: the stepper's buttons hide, so only the typed field shows.
+    assert "html:not(.js) .stepper [data-stepper-down]" in css
+    assert "html:not(.js) .stepper [data-stepper-up]" in css
+    assert "html:not(.js) .ask-dock__shortcut" in css
+    html = render('<c-ask-dock section="recipes" />')
+    assert '<span class="ask-dock__key-mac">⌘K</span>' in html
+    assert '<span class="ask-dock__key-other">Ctrl K</span>' in html

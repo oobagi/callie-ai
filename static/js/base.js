@@ -106,12 +106,7 @@
   });
 
   // Cmd+K (Ctrl+K elsewhere) puts the cursor in the Ask Callie dock (docs/experience.md).
-  var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  if (!isMac) {
-    document.querySelectorAll(".ask-dock__shortcut").forEach(function (hint) {
-      hint.textContent = "Ctrl K";
-    });
-  }
+  var isMac = root.classList.contains("is-mac");
   // Penpot words the dock's placeholder differently on desktop.
   var wide = window.matchMedia("(min-width: 992px)");
   function syncDockPlaceholder() {
