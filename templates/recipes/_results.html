@@ -1,0 +1,31 @@
+<section id="recipe-results" class="recipe-results" aria-live="polite" aria-label="Recipes">
+  {% if cards %}
+    <ul class="recipe-grid" role="list">
+      {% for card in cards %}
+        <li><c-recipes.card :card="card" /></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="state">
+      <span class="state__icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+      <div class="state__text">
+        {% if query %}
+          <h2 class="state__title">No recipes match “{{ query }}”</h2>
+          <p class="state__body">Try another word, or clear the search.</p>
+        {% elif show == "favorites" %}
+          <h2 class="state__title">No favorites yet</h2>
+          <p class="state__body">Tap the heart on a recipe to keep it here.</p>
+        {% elif show == "mine" %}
+          <h2 class="state__title">No recipes of your own yet</h2>
+          <p class="state__body">Edit a recipe or write a new one, and it shows up here.</p>
+        {% else %}
+          <h2 class="state__title">No matches</h2>
+          <p class="state__body">Try another filter.</p>
+        {% endif %}
+      </div>
+      {% if query or show != "all" %}
+        <div class="state__actions"><c-button variant="secondary" size="sm" href="{% url 'catalog:recipes' %}">Show all recipes</c-button></div>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
