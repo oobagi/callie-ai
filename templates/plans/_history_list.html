@@ -1,0 +1,7 @@
+{% if all_history %}
+  <ul class="list-card" role="list">
+    {% for row in all_history %}<c-plans.history-item :row="row" />{% endfor %}
+  </ul>
+{% else %}
+  <p class="plan-side__sub">No changes yet.</p>
+{% endif %}

@@ -1,0 +1,13 @@
+<section class="plan-side plan-side--history" aria-labelledby="history-title">
+  <div class="plan-side__head">
+    <h2 class="plan-side__title" id="history-title">History</h2>
+    {% if all_history|length > history|length %}<button type="button" class="plan-side__link" data-plan-popup="history">See all</button>{% endif %}
+  </div>
+  {% if history %}
+    <ul class="list-card" role="list">
+      {% for row in history %}<c-plans.history-item :row="row" />{% endfor %}
+    </ul>
+  {% else %}
+    <p class="plan-side__sub">No changes yet. Edits by you, Callie, or a connected agent show here.</p>
+  {% endif %}
+</section>

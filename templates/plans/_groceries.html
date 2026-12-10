@@ -1,0 +1,14 @@
+{% load quantities %}
+<p class="plan-note">An estimate for one placement. Place the plan to get a list you can check off.</p>
+{% for group in groceries %}
+  <div class="plan-day">
+    <h2 class="plan-day__title plan-day__title--small">{{ group.label }}</h2>
+    <ul class="list-card grocery-list" role="list">
+      {% for line in group.lines %}
+        <li class="grocery-line"><span class="grocery-line__name">{{ line.ingredient.name }}</span><span class="grocery-line__amount">{% quantity line.amount line.unit_dimension %}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+{% empty %}
+  <c-empty-state icon="basket"><c-slot name="title">Nothing to buy</c-slot>This plan has no ingredients yet.</c-empty-state>
+{% endfor %}
