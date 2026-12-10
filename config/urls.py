@@ -7,6 +7,7 @@ from oauth2_provider import urls as oauth2_urls
 from oauth2_provider import views as oauth2_views
 
 from accounts import views as accounts_views
+from ai.mcp.views import mcp_view
 from config import views
 
 # OAuth for connected agents (docs/ai.md#mcp-server). Callie's consent page and registration
@@ -25,6 +26,8 @@ urlpatterns = [
     # RFC 8414 and RFC 9728 metadata live at the site root.
     path("", include((oauth2_urls.metadata_urlpatterns, "oauth2_metadata"))),
     path("o/", include((oauth2_patterns, "oauth2_provider"))),
+    # MCP for connected agents: no trailing slash, as clients are given it.
+    path("mcp", mcp_view, name="mcp"),
     path("healthz/", views.healthz, name="healthz"),
     path("server_info/", views.server_info, name="server_info"),
     path("admin/", admin.site.urls),

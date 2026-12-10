@@ -123,6 +123,8 @@ ACCOUNT_RATE_LIMITS = {
     "signup": "20/m/ip",
     # Open client registration for connected agents (accounts.views.RegisterClientView).
     "oauth_register": "10/h/ip",
+    # Each connected agent's token on /mcp (ai.mcp.views).
+    "mcp": "120/m/key",
 }
 LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "/"
