@@ -292,7 +292,7 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                 if not monday <= day <= sunday + datetime.timedelta(days=7):
                     continue
                 cook = cook_days.setdefault(day, CookDay(day))
-                cook.minutes += prep.active_min + prep.hands_off_min
+                cook.minutes += prep.active_min
                 cook.steps += [_step_text(item) for item in prep.tasks]
 
         slots = defaultdict(int)
@@ -470,7 +470,7 @@ def _cook_day_for(household, date):
     for plan in plans:
         prep = compute_prep(PlanView.of(plan)).get(date)
         if prep:
-            cook.minutes += prep.active_min + prep.hands_off_min
+            cook.minutes += prep.active_min
             cook.steps += [_step_text(item) for item in prep.tasks]
     return cook
 

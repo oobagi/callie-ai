@@ -617,7 +617,9 @@
 }
 
 .planner-day__nothing,
-.planner-empty {
+.planner-empty,
+.planner-day--empty,
+.planner-day--empty .planner-day__main {
   flex: 1 0 auto;
 }
 
@@ -845,6 +847,7 @@
   }
 
   .planner-day__nothing {
+    flex: none;
     padding-top: var(--space-xxxl);
   }
 
@@ -927,11 +930,13 @@
     gap: var(--space-sm);
     margin: var(--space-lg) 0 0;
     padding-left: var(--space-row);
+    list-style: disc;
     font-size: var(--text-footnote);
     line-height: var(--leading-footnote);
   }
 
-  .next-cook__steps li {
+  .next-cook__steps span {
+    display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

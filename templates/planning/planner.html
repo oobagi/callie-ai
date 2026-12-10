@@ -100,7 +100,7 @@ next cook day on the right.
                 </div>
               </div>
               {% if next_cook.steps %}
-                <ul class="next-cook__steps">{% for step in next_cook.shown_steps %}<li>{{ step }}</li>{% endfor %}</ul>
+                <ul class="next-cook__steps">{% for step in next_cook.shown_steps %}<li><span>{{ step }}</span></li>{% endfor %}</ul>
                 {% if next_cook.more_steps %}<p class="next-cook__more">{{ next_cook.more_steps }} more step{{ next_cook.more_steps|pluralize }}</p>{% endif %}
               {% endif %}
               <c-button variant="secondary" size="md" href="{% url 'planning:prep' %}?date={{ next_cook.date|date:'Y-m-d' }}" class="next-cook__open">Open prep</c-button>
