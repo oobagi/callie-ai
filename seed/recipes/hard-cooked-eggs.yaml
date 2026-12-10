@@ -28,4 +28,4 @@ provenance:
   source: original
   author: Callie team
   notes: Sample record for the seed format; not kitchen-tested.
-reviewed: false
+reviewed: true

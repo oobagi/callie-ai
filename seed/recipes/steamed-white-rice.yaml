@@ -39,4 +39,4 @@ provenance:
   source: original
   author: Callie team
   notes: Sample record for the seed format. Yield matches the docs/nutrition.md example; not kitchen-tested.
-reviewed: false
+reviewed: true
