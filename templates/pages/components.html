@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% comment %}Every shared control in one place, for builders and design checks. DEBUG only.{% endcomment %}
+{% block title %}Components{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <div>
+      <h1>Components</h1>
+      <p class="page-header__summary">Shared controls from <code>templates/cotton/</code>.</p>
+    </div>
+    <c-button variant="secondary" size="sm" icon="moon" data-theme-toggle>Dark mode</c-button>
+  </header>
+  <div class="stack stack--xl">
+    <section class="stack" aria-labelledby="sg-buttons">
+      <h2 class="t-title-2 t-bold" id="sg-buttons">Buttons</h2>
+      <div class="cluster">
+        <c-button variant="primary">Primary</c-button>
+        <c-button variant="secondary">Secondary</c-button>
+        <c-button variant="ghost">Ghost</c-button>
+        <c-button variant="secondary" icon="plus" label="Add" />
+      </div>
+      <div class="cluster">
+        <c-button variant="primary" size="md">Primary</c-button>
+        <c-button variant="secondary" size="md">Secondary</c-button>
+        <c-button variant="ghost" size="md">Ghost</c-button>
+        <c-button variant="secondary" size="md" icon="plus" label="Add" />
+        <c-button variant="primary" size="md" icon="stars">New plan</c-button>
+      </div>
+      <div class="cluster">
+        <c-button variant="primary" size="sm">Primary</c-button>
+        <c-button variant="secondary" size="sm">Secondary</c-button>
+        <c-button variant="ghost" size="sm">Ghost</c-button>
+        <c-button variant="secondary" size="sm" icon="plus" label="Add" />
+        <c-button variant="primary" size="sm" loading>Saving</c-button>
+        <c-button variant="primary" size="sm" disabled>Disabled</c-button>
+        <c-button variant="secondary" size="sm" disabled>Disabled</c-button>
+      </div>
+      <div class="cluster">
+        <c-button variant="primary" size="xs">Try again</c-button>
+        <c-button variant="secondary" size="xs">Go back</c-button>
+        <c-button variant="ghost" size="xs">Edit</c-button>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="sg-fields">
+      <h2 class="t-title-2 t-bold" id="sg-fields">Fields</h2>
+      <c-input name="household" label="Household name" placeholder="The Parkers" />
+      <c-input name="email" label="Email" type="email" value="cook@example" error="Enter a full email address, like name@example.com." />
+      <c-input name="servings" label="Servings per batch" type="number" value="4" hint="You can change this for each plan." />
+      <c-select name="units" label="Units">
+        <option>US</option>
+        <option>Metric</option>
+      </c-select>
+      <c-checkbox name="freeze" checked>Freeze extra portions</c-checkbox>
+      <c-checkbox name="snacks">Plan snacks</c-checkbox>
+    </section>
+
+    <section class="stack" aria-labelledby="sg-chips">
+      <h2 class="t-title-2 t-bold" id="sg-chips">Chips</h2>
+      <div class="cluster">
+        <c-chip selected>Vegetarian</c-chip>
+        <c-chip>Dairy-free</c-chip>
+        <c-chip>Gluten-free</c-chip>
+        <c-chip disabled>Vegan</c-chip>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="sg-rows">
+      <h2 class="t-title-2 t-bold" id="sg-rows">Selection rows</h2>
+      <div class="selection-list" role="radiogroup" aria-labelledby="sg-rows">
+        <c-selection-row name="cooking" value="quick" title="Quick" icon="lightning" selected>About 1 hour on cook day.</c-selection-row>
+        <c-selection-row name="cooking" value="standard" title="Standard" icon="clock">About 2 hours on cook day.</c-selection-row>
+        <c-selection-row name="cooking" value="big" title="Big batch" icon="fire">3 hours or more, fewer cook days.</c-selection-row>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="sg-alerts">
+      <h2 class="t-title-2 t-bold" id="sg-alerts">Alerts</h2>
+      <c-alert tone="warning" title="Next week's draft is ready">
+        Review it before Monday so the shopping list can update.
+        <c-slot name="action"><c-button variant="secondary" size="sm">Review</c-button></c-slot>
+      </c-alert>
+      <c-alert tone="error" title="We couldn't save that">Your changes are still here. Try again.</c-alert>
+      <c-alert tone="success" title="Plan saved">It's in your library.</c-alert>
+      <c-alert>Callie updated this plan. Refresh to see it.</c-alert>
+    </section>
+
+    <section class="stack" aria-labelledby="sg-popups">
+      <h2 class="t-title-2 t-bold" id="sg-popups">Popups</h2>
+      <div class="cluster">
+        <c-button variant="secondary" size="md" data-bs-toggle="modal" data-bs-target="#sg-dialog">Open dialog</c-button>
+        <c-button variant="secondary" size="md" data-bs-toggle="offcanvas" data-bs-target="#sg-sheet">Open sheet</c-button>
+        <c-menu label="Plan actions">
+          <c-slot name="trigger">
+            <c-button variant="secondary" size="md" icon="three-dots" label="Plan actions" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" />
+          </c-slot>
+          <c-menu-item icon="copy">Duplicate</c-menu-item>
+          <c-menu-item icon="heart">Favorite</c-menu-item>
+          <c-menu-item icon="trash" danger>Remove</c-menu-item>
+        </c-menu>
+        <c-button variant="secondary" size="md" id="sg-toast-button">Show toast</c-button>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+{% block messages %}
+  <c-toast tone="success" id="sg-toast" class="hide">Added to your rotation.</c-toast>
+{% endblock %}
+{% block overlays %}
+  <c-dialog id="sg-dialog" title="Remove this plan?">
+    It comes off your calendar. Your saved copy stays in the library.
+    <c-slot name="actions">
+      <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+      <c-button variant="primary" size="md" data-bs-dismiss="modal">Remove</c-button>
+    </c-slot>
+  </c-dialog>
+  <c-sheet id="sg-sheet" title="Remove this plan?">
+    It comes off your calendar. Your saved copy stays in the library.
+    <c-slot name="actions">
+      <c-button variant="primary" size="md" data-bs-dismiss="offcanvas">Remove</c-button>
+      <c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Cancel</c-button>
+    </c-slot>
+  </c-sheet>
+{% endblock %}
+{% block extra_js %}
+  <script>
+    document.getElementById("sg-toast-button").addEventListener("click", function () {
+      bootstrap.Toast.getOrCreateInstance(document.getElementById("sg-toast")).show();
+    });
+  </script>
+{% endblock %}

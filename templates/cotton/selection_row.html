@@ -1,0 +1,17 @@
+{% comment %}
+A rounded card for one choice in a list. Radio by default; type="checkbox" for several.
+  name, value   required
+  title         bold first line; the slot is the optional second line
+  icon          a Bootstrap Icons name in the leading 40 px slot
+Wrap rows in <div class="selection-list" role="radiogroup" aria-label="...">.
+{% endcomment %}
+<c-vars name value title="" icon="" type="radio" :selected="False" :disabled="False" class="" />
+<label class="selection-row {{ class }}">
+  <input class="selection-row__input" type="{{ type }}" name="{{ name }}" value="{{ value }}"{% if selected %} checked{% endif %}{% if disabled %} disabled{% endif %} {{ attrs }}>
+  {% if icon %}<span class="selection-row__icon" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></span>{% endif %}
+  <span class="selection-row__text">
+    <span class="selection-row__title">{{ title }}</span>
+    {% if slot %}<span class="selection-row__subtitle">{{ slot }}</span>{% endif %}
+  </span>
+  <span class="selection-row__mark" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+</label>

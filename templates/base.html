@@ -1,19 +1,70 @@
-{% load django_bootstrap5 %}<!doctype html>
-{# Placeholder until #4 ships the real base.html. Same block names; replaced on rebase. #}
-<html lang="en" data-bs-theme="{{ theme }}">
+{% load static django_bootstrap5 django_htmx %}
+{% comment %}
+Blocks for pages:
+  title            text before " · Callie AI" in the tab title
+  meta             extra tags in the head
+  extra_css        page stylesheets (static/css/pages/<area>.css)
+  body_class       classes on the body
+  nav              the whole nav shell; override with nothing for focused flows
+  topbar_start     phone top bar, left: the menu button, or a back link on detail pages
+  topbar_title     phone top bar title
+  topbar_actions   phone top bar, right: page controls such as week buttons
+  main_class       "page--wide" (grids, the default) or "page--narrow" (reading and forms)
+  messages         toasts from django.contrib.messages
+  content          the page
+  footer           the site footer (signed-out pages)
+  overlays         dialogs, sheets, and menus that sit over the page
+  extra_js         page scripts (static/js/<area>.js)
+Views set `nav_section` (planner, shopping, recipes, rotation, nutrition, settings) to
+highlight the current section.
+{% endcomment %}
+<!doctype html>
+<html lang="en" data-bs-theme="{{ theme|default:'light' }}"{% if user.is_authenticated %} data-theme-locked{% endif %}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Callie{% endblock %} · Callie</title>
+    <title>{% block title %}Meal prep, planned{% endblock %} · Callie AI</title>
+    {% block meta %}{% endblock %}
+    <link rel="icon" href="{% static 'img/callie-64.png' %}">
+    <script src="{% static 'js/theme.js' %}"></script>
     {% bootstrap_css %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" integrity="sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
     {% block extra_css %}{% endblock %}
+    {% htmx_script %}
   </head>
-  <body>
-    <main class="container py-4">
-      {% for message in messages %}<div class="alert alert-info" role="status">{{ message }}</div>{% endfor %}
+  <body class="{% if user.is_authenticated %}app{% else %}site{% endif %} {% block body_class %}{% endblock %}" hx-headers='{"x-csrftoken": "{{ csrf_token }}"}'>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {% block nav %}
+      {% if user.is_authenticated %}
+        <c-sidebar :user="user" :current="nav_section" />
+        <c-top-bar>
+          <c-slot name="start">{% block topbar_start %}<c-button variant="secondary" size="sm" icon="list" label="Menu" data-bs-toggle="offcanvas" data-bs-target="#nav-menu" aria-controls="nav-menu" />{% endblock %}</c-slot>
+          <c-slot name="title">{% block topbar_title %}{% endblock %}</c-slot>
+          <c-slot name="actions">{% block topbar_actions %}{% endblock %}</c-slot>
+        </c-top-bar>
+        <c-nav-menu :user="user" :current="nav_section" />
+      {% else %}
+        <c-navbar />
+      {% endif %}
+    {% endblock %}
+    <main id="main" class="page {% block main_class %}page--wide{% endblock %}" tabindex="-1">
       {% block content %}{% endblock %}
     </main>
+    {% block footer %}
+      {% if not user.is_authenticated %}<c-site-footer />{% endif %}
+    {% endblock %}
+    <div class="toast-stack" aria-live="polite" aria-atomic="true">
+      {% block messages %}
+        {% for message in messages %}
+          <c-toast :tone="message.level_tag">{{ message }}</c-toast>
+        {% endfor %}
+      {% endblock %}
+    </div>
+    {% block overlays %}{% endblock %}
     {% bootstrap_javascript %}
+    <script src="{% static 'js/base.js' %}" defer></script>
     {% block extra_js %}{% endblock %}
   </body>
 </html>
