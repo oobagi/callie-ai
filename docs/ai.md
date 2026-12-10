@@ -160,8 +160,16 @@ scripted client, and the SDK's own client. Spike code: branch `spike/63-mcp`.
 - CIMD (client ID metadata documents) is in DOT but left off; Claude and ChatGPT fall back to
   registration. Turn it on later only with a host allowlist.
 
-**Still open:** the hosted client check over a temporary cloudflared tunnel, with Jaden adding
-the connector in Claude or ChatGPT. Steps are in the #63 PR.
+**For #65 on Cloud Run:**
+
+- Pin the site URL to one run.app address and allow only that host. Cloud Run answers on two.
+- Per-token and registration rate limits use the shared database cache, not per-instance memory.
+- Claude waits about 10 seconds on sign-in endpoints. Keep instances warm (min 2) and measure
+  cold start.
+- Leave `AUTHZ_RESPONSE_ISS` off unless the Deny path is tested with it on.
+- Allow `http` redirects only for localhost, with `ALLOW_LOCALHOST_LOOPBACK` on.
+
+The live Claude and ChatGPT connector check runs on the deployed URL in #67, with no tunnel.
 
 ## Generation pipeline
 
