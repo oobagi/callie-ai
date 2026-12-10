@@ -39,7 +39,7 @@ Django table split may differ as long as these contracts hold.
 | GenerationRun | Household, actor; kind (new plan, agent turn, rotation run), conversation for agent turns, request snapshot, state, draft, tool-call log (tool, arguments, result), a pending confirmation if any, models, tokens, cost, latency, error summary, cancel flag. |
 | Conversation | Household; the Callie chat's message history, trimmed to a bounded window. |
 | ConnectedAgent | Household + OAuth client; name, scope (read, or read and write), last used, revoked. |
-| Rotation | Household (one per household); on/off, the Monday it was turned on. |
+| Rotation | Household (one per household); on/off, the Monday it was turned on; after a row edit, the week and row the order follows on from (anchor week, anchor position). |
 | RotationEntry | Rotation + position; either a PlanTemplate or a Callie request (prompt, days, meals) for a fresh draft. |
 | RotationRun | Rotation + week start (unique together); skipped flag; result (placed, skipped, draft waiting, not approved, failed; a draft still waiting when its week ends becomes not approved); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
 
