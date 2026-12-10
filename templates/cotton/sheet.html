@@ -3,6 +3,7 @@ A popup that rises from the bottom, for phones. Open it with
 data-bs-toggle="offcanvas" data-bs-target="#<id>".
   id, title   required
   actions     named slot for the buttons at the end
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars id title="" class="" />
 <div class="offcanvas offcanvas-bottom sheet {{ class }}" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}_title" {{ attrs }}>

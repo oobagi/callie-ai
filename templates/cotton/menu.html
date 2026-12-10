@@ -6,6 +6,7 @@ A popover list of actions. On phones the same items show as a sheet from the bot
   up        opens above the trigger
   label     accessible name for the list
 The slot holds <c-menu-item> rows.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars align="start" :up="False" label="" class="" />
 <div class="menu {% if up %}dropup{% else %}dropdown{% endif %} {{ class }}" {{ attrs }}>

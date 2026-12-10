@@ -4,6 +4,7 @@ A rounded card for one choice in a list. Radio by default; type="checkbox" for s
   title         bold first line; the slot is the optional second line
   icon          a Bootstrap Icons name in the leading 40 px slot
 Wrap rows in <div class="selection-list" role="radiogroup" aria-label="...">.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars name value title="" icon="" type="radio" :selected="False" :disabled="False" class="" />
 <label class="selection-row {{ class }}">

@@ -55,7 +55,8 @@ highlight the current section.
     {% block footer %}
       {% if not user.is_authenticated %}<c-site-footer />{% endif %}
     {% endblock %}
-    <div class="toast-stack" aria-live="polite" aria-atomic="true">
+    {# Each toast is its own live region (role status or alert), so the stack is not one. #}
+    <div class="toast-stack">
       {% block messages %}
         {% for message in messages %}
           <c-toast :tone="message.level_tag">{{ message }}</c-toast>
