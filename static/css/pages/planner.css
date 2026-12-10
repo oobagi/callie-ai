@@ -272,9 +272,10 @@
   background: var(--accent-text);
 }
 
+/* Amber mixed toward the text color: 3.7:1 on the light background, 10:1 on dark. */
 .week-strip__mark--cook {
   width: 1rem;
-  background: var(--macro-fats);
+  background: color-mix(in srgb, var(--macro-fats) 70%, var(--text-primary));
 }
 
 .week-strip__day.is-past .week-strip__mark {
@@ -503,7 +504,7 @@
 }
 
 .day-plans__icon {
-  background: var(--primary-muted);
+  background: var(--card-muted);
   color: var(--accent-text);
 }
 

@@ -202,9 +202,9 @@ def test_week_strip_marks_the_selected_day(sp, owner):
     assert strip.count('aria-current="date"') == 1
     assert strip.count("is-today") == 1
     labels = strip_labels(html)
-    assert labels[0] == "Monday 14, today, 3 meals, 1 plan"
-    assert labels[2] == "Wednesday 16, 2 meals, 1 plan, selected"
-    assert labels[6] == "Sunday 20"
+    assert labels[0] == "Monday, December 14, today, 3 meals, 1 plan"
+    assert labels[2] == "Wednesday, December 16, 2 meals, 1 plan"
+    assert labels[6] == "Sunday, December 20"
     # Weekday and date sit together in one link.
     assert re.search(
         r'week-strip__weekday">Wed</span>\s*<span class="week-strip__date">16</span>', strip
@@ -218,7 +218,7 @@ def test_week_strip_marks_meals_and_cook_days_without_flames_or_plan_chips(sp, o
     assert strip.count("week-strip__mark--cook") == 1  # Friday
     assert strip.count("week-strip__mark--meals") == 5  # Mon to Thu, Sat
     assert strip.count('class="week-strip__mark"') == 1  # Sunday keeps the row, empty
-    assert "Friday 18, cook day, 2 meals, 1 plan" in strip_labels(html)
+    assert "Friday, December 18, cook day, 2 meals, 1 plan" in strip_labels(html)
     assert "flame" not in strip
     assert "plan-bar" not in strip
     assert "Sample week" not in strip
@@ -245,15 +245,35 @@ def test_single_recipe_plans_on_adjacent_days(sp, owner):
     with at(MONDAY):
         _, html = page(owner, reverse("planning:planner") + "?date=2026-12-25")
     labels = strip_labels(html)
-    assert labels[4] == "Friday 25, cook day, 1 meal, 1 plan, selected"
-    assert labels[5] == "Saturday 26, cook day, 1 meal, 1 plan"
+    assert labels[4] == "Friday, December 25, cook day, 1 meal, 1 plan"
+    assert "selected" not in " ".join(labels)  # aria-current says it once
+    assert labels[5] == "Saturday, December 26, cook day, 1 meal, 1 plan"
     assert "Deviled eggs" not in strip_of(html)
     assert '<span class="day-plans__name">Deviled eggs</span>' in html
-    assert '<span class="day-plans__range">Fri, Dec 25</span>' in html
+    assert '<span class="day-plans__range">1 meal</span>' in html  # the header has the date
     assert "Baked ziti with spinach</span>" not in html.split('class="week-grid')[0]
     assert html.count('class="day-plans__name"') == 1
     # The cook day row opens Prep for the selected day.
     assert f'<a class="day-cook" href="{reverse("planning:prep")}?date=2026-12-25">' in html
+
+
+def test_week_strip_labels_name_the_month_across_months(sp, owner):
+    with at(MONDAY):
+        _, html = page(owner, reverse("planning:planner") + "?date=2026-12-30")
+    labels = strip_labels(html)
+    assert labels[3] == "Thursday, December 31"
+    assert labels[4] == "Friday, January 1"
+
+
+def test_cook_day_without_steps_says_so(sp, owner):
+    day = datetime.date(2026, 12, 20)  # in the sample week, after the sample plan ends
+    MealPlan.objects.create(
+        household=sp.household, name="Empty", start_date=day, days=1, cook_dates=[day]
+    )
+    with at(MONDAY):
+        _, html = page(owner, reverse("planning:planner") + "?date=2026-12-20")
+    assert '<span class="day-cook__meta">No prep steps yet</span>' in html
+    assert '<span class="day-plans__range">0 meals</span>' in html
 
 
 def test_today_cook_day_leaves_prep_to_the_summary(sp, owner):

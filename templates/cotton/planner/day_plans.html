@@ -1,6 +1,7 @@
 {% comment %}
 Day plans: the plans that cover the selected day, in the phone agenda under the meals. Each row
-shows the full plan name and its dates, and opens the plan. Desktop shows plan bars instead.
+shows the full plan name and its dates (a one-day plan shows its meal count, since the header
+already has the date), and opens the plan. Desktop shows plan bars instead.
   plans   planning.views.DayPlan list
 {% endcomment %}
 <c-vars plans />
@@ -13,7 +14,7 @@ shows the full plan name and its dates, and opens the plan. Desktop shows plan b
           <span class="day-plans__icon" aria-hidden="true"><c-icon name="notebook-text" /></span>
           <span class="day-plans__text">
             <span class="day-plans__name">{{ plan.name }}</span>
-            <span class="day-plans__range">{{ plan.range_label }}</span>
+            <span class="day-plans__range">{{ plan.detail }}</span>
           </span>
           <c-icon name="chevron-right" class="day-plans__chevron" />
         </a>

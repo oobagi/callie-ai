@@ -500,6 +500,11 @@ def _range_label(start: datetime.date, end: datetime.date) -> str:
     return f"{start:%b} {start.day}–{end:%b} {end.day}"
 
 
+def _count(number: int, word: str) -> str:
+    """'1 meal', '3 meals'."""
+    return f"{number} {word}{'' if number == 1 else 's'}"
+
+
 def _day_label(day: datetime.date) -> str:
     return f"{day:%a, %b} {day.day}"
 
@@ -582,11 +587,14 @@ class Day:
 
 @dataclass(frozen=True)
 class DayPlan:
-    """A plan in the selected day's agenda on the phone: its full name and dates, linked."""
+    """A plan in the selected day's agenda on the phone: its full name, linked.
+
+    `detail` is the plan's dates, or its meal count for a one-day plan (the header has the date).
+    """
 
     name: str
     url: str
-    range_label: str
+    detail: str
 
 
 @dataclass
@@ -738,8 +746,8 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                 DayPlan(
                     name=plan.name or "Plan",
                     url=reverse("planning:dated_plan", args=[plan.pk]),
-                    range_label=(
-                        _day_label(plan.start_date)
+                    detail=(
+                        _count(sum(1 for meal in meals if meal.plan_id == plan.pk), "meal")
                         if plan.days == 1
                         else _range_label(plan.start_date, plan.end_date)
                     ),
