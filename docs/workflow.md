@@ -5,9 +5,30 @@
 ```sh
 cp .env.example .env   # first time only
 make setup             # .venv, pinned packages, pre-commit hooks
-make db                # local PostgreSQL in Docker
+make db                # local PostgreSQL in Docker; creates this checkout's database
 make check             # confirm the environment works
+.venv/bin/python manage.py migrate
+make test              # pytest
+make run               # runserver on PORT from .env
 ```
+
+Settings come only from `.env` (or real environment variables in CI and deployment).
+
+### Parallel worktrees
+
+All checkouts share one PostgreSQL container on port 5432. Each checkout keeps its own database
+and port in its `.env`, so two worktrees can run pytest or a server at once:
+
+```sh
+DATABASE_URL=postgres://callie:callie@localhost:5432/callie_<branch>
+PORT=8001
+```
+
+- `make db` starts the container if needed and runs `createdb` when this checkout's database is
+  missing. pytest uses `test_<name>`, so test runs never collide either.
+- `make db-reset` deletes the shared volume: every worktree's database is gone. Use it only when
+  you mean that. To reset one database, `docker compose exec db dropdb -U callie <name>`, then
+  `make db`.
 
 - Use the project `.venv`; never install packages globally.
 - To add a package, edit `requirements*.in`, then run `make lock setup`.

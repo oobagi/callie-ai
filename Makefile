@@ -1,4 +1,9 @@
-.PHONY: setup lock check db db-stop db-reset
+.PHONY: setup lock check db db-stop db-reset run test
+
+# Read this checkout's .env so each worktree uses its own database and port.
+-include .env
+DB_NAME = $(lastword $(subst /, ,$(firstword $(subst ?, ,$(DATABASE_URL)))))
+PORT ?= 8000
 
 setup:
 	uv venv --seed --clear .venv
@@ -15,11 +20,24 @@ check:
 	.venv/bin/python -c 'import django_bootstrap5, procrastinate, psycopg, allauth, pydantic_ai'
 	uv pip check --python .venv/bin/python
 
+# Start the shared PostgreSQL container, then create this checkout's database if missing.
 db:
 	docker compose up -d --wait db
+	@test -n "$(DB_NAME)" || { echo "DATABASE_URL is not set in .env"; exit 1; }
+	@docker compose exec -T db psql -U callie -d postgres -tAc \
+		"SELECT 1 FROM pg_database WHERE datname = '$(DB_NAME)'" | grep -q 1 \
+		|| docker compose exec -T db createdb -U callie "$(DB_NAME)"
+	@echo "Database $(DB_NAME) is ready."
 
 db-stop:
 	docker compose stop db
 
+# Destructive: deletes the shared volume, so every worktree's database is gone.
 db-reset:
 	docker compose down -v
+
+run:
+	.venv/bin/python manage.py runserver $(PORT)
+
+test:
+	.venv/bin/pytest
