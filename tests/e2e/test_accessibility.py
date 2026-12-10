@@ -387,3 +387,36 @@ def test_reduced_motion(live_server, browser):
     )
     context.close()
     assert motion == {"panel": "0ms", "enter": "0ms", "button": "0s, 0s"}
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_callie_panel(live_server, browser, theme):
+    """The Callie panel opens from the keyboard, takes focus, passes axe, and closes on Escape."""
+    sp = sample_plan()
+    sp.household.theme = theme
+    sp.household.onboarding_completed_at = timezone.now()
+    sp.household.save()
+    cookie = _session_cookie(sp.household.owner, live_server.url)
+    problems = []
+    for width in (390, 1440):
+        context = browser.new_context(
+            viewport={"width": width, "height": 800}, bypass_csp=True, reduced_motion="reduce"
+        )
+        context.add_cookies([cookie])
+        page = context.new_page()
+        page.goto(live_server.url + "/planner/")
+        page.wait_for_load_state("networkidle")
+        page.keyboard.press("ControlOrMeta+k")
+        page.wait_for_selector("#callie", state="visible")
+        page.wait_for_timeout(300)
+        if not page.evaluate("document.querySelector('#callie').contains(document.activeElement)"):
+            problems.append(f"{width} focus stays outside the panel")
+        page.evaluate(AXE)
+        found = page.evaluate(POPUP_AXE_JS % ("#callie", AXE_OPTIONS)) or []
+        problems += [f"{width} axe {v}" for v in found]
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        if page.locator("#callie").is_visible():
+            problems.append(f"{width} panel doesn't close with Escape")
+        context.close()
+    assert problems == [], "\n".join(problems)
