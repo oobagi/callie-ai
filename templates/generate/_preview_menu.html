@@ -1,5 +1,6 @@
 {% comment %}
-The preview's More menu: Edit (the plan page, where every edit works on the draft) and Discard.
+The preview's More menu: Edit (the plan page, where every edit works on the draft), Save and add
+to rotation on phones, and Discard.
 `place` is "header" (desktop) or "bar" (phone top bar).
 {% endcomment %}
 <c-menu align="end" label="Draft actions" class="plan-menu">
@@ -7,5 +8,7 @@ The preview's More menu: Edit (the plan page, where every edit works on the draf
     <c-button variant="secondary" size="{% if place == 'bar' %}sm{% else %}md{% endif %}" icon="ellipsis" label="More actions" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" class="plan-menu__trigger" />
   </c-slot>
   <c-menu-item icon="pencil" href="{{ edit_url }}">Edit</c-menu-item>
+  {% if place == "bar" and not review %}<c-menu-item icon="calendar-sync" type="submit" form="preview-rotation">Save and add to rotation</c-menu-item>{% endif %}
   <c-menu-item icon="trash" :danger="True" data-bs-toggle="modal" data-bs-target="#preview-discard">Discard</c-menu-item>
 </c-menu>
+{% if place == "bar" and not review %}<form id="preview-rotation" method="post" action="{% url 'rotation:add' %}" hidden>{% csrf_token %}<input type="hidden" name="run" value="{{ run.pk }}"></form>{% endif %}
