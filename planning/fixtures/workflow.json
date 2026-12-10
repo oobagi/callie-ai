@@ -1,0 +1,1176 @@
+[
+  {
+    "model": "accounts.user",
+    "pk": 9001,
+    "fields": {
+      "password": "!",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "workflow",
+      "first_name": "",
+      "last_name": "",
+      "email": "workflow@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-09T12:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.household",
+    "pk": 9001,
+    "fields": {
+      "owner": 9001,
+      "name": "Workflow household",
+      "timezone": "America/Los_Angeles",
+      "units": "us",
+      "theme": "light",
+      "goals": [
+        "save_time"
+      ],
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "snacks": 0,
+      "diet": [],
+      "allergens": [],
+      "dislikes": [],
+      "cuisines": [],
+      "cuisine_notes": "",
+      "cook_days": [
+        6,
+        2
+      ],
+      "effort": "medium",
+      "repeat_tolerance": "medium",
+      "leftovers": true,
+      "onboarding_step": "done",
+      "onboarding_completed_at": "2026-12-09T12:00:00Z",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.householdmember",
+    "pk": 9001,
+    "fields": {
+      "household": 9001,
+      "name": "Sam",
+      "portion_size": "1.00",
+      "is_owner": true,
+      "position": 0,
+      "diet": [],
+      "allergens": [],
+      "dislikes": [],
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.householdmember",
+    "pk": 9002,
+    "fields": {
+      "household": 9001,
+      "name": "Ava",
+      "portion_size": "0.50",
+      "is_owner": false,
+      "position": 1,
+      "diet": [],
+      "allergens": [],
+      "dislikes": [],
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 9001,
+    "fields": {
+      "slug": "workflow-cooked-rice",
+      "food_type": "Cooked rice",
+      "fridge_days": 4,
+      "freezer_days": 180,
+      "reheat_note": "Reheat until steaming.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.storagerule",
+    "pk": 9002,
+    "fields": {
+      "slug": "workflow-rice-bowl",
+      "food_type": "Assembled rice bowls",
+      "fridge_days": 3,
+      "freezer_days": null,
+      "reheat_note": "Eat cold or warm gently.",
+      "reviewed": true
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 9001,
+    "fields": {
+      "owner": null,
+      "slug": "workflow-white-rice",
+      "name": "White rice",
+      "aliases": [],
+      "category": "grains-pasta",
+      "unit_dimension": "mass",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 9002,
+    "fields": {
+      "owner": null,
+      "slug": "workflow-egg",
+      "name": "Egg",
+      "aliases": [],
+      "category": "dairy-eggs",
+      "unit_dimension": "count",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.ingredient",
+    "pk": 9003,
+    "fields": {
+      "owner": null,
+      "slug": "workflow-soy-sauce",
+      "name": "Soy sauce",
+      "aliases": [],
+      "category": "condiments-sauces",
+      "unit_dimension": "volume",
+      "exclusion_tags": [],
+      "shoppable": true,
+      "provenance": {},
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 9001,
+    "fields": {
+      "owner": null,
+      "slug": "workflow-steamed-rice",
+      "kind": "component",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipe",
+    "pk": 9002,
+    "fields": {
+      "owner": null,
+      "slug": "workflow-rice-bowl",
+      "kind": "dish",
+      "provenance_source": "original",
+      "provenance_reference": "",
+      "provenance_author": "",
+      "provenance_notes": "",
+      "reviewed": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 9001,
+    "fields": {
+      "sealed": false,
+      "recipe": 9001,
+      "household": null,
+      "number": 1,
+      "title": "Steamed white rice",
+      "summary": "Plain rice for bowls.",
+      "yield_amount": "600.000",
+      "yield_unit": "g",
+      "serving_amount": "150.000",
+      "storage_rule": 9001,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "component"
+      ],
+      "content_hash": "3ef246171a086f5e470c78d92adc79b8052bfabfce590c858b4b564de54a3beb",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 9002,
+    "fields": {
+      "sealed": false,
+      "recipe": 9002,
+      "household": null,
+      "number": 1,
+      "title": "Rice bowl with egg",
+      "summary": "Rice, a soft egg, and soy sauce.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 9002,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "bowl"
+      ],
+      "content_hash": "0541ac2cbbe488970c84633b275e9a13c8ca388cea87da45e35cf2693ce73ecc",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 9001,
+    "fields": {
+      "version": 9001,
+      "ingredient": 9001,
+      "position": 0,
+      "amount": "200.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 9002,
+    "fields": {
+      "version": 9002,
+      "ingredient": 9002,
+      "position": 0,
+      "amount": "2.000",
+      "unit": "count"
+    }
+  },
+  {
+    "model": "catalog.recipeingredient",
+    "pk": 9003,
+    "fields": {
+      "version": 9002,
+      "ingredient": 9003,
+      "position": 1,
+      "amount": "15.000",
+      "unit": "mL"
+    }
+  },
+  {
+    "model": "catalog.recipecomponent",
+    "pk": 9001,
+    "fields": {
+      "parent": 9002,
+      "child": 9001,
+      "position": 0,
+      "amount": "300.000",
+      "unit": "g"
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 9001,
+    "fields": {
+      "version": 9001,
+      "key": "rinse",
+      "position": 1,
+      "text": "Rinse the rice until the water runs clear.",
+      "active_minutes": 2,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 9002,
+    "fields": {
+      "version": 9001,
+      "key": "simmer",
+      "position": 2,
+      "text": "Simmer covered, then rest off the heat.",
+      "active_minutes": 3,
+      "hands_off_minutes": 20,
+      "after": [
+        9001
+      ]
+    }
+  },
+  {
+    "model": "catalog.prepstep",
+    "pk": 9003,
+    "fields": {
+      "version": 9002,
+      "key": "assemble",
+      "position": 1,
+      "text": "Portion rice into containers, top with egg and soy sauce.",
+      "active_minutes": 5,
+      "hands_off_minutes": 0,
+      "after": []
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 9001,
+    "fields": {
+      "sealed": true,
+      "recipe": 9001,
+      "household": null,
+      "number": 1,
+      "title": "Steamed white rice",
+      "summary": "Plain rice for bowls.",
+      "yield_amount": "600.000",
+      "yield_unit": "g",
+      "serving_amount": "150.000",
+      "storage_rule": 9001,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "component"
+      ],
+      "content_hash": "3ef246171a086f5e470c78d92adc79b8052bfabfce590c858b4b564de54a3beb",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.recipeversion",
+    "pk": 9002,
+    "fields": {
+      "sealed": true,
+      "recipe": 9002,
+      "household": null,
+      "number": 1,
+      "title": "Rice bowl with egg",
+      "summary": "Rice, a soft egg, and soy sauce.",
+      "yield_amount": "2.000",
+      "yield_unit": "count",
+      "serving_amount": null,
+      "storage_rule": 9002,
+      "equipment": [],
+      "cuisine_tags": [],
+      "category_tags": [
+        "bowl"
+      ],
+      "content_hash": "0541ac2cbbe488970c84633b275e9a13c8ca388cea87da45e35cf2693ce73ecc",
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.plantemplate",
+    "pk": 9001,
+    "fields": {
+      "household": 9001,
+      "name": "Rice bowl week",
+      "days": 4,
+      "cook_days": [
+        0,
+        3
+      ],
+      "is_favorite": true,
+      "is_archived": false,
+      "is_draft": false,
+      "is_hidden": false,
+      "revision": 1,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 9001,
+    "fields": {
+      "template": 9001,
+      "recipe_version": 9002,
+      "day": 0,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 9002,
+    "fields": {
+      "template": 9001,
+      "recipe_version": 9002,
+      "day": 1,
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.templatemeal",
+    "pk": 9003,
+    "fields": {
+      "template": 9001,
+      "recipe_version": 9002,
+      "day": 3,
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null
+    }
+  },
+  {
+    "model": "planning.mealplan",
+    "pk": 9001,
+    "fields": {
+      "household": 9001,
+      "source_template": 9001,
+      "name": "Rice bowl week",
+      "start_date": "2026-12-13",
+      "days": 4,
+      "cook_dates": [
+        "2026-12-13",
+        "2026-12-16"
+      ],
+      "state": "upcoming",
+      "revision": 2,
+      "placement_key": null,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 9001,
+    "fields": {
+      "plan": 9001,
+      "recipe_version": 9002,
+      "date": "2026-12-13",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 9002,
+    "fields": {
+      "plan": 9001,
+      "recipe_version": 9002,
+      "date": "2026-12-14",
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 9003,
+    "fields": {
+      "plan": 9001,
+      "recipe_version": 9002,
+      "date": "2026-12-16",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.cookingbatch",
+    "pk": 9001,
+    "fields": {
+      "plan": 9001,
+      "recipe_version": 9002,
+      "cook_date": "2026-12-13",
+      "amount": "3.000",
+      "state": "not_started"
+    }
+  },
+  {
+    "model": "planning.cookingbatch",
+    "pk": 9002,
+    "fields": {
+      "plan": 9001,
+      "recipe_version": 9001,
+      "cook_date": "2026-12-13",
+      "amount": "450.000",
+      "state": "done"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9001,
+    "fields": {
+      "batch": 9002,
+      "meal": null,
+      "consumer_batch": 9001,
+      "amount": "450.000"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9002,
+    "fields": {
+      "batch": 9001,
+      "meal": 9001,
+      "consumer_batch": null,
+      "amount": "1.500"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9003,
+    "fields": {
+      "batch": 9001,
+      "meal": 9002,
+      "consumer_batch": null,
+      "amount": "1.500"
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9001,
+    "fields": {
+      "batch": 9002,
+      "kind": "step",
+      "step": 9001,
+      "meal": null,
+      "checked": true
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9002,
+    "fields": {
+      "batch": 9002,
+      "kind": "step",
+      "step": 9002,
+      "meal": null,
+      "checked": true
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9003,
+    "fields": {
+      "batch": 9001,
+      "kind": "step",
+      "step": 9003,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9001,
+    "fields": {
+      "household": 9001,
+      "plan": 9001,
+      "cook_date": "2026-12-13",
+      "ingredient": 9001,
+      "name": "",
+      "unit_dimension": "mass",
+      "category": "grains-pasta",
+      "amount": "150.000",
+      "user_amount": "200.000",
+      "checked": true,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9002,
+    "fields": {
+      "household": 9001,
+      "plan": 9001,
+      "cook_date": "2026-12-13",
+      "ingredient": 9002,
+      "name": "",
+      "unit_dimension": "count",
+      "category": "dairy-eggs",
+      "amount": "3.000",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9003,
+    "fields": {
+      "household": 9001,
+      "plan": 9001,
+      "cook_date": "2026-12-13",
+      "ingredient": 9003,
+      "name": "",
+      "unit_dimension": "volume",
+      "category": "condiments-sauces",
+      "amount": "22.500",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.cookingbatch",
+    "pk": 9003,
+    "fields": {
+      "plan": 9001,
+      "recipe_version": 9002,
+      "cook_date": "2026-12-16",
+      "amount": "1.500",
+      "state": "not_started"
+    }
+  },
+  {
+    "model": "planning.cookingbatch",
+    "pk": 9004,
+    "fields": {
+      "plan": 9001,
+      "recipe_version": 9001,
+      "cook_date": "2026-12-16",
+      "amount": "225.000",
+      "state": "not_started"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9004,
+    "fields": {
+      "batch": 9004,
+      "meal": null,
+      "consumer_batch": 9003,
+      "amount": "225.000"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9005,
+    "fields": {
+      "batch": 9003,
+      "meal": 9003,
+      "consumer_batch": null,
+      "amount": "1.500"
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9004,
+    "fields": {
+      "batch": 9004,
+      "kind": "step",
+      "step": 9001,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9005,
+    "fields": {
+      "batch": 9004,
+      "kind": "step",
+      "step": 9002,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9006,
+    "fields": {
+      "batch": 9003,
+      "kind": "step",
+      "step": 9003,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9004,
+    "fields": {
+      "household": 9001,
+      "plan": 9001,
+      "cook_date": "2026-12-16",
+      "ingredient": 9001,
+      "name": "",
+      "unit_dimension": "mass",
+      "category": "grains-pasta",
+      "amount": "75.000",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9005,
+    "fields": {
+      "household": 9001,
+      "plan": 9001,
+      "cook_date": "2026-12-16",
+      "ingredient": 9002,
+      "name": "",
+      "unit_dimension": "count",
+      "category": "dairy-eggs",
+      "amount": "1.500",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9006,
+    "fields": {
+      "household": 9001,
+      "plan": 9001,
+      "cook_date": "2026-12-16",
+      "ingredient": 9003,
+      "name": "",
+      "unit_dimension": "volume",
+      "category": "condiments-sauces",
+      "amount": "11.250",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.mealplan",
+    "pk": 9002,
+    "fields": {
+      "household": 9001,
+      "source_template": 9001,
+      "name": "Rice bowl week",
+      "start_date": "2026-12-20",
+      "days": 4,
+      "cook_dates": [
+        "2026-12-20",
+        "2026-12-23"
+      ],
+      "state": "upcoming",
+      "revision": 1,
+      "placement_key": null,
+      "created_at": "2026-12-09T12:00:00Z",
+      "updated_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 9004,
+    "fields": {
+      "plan": 9002,
+      "recipe_version": 9002,
+      "date": "2026-12-20",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 9005,
+    "fields": {
+      "plan": 9002,
+      "recipe_version": 9002,
+      "date": "2026-12-21",
+      "slot": "lunch",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.meal",
+    "pk": 9006,
+    "fields": {
+      "plan": 9002,
+      "recipe_version": 9002,
+      "date": "2026-12-23",
+      "slot": "dinner",
+      "slot_index": 0,
+      "eaters": [
+        9001,
+        9002
+      ],
+      "servings_override": null,
+      "is_frozen": false
+    }
+  },
+  {
+    "model": "planning.cookingbatch",
+    "pk": 9005,
+    "fields": {
+      "plan": 9002,
+      "recipe_version": 9002,
+      "cook_date": "2026-12-20",
+      "amount": "3.000",
+      "state": "not_started"
+    }
+  },
+  {
+    "model": "planning.cookingbatch",
+    "pk": 9006,
+    "fields": {
+      "plan": 9002,
+      "recipe_version": 9001,
+      "cook_date": "2026-12-20",
+      "amount": "450.000",
+      "state": "not_started"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9006,
+    "fields": {
+      "batch": 9006,
+      "meal": null,
+      "consumer_batch": 9005,
+      "amount": "450.000"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9007,
+    "fields": {
+      "batch": 9005,
+      "meal": 9004,
+      "consumer_batch": null,
+      "amount": "1.500"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9008,
+    "fields": {
+      "batch": 9005,
+      "meal": 9005,
+      "consumer_batch": null,
+      "amount": "1.500"
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9007,
+    "fields": {
+      "batch": 9006,
+      "kind": "step",
+      "step": 9001,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9008,
+    "fields": {
+      "batch": 9006,
+      "kind": "step",
+      "step": 9002,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9009,
+    "fields": {
+      "batch": 9005,
+      "kind": "step",
+      "step": 9003,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9007,
+    "fields": {
+      "household": 9001,
+      "plan": 9002,
+      "cook_date": "2026-12-20",
+      "ingredient": 9001,
+      "name": "",
+      "unit_dimension": "mass",
+      "category": "grains-pasta",
+      "amount": "150.000",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9008,
+    "fields": {
+      "household": 9001,
+      "plan": 9002,
+      "cook_date": "2026-12-20",
+      "ingredient": 9002,
+      "name": "",
+      "unit_dimension": "count",
+      "category": "dairy-eggs",
+      "amount": "3.000",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9009,
+    "fields": {
+      "household": 9001,
+      "plan": 9002,
+      "cook_date": "2026-12-20",
+      "ingredient": 9003,
+      "name": "",
+      "unit_dimension": "volume",
+      "category": "condiments-sauces",
+      "amount": "22.500",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.cookingbatch",
+    "pk": 9007,
+    "fields": {
+      "plan": 9002,
+      "recipe_version": 9002,
+      "cook_date": "2026-12-23",
+      "amount": "1.500",
+      "state": "not_started"
+    }
+  },
+  {
+    "model": "planning.cookingbatch",
+    "pk": 9008,
+    "fields": {
+      "plan": 9002,
+      "recipe_version": 9001,
+      "cook_date": "2026-12-23",
+      "amount": "225.000",
+      "state": "not_started"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9009,
+    "fields": {
+      "batch": 9008,
+      "meal": null,
+      "consumer_batch": 9007,
+      "amount": "225.000"
+    }
+  },
+  {
+    "model": "planning.mealallocation",
+    "pk": 9010,
+    "fields": {
+      "batch": 9007,
+      "meal": 9006,
+      "consumer_batch": null,
+      "amount": "1.500"
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9010,
+    "fields": {
+      "batch": 9008,
+      "kind": "step",
+      "step": 9001,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9011,
+    "fields": {
+      "batch": 9008,
+      "kind": "step",
+      "step": 9002,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.preptask",
+    "pk": 9012,
+    "fields": {
+      "batch": 9007,
+      "kind": "step",
+      "step": 9003,
+      "meal": null,
+      "checked": false
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9010,
+    "fields": {
+      "household": 9001,
+      "plan": 9002,
+      "cook_date": "2026-12-23",
+      "ingredient": 9001,
+      "name": "",
+      "unit_dimension": "mass",
+      "category": "grains-pasta",
+      "amount": "75.000",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9011,
+    "fields": {
+      "household": 9001,
+      "plan": 9002,
+      "cook_date": "2026-12-23",
+      "ingredient": 9002,
+      "name": "",
+      "unit_dimension": "count",
+      "category": "dairy-eggs",
+      "amount": "1.500",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9012,
+    "fields": {
+      "household": 9001,
+      "plan": 9002,
+      "cook_date": "2026-12-23",
+      "ingredient": 9003,
+      "name": "",
+      "unit_dimension": "volume",
+      "category": "condiments-sauces",
+      "amount": "11.250",
+      "user_amount": null,
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.shoppingitem",
+    "pk": 9013,
+    "fields": {
+      "household": 9001,
+      "plan": null,
+      "cook_date": null,
+      "ingredient": null,
+      "name": "Paper towels",
+      "unit_dimension": "count",
+      "category": "other",
+      "amount": null,
+      "user_amount": "1.000",
+      "checked": false,
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  },
+  {
+    "model": "planning.planchange",
+    "pk": 9001,
+    "fields": {
+      "plan": 9001,
+      "template": null,
+      "actor": 9001,
+      "source": "manual",
+      "summary": "Moved Monday's rice bowl to lunch",
+      "before": {
+        "cook_dates": [
+          "2026-12-13",
+          "2026-12-16"
+        ],
+        "meals": [
+          {
+            "recipe_version": 9002,
+            "date": "2026-12-13",
+            "slot": "dinner",
+            "slot_index": 0,
+            "eaters": [
+              9001,
+              9002
+            ],
+            "servings_override": null,
+            "is_frozen": false
+          },
+          {
+            "recipe_version": 9002,
+            "date": "2026-12-14",
+            "slot": "dinner",
+            "slot_index": 0,
+            "eaters": [
+              9001,
+              9002
+            ],
+            "servings_override": null,
+            "is_frozen": false
+          },
+          {
+            "recipe_version": 9002,
+            "date": "2026-12-16",
+            "slot": "dinner",
+            "slot_index": 0,
+            "eaters": [
+              9001,
+              9002
+            ],
+            "servings_override": null,
+            "is_frozen": false
+          }
+        ]
+      },
+      "created_at": "2026-12-09T12:00:00Z"
+    }
+  }
+]
