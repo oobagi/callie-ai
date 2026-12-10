@@ -1,6 +1,9 @@
+import json
 from decimal import Decimal
+from urllib.parse import urlsplit
 from zoneinfo import available_timezones
 
+from allauth.core import ratelimit
 from allauth.decorators import rate_limit
 from django import forms
 from django.conf import settings
@@ -9,15 +12,19 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 from django.views.generic import TemplateView
+from oauth2_provider.models import get_application_model
+from oauth2_provider.views import AuthorizationView
+from oauth2_provider.views.dynamic_client_registration import DynamicClientRegistrationView
 from pydantic import ValidationError as SchemaError
 
 from catalog.models import Equipment
 
+from .connected_agents import connect_agent, granted_scope
 from .forms import (
     EFFORT_CHOICES,
     GOAL_CHOICES,
@@ -30,6 +37,7 @@ from .forms import (
     serving_label,
 )
 from .onboarding import SESSION_KEY, OnboardingAnswers, Step, Units
+from .scoping import get_household
 from .services import create_account
 
 STEPS = list(Step)
@@ -376,3 +384,64 @@ class ComponentsView(TemplateView):
         form = ComponentsDemoForm({"demo-household": "", "demo-units": "metric"}, prefix="demo")
         form.is_valid()
         return super().get_context_data(form=form, **kwargs)
+
+
+# --- Connected agents (docs/ai.md#mcp-server) --------------------------------------------------
+
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+class ConnectAgentView(AuthorizationView):
+    """The Connect agent page: DOT's consent step, where the owner can lower the scope to read.
+
+    A logged-out visitor goes to Log in first and comes back here.
+    """
+
+    template_name = "oauth2_provider/authorize.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["can_write"] = "write" in kwargs.get("scopes", [])
+        context["read_only"] = not context["can_write"]
+        return context
+
+    def form_valid(self, form):
+        allow = form.cleaned_data.get("allow")
+        if allow:
+            # Only an owner with a household can connect; staff-only users can't.
+            get_household(self.request)
+        write = self.request.POST.get("access") == "write"
+        scope = granted_scope(form.cleaned_data["scope"], write)
+        form.cleaned_data["scope"] = scope
+        response = super().form_valid(form)
+        if allow and self.success_url:  # unset when DOT answered with an error redirect
+            application = get_application_model().objects.get(
+                client_id=form.cleaned_data["client_id"]
+            )
+            connect_agent(self.request.user, application, scope)
+        return response
+
+
+class RegisterClientView(DynamicClientRegistrationView):
+    """Open client registration (RFC 7591), rate limited per IP, with http only for loopback."""
+
+    def post(self, request, *args, **kwargs):
+        if not ratelimit.consume(request, action="oauth_register"):
+            return JsonResponse(
+                {"error": "slow_down", "error_description": "Too many registrations."}, status=429
+            )
+        try:
+            uris = json.loads(request.body).get("redirect_uris") or []
+        except ValueError, AttributeError:
+            uris = []  # DOT reports the bad body itself
+        for uri in uris if isinstance(uris, list) else []:
+            parts = urlsplit(str(uri))
+            if parts.scheme == "http" and parts.hostname not in LOOPBACK_HOSTS:
+                return JsonResponse(
+                    {
+                        "error": "invalid_redirect_uri",
+                        "error_description": "http redirect URIs must use a loopback host.",
+                    },
+                    status=400,
+                )
+        return super().post(request, *args, **kwargs)

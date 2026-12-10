@@ -311,6 +311,11 @@ def test_actor_sources(sp):
         actor = Actor(sp.household.owner, source, agent=agent)
         change = edit(sp, ChangeServings(sp.meals["rice_600"], 4), actor)
         assert change.source == source
+        assert change.agent == (agent or "")
+    with pytest.raises(ValueError, match="needs its name"):
+        Actor(sp.household.owner, ChangeSource.CONNECTED_AGENT)
+    with pytest.raises(ValueError, match="needs its name"):
+        Actor(sp.household.owner, ChangeSource.MANUAL, agent="Desk agent")
 
 
 def test_another_household_gets_not_found_and_nothing_changes(sp, me):

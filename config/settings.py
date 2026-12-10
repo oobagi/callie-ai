@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "procrastinate.contrib.django",
+    "oauth2_provider",
     "accounts",
     "catalog",
     "planning",
@@ -120,10 +121,49 @@ ACCOUNT_RATE_LIMITS = {
     "reset_password": "20/m/ip,5/m/key",
     "reset_password_from_key": "20/m/ip",
     "signup": "20/m/ip",
+    # Open client registration for connected agents (accounts.views.RegisterClientView).
+    "oauth_register": "10/h/ip",
 }
 LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "/"
 ACCOUNT_LOGOUT_REDIRECT_URL = "/"
+
+# The site's one public URL, no trailing slash. Cloud Run answers on two run.app hosts, so OAuth
+# pins one: the issuer, the endpoint URLs in its metadata, and the `/mcp` resource all use it.
+SITE_URL = env.str("SITE_URL", default="http://localhost:8000").rstrip("/")
+MCP_RESOURCE_URL = f"{SITE_URL}/mcp"
+
+# OAuth for connected agents (docs/ai.md#mcp-server), with django-oauth-toolkit. Clients
+# register themselves (RFC 7591), use the code flow with PKCE S256, and bind tokens to `/mcp`.
+OAUTH2_PROVIDER = {
+    "SCOPES": {"read": "Read your plans", "write": "Change your plans"},
+    "DEFAULT_SCOPES": ["read"],
+    "PKCE_REQUIRED": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_METHOD": True,
+    "COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PASSWORD_GRANT": True,
+    # Off: DOT leaves `iss` off error redirects, so ChatGPT would read Cancel as a mix-up.
+    "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": False,
+    # http only for loopback redirects (Claude Code, Inspector); RegisterClientView checks it.
+    "ALLOWED_REDIRECT_URI_SCHEMES": ["https", "http"],
+    "ALLOW_LOCALHOST_LOOPBACK": True,
+    "ACCESS_TOKEN_EXPIRE_SECONDS": 3600,
+    "ROTATE_REFRESH_TOKEN": True,
+    "DCR_ENABLED": True,
+    "DCR_REGISTRATION_PERMISSION_CLASSES": ("oauth2_provider.dcr.AllowAllDCRPermission",),
+    "OAUTH2_RESPONSE_TYPES_SUPPORTED": ["code"],
+    "OAUTH2_GRANT_TYPES_SUPPORTED": ["authorization_code", "refresh_token"],
+    "OAUTH2_TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED": [
+        "none",
+        "client_secret_post",
+        "client_secret_basic",
+    ],
+    "OAUTH2_PROTECTED_RESOURCE_NAME": "Callie",
+    "OIDC_ISS_ENDPOINT": SITE_URL,
+    "OAUTH2_PROTECTED_RESOURCE_IDENTIFIER": MCP_RESOURCE_URL,
+}
+# DOT's models are swappable; ConnectedAgent's foreign key needs the setting named.
+OAUTH2_PROVIDER_APPLICATION_MODEL = "oauth2_provider.Application"
 
 # Background jobs (procrastinate). The queue lives in PostgreSQL; no Redis. Each app's
 # `tasks.py` is found automatically; project-wide jobs live in config/tasks.py.

@@ -12,3 +12,5 @@ django-cotton
 python-dateutil
 PyYAML
 pydantic-ai-slim[openai,anthropic]
+mcp==2.3.0
+django-oauth-toolkit==3.4.2

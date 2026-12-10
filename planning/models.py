@@ -523,7 +523,8 @@ class PlanChange(models.Model):
     """One change to a dated plan or a saved plan or draft (exactly one), for History and Undo.
 
     `before` snapshots the plan's meals and cook dates before the change. `run` is the AI run
-    that made it, if any; it stays inside the plan's household.
+    that made it, if any; it stays inside the plan's household. `agent` names the connected
+    agent that made it, if any.
     """
 
     plan = models.ForeignKey(
@@ -549,6 +550,7 @@ class PlanChange(models.Model):
         blank=True,
         related_name="plan_changes",
     )
+    agent = models.CharField(max_length=255, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
