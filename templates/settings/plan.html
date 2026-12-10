@@ -31,5 +31,12 @@
         {% include "settings/_usage_meters.html" %}
       </ul>
     </section>
+
+    <section class="settings-group" aria-labelledby="plan-own">
+      <c-section-header title="Or bring your own" id="plan-own" />
+      <ul class="list-card">
+        <li><c-settings-row label="Use your own agent" value="Claude, ChatGPT, and other apps" class="settings-row--keep-label" href="{% url 'accounts:settings_agents' %}" /></li>
+      </ul>
+    </section>
   </div>
 {% endblock %}
