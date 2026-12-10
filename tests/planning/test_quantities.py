@@ -131,19 +131,13 @@ def render(engine, source, **context):
 
 
 def test_tag_uses_display_units(engine):
-    out = render(
-        engine, "{% quantity amount 'mass' %}", amount=Decimal(1000), display_units="us"
-    )
+    out = render(engine, "{% quantity amount 'mass' %}", amount=Decimal(1000), display_units="us")
     assert out == "2.2 lb"
 
 
 def test_tag_falls_back_to_metric(engine):
-    assert (
-        render(engine, "{% quantity amount 'mass' %}", amount=Decimal(1000)) == "1 kg"
-    )
-    out = render(
-        engine, "{% quantity amount 'volume' %}", amount=Decimal(250), display_units="x"
-    )
+    assert render(engine, "{% quantity amount 'mass' %}", amount=Decimal(1000)) == "1 kg"
+    out = render(engine, "{% quantity amount 'volume' %}", amount=Decimal(250), display_units="x")
     assert out == "250 mL"
 
 
@@ -163,3 +157,12 @@ def test_tag_accepts_quantity(engine):
 )
 def test_rounding_up_moves_to_next_unit(amount, dimension, expected):
     assert format_quantity(Decimal(amount), dimension, "us") == expected
+
+
+def test_tag_loads_from_installed_planning_app():
+    from django.template import Template
+
+    out = Template("{% load quantities %}{% quantity amount 'mass' %}").render(
+        Context({"amount": Decimal("1000"), "display_units": "us"})
+    )
+    assert out == "2.2 lb"

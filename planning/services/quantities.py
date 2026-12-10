@@ -132,9 +132,7 @@ class Quantity:
         if not isinstance(other, Quantity):
             raise TypeError(f"Expected a Quantity, got {type(other).__name__}")
         if other.dimension != self.dimension:
-            raise DimensionMismatch(
-                f"Can't combine {self.dimension} with {other.dimension}"
-            )
+            raise DimensionMismatch(f"Can't combine {self.dimension} with {other.dimension}")
         return other
 
     def __add__(self, other: object) -> Quantity:
@@ -188,10 +186,7 @@ def format_quantity(amount: object, dimension: str, units: str = METRIC) -> str:
     index = max(i for i, unit in enumerate(ladder) if base >= unit.minimum)
     value = _round(base / ladder[index].factor)
     # Rounding up can reach the next unit's threshold (999.6 g shows as 1 kg).
-    while (
-        index + 1 < len(ladder)
-        and value * ladder[index].factor >= ladder[index + 1].minimum
-    ):
+    while index + 1 < len(ladder) and value * ladder[index].factor >= ladder[index + 1].minimum:
         index += 1
         unit = ladder[index]
         # Show at least the threshold so 15.9 oz reads "1 lb", not "0.99 lb".
