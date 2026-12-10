@@ -63,6 +63,7 @@ from planning.services.shopping import (
     set_user_amount,
 )
 from planning.services.warnings import DIET, EQUIPMENT, FRIDGE_LIFE, plan_warnings
+from planning.views_place import PLACED, PLACED_VIEW, clash_partners, warning_popup
 from rotation.models import RotationEntry, RotationRun, RunResult
 from rotation.services.weeks import household_today, week_start
 
@@ -90,12 +91,6 @@ class GenerateView(PlaceholderView):
     extra_context = {"page_title": "New plan", "nav_section": "planner"}
 
 
-class PlaceView(PlaceholderView):
-    """Calendar placement (#60). The Planner's Place buttons link here."""
-
-    extra_context = {"page_title": "Place a plan", "nav_section": "planner"}
-
-
 class PlanDetailView(PlaceholderView):
     """A dated plan's page (#37). Another household's plan is a 404."""
 
@@ -110,12 +105,6 @@ class NewPlanView(PlaceholderView):
     """New plan (#36 builds it)."""
 
     extra_context = {"page_title": "New plan", "nav_section": "planner"}
-
-
-class PlacePlanView(PlaceholderView):
-    """Place a saved plan on the calendar (#60 builds it)."""
-
-    extra_context = {"page_title": "Place plan", "nav_section": "planner"}
 
 
 FILTERS = [
@@ -153,13 +142,14 @@ class Toast:
     tone: str
     action: str = ""
     url: str = ""
+    undo_url: str = ""
 
 
 def _toasts(request):
     """Messages as toasts; an "action-<kind>-<id>" tag adds that button."""
     toasts = []
     for message in messages.get_messages(request):
-        action = url = ""
+        action = url = undo_url = ""
         for tag in message.extra_tags.split():
             if not tag.startswith("action-"):
                 continue
@@ -168,7 +158,11 @@ def _toasts(request):
                 action, url = "Undo", reverse("planning:plan_unarchive", args=[pk])
             elif kind == OPEN_PLAN:
                 action, url = "Open", reverse("planning:plan", args=[pk])
-        toasts.append(Toast(str(message), message.level_tag, action, url))
+            elif kind in (PLACED, PLACED_VIEW):  # calendar placement (#60)
+                action, url = "View", reverse("planning:dated_plan", args=[pk])
+                if kind == PLACED:
+                    undo_url = reverse("planning:unplace", args=[pk])
+        toasts.append(Toast(str(message), message.level_tag, action, url, undo_url))
     return toasts
 
 
@@ -573,6 +567,14 @@ class MealItem:
     batch_date: datetime.date | None = None
     clash: bool = False
     up_next: bool = False
+    # Keep both left two plans in this slot: the first-placed plan's meals and the rest (#60).
+    clash_existing: list = field(default_factory=list)
+    clash_new: list = field(default_factory=list)
+
+    @property
+    def first_warning(self):
+        """What a calendar chip's popup explains: nothing for a clash, else the first warning."""
+        return None if self.clash or not self.warnings else self.warnings[0]
 
     @property
     def batch_note(self) -> str:
@@ -714,11 +716,14 @@ class PlannerView(LoginRequiredMixin, TemplateView):
 
         warnings = defaultdict(list)
         cook_days: dict[datetime.date, CookDay] = {}
+        by_id = {meal.pk: meal for meal in meals}
         for plan in plans:
             for warning in plan_warnings(plan):
-                if warning.target_id is not None:
+                if warning.target_id in by_id:
                     warnings[warning.target_id].append(
-                        {"label": WARNING_LABELS.get(warning.kind), "text": warning.message}
+                        warning_popup(
+                            warning, WARNING_LABELS.get(warning.kind), by_id[warning.target_id]
+                        )
                     )
             for day, prep in compute_prep(PlanView.of(plan)).items():
                 if not monday <= day <= sunday + datetime.timedelta(days=7):
@@ -728,9 +733,7 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                 cook.steps += [_step_text(item) for item in prep.tasks]
 
         # A clash is two plans in one slot (Keep both). Two snacks from one plan are fine.
-        slots = defaultdict(set)
-        for meal in meals:
-            slots[(meal.date, meal.slot)].add(meal.plan_id)
+        partners = clash_partners(meals)
 
         days = []
         for date in week:
@@ -749,7 +752,9 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                     eaters=_eaters_label(list(meal.eaters.all()), members),
                     warnings=warnings.get(meal.pk, []),
                     batch_date=_batch_date(meal),
-                    clash=len(slots[(meal.date, meal.slot)]) > 1,
+                    clash=meal.pk in partners,
+                    clash_existing=partners.get(meal.pk, ([], []))[0],
+                    clash_new=partners.get(meal.pk, ([], []))[1],
                 )
                 for meal in meals
                 if meal.date == date
@@ -780,7 +785,8 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             bars=_plan_bars(plans, monday, sunday),
             week_is_empty=not meals,
             day_is_empty=not selected_day.meals and selected_day.cook is None,
-            place_url=f"{reverse('planning:place')}?{urlencode({'date': selected.isoformat()})}",
+            place_url=self.place_url(selected),
+            add_meal_url=self.place_url(selected, tab="recipe"),
             prep_url=f"{reverse('planning:prep')}?{urlencode({'date': selected.isoformat()})}",
             callie_context=self.callie_context(selected, monday, plans, meals),
         )
@@ -792,6 +798,11 @@ class PlannerView(LoginRequiredMixin, TemplateView):
         if context["day_is_empty"]:
             context["next_up"] = _next_up(household, selected)
         return context
+
+    def place_url(self, date, **extra):
+        """Calendar placement (#60) from this day, coming back here."""
+        params = {"date": date.isoformat(), **extra, "next": self.request.get_full_path()}
+        return f"{reverse('planning:place')}?{urlencode(params)}"
 
     def week_word(self, monday, today):
         gap = (monday - week_start(today)).days // 7
