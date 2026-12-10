@@ -334,7 +334,7 @@ class _Validator:
                         report(f"unknown exclusion tag `{tag}`")
         if "shoppable" in data and not isinstance(data["shoppable"], bool):
             report("`shoppable` must be true or false")
-        if "nutrients" in data:
+        if data.get("nutrients") is not None:
             self._check_nutrients(report, data["nutrients"], dimension)
 
     def _check_nutrients(self, report: _Reporter, nutrients: Any, dimension: Any) -> None:
@@ -359,7 +359,7 @@ class _Validator:
             if number is None or number < 0:
                 report(f"`nutrients.{key}` must be a non-negative number")
         needs_portion = per in ("100 mL", "1 count")
-        allowed = NUTRIENTS_FIELDS | ({"portion"} if needs_portion else set())
+        allowed = NUTRIENTS_FIELDS | {"portion"}
         for extra in sorted(set(nutrients) - allowed):
             if not PRICE_KEY_RE.search(str(extra)):
                 report(f"unknown field `nutrients.{extra}`")
