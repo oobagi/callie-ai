@@ -1305,8 +1305,8 @@ textarea.form-control {
   transform: translateY(-50%);
 }
 
-.segmented__option:has(input:checked)::before,
-.segmented__option:has(input:checked) + .segmented__option::before {
+.segmented__option:is(:has(input:checked), [aria-current="page"])::before,
+.segmented__option:is(:has(input:checked), [aria-current="page"]) + .segmented__option::before {
   opacity: 0;
 }
 
@@ -1336,7 +1336,8 @@ textarea.form-control {
   cursor: pointer;
 }
 
-.segmented__option input:checked + span {
+.segmented__option input:checked + span,
+.segmented__option[aria-current="page"] span {
   background: var(--surface);
   color: var(--text-primary);
   font-weight: 600;
@@ -1348,6 +1349,21 @@ textarea.form-control {
   outline-offset: 2px;
 }
 
+/* Link options (<c-segmented-tabs links>): the link itself takes focus. */
+a.segmented__option {
+  border-radius: var(--radius-full);
+  text-decoration: none;
+}
+
+a.segmented__option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+a.segmented__option:hover span {
+  color: var(--text-primary);
+}
+
 .segmented--compact {
   flex: none;
   align-self: flex-start;
@@ -1355,6 +1371,74 @@ textarea.form-control {
 
 /* Each option sizes to its label with 16 px padding. */
 .segmented--compact .segmented__option {
+  flex: none;
+}
+
+/* ---------- Add Field ---------- */
+
+/* A pill text box with the round add button inside it, laid out as one flex row. */
+.add-field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--input-height);
+  padding: 0 var(--space-sm) 0 var(--label-indent-segmented);
+  border: var(--input-border-width) solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+.add-field__control:focus-within {
+  border-color: var(--border-focused);
+  box-shadow: inset 0 0 0 1px var(--border-focused);
+}
+
+.add-field__control.is-invalid {
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+
+.add-field__input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  outline: 0;
+}
+
+.add-field__input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+
+.add-field .invalid-feedback:not(:empty) {
+  display: block;
+  padding-left: var(--label-indent-segmented);
+}
+
+/* ---------- Section Header ---------- */
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.section-header__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.section-header__action {
   flex: none;
 }
 
@@ -1858,6 +1942,81 @@ textarea.form-control {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-md);
+}
+
+/* <c-dialog sheet>: the same dialog, as a bottom sheet on phones (Penpot's "Mobile · ..."
+   popups). The grabber and close button show only there. */
+.dialog__grabber,
+.dialog__close {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .dialog--sheet {
+    --bs-modal-margin: 0;
+  }
+
+  .dialog--sheet .modal-dialog {
+    align-items: flex-end;
+    max-width: none;
+  }
+
+  .dialog--sheet.fade .modal-dialog {
+    transform: translateY(100%);
+  }
+
+  .dialog--sheet.show .modal-dialog {
+    transform: none;
+  }
+
+  .dialog--sheet .modal-content {
+    padding: var(--space-md) var(--space-lg) var(--space-xl);
+    border-width: 0;
+    border-radius: var(--space-xl) var(--space-xl) 0 0;
+    box-shadow: var(--shadow-sheet);
+  }
+
+  .dialog--sheet .dialog__grabber {
+    display: block;
+    align-self: center;
+    width: 2.25rem;
+    height: 0.3125rem;
+    border-radius: var(--radius-full);
+    background: var(--border);
+  }
+
+  .dialog--sheet .dialog__title {
+    font-size: var(--text-title-3);
+    line-height: var(--leading-title-3);
+  }
+
+  .dialog--sheet .dialog__close {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--surface-pressed);
+    color: var(--text-secondary);
+    font-size: var(--text-footnote);
+  }
+
+  .dialog--sheet .dialog__close:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .dialog--sheet .dialog__cancel {
+    display: none;
+  }
+
+  .dialog--sheet .dialog__actions .btn {
+    flex: 1;
+  }
 }
 
 /* ---------- Sheet ---------- */

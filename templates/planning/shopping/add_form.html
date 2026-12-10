@@ -1,0 +1,17 @@
+{% comment %}
+Add an item. Inline on the list (and on phones without JavaScript), or in the phone sheet
+that shopping.js opens from the inline box.
+{% endcomment %}
+<form class="shop-add{% if sheet %} shop-add--sheet{% endif %}" method="post" action="{% url 'planning:shopping_add' %}" hx-post="{% url 'planning:shopping_add' %}" hx-target="#shopping-list" hx-swap="outerHTML" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="day" value="{{ day }}">
+  {% if sheet %}
+    <p class="shop-add__hint">{{ add_hint }}</p>
+    <c-input :field="add_form.name" id="shopping-add-name" label="Item" />
+    <div class="dialog__actions">
+      <c-button variant="primary" size="md" type="submit">Add</c-button>
+    </div>
+  {% else %}
+    <c-add-field :field="add_form.name" button_label="Add item" placeholder="Add an item" autocomplete="off" data-shop-add />
+  {% endif %}
+</form>

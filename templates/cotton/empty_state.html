@@ -1,0 +1,18 @@
+{% comment %}
+Empty State: a round icon, a title, one line of help, and optional buttons, centered in the
+space it is given.
+  icon    a Bootstrap Icons name
+  title   required
+  actions named slot for the buttons (xs size, primary first)
+The slot is the help text.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars icon="" title class="" />
+<div class="state {{ class }}" {{ attrs }}>
+  {% if icon %}<span class="state__icon" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></span>{% endif %}
+  <div class="state__text">
+    <h2 class="state__title">{{ title }}</h2>
+    {% if slot.strip %}<p class="state__body">{{ slot }}</p>{% endif %}
+  </div>
+  {% if actions %}<div class="state__actions">{{ actions }}</div>{% endif %}
+</div>

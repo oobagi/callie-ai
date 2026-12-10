@@ -19,6 +19,7 @@ from accounts.scoping import get_household
 from catalog.models import Category
 from planning.forms import AddItemForm, AmountForm, split_display
 from planning.models import MealPlan, PlanState, ShoppingItem
+from planning.services.buy_units import buy_amount
 from planning.services.quantities import COUNT, format_quantity
 from planning.services.shopping import (
     ShoppingError,
@@ -114,6 +115,29 @@ def _span(start: datetime.date, end: datetime.date) -> str:
     return f"{start:%b} {start.day}–{end:%b} {end.day}"
 
 
+# The list's sections, in store order (Penpot's Shopping board). Catalog categories fold into
+# them; a category not named here, and anything new, shops in the Pantry.
+SECTIONS = {
+    "produce": "Produce",
+    "protein": "Protein",
+    "dairy": "Dairy",
+    "bakery": "Bakery",
+    "frozen": "Frozen",
+    "pantry": "Pantry",
+}
+_SECTION_OF = {
+    Category.PRODUCE: "produce",
+    Category.MEAT_SEAFOOD: "protein",
+    Category.DAIRY_EGGS: "dairy",
+    Category.BAKERY: "bakery",
+    Category.FROZEN: "frozen",
+}
+
+
+def _section(category: str) -> str:
+    return _SECTION_OF.get(category, "pantry")
+
+
 @dataclass(frozen=True)
 class Row:
     """One row on the page: a merged line or one household item."""
@@ -138,9 +162,23 @@ def _edit_url(ids, day: str) -> str:
 
 
 def _custom_amount(item: ShoppingItem) -> str:
+    """A household item is one of it until someone types an amount."""
     if item.user_amount is None:
-        return ""
+        return "1"
     return format_quantity(item.user_amount, item.unit_dimension)
+
+
+def _line_amount(line, units: str) -> str:
+    """What to buy: a typed amount exactly as typed, else the computed one in shopping words."""
+    if line.user_amount is not None:
+        return line.format(units)
+    return buy_amount(
+        line.amount,
+        line.unit_dimension,
+        units,
+        slug=line.ingredient.slug,
+        category=line.category,
+    )
 
 
 def shopping_context(household, day: str = "") -> dict:
@@ -167,12 +205,12 @@ def shopping_context(household, day: str = "") -> dict:
             row = Row(
                 ids=tuple(line.item_ids),
                 name=line.ingredient.name,
-                amount=line.format(units),
+                amount=_line_amount(line, units),
                 checked=line.checked,
                 custom=False,
                 edit_url=_edit_url(line.item_ids, day),
             )
-            (bought if row.checked else to_buy.setdefault(category, [])).append(row)
+            (bought if row.checked else to_buy.setdefault(_section(category), [])).append(row)
     for item in shopping.custom:
         row = Row(
             ids=(item.pk,),
@@ -182,12 +220,12 @@ def shopping_context(household, day: str = "") -> dict:
             custom=True,
             edit_url=_edit_url([item.pk], day),
         )
-        (bought if row.checked else to_buy.setdefault(item.category, [])).append(row)
+        (bought if row.checked else to_buy.setdefault(_section(item.category), [])).append(row)
 
-    order = {value: rank for rank, value in enumerate(Category.values)}
+    order = list(SECTIONS)
     groups = [
-        {"key": category, "label": Category(category).label, "rows": rows}
-        for category, rows in sorted(to_buy.items(), key=lambda pair: order.get(pair[0], 99))
+        {"key": key, "label": SECTIONS[key], "rows": rows}
+        for key, rows in sorted(to_buy.items(), key=lambda pair: order.index(pair[0]))
     ]
     left = sum(len(group["rows"]) for group in groups)
     return {
@@ -203,8 +241,17 @@ def shopping_context(household, day: str = "") -> dict:
         "can_clear": with_custom and any(row.custom for row in bought),
         "left": left,
         "empty": not groups and not bought,
+        "add_hint": _add_hint(tabs[0].label if tabs else ""),
         "display_units": units,
     }
+
+
+def _add_hint(first_tab: str) -> str:
+    """Household items stay on the default (first) tab until checked."""
+    if not first_tab:
+        return "It stays on your list until you check it."
+    owner = first_tab[0].lower() + first_tab[1:] if first_tab.startswith("This") else first_tab
+    return f"It stays on {owner}'s list until you check it."
 
 
 def _tab_url(day: str) -> str:

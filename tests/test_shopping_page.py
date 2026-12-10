@@ -19,6 +19,7 @@ from planning.services.shopping import (
     rebuild_shopping,
     set_item_checked,
 )
+from planning.views import SECTIONS, _section
 from tests.helpers import SAMPLE_FRIDAY, SAMPLE_SUNDAY, sample_plan
 
 pytestmark = pytest.mark.django_db
@@ -74,9 +75,9 @@ def rows(response):
     """{name: (amount, checked)} for every row on the page."""
     html = response.content.decode()
     found = {}
-    for item in re.findall(r'<li class="shop-row.*?</li>', html, re.S):
-        name = re.search(r'shop-row__name">(.*?)</span>', item, re.S).group(1)
-        amount = re.search(r"shop-row__amount[^>]*>(.*?)</a>", item, re.S).group(1)
+    for item in re.findall(r'<li class="shop-item.*?</li>', html, re.S):
+        name = re.search(r'shop-item__name">(.*?)</span>', item, re.S).group(1)
+        amount = re.search(r"shop-item__amount[^>]*>(.*?)</a>", item, re.S).group(1)
         checked = 'aria-checked="true"' in item
         assert name not in found, f"{name} shows twice"
         found[name] = (amount.strip(), checked)
@@ -85,8 +86,8 @@ def rows(response):
 
 def ids_for(response, name):
     html = response.content.decode()
-    for item in re.findall(r'<li class="shop-row.*?</li>', html, re.S):
-        if f'shop-row__name">{name}</span>' in item:
+    for item in re.findall(r'<li class="shop-item.*?</li>', html, re.S):
+        if f'shop-item__name">{name}</span>' in item:
             return [int(pk) for pk in re.findall(r'name="item" value="(\d+)"', item)]
     raise AssertionError(f"no row for {name}")
 
@@ -172,7 +173,8 @@ def test_two_cook_days_a_week_get_day_names_and_the_next_is_selected(client, sp,
     response = client.get(URL)
     page = text(response)
     tabs = re.findall(
-        r'class="shop-tabs__tab" href="([^"]+)"( aria-current="page")?>(\w[\w ]*)<', page
+        r'class="segmented__option" href="([^"]+)"( aria-current="page")?\s*><span>(\w[\w ]*)<',
+        page,
     )
     assert [(label, bool(current)) for _url, current, label in tabs] == [
         ("Sunday", True),
@@ -196,6 +198,13 @@ def test_cooking_once_a_week_gets_this_week_and_next_week(client, sp, today):
         days=1,
         cook_dates=[SAMPLE_SUNDAY + 7 * DAY],
     )
+    add_meal(
+        later,
+        sp.versions["chicken-rice-bowl"],
+        SAMPLE_SUNDAY + 7 * DAY,
+        "lunch",
+        [sp.members["jo"]],
+    )
     rebuild(sp.plan, later)
     page = text(client.get(URL))
     assert ">This week<" in page and ">Next week<" in page
@@ -215,8 +224,11 @@ def test_no_cook_day_ahead_shows_the_next_seven_days_without_tabs(client, sp, to
 def test_nothing_to_buy(client, sp, today):
     today["date"] = datetime.date(2026, 12, 28)
     page = text(client.get(URL))
-    assert "Nothing to buy" in page
-    assert 'id="id_name"' in page  # Add an item is still there
+    assert "Nothing to buy yet" in page
+    assert "Put a plan on the calendar and its groceries show up here." in page
+    assert ">Plan a new week<" in page and ">Place a saved plan<" in page
+    assert "data-shop-add" not in page  # Penpot's Nothing to buy has no Add an item box
+    assert "Buy by" not in page and "Next 7 days" not in page
 
 
 def test_each_tab_shows_only_its_cook_day(client, sp):
@@ -237,12 +249,30 @@ def test_an_unknown_day_falls_back_to_the_next_cook_day(client, sp):
     assert "Buy by Sun, Dec 13" in page
 
 
-def test_categories_follow_catalog_order(client, sp):
+def test_categories_fold_into_store_sections_in_order(client, sp):
     rebuild(sp.plan)
+    add_custom_item(sp.household, "Paper towels")
     page = text(client.get(URL))
-    labels = re.findall(r'class="shop-group__title" id="shop-group-[\w-]+">([^<]+)<', page)
-    order = [label for _value, label in Category.choices]
-    assert labels == sorted(labels, key=order.index)
+    labels = re.findall(r'class="section-header__title" id="shop-group-[\w-]+">([^<]+)<', page)
+    assert labels == sorted(labels, key=list(SECTIONS.values()).index)
+    assert len(labels) == len(set(labels))
+    assert set(labels) <= set(SECTIONS.values()) and "Pantry" in labels
+
+
+@pytest.mark.parametrize(
+    ("category", "section"),
+    [
+        (Category.PRODUCE, "produce"),
+        (Category.MEAT_SEAFOOD, "protein"),
+        (Category.DAIRY_EGGS, "dairy"),
+        (Category.FROZEN, "frozen"),
+        (Category.CONDIMENTS_SAUCES, "pantry"),
+        (Category.SPICES_SEASONINGS, "pantry"),
+        (Category.OTHER, "pantry"),
+    ],
+)
+def test_each_catalog_category_has_a_section(category, section):
+    assert _section(category) == section
 
 
 # Scenario 7 and the cook-day example
@@ -251,8 +281,8 @@ def test_categories_follow_catalog_order(client, sp):
 def test_plans_sharing_an_ingredient_show_one_merged_line(client, sp):
     rice_on_three_days(sp)
     sunday = rows(client.get(URL))
-    # 330 g from the sample plan and 66 g from the other plan, on one line.
-    assert sunday["White rice"] == ("396 g", False)
+    # 330 g from the sample plan and 66 g from the other plan, on one line, rounded up to 400 g.
+    assert sunday["White rice"] == ("400 g", False)
     assert len(ids_for(client.get(URL), "White rice")) == 2
 
 
@@ -268,7 +298,7 @@ def test_sunday_rice_check_and_edit_leave_wednesday_alone_after_rebuild_and_sign
 
     def both_tabs():
         assert rows(client.get(URL))["White rice"] == ("300 g", True)
-        assert rows(client.get(tab(WEDNESDAY)))["White rice"] == ("165 g", False)
+        assert rows(client.get(tab(WEDNESDAY)))["White rice"] == ("170 g", False)
 
     both_tabs()
     rebuild(sp.plan, other)
@@ -283,7 +313,7 @@ def test_a_plan_edit_keeps_checks_on_surviving_lines(client, sp):
     client.post(reverse("planning:shopping_check"), {"item": ids, "checked": "true"})
     sp.meals["rice_400"].delete()
     rebuild(sp.plan)
-    assert rows(client.get(URL))["White rice"] == ("198 g", True)
+    assert rows(client.get(URL))["White rice"] == ("200 g", True)
 
 
 def test_incompatible_units_stay_on_separate_lines(client, sp):
@@ -303,7 +333,7 @@ def test_incompatible_units_stay_on_separate_lines(client, sp):
         amount=Decimal(50),
     )
     html = client.get(URL).content.decode()
-    assert html.count('shop-row__name">Soy sauce</span>') == 2
+    assert html.count('shop-item__name">Soy sauce</span>') == 2
     assert ">50 g</a>" in html
 
 
@@ -316,7 +346,8 @@ def test_amounts_use_the_households_display_units(client, sp):
 def test_no_pantry_or_prices(client, sp):
     rebuild(sp.plan)
     page = text(client.get(URL)).lower()
-    assert "pantry" not in page
+    # "Pantry" is only a store section (Penpot); nothing tracks what the household has on hand.
+    assert "in your pantry" not in page and "on hand" not in page and "in stock" not in page
     assert "$" not in page and "price" not in page
 
 
@@ -364,10 +395,10 @@ def test_checks_are_labelled_checkboxes_with_a_live_region(client, sp):
     html = client.get(URL).content.decode()
     assert 'role="status" aria-live="polite"' in html
     for button in re.findall(
-        r'<button type="submit" class="shop-row__check"[^>]*>.*?</button>', html, re.S
+        r'<button type="submit" class="shop-item__check"[^>]*>.*?</button>', html, re.S
     ):
         assert 'role="checkbox"' in button and "aria-checked=" in button
-        assert re.search(r'shop-row__name">\S', button)
+        assert re.search(r'shop-item__name">\S', button)
     assert 'aria-label="Edit amount for White rice, 330 g"' in html
 
 
@@ -432,7 +463,7 @@ def test_reset_returns_to_the_planned_amount(client, sp):
     ids = ids_for(client.get(URL), "White rice")
     client.post(reverse("planning:shopping_amount"), {"item": ids, "amount": "250", "unit": "g"})
     form = text(client.get(reverse("planning:shopping_edit"), {"item": ids}))
-    assert "Use planned amount (330 g)" in form
+    assert "Reset to computed" in form
     client.post(reverse("planning:shopping_amount"), {"item": ids, "reset": "1"})
     assert rows(client.get(URL))["White rice"] == ("330 g", False)
 
@@ -454,11 +485,12 @@ def test_added_items_show_on_the_default_tab_only(client, sp):
     rebuild(sp.plan)
     response = client.post(reverse("planning:shopping_add"), {"name": "Paper towels"})
     assert response.status_code == 302
-    assert rows(client.get(URL))["Paper towels"] == ("Add amount", False)
+    assert rows(client.get(URL))["Paper towels"] == ("1", False)
     assert "Paper towels" not in rows(client.get(tab(SAMPLE_FRIDAY)))
 
 
 def test_add_with_htmx_and_a_blank_name(client, sp):
+    rebuild(sp.plan)
     response = client.post(reverse("planning:shopping_add"), {"name": "  "}, **HTMX)
     assert response.status_code == 200
     assert "Enter an item name." in text(response)
@@ -500,7 +532,7 @@ def test_clear_bought_removes_checked_added_items_and_keeps_plan_lines(client, s
     after = rows(response)
     assert "Paper towels" not in after
     assert after["White rice"] == ("330 g", True)
-    assert after["Foil"] == ("Add amount", False)
+    assert after["Foil"] == ("1", False)
     assert not ShoppingItem.objects.filter(pk=towels.pk).exists()
     assert ShoppingItem.objects.filter(pk=foil.pk).exists()
 
