@@ -18,18 +18,25 @@ from pydantic_ai.usage import RunUsage
 
 from ai import plan_tools, turns
 from ai.models import RunState
-from ai.tools import CallieDeps, Refusal, callie_tools, chat_tools
+from ai.tools import TOOL_RETRIES, CallieDeps, Refusal, callie_tools, chat_tools
 from ai.turns import confirm_turn, conversation_for, start_turn, turn_status, undo_turn
 from catalog.models import RecipeVersion
 from planning.models import ChangeSource, Meal, MealPlan, PlanChange, PlanState
-from planning.services.edits import Actor, ChangeServings, EditError, NothingToUndo, apply_edit
+from planning.services.edits import (
+    Actor,
+    AddMeal,
+    ChangeServings,
+    EditError,
+    NothingToUndo,
+    apply_edit,
+)
 from tests.helpers import SAMPLE_SUNDAY, sample_plan
 
 from .conftest import make_household
 from .test_turns import finish
 
 DAY = datetime.timedelta(days=1)
-TOFU, CHICKEN, BLACK_BEANS, OLIVE_OIL = 7010, 7002, 7013, 7005
+TOFU, CHICKEN, BLACK_BEANS, OLIVE_OIL, TAHINI = 7010, 7002, 7013, 7005, 7030
 LILY = 7003
 TOFU_BOWL, QUESADILLAS, LENTIL_SOUP = 7005, 7007, 7008
 
@@ -567,3 +574,132 @@ def test_the_real_tools_work_over_mcp(client, settings, sp):
     change = PlanChange.objects.get()
     assert (change.source, change.agent) == (ChangeSource.CONNECTED_AGENT, "Claude")
     cache.clear()
+
+
+# Review follow-ups
+
+
+@pytest.mark.django_db
+def test_a_second_offending_meal_in_the_same_slot_is_refused(sp, deps):
+    """A meal made by hand already breaks Lily's sesame allergy at Sat lunch. Adding the same
+    recipe to the same slot for Lily has the same warning text, but it's a new problem."""
+    owner = sp.household.owner
+    plan = MealPlan.objects.get(pk=sp.plan.pk)
+    apply_edit(
+        plan,
+        AddMeal(RecipeVersion.objects.get(pk=7005), datetime.date(2026, 12, 19), "lunch", (LILY,)),
+        1,
+        Actor(owner, ChangeSource.MANUAL),
+    )
+    error = refused(
+        plan_tools.add_meal,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=2,
+        recipe_id=TOFU_BOWL,
+        day="2026-12-19",
+        slot="lunch",
+        eater_ids=[LILY],
+    )
+    assert error["error"] == "firm_exclusion"
+    assert PlanChange.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_an_ingredient_swap_that_breaks_an_allergy_leaves_nothing(sp, deps):
+    # Lily eats Monday's quesadillas; tahini has sesame.
+    error = refused(
+        plan_tools.substitute_ingredient,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=1,
+        meal_id=7003,
+        replace_ingredient_id=BLACK_BEANS,
+        with_ingredient_id=TAHINI,
+    )
+    assert error["error"] == "firm_exclusion"
+    assert meal(7003).recipe_version_id == 7007
+    assert not RecipeVersion.objects.filter(household=sp.household).exists()
+    assert not PlanChange.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_the_retry_cap_stops_a_model_that_keeps_failing(monkeypatch):
+    sp = sample_plan()
+
+    def plan(messages):
+        return [
+            ToolCallPart("delete_meal", {"plan_id": sp.plan.pk, "revision": 99, "meal_id": 7004})
+        ]
+
+    scripted(monkeypatch, plan)
+    run = finish(start(sp.household, "Keep trying"))
+    assert run.state == RunState.FAILED
+    assert [call["result"]["error"] for call in run.tool_calls] == ["stale_revision"] * (
+        TOOL_RETRIES + 1
+    )
+    assert Meal.objects.filter(pk=7004).exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_second_undo_finds_nothing_and_keeps_older_history(monkeypatch, client):
+    sp = sample_plan()
+    owner = sp.household.owner
+    plan = MealPlan.objects.get(pk=sp.plan.pk)
+    # History from before the turn, which a second Undo must never touch.
+    apply_edit(plan, ChangeServings(7006, 2), 1, Actor(owner, ChangeSource.MANUAL))
+    MealPlan.objects.filter(pk=sp.plan.pk).update(revision=1)  # The turn reads revision 1.
+    scripted(monkeypatch, two_edits(sp))
+    run = finish(start(sp.household, "Two edits"))
+    assert PlanChange.objects.filter(run=run).count() == 2
+
+    assert len(undo_turn(run, owner)) == 2
+    with pytest.raises(NothingToUndo):
+        undo_turn(run, owner)
+    assert PlanChange.objects.filter(plan=sp.plan, source=ChangeSource.MANUAL).count() == 1
+
+    client.force_login(owner)
+    assert client.post(reverse("ai:turn_undo", args=[run.pk])).status_code == 409
+
+
+@pytest.mark.django_db(transaction=True)
+def test_another_households_undo_is_a_404(monkeypatch, client):
+    sp = sample_plan()
+    scripted(monkeypatch, two_edits(sp))
+    run = finish(start(sp.household, "Two edits"))
+    client.force_login(make_household("other").owner)
+    assert client.post(reverse("ai:turn_undo", args=[run.pk])).status_code == 404
+    assert PlanChange.objects.filter(run=run).count() == 2
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_turn_that_removed_a_plan_offers_no_undo(monkeypatch):
+    sp = sample_plan()
+
+    def plan(messages):
+        if last_returns(messages):
+            return None
+        return [ToolCallPart("remove_plan", {"plan_id": sp.plan.pk})]
+
+    scripted(monkeypatch, plan)
+    run = finish(confirm_turn(finish(start(sp.household, "Remove it")), approve=True))
+    assert PlanChange.objects.filter(run=run).exists()
+    assert turn_status(run)["can_undo"] is False
+
+
+@pytest.mark.django_db(transaction=True)
+def test_an_undo_that_would_break_the_plan_is_a_409(monkeypatch, client):
+    from planning.services.batches import PlanValidationError
+
+    sp = sample_plan()
+    scripted(monkeypatch, two_edits(sp))
+    run = finish(start(sp.household, "Two edits"))
+
+    def broken(*args, **kwargs):
+        raise PlanValidationError([])
+
+    monkeypatch.setattr(turns, "undo", broken)
+    client.force_login(sp.household.owner)
+    response = client.post(reverse("ai:turn_undo", args=[run.pk]))
+    assert response.status_code == 409
+    assert "Use Undo on the plan" in response.json()["error"]

@@ -9,6 +9,7 @@ from django.http import HttpRequest, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.scoping import get_household
+from planning.services.batches import PlanValidationError
 from planning.services.edits import EditError
 
 from .limits import LimitReached
@@ -125,4 +126,7 @@ def turn_undo(request: HttpRequest, run_id: int) -> JsonResponse:
         undone = undo_turn(run, request.user)
     except EditError as error:
         return JsonResponse({"error": str(error)}, status=409)
+    except PlanValidationError:
+        message = "Undoing that would leave a plan with errors. Use Undo on the plan instead."
+        return JsonResponse({"error": message}, status=409)
     return JsonResponse({**turn_status(run), "undone": undone})

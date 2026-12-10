@@ -178,8 +178,14 @@ def _plan_data(plan: MealPlan | PlanTemplate) -> dict:
     return data
 
 
-def _diet_problems(plan) -> set[str]:
-    return {warning.message for warning in plan_warnings(plan) if warning.kind == DIET}
+def _diet_problems(plan) -> dict[tuple, str]:
+    """Diet warnings by meal and message, so a new meal with the same problem as an old one in
+    the same slot still counts as new."""
+    return {
+        (warning.target_id, warning.message): warning.message
+        for warning in plan_warnings(plan)
+        if warning.kind == DIET
+    }
 
 
 def _edit(deps: CallieDeps, plan_id: int, saved: bool, revision, make_op, *, diet=True):
@@ -188,10 +194,11 @@ def _edit(deps: CallieDeps, plan_id: int, saved: bool, revision, make_op, *, die
     with transaction.atomic():
         plan = _plan(deps.household, plan_id, saved)
         op = make_op(plan)
-        before = _diet_problems(plan) if diet else set()
+        before = _diet_problems(plan) if diet else {}
         change = apply_edit(plan, op, revision, deps.edit_actor())
         if diet:
-            added = sorted(_diet_problems(plan) - before)
+            after = _diet_problems(plan)
+            added = sorted({after[key] for key in after.keys() - before.keys()})
             if added:
                 raise BreaksFirmExclusion(added)
     return change, plan

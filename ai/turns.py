@@ -168,19 +168,31 @@ def turn_status(run: GenerationRun) -> dict:
         "confirmation": (
             {"questions": [call["question"] for call in pending["calls"]]} if waiting else None
         ),
-        "can_undo": PlanChange.objects.filter(run=run).exists(),
+        "can_undo": can_undo(run),
     }
 
 
 # Turn Undo
 
 
+def can_undo(run: GenerationRun) -> bool:
+    """The turn changed a plan, still has those changes, and removed none of its plans (Undo
+    can't bring a removed plan back)."""
+    changes = PlanChange.objects.filter(run=run)
+    return changes.exists() and not changes.filter(plan__state=PlanState.REMOVED).exists()
+
+
 def undo_turn(run: GenerationRun, user) -> list[str]:
     """Revert the plan changes `run` made, newest first, all in one transaction. Returns what
     was undone. Raises `NothingToUndo` if the turn changed no plan or was already undone, and
-    `EditError` if one of its plans changed again since (use that plan's Undo) or was removed."""
+    `EditError` if one of its plans changed again since (use that plan's Undo) or was removed.
+
+    The turn's row is locked first, so a second Undo sent at the same time waits, then finds
+    nothing left to undo. Each `undo` must pop the change this turn made, or all of it rolls
+    back."""
     actor = Actor(user, ChangeSource.MANUAL)
     with transaction.atomic():
+        GenerationRun.objects.select_for_update().get(pk=run.pk, household__owner=user)
         changes = list(PlanChange.objects.filter(run=run).order_by("-id"))
         if not changes:
             raise NothingToUndo()
@@ -203,6 +215,9 @@ def undo_turn(run: GenerationRun, user) -> list[str]:
             plan = plans[
                 (MealPlan, change.plan_id) if change.plan_id else (PlanTemplate, change.template_id)
             ]
+            newest = plan.changes.order_by("-id").values_list("pk", flat=True).first()
+            if newest != change.pk:
+                raise EditError("That plan changed while undoing. Try again.")
             undo(plan, plan.revision, actor)
         return [change.summary for change in changes]
 
