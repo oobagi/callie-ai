@@ -187,11 +187,12 @@ def undo_turn(run: GenerationRun, user) -> list[str]:
     was undone. Raises `NothingToUndo` if the turn changed no plan or was already undone, and
     `EditError` if one of its plans changed again since (use that plan's Undo) or was removed.
 
-    The turn's row is locked first, so a second Undo sent at the same time waits, then finds
-    nothing left to undo. Each `undo` must pop the change this turn made, or all of it rolls
-    back."""
+    Locks the household, then the turn's row (the order `start_turn` and `confirm_turn` use, so
+    they can't deadlock), so a second Undo sent at the same time waits, then finds nothing left
+    to undo. Each `undo` must pop the change this turn made, or all of it rolls back."""
     actor = Actor(user, ChangeSource.MANUAL)
     with transaction.atomic():
+        Household.objects.select_for_update().filter(pk=run.household_id, owner=user).first()
         GenerationRun.objects.select_for_update().get(pk=run.pk, household__owner=user)
         changes = list(PlanChange.objects.filter(run=run).order_by("-id"))
         if not changes:
