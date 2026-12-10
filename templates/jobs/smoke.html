@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Worker check{% endblock %}
+{% block topbar_title %}Worker check{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block content %}
+  <header class="page-header page-header--desktop">
+    <h1>Worker check</h1>
+  </header>
+  <p class="mb-3">Queues a short job and shows its status until it ends.</p>
+  <form method="post" action="{% url 'jobs:smoke_start' %}" hx-post="{% url 'jobs:smoke_start' %}" hx-target="#smoke-result" class="mb-3">
+    {% csrf_token %}
+    <c-button type="submit" icon="play-fill">Run smoke job</c-button>
+  </form>
+  <div id="smoke-result" aria-live="polite">
+    {% if job %}{% include "jobs/_smoke_status.html" %}{% endif %}
+  </div>
+{% endblock %}
