@@ -1,0 +1,40 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}Who's eating? Set a portion for each person.{% endblock %}
+{% block prompt_body %}1 is a standard adult serving.{% endblock %}
+{% block fields %}
+  <input type="hidden" name="people_count" value="{{ values.rows|length }}">
+  <ul class="eater-list" aria-label="People">
+    {% for row in values.rows %}
+      <li class="eater-row{% if row.name_error or row.portion_error %} is-invalid{% endif %}">
+        <input type="hidden" name="key-{{ forloop.counter0 }}" value="{{ row.key }}">
+        <span class="eater-row__avatar" aria-hidden="true">{{ row.name|default:"?"|first|upper }}</span>
+        <div class="eater-row__text">
+          <label class="visually-hidden" for="id_name-{{ forloop.counter0 }}">{% if forloop.first %}Your name{% else %}Person {{ forloop.counter }} name{% endif %}</label>
+          <input class="eater-row__name{% if row.name_error %} is-invalid{% endif %}" type="text" id="id_name-{{ forloop.counter0 }}" name="name-{{ forloop.counter0 }}" value="{{ row.name }}" maxlength="80" placeholder="Name" autocomplete="off"{% if row.name_error %} aria-invalid="true" aria-describedby="id_name-{{ forloop.counter0 }}_error"{% endif %}>
+          <span class="eater-row__portion" id="portion-label-{{ forloop.counter0 }}" data-portion-label>{{ row.label }}</span>
+        </div>
+        <c-onboarding.stepper name="portion-{{ forloop.counter0 }}" value="{{ row.portion }}" label="Portion for {{ row.name|default:'this person' }}" min="0.25" max="5" step="0.25" :fraction="True" describes="portion-label-{{ forloop.counter0 }}" error="{{ row.portion_error }}" />
+        {% if forloop.first %}
+          <span class="eater-row__remove" aria-hidden="true"></span>
+        {% else %}
+          <button type="submit" class="btn btn-ghost btn-md btn-icon eater-row__remove" name="action" value="remove-{{ forloop.counter0 }}" aria-label="Remove {{ row.name|default:'this person' }}" formnovalidate><i class="bi bi-trash3" aria-hidden="true"></i></button>
+        {% endif %}
+        {% if row.name_error or row.portion_error %}
+          <div class="eater-row__errors">
+            <c-onboarding.field-error id="id_name-{{ forloop.counter0 }}_error" message="{{ row.name_error }}" />
+            <c-onboarding.field-error id="id_portion-{{ forloop.counter0 }}_error" message="{{ row.portion_error }}" />
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <c-onboarding.field-error id="people_error" message="{{ errors.people }}" />
+  {% if values.rows|length < 8 %}
+    <button type="submit" class="add-row" name="action" value="add" formnovalidate>
+      <span class="add-row__icon" aria-hidden="true"><i class="bi bi-plus-lg"></i></span>
+      <span>Add a person</span>
+    </button>
+  {% else %}
+    <p class="t-footnote t-secondary">A household can have up to 8 people.</p>
+  {% endif %}
+{% endblock %}

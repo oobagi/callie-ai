@@ -1,0 +1,12 @@
+{% comment %}
+Onboarding Header: Back and the progress bar.
+  back_url   where Back goes
+  progress   0 to 100
+{% endcomment %}
+<c-vars back_url="" progress="0" />
+<header class="onboarding-header">
+  {% if back_url %}<c-button variant="ghost" size="md" icon="arrow-left" label="Back" href="{{ back_url }}" class="onboarding-header__back" />{% endif %}
+  <div class="onboarding-progress" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}">
+    <div class="onboarding-progress__fill" style="width: {{ progress }}%"></div>
+  </div>
+</header>

@@ -8,6 +8,8 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from catalog.models import Equipment, OwnedEquipment
+
 from .models import ONBOARDING_DONE, Household, HouseholdMember
 from .onboarding import OnboardingAnswers, Step
 
@@ -79,4 +81,9 @@ def create_account(answers: OnboardingAnswers, email: str, password: str, *, nam
         )
         for index, person in enumerate(answers.people)
     )
+    if answers.equipment:
+        OwnedEquipment.objects.bulk_create(
+            OwnedEquipment(household=household, equipment=item)
+            for item in Equipment.objects.filter(slug__in=answers.equipment)
+        )
     return user
