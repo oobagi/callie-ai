@@ -40,9 +40,11 @@ from ai.models import ACTIVE_STATES, GenerationRun, RunKind, RunState
 from ai.requests import MAX_PROMPT, PlanRequest
 from ai.runs import cancel_run, get_run, start_run
 from ai.work import WENT_WRONG
-from planning.models import MAX_DAYS, ChangeSource, MealSlot
+from planning.models import MAX_DAYS, ChangeSource, MealSlot, PrepKind
+from planning.prep_page import _batch_amount
 from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor
+from planning.services.prep import PrepDay, PrepItem
 from planning.views import MealItem, MealRow, _eaters_note, _groceries
 from rotation.services.weeks import household_today
 
@@ -574,6 +576,35 @@ def _frozen(preview, cook):
     )
 
 
+@dataclass(frozen=True)
+class PrepRow:
+    """A draft prep task as the Prep tab prints it: `title` names the recipe, and the first step
+    of each batch adds how much it makes, as the Prep page does ("Rice bowl (3 servings)")."""
+
+    item: PrepItem
+    title: str
+
+    def __getattr__(self, name):
+        return getattr(self.item, name)
+
+
+def _prep_days(preview, units):
+    """The draft's prep days for plans/_prep.html, with each batch's servings on its first step."""
+    sized = set()
+    days = []
+    for day in sorted(preview.prep):
+        rows = []
+        for item in preview.prep[day].tasks:
+            batch = item.batch
+            title = batch.recipe_version.title
+            if item.kind == PrepKind.STEP and id(batch) not in sized:
+                sized.add(id(batch))
+                title = f"{title} ({_batch_amount(batch, batch.amount, units)})"
+            rows.append(PrepRow(item, title))
+        days.append((day + 1, PrepDay(tasks=rows)))
+    return days
+
+
 def _slot_label(meal):
     return MealSlot(meal.slot).label if meal.slot in MealSlot.values else meal.slot.title()
 
@@ -656,7 +687,7 @@ def _preview(request, household, run, *, start=None, review=None):
                 if entry.is_new
             )
         ),
-        prep_days=[(day + 1, preview.prep[day]) for day in sorted(preview.prep)],
+        prep_days=_prep_days(preview, household.units),
         groceries=_groceries(template),
         edit_url=edit_url,
         review=review,
