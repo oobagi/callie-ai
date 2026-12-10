@@ -22,8 +22,8 @@ Live at <https://callie-web-704484046063.us-central1.run.app>.
 | Migrations | Cloud Run job `callie-migrate`, same image, runs `migrate` and `createcachetable` before each deploy |
 | Worker | VM `callie-worker`: `e2-micro` (free tier), Container-Optimized OS, 10 GB standard disk, ephemeral external IP for outbound calls, no NAT. Runs the procrastinate worker and the Auth Proxy as two containers from cloud-init. Account `callie-app`. |
 | Firewall | The worker takes SSH only from IAP (35.235.240.0/20); every other inbound packet is denied |
-| Secrets | Secret Manager: `callie-secret-key`, `callie-db-password`. Cloud Run reads them with `--set-secrets`; the VM reads them at boot through the metadata-server token. None in the image, metadata, repo, or logs. |
-| Email | None yet: no domain, so no sending domain. Django's dummy backend drops reset email, so the reset form works but nothing arrives (#61). |
+| Secrets | Secret Manager: `callie-secret-key`, `callie-db-password`, and `callie-resend-api-key`. Cloud Run reads them with `--set-secrets`; the VM reads them at boot through the metadata-server token. None in the image, metadata, repo, or logs. |
+| Email | Reset email from `no-reply@callie.jadenwatson.me` through Resend's HTTP API (GCP blocks SMTP port 25). See [Email](#email). |
 
 ## Cost
 
@@ -42,7 +42,7 @@ List prices for `us-central1`, checked Dec 9, 2026 ([Sources](#sources)). One da
 | Worker external IP | $0.005 per hour (free tier is 1 hour a month) | $0.12 |
 | Migrate job, about 1 minute per deploy | Cloud Run job rates | under $0.01 |
 | Artifact Registry, 3 images | 0.5 GB free, then $0.10 per GB-month | under $0.01 |
-| Secret Manager, 2 secrets | 6 versions free | $0.00 |
+| Secret Manager, 3 secrets | 6 versions free | $0.00 |
 | Cloud Build, default machine | 2,500 build-minutes a month free | $0.00 |
 | Budget, logs under 50 GB | free | $0.00 |
 | **Total** | | **about $1.17** |
@@ -65,7 +65,7 @@ List prices for `us-central1`, checked Dec 9, 2026 ([Sources](#sources)). One da
 ## First-time setup
 
 Hold the `cloud` lock. The orchestrator already enabled the APIs and created the budget, the
-`callie` registry, the `callie-app` service account and its roles, and both secrets. Then:
+`callie` registry, the `callie-app` service account and its roles, and the three secrets. Then:
 
 ```sh
 deploy/gcloud/provision.sh
@@ -99,6 +99,64 @@ It refuses a dirty tree or a commit not on `origin/main`, then:
 
 The worker VM reads its image from instance metadata and its secrets from Secret Manager each
 time it starts. It waits, logging why, until the image has the `procrastinate` command (#7).
+
+## Email
+
+Password-reset email goes out through Resend from `no-reply@callie.jadenwatson.me`, using a
+Resend account only for Callie (free tier: 100 emails a day, 3,000 a month). The domain is
+verified in Resend. The key has sending access only and lives in Secret Manager as
+`callie-resend-api-key`; `scripts/deploy.sh` binds it to the web service and migrate job as the
+`RESEND_API_KEY` secret reference, and the worker reads it at boot like the other secrets. With
+the key set, settings send through Resend's HTTP API; logs and errors never show the key or the
+message. Reset links are `https://<site host>/accounts/password/reset/key/...`, single use, and
+expire after 3 days (Django's default). Reset requests are limited to 5 a minute per email and
+20 a minute per IP, counted in the database cache, so the limit holds across both web instances
+and every Gunicorn worker.
+
+The worker sends no email today. Its boot config picks up the key after
+`deploy/gcloud/provision.sh` syncs it and the VM restarts
+(`gcloud compute instances reset callie-worker --zone=us-central1-a`).
+
+To rotate the key, with a file holding only the new key, then deploy again:
+
+```sh
+CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud secrets versions add callie-resend-api-key \
+  --data-file=<key file>
+```
+
+### Check a live reset
+
+After a deploy, with the team test inbox:
+
+1. Confirm the revision has the key by reference, not by value. This prints
+   `callie-resend-api-key` and no key:
+
+   ```sh
+   CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud run services describe callie-web \
+     --region=us-central1 --format='yaml(spec.template.spec.containers[0].env)' \
+     | grep -A3 RESEND_API_KEY
+   ```
+
+2. Open `https://callie-web-704484046063.us-central1.run.app/accounts/password/reset/` and send
+   a reset for the test inbox's account. The page says to check your email.
+3. The email arrives from `no-reply@callie.jadenwatson.me`. Its link starts with
+   `https://callie-web-704484046063.us-central1.run.app/accounts/password/reset/key/`.
+4. Open the link, set a new password, and log in with it.
+5. Open the same link again: the page says "Reset link expired".
+6. Send a reset for an address with no account: the page and redirect match step 2.
+7. Send 6 resets for one address within a minute: the sixth answers HTTP 429.
+8. Search the last hour of logs for a Resend key (expect `0`), then find the send:
+
+   ```sh
+   CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud logging read --freshness=1h \
+     'resource.type="cloud_run_revision" AND resource.labels.service_name="callie-web"' \
+     --format='value(textPayload)' > /tmp/callie-logs.txt
+   grep -cE 're_[A-Za-z0-9_]{16,}' /tmp/callie-logs.txt
+   grep 'Resend accepted email' /tmp/callie-logs.txt
+   ```
+
+   Each send logs `Resend accepted email <id>`; Resend's dashboard shows the same id as
+   delivered. A refused send logs `Resend refused an email: HTTP <code> <error name>`.
 
 ## Management commands
 
@@ -148,6 +206,7 @@ gcloud sql instances delete callie-db
 gcloud artifacts repositories delete callie --location=us-central1
 gcloud secrets delete callie-secret-key
 gcloud secrets delete callie-db-password
+gcloud secrets delete callie-resend-api-key
 gcloud iam service-accounts delete callie-app@csci565-jwatson2-f26.iam.gserviceaccount.com
 ```
 
@@ -159,7 +218,6 @@ billing report the next day for anything left.
 
 - Cloud Build runs as the Compute Engine default service account, which has `roles/editor`.
 - `callie-app` reads secrets and the registry with project-wide roles, not per secret or repo.
-- No email provider until #61.
 
 ## Not chosen
 
@@ -181,3 +239,5 @@ billing report the next day for anything left.
 - [Artifact Registry pricing](https://cloud.google.com/artifact-registry/pricing)
 - [Secret Manager pricing](https://cloud.google.com/secret-manager/pricing)
 - [Cloud Build pricing](https://cloud.google.com/build/pricing)
+- [Resend send email API](https://resend.com/docs/api-reference/emails/send-email)
+- [Resend quotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits)

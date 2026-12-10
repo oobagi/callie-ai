@@ -147,15 +147,27 @@ AI_TURN_REQUEST_LIMIT = env.int("AI_TURN_REQUEST_LIMIT", default=8)
 AI_TURN_TOOL_CALLS_LIMIT = env.int("AI_TURN_TOOL_CALLS_LIMIT", default=12)
 AI_TURN_TIMEOUT_SECONDS = env.int("AI_TURN_TIMEOUT_SECONDS", default=60)
 
-# Password reset email. Console locally; the deploy step picks a real provider.
-MAILERS = {
-    "default": {
-        "BACKEND": env.str(
-            "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
-        ),
-    },
-}
-DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="Callie <noreply@example.com>")
+# Password reset email (#61). Resend's HTTP API when RESEND_API_KEY is set (from Secret Manager
+# when deployed); otherwise EMAIL_BACKEND, the console locally. Tests swap in locmem.
+if RESEND_API_KEY := env.str("RESEND_API_KEY", default="").strip():
+    MAILERS = {
+        "default": {
+            "BACKEND": "config.email.ResendEmailBackend",
+            "OPTIONS": {"api_key": RESEND_API_KEY},
+        },
+    }
+else:
+    MAILERS = {
+        "default": {
+            "BACKEND": env.str(
+                "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+            ),
+        },
+    }
+del RESEND_API_KEY
+DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="no-reply@callie.jadenwatson.me")
+# Reset links are always https, even if a request reached Django as http.
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
