@@ -264,3 +264,19 @@ def test_stored_theme_and_units_apply_to_the_layout(client, user):
     assert response.context["theme"] == "dark"
     assert response.context["display_units"] == "us"
     assert b'data-bs-theme="dark"' in response.content
+
+
+def test_allauth_email_page_is_closed(client, user):
+    client.force_login(user)
+    assert client.get("/accounts/email/").status_code == 404
+    response = client.post("/accounts/email/", {"email": "other@example.com", "action_add": ""})
+    assert response.status_code == 404
+
+
+def test_join_is_rate_limited(client, db):
+    codes = [
+        client.post(reverse("account_signup"), join_data(email=f"c{i}@example.com")).status_code
+        for i in range(21)
+    ]
+    assert codes[-1] == 429
+    assert 429 not in codes[:20]

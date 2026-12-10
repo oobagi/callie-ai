@@ -351,3 +351,12 @@ def test_check_revision_needs_a_transaction(revisioned):
     obj = revisioned.objects.create()
     with pytest.raises(RuntimeError):
         check_revision(obj, 0)
+
+
+@pytest.mark.django_db
+def test_scoped_lookup_rejects_missing_household_and_bad_ids():
+    mine = make_household("me@example.com")
+    with pytest.raises(Http404):
+        get_for_household_or_404(HouseholdMember, None, pk=mine.members.get().pk)
+    with pytest.raises(Http404):
+        get_for_household_or_404(HouseholdMember, mine, pk="abc")

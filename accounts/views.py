@@ -1,6 +1,8 @@
+from allauth.decorators import rate_limit
 from django.conf import settings
 from django.contrib.auth import login
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
@@ -9,6 +11,12 @@ from .onboarding import SESSION_KEY, OnboardingAnswers
 from .services import create_account
 
 
+def not_found(request, *args, **kwargs):
+    """Close an allauth page we don't offer."""
+    raise Http404
+
+
+@rate_limit(action="signup")
 @require_http_methods(["GET", "POST"])
 def join(request):
     """Create the account and household from the onboarding answers in the session."""

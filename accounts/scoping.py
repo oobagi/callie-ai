@@ -4,7 +4,7 @@ The household always comes from the signed-in owner, never from a submitted ID. 
 is looked up inside that household, so another household's ID is a 404.
 """
 
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
@@ -39,7 +39,13 @@ def get_for_household_or_404(model_or_queryset, household, *, via="household", *
     `via` is the lookup path from the object to its household, for example
     `"plan__household"` for a meal.
     """
-    return get_object_or_404(model_or_queryset, **{via: household}, **lookup)
+    # A missing or unsaved owner could match shared rows through an empty path.
+    if household is None or getattr(household, "pk", None) is None:
+        raise Http404
+    try:
+        return get_object_or_404(model_or_queryset, **{via: household}, **lookup)
+    except ValueError, ValidationError:
+        raise Http404 from None
 
 
 class StaleRevision(Exception):

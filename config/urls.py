@@ -12,6 +12,8 @@ urlpatterns = [
     path("healthz/", views.healthz, name="healthz"),
     path("server_info/", views.server_info, name="server_info"),
     path("admin/", admin.site.urls),
+    # Email management comes with Settings (#58); allauth's own page stays closed.
+    path("accounts/email/", accounts_views.not_found),
     path("accounts/", include("allauth.urls")),
     # The assignment's page names. They reuse allauth's URL names and come after its include,
     # so reverse() picks these paths and allauth's own views link here.
