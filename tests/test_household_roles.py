@@ -21,7 +21,7 @@ from accounts.households import (
     leave_household,
 )
 from accounts.models import Household, Invite, Membership, Role
-from accounts.scoping import Action, acting_household_id, can, household_and_role
+from accounts.scoping import Action, acting_households, can, household_and_role
 from ai.models import GenerationRun, RunKind
 from ai.runs import start_run
 from ai.work import NOT_OWNER, _owner_problem
@@ -194,8 +194,8 @@ def test_services_refuse_a_child_edit(sp, child):
         edit_servings(sp, child)
     task = PrepTask.objects.filter(batch__plan=sp.plan).first()
     set_prep_check(task, True, child)  # ticking is allowed
-    assert acting_household_id(child) is None
-    assert acting_household_id(child, Action.CHECK) == sp.household.pk
+    assert not acting_households(child).exists()
+    assert list(acting_households(child, Action.CHECK)) == [{"pk": sp.household.pk}]
 
 
 # --- Adult ------------------------------------------------------------------------------------

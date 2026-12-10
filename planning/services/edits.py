@@ -23,7 +23,7 @@ from django.db import DataError, transaction
 from django.db.models import Max, Q
 
 from accounts.models import HouseholdMember
-from accounts.scoping import StaleRevision, acting_household_id
+from accounts.scoping import StaleRevision, acting_households
 from catalog.models import RecipeVersion
 from planning.models import (
     ChangeSource,
@@ -213,7 +213,7 @@ def _lock(plan: Plan, user) -> _Target:
         raise model.DoesNotExist("Plan not found.")
     row = (
         model.objects.select_for_update()
-        .filter(pk=plan.pk, household_id=acting_household_id(user))
+        .filter(pk=plan.pk, household__in=acting_households(user))
         .first()
     )
     if row is None:

@@ -13,6 +13,7 @@ from enum import StrEnum
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Exists, Q, QuerySet
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 
@@ -62,14 +63,21 @@ def role_in(user, household) -> Role | None:
     return role
 
 
-def acting_household_id(user, action: Action = Action.EDIT) -> int | None:
-    """The id of the household `user` may do `action` in, else None.
+def acting_households(user, action: Action = Action.EDIT) -> QuerySet:
+    """The household ids `user` may do `action` in (none, or their current one), as a subquery.
 
-    Services that recheck the actor inside a transaction filter on this, so a removed member or
-    a Child finds nothing: `filter(pk=..., household_id=acting_household_id(user))`.
+    Services that recheck the actor inside a transaction filter on it, so a removed member or a
+    Child finds nothing, without an extra query:
+    `filter(pk=..., household__in=acting_households(user))`.
     """
-    household, role = household_and_role(user)
-    return household.pk if household is not None and can(role, action) else None
+    if user is None or not getattr(user, "is_authenticated", False) or not user.is_active:
+        return Household.objects.none().values("pk")
+    roles = [role for role in Role if can(role, action)]
+    joined = Q(logins__user=user, logins__role__in=[r for r in roles if r != Role.OWNER])
+    if Role.OWNER in roles:
+        # Their own household counts only while they aren't a member elsewhere.
+        joined |= Q(owner=user) & ~Exists(Membership.objects.filter(user=user))
+    return Household.objects.filter(joined).values("pk")
 
 
 def _resolve(request) -> None:

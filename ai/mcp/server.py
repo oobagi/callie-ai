@@ -43,7 +43,7 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
 from accounts.models import AgentScope, ConnectedAgent, Household
-from accounts.scoping import Action, acting_household_id, can, role_in
+from accounts.scoping import Action, acting_households, can, role_in
 
 from ..tools import CallieDeps, Step, callie_tools
 
@@ -87,7 +87,7 @@ def _load_token(raw: str) -> AccessToken | None:
     # joined another household can't reach their own through it until they leave.
     agent = (
         ConnectedAgent.objects.filter(
-            household_id=acting_household_id(token.user, Action.VIEW),
+            household__in=acting_households(token.user, Action.VIEW),
             application=token.application,
             revoked_at=None,
         )

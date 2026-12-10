@@ -37,7 +37,7 @@ A login is in one household at a time. The Owner is `Household.owner`; Adults an
 - Checked on the server in every view, htmx endpoint, AI path, and MCP tool. `get_household`
   needs View for reads and Edit for writes unless the view asks for Check (shopping and prep
   ticks) or Manage (owner-only). Services that recheck the actor in a transaction filter on
-  `acting_household_id`. A denied role gets 403; an MCP agent gets a tool error.
+  `acting_households`. A denied role gets 403; an MCP agent gets a tool error.
 - A connected agent acts with its connecting user's role in that user's current household. Only
   the Owner connects agents.
 - Removing a member, a role change, or a revoked invite takes effect on the next request.
