@@ -1,0 +1,53 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: chicken-fried-rice
+title: Chicken fried rice
+kind: dish
+summary: Day-old rice fried with chicken, egg, peas, and carrots.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [chinese]
+  category: [rice]
+ingredients:
+  - {ingredient: egg-large, amount: 3, unit: count}
+  - {ingredient: frozen-peas-and-carrots, amount: 300, unit: g}
+  - {ingredient: scallions, amount: 30, unit: g}
+  - {ingredient: soy-sauce, amount: 45, unit: mL}
+  - {ingredient: sesame-oil, amount: 10, unit: mL}
+  - {ingredient: canola-oil, amount: 30, unit: mL}
+  - {ingredient: garlic, amount: 3, unit: count}
+components:
+  - {recipe: steamed-white-rice, amount: 700, unit: g}
+  - {recipe: roasted-chicken-thighs, amount: 400, unit: g}
+steps:
+  - id: prep
+    text: Chop the chicken, slice the scallions, mince the garlic, and beat the eggs.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: eggs
+    text: Scramble the eggs in a little of the canola oil and set aside.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [prep]
+  - id: veg
+    text: Cook the peas and carrots and garlic in more oil until hot.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [eggs]
+  - id: fry
+    text: Add the rest of the oil and the rice and fry, stirring, until hot and a little crisp.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [veg]
+  - id: finish
+    text: Stir in the chicken, eggs, soy sauce, sesame oil, and scallions until hot.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [fry]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

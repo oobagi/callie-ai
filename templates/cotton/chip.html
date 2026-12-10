@@ -2,6 +2,7 @@
 A pill for a filter or a multi-choice answer.
   With `name`: a checkbox inside a label, so it posts with a form.
   Without: a toggle button with aria-pressed.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars name="" value="on" :selected="False" :disabled="False" class="" />
 {% if name %}
