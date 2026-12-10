@@ -62,6 +62,8 @@ def test_generate_preview_and_save(site):
 
     if not site.hosted:
         _check_rules(saved)
+        # The test model doesn't always share a batch; when it does, the preview must say so.
+        # tests/ai/test_generate_pages.py checks the "Shared:" line with a shared batch every time.
         assert shows_shared == _has_shared(saved), "Shared components on the preview don't match"
     assert shows_servings, "the draft preview shows no servings (issue #175)"
 

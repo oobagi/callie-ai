@@ -16,7 +16,6 @@ from urllib.parse import parse_qs, quote, urlsplit
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import waits_on
 from .flows import create_account, plan_account, plan_id
 
 REDIRECT = "http://127.0.0.1:6274/oauth/callback"
@@ -64,9 +63,11 @@ def connect(site, page, access="Read and write") -> str:
         f"&code_challenge_method=S256&resource={quote(resource)}"
     )
     page.locator("label").filter(has_text=access).first.click()
-    # The agent's callback isn't listening; the redirect request itself carries the code.
+    # The agent's callback isn't listening, so the browser lands on its error page. Wait for that
+    # page to finish loading, or it cuts off the next goto.
     with page.expect_request(lambda request: request.url.startswith(REDIRECT)) as landed:
         page.get_by_role("button", name="Allow").click()
+    page.wait_for_url(lambda url: not url.startswith(site.url))
     code = parse_qs(urlsplit(landed.value.url).query)["code"][0]
 
     token = api.post(
@@ -180,7 +181,6 @@ def test_revoked_agent_is_refused(mcp_site):
     assert rpc(site, page, token, "tools/list").status == 401
 
 
-@waits_on("PR #174")
 def test_revoke_in_settings_refuses_the_next_call(mcp_site):
     site = mcp_site
     page = site.new_page()
