@@ -66,6 +66,10 @@ gcloud compute firewall-rules describe callie-worker-deny-ingress >/dev/null 2>&
 log "Worker VM $WORKER_VM"
 if gcloud compute instances describe "$WORKER_VM" --zone="$ZONE" --format='value(status)' >/dev/null 2>&1; then
   echo "exists: $(gcloud compute instances describe "$WORKER_VM" --zone="$ZONE" --format='value(status)')"
+  # Keep the boot config in sync. It takes effect on the next boot.
+  gcloud compute instances add-metadata "$WORKER_VM" --zone="$ZONE" \
+    --metadata-from-file=user-data=deploy/gcloud/worker-cloud-init.yaml >/dev/null
+  echo "boot config synced; reboot to apply: gcloud compute instances reset $WORKER_VM --zone=$ZONE"
 else
   # The image tag is set by scripts/deploy.sh; until then the worker waits.
   gcloud compute instances create "$WORKER_VM" --zone="$ZONE" \
