@@ -170,11 +170,12 @@ def test_delete_during_a_plan_save_doesnt_deadlock(runner):
         finally:
             connection.close()
 
-    thread = threading.Thread(target=worker)
+    thread = threading.Thread(target=worker, daemon=True)
     thread.start()
     assert saving.wait(5)
     delete_account(home.owner)
     thread.join(10)
+    assert not thread.is_alive(), "the worker never finished"
     assert errors == []
     assert not Household.objects.exists()
     assert not PlanTemplate.objects.exists()

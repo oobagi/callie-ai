@@ -14,9 +14,11 @@ Locks follow the AI save path (run row, then household) so a plan finishing its 
 deadlock with a delete. Step 1 takes no household lock: `cancel_run` locks each run row and
 waits for a save in progress. Steps 2 and 3 run in one transaction that holds the household row
 lock, which `start_run` also takes, so no new AI run can start before the delete. Under it,
-only queued and paused runs are cancelled (no worker is saving those). A run that started
-between the steps writes nothing: once its row is gone the job stops at its next check, and its
-final save finds no row (`ai.work`).
+only queued and paused runs are cancelled (no worker is saving those). A run that starts in
+the tiny gap between the steps usually writes nothing: once its row is gone the job stops at its
+next check, and its final save finds no row (`ai.work`). If it reaches its save while the delete
+holds the household lock, Postgres may cancel the delete as a deadlock; the account stays and a
+retry finishes it.
 """
 
 from django.contrib.auth import SESSION_KEY
