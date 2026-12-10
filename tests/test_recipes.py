@@ -370,8 +370,8 @@ def test_editing_a_seed_creates_a_private_version_and_leaves_the_seed(client, me
 
     seed.refresh_from_db()
     assert seed.title == "Sesame soba noodles" and seed.ingredients.count() == 3
-    assert recipe.latest_version(me) == new
-    assert recipe.latest_version(them) == seed
+    assert recipe.current_version_for(me) == new
+    assert recipe.current_version_for(them) == seed
     assert client.get(reverse("catalog:recipe", args=[recipe.pk])).context["version"] == new
 
 
@@ -474,7 +474,7 @@ def test_new_recipe_is_private(client, me, them, rule):
     response = client.post(reverse("catalog:recipe_new"), data)
     assert response.status_code == 302
     recipe = Recipe.objects.get(owner=me)
-    assert recipe.latest_version(me).ingredients.get().amount == Decimal("200")
+    assert recipe.current_version_for(me).ingredients.get().amount == Decimal("200")
     assert service.recipe_list(them) == []
 
 
