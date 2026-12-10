@@ -10,9 +10,13 @@ The steps run in the Accounts order:
 3. Delete the user. Their household and every household-private record go with it, by each
    foreign key's on_delete. Shared seed recipes stay.
 
-Steps 2 and 3 run in one transaction that holds the household row lock, which `start_run` also
-takes, so no new AI run can start before the delete. A job past its last cancel check still
-writes nothing: its final save locks the run, finds it gone, and stops (`ai.work`).
+Locks follow the AI save path (run row, then household) so a plan finishing its save can't
+deadlock with a delete. Step 1 takes no household lock: `cancel_run` locks each run row and
+waits for a save in progress. Steps 2 and 3 run in one transaction that holds the household row
+lock, which `start_run` also takes, so no new AI run can start before the delete. Under it,
+only queued and paused runs are cancelled (no worker is saving those). A run that started
+between the steps writes nothing: once its row is gone the job stops at its next check, and its
+final save finds no row (`ai.work`).
 """
 
 from django.contrib.auth import SESSION_KEY
@@ -29,6 +33,8 @@ from .models import Household
 
 # Runs `cancel_run` can still stop. Ready and later runs are finished; their rows just go.
 CANCELLABLE = [RunState.QUEUED, RunState.RUNNING, RunState.WAITING]
+# Runs no worker holds, safe to cancel under the household lock.
+NOT_RUNNING = [RunState.QUEUED, RunState.WAITING]
 
 
 def delete_account(user) -> None:
@@ -36,13 +42,12 @@ def delete_account(user) -> None:
     household = Household.objects.filter(owner=user).first()
     if household is not None:
         with transaction.atomic():
-            _lock(household)
             cancel_household_runs(household)
             turn_rotation_off(household)
     with transaction.atomic():
         if household is not None:
             _lock(household)
-            cancel_household_runs(household)  # any run queued since step 1
+            cancel_household_runs(household, NOT_RUNNING)  # queued since step 1
         revoke_sessions(user)
         revoke_all_connected_agents(user)
         user.delete()
@@ -52,11 +57,11 @@ def _lock(household: Household) -> None:
     Household.objects.select_for_update().filter(pk=household.pk).first()
 
 
-def cancel_household_runs(household: Household) -> int:
-    """Cancel every run of `household` that hasn't finished and isn't already cancelling.
+def cancel_household_runs(household: Household, states=CANCELLABLE) -> int:
+    """Cancel the runs of `household` in `states` that aren't already cancelling.
     Queued and paused runs end now and their jobs are cancelled; a running one stops at its
     next check. Returns how many runs it asked to stop."""
-    runs = list(household.ai_runs.filter(state__in=CANCELLABLE, cancel_requested=False))
+    runs = list(household.ai_runs.filter(state__in=states, cancel_requested=False))
     for run in runs:
         cancel_run(run)
     return len(runs)

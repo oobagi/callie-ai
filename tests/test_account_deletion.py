@@ -2,6 +2,8 @@
 agents, and what stays. Models are PydanticAI's TestModel; nothing reaches a provider."""
 
 import datetime
+import threading
+import time
 from datetime import timedelta
 
 import pytest
@@ -139,6 +141,43 @@ def test_running_generation_is_cancelled_and_writes_nothing(runner):
     theirs.refresh_from_db()
     assert (theirs.state, theirs.cancel_requested) == (RunState.QUEUED, False)
     assert ProcrastinateJob.objects.get(pk=theirs.job_id).status == "todo"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_delete_during_a_plan_save_doesnt_deadlock(runner):
+    """A worker saving a draft holds the run row and then needs the household; the delete must
+    take them in the same order."""
+    home = make_household("home")
+    saving = threading.Event()
+
+    def slow_save(run):
+        saving.set()
+        time.sleep(0.3)  # the delete reaches its locks meanwhile
+        PlanTemplate.objects.create(household=home, days=1, is_draft=True)
+
+    async def finishes(run_work):
+        return Outcome(save=slow_save)
+
+    runner(finishes)
+    run = start_run(home, RunKind.NEW_PLAN, REQUEST)
+    errors = []
+
+    def worker():
+        try:
+            execute_run(run.pk)
+        except Exception as error:  # noqa: BLE001 - surfaced below
+            errors.append(error)
+        finally:
+            connection.close()
+
+    thread = threading.Thread(target=worker)
+    thread.start()
+    assert saving.wait(5)
+    delete_account(home.owner)
+    thread.join(10)
+    assert errors == []
+    assert not Household.objects.exists()
+    assert not PlanTemplate.objects.exists()
 
 
 @pytest.mark.django_db
