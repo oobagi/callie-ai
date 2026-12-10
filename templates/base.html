@@ -19,7 +19,7 @@ Views set `nav_section` (planner, shopping, recipes, rotation, nutrition, settin
 highlight the current section.
 {% endcomment %}
 <!doctype html>
-<html lang="en" data-bs-theme="{{ theme|default:'light' }}"{% if theme %} data-theme-locked{% endif %}>
+<html lang="en" data-bs-theme="{{ theme|default:'light' }}"{% if user.is_authenticated %} data-theme-locked{% endif %}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

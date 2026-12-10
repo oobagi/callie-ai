@@ -9,9 +9,9 @@
       <h1 class="hero__title">Cook once.<br>Eat all week.</h1>
       <p class="hero__lead">Callie plans the week, writes the list, and walks you through cook day.</p>
       <div class="hero__actions">
-        <c-button variant="primary" size="md" href="/join/" class="hero__start">Get started</c-button>
-        <c-button variant="secondary" size="md" href="/login/" class="hero__login">Log in</c-button>
-        <c-button variant="ghost" href="/login/" class="hero__have-account">I already have an account</c-button>
+        <c-button variant="primary" size="md" href="{% url 'account_signup' %}" class="hero__start">Get started</c-button>
+        <c-button variant="secondary" size="md" href="{% url 'account_login' %}" class="hero__login">Log in</c-button>
+        <c-button variant="ghost" href="{% url 'account_login' %}" class="hero__have-account">I already have an account</c-button>
       </div>
     </div>
     {# A picture of the product, not real data. Hidden from screen readers. #}

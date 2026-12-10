@@ -12,7 +12,7 @@ Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
   <c-menu-item href="{% url 'accounts:settings' %}" icon="gear">Settings</c-menu-item>
   <c-menu-item icon="moon" data-theme-toggle>Dark mode</c-menu-item>
   <li>
-    <form method="post" action="/logout/">
+    <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}
       <button type="submit" class="dropdown-item dropdown-item--danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Log out</span></button>
     </form>

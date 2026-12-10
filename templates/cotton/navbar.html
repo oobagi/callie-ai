@@ -9,8 +9,8 @@ Signed-out top bar: logo, Log in, Get started. About is in the footer.
       <span class="brand__name">Callie AI</span>
     </a>
     <nav class="navbar-site__links" aria-label="Site">
-      <c-button variant="ghost" size="sm" href="/login/">Log in</c-button>
-      <c-button variant="primary" size="sm" href="/join/">Get started</c-button>
+      <c-button variant="ghost" size="sm" href="{% url 'account_login' %}">Log in</c-button>
+      <c-button variant="primary" size="sm" href="{% url 'account_signup' %}">Get started</c-button>
     </nav>
   </div>
 </header>

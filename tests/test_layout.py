@@ -3,10 +3,13 @@ from pathlib import Path
 
 import pytest
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.test import RequestFactory
 from django.urls import reverse
 from django.views.defaults import server_error
+
+from accounts.models import Household
+from accounts.onboarding import OnboardingAnswers
+from accounts.services import create_account
 
 ROOT = Path(settings.BASE_DIR)
 
@@ -22,9 +25,7 @@ NAV_TARGETS = [
 
 @pytest.fixture
 def user(db):
-    return get_user_model().objects.create_user(
-        username="cook", email="cook@example.com", password="x", first_name="Jo"
-    )
+    return create_account(OnboardingAnswers(), "cook@example.com", "plum-kettle-49", name="Jo")
 
 
 def load_build_tokens():
@@ -103,11 +104,15 @@ def test_landing_sends_signed_in_users_to_the_planner(client, user):
     assert response.url == reverse("planning:planner")
 
 
-def test_theme_from_context_sets_data_bs_theme(client, db, monkeypatch):
-    from accounts import views
-
-    monkeypatch.setattr(views.AboutView, "extra_context", {"theme": "dark"})
+def test_signed_out_pages_leave_the_theme_to_the_browser(client, db):
     html = client.get(reverse("accounts:about")).content.decode()
+    assert '<html lang="en" data-bs-theme="light">' in html
+
+
+def test_household_theme_sets_data_bs_theme(client, user):
+    Household.objects.filter(owner=user).update(theme="dark")
+    client.force_login(user)
+    html = client.get(reverse("planning:planner")).content.decode()
     assert 'data-bs-theme="dark" data-theme-locked' in html
 
 
@@ -118,7 +123,7 @@ def test_theme_from_context_sets_data_bs_theme(client, db, monkeypatch):
 def test_nav_target_needs_login(client, db, name, section, title):
     response = client.get(reverse(name))
     assert response.status_code == 302
-    assert response.url.startswith(settings.LOGIN_URL)
+    assert response.url.startswith(reverse("account_login"))
 
 
 @pytest.mark.parametrize(("name", "section", "title"), NAV_TARGETS)
