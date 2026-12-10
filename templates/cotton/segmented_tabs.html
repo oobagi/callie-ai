@@ -4,8 +4,9 @@ Segmented Tabs: a pill track of radio options; the picked one shows as a white p
               that already shows it.
   labelledby  id of a visible label for the group
   compact     sizes each option to its text instead of filling the row
+  links       the options are links to pages (<c-segmented-tab href>), in a nav landmark
 The slot holds <c-segmented-tab> options.
 Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
-<c-vars label labelledby="" :compact="False" class="" />
-<div class="segmented{% if compact %} segmented--compact{% endif %} {{ class }}" role="radiogroup" {% if labelledby %}aria-labelledby="{{ labelledby }}"{% else %}aria-label="{{ label }}"{% endif %} {{ attrs }}>{{ slot }}</div>
+<c-vars label labelledby="" :compact="False" :links="False" class="" />
+<{% if links %}nav{% else %}div{% endif %} class="segmented{% if compact %} segmented--compact{% endif %} {{ class }}"{% if not links %} role="radiogroup"{% endif %} {% if labelledby %}aria-labelledby="{{ labelledby }}"{% else %}aria-label="{{ label }}"{% endif %} {{ attrs }}>{{ slot }}</{% if links %}nav{% else %}div{% endif %}>

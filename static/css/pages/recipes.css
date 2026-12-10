@@ -38,43 +38,6 @@
   padding: var(--card-padding);
 }
 
-.breadcrumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin: 0 0 var(--space-xl);
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-subhead);
-  color: var(--text-secondary);
-}
-
-.breadcrumbs li + li::before {
-  content: "/";
-  margin-right: var(--space-sm);
-}
-
-.breadcrumbs a {
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-
-.breadcrumbs a:hover {
-  text-decoration: underline;
-}
-
-.breadcrumbs [aria-current="page"] {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-/* Phones show a back button in the top bar instead. */
-@media (max-width: 991.98px) {
-  .breadcrumbs {
-    display: none;
-  }
-}
-
 .form-actions {
   display: flex;
   justify-content: flex-end;

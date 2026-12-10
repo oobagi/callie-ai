@@ -1,0 +1,18 @@
+{% comment %}
+Penpot "Chat/Confirm Card": an action that asks first. The slot is the question; `detail` is an
+optional line under it. Cancel and Confirm post `approve` (no or yes) to `action` and swap
+`target` with the turn that comes back.
+{% endcomment %}
+<c-vars action target detail="" class="" />
+<form class="chat-confirm {{ class }}" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="{{ target }}" hx-swap="outerHTML" {{ attrs }}>
+  {% csrf_token %}
+  <span class="chat-confirm__badge"><c-icon name="hand" />Needs your OK</span>
+  <div class="chat-confirm__text">
+    <p class="chat-confirm__question">{{ slot }}</p>
+    {% if detail %}<p class="chat-confirm__detail">{{ detail }}</p>{% endif %}
+  </div>
+  <div class="chat-confirm__actions">
+    <c-button type="submit" variant="secondary" size="md" name="approve" value="no">Cancel</c-button>
+    <c-button type="submit" variant="primary" size="md" name="approve" value="yes">Confirm</c-button>
+  </div>
+</form>

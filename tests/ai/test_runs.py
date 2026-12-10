@@ -522,6 +522,27 @@ def test_cancel_is_checked_before_each_model_call(home, runner):
 
 
 @pytest.mark.django_db(transaction=True)
+def test_a_deleted_run_stops_before_the_next_model_call(home, runner):
+    # Deleting the household deletes its runs; a job still running must stop, not keep calling.
+    calls = []
+
+    async def two_steps(run_work):
+        agent = make_agent("test-plan", plan=True)
+        await run_work.run_agent(agent, "Step one")
+        calls.append(1)
+        await GenerationRun.objects.filter(pk=run_work.run.pk).adelete()
+        await run_work.run_agent(agent, "Step two")
+        calls.append(2)
+        return Outcome()
+
+    runner(two_steps)
+    run = start_run(home, RunKind.NEW_PLAN, REQUEST)
+    execute_run(run.pk)
+    assert calls == [1]
+    assert not GenerationRun.objects.filter(pk=run.pk).exists()
+
+
+@pytest.mark.django_db(transaction=True)
 def test_cancel_is_checked_before_saving(home, runner):
     saved = []
 

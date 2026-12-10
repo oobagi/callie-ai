@@ -50,16 +50,16 @@ ADD = "add"
 REMOVE = "remove"
 
 GOAL_CHOICES = [
-    (Goal.SAVE_TIME, "Save time", "stopwatch"),
-    (Goal.COOK_FEWER, "Cook fewer times", "fire"),
+    (Goal.SAVE_TIME, "Save time", "timer"),
+    (Goal.COOK_FEWER, "Cook fewer times", "chef-hat"),
     (Goal.REDUCE_WASTE, "Reduce waste", "recycle"),
     (Goal.BUDGET, "Stick to a budget", "piggy-bank"),
     (Goal.VARIETY, "More variety", "shuffle"),
 ]
 MEAL_CHOICES = [
-    (MealSlot.BREAKFAST, "Breakfast", "cup-hot"),
-    (MealSlot.LUNCH, "Lunch", "basket"),
-    (MealSlot.DINNER, "Dinner", "egg-fried"),
+    (MealSlot.BREAKFAST, "Breakfast", "coffee"),
+    (MealSlot.LUNCH, "Lunch", "sandwich"),
+    (MealSlot.DINNER, "Dinner", "utensils"),
 ]
 DIET_PRESETS = [
     "Vegetarian",
@@ -102,8 +102,8 @@ EFFORT_CHOICES = [
 ]
 REPEAT_CHOICES = [
     (Level.HIGH, "Same meal all week is fine", "repeat"),
-    (Level.MEDIUM, "A few times a week", "arrow-repeat"),
-    (Level.LOW, "Rarely, keep it fresh", "stars"),
+    (Level.MEDIUM, "A few times a week", "repeat-2"),
+    (Level.LOW, "Rarely, keep it fresh", "sparkles"),
 ]
 # Diets that can't both be firm: one allows what the other never does.
 DIET_CONFLICTS = [({"vegetarian", "vegan"}, "pescatarian")]

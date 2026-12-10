@@ -1,0 +1,10 @@
+{% comment %}
+A recipe's picture (Penpot "Recipe thumbnail"). Recipes have no photos yet, so this shows the
+fallback tile for the recipe's kind; swap in the photo here once recipes carry one.
+  version   a RecipeVersion
+  size      tile (fills its box, for card mosaics) | row (52 px, list rows)
+{% endcomment %}
+<c-vars version size="row" class="" />
+<span class="recipe-thumb recipe-thumb--{{ size }} recipe-thumb--{{ version.recipe.kind }} {{ class }}" aria-hidden="true">
+  {% if version.recipe.kind == 'component' %}<c-icon name="layers" />{% elif version.recipe.kind == 'snack' %}<c-icon name="coffee" />{% else %}<c-icon name="egg-fried" />{% endif %}
+</span>

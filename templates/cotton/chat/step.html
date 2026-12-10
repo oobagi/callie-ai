@@ -1,0 +1,9 @@
+{% comment %}
+Penpot "Chat/Step": one step in plain words. The slot is the step's text.
+  state  done (green check) | working (spinner, Callie is on it) | waiting (needs the user's OK)
+{% endcomment %}
+<c-vars state="done" class="" />
+<li class="chat-step chat-step--{{ state }} {{ class }}" {{ attrs }}>
+  {% if state == "working" %}<span class="chat-step__spinner" aria-hidden="true"></span>{% else %}<c-icon class="chat-step__icon" name="{% if state == 'waiting' %}circle-pause{% else %}circle-check{% endif %}" />{% endif %}
+  <span class="chat-step__text">{{ slot }}</span>
+</li>

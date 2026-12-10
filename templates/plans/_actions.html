@@ -1,0 +1,48 @@
+{% comment %}
+Undo, More, and Place. `place` is "header" (desktop, labeled buttons) or "bar" (phone top bar,
+round icon buttons; Place shows full width under the header instead).
+{% endcomment %}
+{% if can_undo %}
+  <form method="post" action="{% url 'planning:plan_undo' template.pk %}" class="plan-undo">
+    {% csrf_token %}
+    <input type="hidden" name="revision" value="{{ template.revision }}">
+    {% if place == "bar" %}
+      <c-button type="submit" variant="secondary" size="sm" icon="undo-2" label="Undo" />
+    {% else %}
+      <c-button type="submit" variant="secondary" size="md" icon="undo-2">Undo</c-button>
+    {% endif %}
+  </form>
+{% endif %}
+<c-menu align="end" label="Plan actions" class="plan-menu">
+  <c-slot name="trigger">
+    <c-button variant="secondary" size="{% if place == 'bar' %}sm{% else %}md{% endif %}" icon="ellipsis" label="More actions" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" class="plan-menu__trigger" />
+  </c-slot>
+  <li class="plan-menu__head" aria-hidden="true">
+    <span class="plan-menu__name">{{ template.name|default:"Plan" }}</span>
+    <span class="plan-menu__sub">{% if template.is_draft %}Draft{% else %}Saved plan{% endif %} · {{ template.days }} day{{ template.days|pluralize }}</span>
+  </li>
+  <c-menu-item icon="pencil" data-plan-popup="rename">Edit name</c-menu-item>
+  {% if not template.is_draft and not template.is_archived %}
+    <c-menu-item icon="calendar-clock" href="{% url 'rotation:rotation' %}">Add to rotation</c-menu-item>
+    <c-menu-item icon="copy" type="submit" form="plan-duplicate-{{ place }}">Duplicate</c-menu-item>
+  {% endif %}
+  <c-menu-item icon="heart" :filled="template.is_favorite" type="submit" form="plan-favorite-{{ place }}">{% if template.is_favorite %}Unfavorite{% else %}Favorite{% endif %}</c-menu-item>
+  <c-menu-item icon="rotate-ccw-clock" data-plan-popup="history">History</c-menu-item>
+  {% if template.is_archived %}
+    <c-menu-item icon="archive" type="submit" form="plan-unarchive-{{ place }}">Unarchive</c-menu-item>
+  {% elif not template.is_draft %}
+    {% if in_rotation %}
+      <c-menu-item icon="archive" data-plan-popup="archive">Archive</c-menu-item>
+    {% else %}
+      <c-menu-item icon="archive" type="submit" form="plan-archive-{{ place }}">Archive</c-menu-item>
+    {% endif %}
+  {% endif %}
+  <li class="plan-menu__cancel"><c-button variant="secondary" size="md" class="w-100">Cancel</c-button></li>
+</c-menu>
+<form id="plan-duplicate-{{ place }}" method="post" action="{% url 'planning:plan_duplicate' template.pk %}" hidden>{% csrf_token %}</form>
+<form id="plan-favorite-{{ place }}" method="post" action="{% url 'planning:plan_favorite' template.pk %}" hidden>{% csrf_token %}<input type="hidden" name="favorite" value="{% if template.is_favorite %}0{% else %}1{% endif %}"></form>
+<form id="plan-archive-{{ place }}" method="post" action="{% url 'planning:plan_archive' template.pk %}" hidden>{% csrf_token %}</form>
+<form id="plan-unarchive-{{ place }}" method="post" action="{% url 'planning:plan_unarchive' template.pk %}" hidden>{% csrf_token %}<input type="hidden" name="next" value="plan"></form>
+{% if place == "header" and not template.is_draft and not template.is_archived %}
+  <c-button variant="primary" size="md" icon="calendar-plus" href="{% url 'planning:plan_place' template.pk %}">Place</c-button>
+{% endif %}

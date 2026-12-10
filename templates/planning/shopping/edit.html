@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}Edit amount on its own page, for browsers without JavaScript.{% endcomment %}
+{% block title %}Edit amount{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="arrow-left" label="Back to shopping" href="{{ back_url }}" />{% endblock %}
+{% block topbar_title %}{{ target.name }}{% endblock %}
+{% block main_class %}page--narrow shop-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/shopping.css' %}">{% endblock %}
+{% block content %}
+  <header class="page-header page-header--desktop">
+    <h1>{{ target.name }}</h1>
+  </header>
+  <div class="card-surface shop-edit-page">
+    {% include "planning/shopping/edit_form.html" %}
+  </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% comment %}
+Penpot "Chat/Change Row": one change a turn made. The slot is the change in words ("Tue dinner ·
+Burrito bowl"); `detail` is an optional second line ("Was Sesame soba").
+  icon  a Bootstrap Icons name for the kind of change
+{% endcomment %}
+<c-vars icon="arrow-left-right" detail="" class="" />
+<li class="chat-change {{ class }}" {{ attrs }}>
+  <span class="chat-change__icon" aria-hidden="true"><c-icon name="{{ icon }}" /></span>
+  <span class="chat-change__text">
+    <span class="chat-change__title">{{ slot }}</span>
+    {% if detail %}<span class="chat-change__detail">{{ detail }}</span>{% endif %}
+  </span>
+</li>

@@ -24,7 +24,7 @@
         <c-button variant="secondary" size="md">Secondary</c-button>
         <c-button variant="ghost" size="md">Ghost</c-button>
         <c-button variant="secondary" size="md" icon="plus" label="Add" />
-        <c-button variant="primary" size="md" icon="stars">New plan</c-button>
+        <c-button variant="primary" size="md" icon="sparkles">New plan</c-button>
       </div>
       <div class="cluster">
         <c-button variant="primary" size="sm">Primary</c-button>
@@ -89,9 +89,9 @@
     <section class="stack" aria-labelledby="sg-rows">
       <h2 class="t-title-2 t-bold" id="sg-rows">Selection rows</h2>
       <div class="selection-list" role="radiogroup" aria-labelledby="sg-rows">
-        <c-selection-row name="cooking" value="quick" title="Quick" icon="lightning" selected>About 1 hour on cook day.</c-selection-row>
+        <c-selection-row name="cooking" value="quick" title="Quick" icon="zap" selected>About 1 hour on cook day.</c-selection-row>
         <c-selection-row name="cooking" value="standard" title="Standard" icon="clock">About 2 hours on cook day.</c-selection-row>
-        <c-selection-row name="cooking" value="big" title="Big batch" icon="fire">3 hours or more, fewer cook days.</c-selection-row>
+        <c-selection-row name="cooking" value="big" title="Big batch" icon="flame">3 hours or more, fewer cook days.</c-selection-row>
       </div>
     </section>
 
@@ -113,7 +113,7 @@
         <c-button variant="secondary" size="md" data-bs-toggle="offcanvas" data-bs-target="#sg-sheet">Open sheet</c-button>
         <c-menu label="Plan actions">
           <c-slot name="trigger">
-            <c-button variant="secondary" size="md" icon="three-dots" label="Plan actions" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" />
+            <c-button variant="secondary" size="md" icon="ellipsis" label="Plan actions" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" />
           </c-slot>
           <c-menu-item icon="copy">Duplicate</c-menu-item>
           <c-menu-item icon="heart">Favorite</c-menu-item>
@@ -124,7 +124,7 @@
       <div class="cluster">
         <ul class="dropdown-menu show position-static" aria-label="Menu preview">
           <c-menu-item icon="bookmark">Save to library</c-menu-item>
-          <c-menu-item icon="clock-history">History</c-menu-item>
+          <c-menu-item icon="rotate-ccw-clock">History</c-menu-item>
           <c-menu-item icon="trash" danger>Remove</c-menu-item>
         </ul>
       </div>

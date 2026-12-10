@@ -1,0 +1,8 @@
+{% comment %}A message Callie couldn't start: what the user typed, and why (a limit or bad input).{% endcomment %}
+<div class="chat-turn">
+  {% if text %}<c-chat.user-message>{{ text }}</c-chat.user-message>{% endif %}
+  <c-chat.callie-message>
+    <c-alert tone="error">{{ message }}</c-alert>
+  </c-chat.callie-message>
+</div>
+<div id="callie-empty" hx-swap-oob="delete"></div>

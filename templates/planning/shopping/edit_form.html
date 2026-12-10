@@ -1,0 +1,22 @@
+{% comment %}
+Edit amount. In the dialog with htmx (a bad amount swaps this form back in with its error),
+or on its own page without JavaScript. With htmx the item name fills the dialog's title.
+{% endcomment %}
+{% if request.htmx %}<span id="shopping-edit_title" hx-swap-oob="innerHTML">{{ target.name }}</span>{% endif %}
+<form class="shop-edit" method="post" action="{% url 'planning:shopping_amount' %}" hx-post="{% url 'planning:shopping_amount' %}" hx-target="#shopping-list" hx-swap="outerHTML" hx-sync="this:drop" hx-disabled-elt="find .shop-edit__save" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="day" value="{{ day }}">
+  {% for pk in target.ids %}<input type="hidden" name="item" value="{{ pk }}">{% endfor %}
+  {% if planned %}<p class="shop-edit__planned">Computed from your plans: {{ planned }}</p>{% endif %}
+  <div class="shop-edit__fields{% if has_unit %} has-unit{% endif %}">
+    <c-input :field="form.amount" />
+    {% if has_unit %}<c-select :field="form.unit" />{% endif %}
+  </div>
+  {% if target.edited or not target.custom %}
+    <button type="submit" name="reset" value="1" class="shop-edit__reset">{% if target.custom %}Clear amount{% else %}Reset to computed{% endif %}</button>
+  {% endif %}
+  <div class="dialog__actions">
+    <c-button variant="secondary" size="md" href="{{ back_url }}" class="dialog__cancel" data-bs-dismiss="modal">Cancel</c-button>
+    <c-button variant="primary" size="md" type="submit" class="shop-edit__save">Save</c-button>
+  </div>
+</form>

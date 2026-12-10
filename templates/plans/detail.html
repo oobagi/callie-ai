@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+The plan page for a saved plan or draft (docs/experience.md#pages). Built from partials so later
+issues each edit their own: _actions.html (Place, Add to rotation, More), _meals.html, _prep.html,
+_groceries.html, _side.html, and _history.html.
+{% endcomment %}
+{% block title %}{{ template.name|default:"Plan" }}{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
+{% block topbar_title %}{{ template.name|default:"Plan" }}{% endblock %}
+{% block topbar_subtitle %}{% if template.is_draft %}Draft · {% endif %}{{ template.days }} day{{ template.days|pluralize }}{% endblock %}
+{% block topbar_actions %}{% include "plans/_actions.html" with place="bar" %}{% endblock %}
+{% block dock %}<c-ask-dock placeholder="Ask Callie about this plan..." desktop_placeholder="Ask Callie to change this plan..." />{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}">{% endblock %}
+{% block messages %}{% include "plans/_toasts.html" %}{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="{% url 'planning:saved_plans' %}">Saved plans</a></li>
+      <li><span aria-current="page">{{ template.name|default:"Plan" }}</span></li>
+    </ol>
+  </nav>
+  <header class="plan-header">
+    <div class="plan-header__text">
+      <h1 class="plan-header__title">{{ template.name|default:"Plan" }}</h1>
+      <p class="plan-header__summary">
+        {% if template.is_draft %}<span class="plan-badge plan-badge--draft">Draft</span>{% elif template.is_archived %}<span class="plan-badge">Archived</span>{% endif %}
+        {% if breaks_restrictions %}<span class="plan-badge plan-badge--warning"><c-icon name="triangle-exclamation-point" />Check diet</span>{% endif %}
+        {{ template.days }} day{{ template.days|pluralize }}
+      </p>
+    </div>
+    <div class="plan-header__actions">{% include "plans/_actions.html" with place="header" %}</div>
+  </header>
+  {% if not template.is_draft and not template.is_archived %}
+    <c-button variant="primary" size="md" icon="calendar-plus" href="{% url 'planning:plan_place' template.pk %}" class="plan-place-phone">Place</c-button>
+  {% endif %}
+
+  <c-segmented-tabs label="Plan sections" class="plan-tabs" data-plan-tabs="">
+    <c-segmented-tab name="section" value="meals" checked="1">Meals</c-segmented-tab>
+    <c-segmented-tab name="section" value="prep">Prep</c-segmented-tab>
+    <c-segmented-tab name="section" value="groceries">Groceries</c-segmented-tab>
+  </c-segmented-tabs>
+
+  <div class="plan-layout">
+    <div class="plan-layout__main">
+      <section class="plan-panel" id="plan-meals" data-plan-panel="meals" aria-label="Meals">{% include "plans/_meals.html" %}</section>
+      <section class="plan-panel" id="plan-prep" data-plan-panel="prep" aria-label="Prep">{% include "plans/_prep.html" %}</section>
+      <section class="plan-panel" id="plan-groceries" data-plan-panel="groceries" aria-label="Groceries">{% include "plans/_groceries.html" %}</section>
+    </div>
+    <aside class="plan-layout__side" aria-label="About this plan">
+      {% include "plans/_side.html" %}
+      {% include "plans/_history.html" %}
+    </aside>
+  </div>
+{% endblock %}
+{% block overlays %}{% include "plans/_popups.html" %}{% endblock %}
+{% block extra_js %}<script src="{% static 'js/plans.js' %}" defer></script>{% endblock %}

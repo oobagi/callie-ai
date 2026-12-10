@@ -10,8 +10,8 @@
           <label class="equipment-tile">
             <input class="equipment-tile__input" type="checkbox" name="equipment" value="{{ item.slug }}"{% if item.slug in values.equipment %} checked{% endif %}>
             <span class="equipment-tile__art" aria-hidden="true">
-              {% if item.image %}<img src="{% static item.image %}" alt="" width="56" height="56">{% else %}<i class="bi bi-tools"></i>{% endif %}
-              <span class="equipment-tile__check"><i class="bi bi-check-lg"></i></span>
+              {% if item.image %}<img src="{% static item.image %}" alt="" width="56" height="56">{% else %}<c-icon name="cooking-pot" />{% endif %}
+              <span class="equipment-tile__check"><c-icon name="check" /></span>
             </span>
             <span class="equipment-tile__name">{{ item.name }}</span>
           </label>

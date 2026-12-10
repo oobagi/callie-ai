@@ -1,0 +1,13 @@
+{% comment %}
+Cook Day Chip (Penpot "Cook Day Chip"): tops a cook day's column and opens Prep.
+  cook   a planning.views.CookDay
+  href   the Prep link
+{% endcomment %}
+<c-vars cook href="" />
+<a class="cook-chip" href="{{ href }}">
+  <span class="cook-chip__icon" aria-hidden="true"><c-icon name="flame" /></span>
+  <span class="cook-chip__text">
+    <span class="cook-chip__label">Cook day</span>
+    <span class="cook-chip__time">{% if cook.minutes %}About {{ cook.duration }}{% else %}Prep{% endif %}</span>
+  </span>
+</a>

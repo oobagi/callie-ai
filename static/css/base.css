@@ -50,6 +50,16 @@ html[data-bs-theme="dark"] {
   color-scheme: dark;
 }
 
+/* Browser autofill tint as one solid color: Chrome's blue, and the same blue over the dark
+   surface. Fields paint it with an inset shadow so the field and its wrapper match. */
+:root {
+  --autofill-bg: #E8F0FE;
+}
+
+html[data-bs-theme="dark"] {
+  --autofill-bg: #323A49;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -164,6 +174,22 @@ p {
   margin: 0;
 }
 
+/* ---------- Icons ---------- */
+
+/* Lucide icons from cotton/icon.html. The SVG carries width and height, so it holds its box before
+   the sprite loads; CSS only sets the size from the surrounding font size. */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.icon--filled {
+  fill: currentColor;
+}
+
 /* ---------- Focus ---------- */
 
 :focus-visible {
@@ -254,6 +280,45 @@ main:focus {
 /* The phone top bar already shows the title. */
 @media (max-width: 991.98px) {
   .app .page-header--desktop {
+    display: none;
+  }
+}
+
+/* ---------- Breadcrumbs (Recipes, Settings, Saved plans) ---------- */
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-xl);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-subhead);
+  color: var(--text-secondary);
+}
+
+.breadcrumbs li + li::before {
+  content: "/";
+  margin-right: var(--space-sm);
+}
+
+.breadcrumbs a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Phones show a back button in the top bar instead. */
+@media (max-width: 991.98px) {
+  .breadcrumbs {
     display: none;
   }
 }
@@ -780,17 +845,17 @@ main:focus {
   flex: none;
 }
 
-.btn .bi {
+.btn .icon {
   font-size: var(--icon-standard);
   line-height: 1;
 }
 
 /* The 40 px round icon buttons (top bar, menus) draw a 20 px glyph, as in Penpot. */
-.btn-sm.btn-icon .bi {
+.btn-sm.btn-icon .icon {
   font-size: var(--icon-emphasis);
 }
 
-.btn-xs .bi {
+.btn-xs .icon {
   font-size: var(--icon-small);
 }
 
@@ -1038,22 +1103,71 @@ textarea.form-control {
   display: none;
 }
 
-/* Password Field: the eye button sits inside the pill on the right. */
+/* Password Field: the wrapper is the field (border, radius, focus ring) and lays out a flex row:
+   a borderless input that grows, then the eye button as a fixed 40 px item. */
 
 .password-field__control {
-  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--input-height);
+  /* 1 px inside the border keeps the input (and its autofill tint) off the 2 px focus ring. */
+  padding: 1px var(--space-sm) 1px 1px;
+  border: var(--input-border-width) solid var(--border);
+  border-radius: var(--input-radius);
+  background-color: var(--surface);
 }
 
-.password-field__control .form-control,
-.password-field__control .form-control.is-invalid {
-  padding-right: calc(var(--space-sm) + 2.5rem + var(--space-xs));
+.password-field__control:focus-within {
+  border-color: var(--border-focused);
+  box-shadow: inset 0 0 0 1px var(--border-focused);
+}
+
+.password-field__control.is-invalid {
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+
+.password-field__input {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--input-radius);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.password-field__input:focus {
+  outline: 0;
+}
+
+/* Autofill tints the whole field, behind the eye too, the same as the plain inputs. */
+.password-field__control:has(.password-field__input:autofill),
+.search-field:has(.search-field__input:autofill) {
+  background-color: var(--autofill-bg);
+}
+
+.form-control:autofill,
+.password-field__input:autofill,
+.search-field__input:autofill {
+  box-shadow: inset 0 0 0 100vmax var(--autofill-bg);
+  -webkit-text-fill-color: var(--text-primary);
+}
+
+.form-control:autofill:focus {
+  box-shadow: inset 0 0 0 1px var(--border-focused), inset 0 0 0 100vmax var(--autofill-bg);
+}
+
+.form-control.is-invalid:autofill {
+  box-shadow: inset 0 0 0 1px var(--error), inset 0 0 0 100vmax var(--autofill-bg);
 }
 
 .password-field__toggle {
-  position: absolute;
-  top: 50%;
-  right: var(--space-sm);
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 2.5rem;
@@ -1064,7 +1178,12 @@ textarea.form-control {
   background: none;
   color: var(--text-secondary);
   font-size: var(--icon-emphasis);
-  transform: translateY(-50%);
+}
+
+/* Both eyes are in the server HTML; aria-pressed picks one, so the button never changes size. */
+.password-field__toggle[aria-pressed="true"] .password-field__show,
+.password-field__toggle:not([aria-pressed="true"]) .password-field__hide {
+  display: none;
 }
 
 .password-field__toggle:hover {
@@ -1094,7 +1213,7 @@ textarea.form-control {
   font-weight: 600;
 }
 
-.form-error-summary__title .bi {
+.form-error-summary__title .icon {
   color: var(--error);
   font-size: var(--icon-emphasis);
   line-height: 1;
@@ -1121,47 +1240,51 @@ textarea.form-control {
   text-decoration: underline;
 }
 
-/* Search Field */
+/* Search Field: a flex row pill, the icon then an input that grows. */
 
 .search-field {
-  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   width: 100%;
   max-width: 22.5rem;
-}
-
-.search-field__icon {
-  position: absolute;
-  top: 50%;
-  left: var(--space-md);
-  color: var(--text-secondary);
-  /* Penpot draws the glyph at 14 px, smaller than the 18 px small icon. */
-  font-size: 0.875rem;
-  line-height: 1;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.search-field__input {
-  width: 100%;
   height: var(--button-height-xs);
-  padding: 0 var(--space-md) 0 calc(var(--space-md) + var(--icon-small) + var(--space-sm));
+  padding: 1px var(--space-md);
   border: var(--input-border-width) solid var(--border);
   border-radius: var(--radius-full);
   background: var(--surface);
+}
+
+.search-field:focus-within {
+  border-color: var(--border-focused);
+  box-shadow: inset 0 0 0 1px var(--border-focused);
+}
+
+.search-field__icon {
+  color: var(--text-secondary);
+  /* Penpot draws the glyph at 14 px, smaller than the 18 px small icon. */
+  font-size: 0.875rem;
+}
+
+.search-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--text-primary);
   font-size: var(--text-subhead);
   line-height: var(--leading-subhead);
 }
 
+.search-field__input:focus {
+  outline: 0;
+}
+
 .search-field__input::placeholder {
   color: var(--text-secondary);
   opacity: 1;
-}
-
-.search-field__input:focus {
-  outline: none;
-  border-color: var(--border-focused);
-  box-shadow: inset 0 0 0 1px var(--border-focused);
 }
 
 /* Checkbox and radio */
@@ -1305,8 +1428,8 @@ textarea.form-control {
   transform: translateY(-50%);
 }
 
-.segmented__option:has(input:checked)::before,
-.segmented__option:has(input:checked) + .segmented__option::before {
+.segmented__option:is(:has(input:checked), [aria-current="page"])::before,
+.segmented__option:is(:has(input:checked), [aria-current="page"]) + .segmented__option::before {
   opacity: 0;
 }
 
@@ -1336,7 +1459,8 @@ textarea.form-control {
   cursor: pointer;
 }
 
-.segmented__option input:checked + span {
+.segmented__option input:checked + span,
+.segmented__option[aria-current="page"] span {
   background: var(--surface);
   color: var(--text-primary);
   font-weight: 600;
@@ -1348,6 +1472,21 @@ textarea.form-control {
   outline-offset: 2px;
 }
 
+/* Link options (<c-segmented-tabs links>): the link itself takes focus. */
+a.segmented__option {
+  border-radius: var(--radius-full);
+  text-decoration: none;
+}
+
+a.segmented__option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+a.segmented__option:hover span {
+  color: var(--text-primary);
+}
+
 .segmented--compact {
   flex: none;
   align-self: flex-start;
@@ -1355,6 +1494,74 @@ textarea.form-control {
 
 /* Each option sizes to its label with 16 px padding. */
 .segmented--compact .segmented__option {
+  flex: none;
+}
+
+/* ---------- Add Field ---------- */
+
+/* A pill text box with the round add button inside it, laid out as one flex row. */
+.add-field__control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--input-height);
+  padding: 0 var(--space-sm) 0 var(--label-indent-segmented);
+  border: var(--input-border-width) solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+.add-field__control:focus-within {
+  border-color: var(--border-focused);
+  box-shadow: inset 0 0 0 1px var(--border-focused);
+}
+
+.add-field__control.is-invalid {
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+
+.add-field__input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  outline: 0;
+}
+
+.add-field__input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+
+.add-field .invalid-feedback:not(:empty) {
+  display: block;
+  padding-left: var(--label-indent-segmented);
+}
+
+/* ---------- Section Header ---------- */
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.section-header__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.section-header__action {
   flex: none;
 }
 
@@ -1428,9 +1635,10 @@ textarea.form-control {
   border-radius: var(--radius-sm);
 }
 
-/* Without the script the step buttons do nothing, so only the typed field shows. */
-.stepper:not(.is-enhanced) [data-stepper-down],
-.stepper:not(.is-enhanced) [data-stepper-up] {
+/* Without the script the step buttons do nothing, so only the typed field shows. Keyed on the
+   <html> "js" class from theme.js so the buttons are in place at first paint. */
+html:not(.js) .stepper [data-stepper-down],
+html:not(.js) .stepper [data-stepper-up] {
   display: none;
 }
 
@@ -1639,9 +1847,10 @@ textarea.form-control {
   pointer-events: auto;
 }
 
+/* The mascot art, trimmed to its edges (callie-tight.png), as Penpot draws it. */
 .ask-dock__mascot {
   flex: none;
-  width: 2.5rem;
+  width: 2.25rem;
   height: auto;
 }
 
@@ -1666,7 +1875,7 @@ textarea.form-control {
   outline: none;
 }
 
-.ask-dock:has(.ask-dock__input:focus) {
+.ask-dock:has(.ask-dock__input:focus-visible) {
   border-color: var(--border-focused);
   box-shadow: var(--shadow-md), inset 0 0 0 1px var(--border-focused);
 }
@@ -1674,7 +1883,7 @@ textarea.form-control {
 .ask-dock__shortcut {
   display: none;
   flex: none;
-  padding: var(--space-xxs) var(--space-xs);
+  padding: var(--space-xxs) var(--space-sm);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: transparent;
@@ -1698,6 +1907,14 @@ textarea.form-control {
   .ask-dock__shortcut {
     display: block;
   }
+}
+
+/* Both hints are in the HTML; theme.js marks Macs before first paint, so nothing swaps later.
+   Without the script the shortcut does nothing, so the hint hides. */
+html.is-mac .ask-dock__key-other,
+html:not(.is-mac) .ask-dock__key-mac,
+html:not(.js) .ask-dock__shortcut {
+  display: none;
 }
 
 /* ---------- Toast ---------- */
@@ -1860,6 +2077,82 @@ textarea.form-control {
   gap: var(--space-md);
 }
 
+/* <c-dialog sheet>: the same dialog, as a bottom sheet on phones (Penpot's "Mobile · ..."
+   popups). The grabber and close button show only there. */
+.dialog__grabber,
+.dialog__close {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .dialog--sheet {
+    --bs-modal-margin: 0;
+  }
+
+  .dialog--sheet .modal-dialog {
+    align-items: flex-end;
+    max-width: none;
+    min-height: 100%;
+  }
+
+  .dialog--sheet.fade .modal-dialog {
+    transform: translateY(100%);
+  }
+
+  .dialog--sheet.show .modal-dialog {
+    transform: none;
+  }
+
+  .dialog--sheet .modal-content {
+    padding: var(--space-md) var(--space-lg) var(--space-xl);
+    border-width: 0;
+    border-radius: var(--space-xl) var(--space-xl) 0 0;
+    box-shadow: var(--shadow-sheet);
+  }
+
+  .dialog--sheet .dialog__grabber {
+    display: block;
+    align-self: center;
+    width: 2.25rem;
+    height: 0.3125rem;
+    border-radius: var(--radius-full);
+    background: var(--border);
+  }
+
+  .dialog--sheet .dialog__title {
+    font-size: var(--text-title-3);
+    line-height: var(--leading-title-3);
+  }
+
+  .dialog--sheet .dialog__close {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--surface-pressed);
+    color: var(--text-secondary);
+    font-size: var(--text-footnote);
+  }
+
+  .dialog--sheet .dialog__close:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .dialog--sheet .dialog__cancel {
+    display: none;
+  }
+
+  .dialog--sheet .dialog__actions .btn {
+    flex: 1;
+  }
+}
+
 /* ---------- Sheet ---------- */
 
 .sheet.offcanvas {
@@ -1932,7 +2225,7 @@ textarea.form-control {
   font-weight: 400;
 }
 
-.dropdown-item .bi {
+.dropdown-item .icon {
   font-size: var(--icon-emphasis);
   line-height: 1;
 }
@@ -1955,11 +2248,27 @@ textarea.form-control {
     inset: auto 0 0 0;
     z-index: 1055;
     margin: 0;
-    padding: var(--space-lg) var(--space-lg) var(--space-xl);
+    padding: var(--space-md) var(--space-lg) var(--space-xl);
     border-width: 0;
     border-radius: var(--space-xl) var(--space-xl) 0 0;
     box-shadow: 0 0 0 100vmax var(--overlay);
     transform: none;
+  }
+
+  /* The Sheet grabber. */
+  .menu .dropdown-menu.show::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: 0.3125rem;
+    margin: 0 auto var(--space-lg);
+    border-radius: var(--radius-full);
+    background: var(--border);
+  }
+
+  /* A sheet opened from the sticky top bar has to sit above the Ask Callie dock. */
+  .top-bar:has(.dropdown-menu.show) {
+    z-index: 1055;
   }
 }
 
@@ -2444,4 +2753,196 @@ textarea.form-control {
     align-items: flex-start;
     width: 36rem;
   }
+}
+
+/* ---------- Plan pieces (Saved plans, Plan, Prep) ---------- */
+
+/* Recipe thumbnail: the fallback tile until recipes carry photos. */
+.recipe-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-muted);
+  color: var(--accent-text);
+  font-size: var(--icon-standard);
+}
+
+.recipe-thumb--component {
+  background: var(--warning-muted);
+  color: var(--text-primary);
+}
+
+.recipe-thumb--snack {
+  background: var(--card-muted);
+  color: var(--text-primary);
+}
+
+.recipe-thumb--row {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-lg);
+}
+
+.recipe-thumb--tile {
+  width: 100%;
+  height: 100%;
+  font-size: var(--icon-large);
+}
+
+/* A bordered list card with faint row lines. */
+.list-card {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.list-card > li + li {
+  border-top: 1px solid var(--divider);
+}
+
+/* Meal Slot Row */
+.meal-row__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.meal-row__link:hover {
+  background: var(--card-muted);
+}
+
+.meal-row__link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -0.1875rem;
+}
+
+.meal-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.meal-row__slot {
+  color: var(--accent-text);
+  font-size: var(--text-overline);
+  line-height: var(--leading-overline);
+  font-weight: var(--weight-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+.meal-row__title {
+  margin-top: var(--space-xs);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+}
+
+.meal-row__eaters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-xxs);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.meal-row__chevron {
+  flex: none;
+  color: var(--text-primary);
+  font-size: var(--text-subhead);
+}
+
+/* History Item */
+.history-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+}
+
+.list-card > .history-item + .history-item {
+  border-top: 0;
+}
+
+.history-item__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-muted);
+  color: var(--accent-text);
+  font-size: var(--text-subhead);
+}
+
+.history-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.history-item__summary {
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.history-item__when {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+/* Equipment Tile */
+.equipment-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 5.25rem;
+  padding: var(--space-xxs) 0;
+  text-align: center;
+}
+
+.equipment-tile__img {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+}
+
+.equipment-tile__img--icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--card-muted);
+  color: var(--text-secondary);
+  font-size: var(--icon-large);
+}
+
+.equipment-tile__name {
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 600;
+}
+
+.equipment-tile--missing .equipment-tile__img {
+  opacity: 0.4;
+}
+
+.equipment-tile--missing .equipment-tile__name {
+  color: var(--text-secondary);
 }
