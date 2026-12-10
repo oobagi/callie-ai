@@ -1,0 +1,53 @@
+{% comment %}
+The list for one cook-day tab: Add an item, category groups, and Bought. htmx swaps this whole
+block after each change.
+{% endcomment %}
+<div id="shopping-list" class="shop-list">
+  <form class="shop-add" method="post" action="{% url 'planning:shopping_add' %}" hx-post="{% url 'planning:shopping_add' %}" hx-target="#shopping-list" hx-swap="outerHTML" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="day" value="{{ day }}">
+    <label class="visually-hidden" for="{{ add_form.name.id_for_label }}">{{ add_form.name.label }}</label>
+    <div class="shop-add__field">
+      <input class="form-control shop-add__input{% if add_form.name.errors %} is-invalid{% endif %}" type="text" id="{{ add_form.name.id_for_label }}" name="{{ add_form.name.html_name }}" placeholder="Add an item" maxlength="{{ add_form.fields.name.max_length }}" autocomplete="off"{% if add_form.name.errors %} value="{{ add_form.name.value|default_if_none:'' }}" aria-invalid="true"{% endif %} aria-describedby="shop-add-error" required>
+      <button type="submit" class="btn btn-primary btn-sm btn-icon shop-add__submit" aria-label="Add item"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+    </div>
+    <div class="invalid-feedback shop-add__error" id="shop-add-error" role="alert">{{ add_form.name.errors|join:" " }}</div>
+  </form>
+
+  {% for group in groups %}
+    <section class="shop-group" aria-labelledby="shop-group-{{ group.key }}">
+      <h2 class="shop-group__title" id="shop-group-{{ group.key }}">{{ group.label }}</h2>
+      <ul class="shop-rows" role="list">
+        {% for row in group.rows %}{% include "planning/shopping/row.html" %}{% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+
+  {% if bought %}
+    <section class="shop-group shop-group--bought" aria-labelledby="shop-group-bought">
+      <div class="shop-group__header">
+        <h2 class="shop-group__title" id="shop-group-bought">Bought</h2>
+        {% if can_clear %}
+          <form method="post" action="{% url 'planning:shopping_clear' %}" hx-post="{% url 'planning:shopping_clear' %}" hx-target="#shopping-list" hx-swap="outerHTML">
+            {% csrf_token %}
+            <input type="hidden" name="day" value="{{ day }}">
+            <button type="submit" class="shop-clear">Clear bought</button>
+          </form>
+        {% endif %}
+      </div>
+      <ul class="shop-rows" role="list">
+        {% for row in bought %}{% include "planning/shopping/row.html" %}{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if empty %}
+    <div class="state">
+      <span class="state__icon" aria-hidden="true"><i class="bi bi-basket"></i></span>
+      <div class="state__text">
+        <h2 class="state__title">Nothing to buy</h2>
+        <p class="state__body">Place a plan on the Planner and its groceries show up here.</p>
+      </div>
+    </div>
+  {% endif %}
+</div>

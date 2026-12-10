@@ -1,0 +1,277 @@
+/* Shopping List (#38). Frames: "Desktop · Shopping", "Mobile · Shopping List". */
+
+.shop-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.shop-header h1 {
+  margin: 0;
+  font-size: var(--text-large-title);
+  line-height: var(--leading-large-title);
+  font-weight: var(--weight-large-title);
+}
+
+.shop-header__subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+/* Cook-day tabs: a segmented control. On the phone they sit above the subtitle and list. */
+.shop-tabs {
+  display: flex;
+  gap: var(--space-xxs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--card-muted);
+}
+
+.shop-tabs__tab {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height-xs);
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.shop-tabs__tab:hover {
+  color: var(--text-primary);
+}
+
+.shop-tabs__tab[aria-current="page"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 991.98px) {
+  .shop-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-md);
+  }
+
+  .shop-tabs {
+    order: -1;
+  }
+}
+
+/* Add an item: a pill field with the add button inside. */
+.shop-add {
+  margin-bottom: var(--space-xl);
+}
+
+.shop-add__field {
+  position: relative;
+}
+
+.shop-add__input.form-control {
+  height: var(--input-height);
+  padding-right: calc(var(--button-height-sm) + var(--space-md));
+  border-radius: var(--radius-full);
+  padding-left: var(--label-indent-segmented);
+}
+
+.shop-add__submit {
+  position: absolute;
+  top: 50%;
+  right: var(--space-sm);
+  transform: translateY(-50%);
+}
+
+.shop-add__error:not(:empty) {
+  display: block;
+  padding-left: var(--label-indent-segmented);
+}
+
+/* Category groups */
+.shop-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-group + .shop-group {
+  margin-top: var(--space-xl);
+}
+
+.shop-group__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.shop-group__title {
+  margin: 0 0 var(--space-md);
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.shop-clear {
+  padding: var(--space-xs) 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+}
+
+.shop-clear:hover {
+  text-decoration: underline;
+}
+
+.shop-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.shop-row {
+  display: flex;
+  align-items: center;
+  min-height: 3.625rem;
+}
+
+.shop-row + .shop-row {
+  border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+
+.shop-row__form {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.shop-row__check {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-md) var(--space-sm) var(--space-md) var(--space-lg);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  text-align: left;
+}
+
+.shop-row__check:focus-visible {
+  outline-offset: calc(-1 * var(--space-xs));
+}
+
+.shop-row__box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  border: var(--checkbox-border-width) solid var(--border);
+  border-radius: var(--checkbox-radius);
+  color: transparent;
+  font-size: 0.875rem;
+}
+
+.shop-row__name {
+  overflow-wrap: anywhere;
+}
+
+.shop-row__amount {
+  flex: none;
+  max-width: 45%;
+  padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-sm);
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  font-weight: 600;
+  text-align: right;
+  text-decoration: none;
+}
+
+.shop-row__amount:hover {
+  text-decoration: underline;
+}
+
+.shop-row__amount:focus-visible {
+  outline-offset: calc(-1 * var(--space-xs));
+}
+
+.shop-row__amount.is-empty {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.shop-row.is-checked .shop-row__box {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.shop-row.is-checked .shop-row__name,
+.shop-row.is-checked .shop-row__amount {
+  color: var(--text-secondary);
+}
+
+.shop-group--bought .shop-group__title {
+  color: var(--text-secondary);
+}
+
+/* Edit amount */
+.shop-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.shop-edit__name {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  font-weight: 600;
+}
+
+.shop-edit__fields.has-unit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 8rem);
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.shop-edit__fields .field {
+  margin: 0;
+}
+
+.shop-edit__reset {
+  align-self: flex-start;
+}
+
+.shop-edit-page {
+  padding: var(--space-xl);
+}
+
+@media (max-width: 991.98px) {
+  .shop-edit .shop-edit__actions .btn {
+    flex: 1;
+  }
+}

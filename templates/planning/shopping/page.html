@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Shopping List (#38, docs/shopping.md). One household list, one cook-day tab at a time.
+Every change is a plain POST that redirects back; htmx swaps #shopping-list in place and
+updates the #shopping-status live region instead.
+{% endcomment %}
+{% block title %}Shopping{% endblock %}
+{% block topbar_title %}Shopping{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/shopping.css' %}">{% endblock %}
+{% block content %}
+  <header class="shop-header">
+    <div class="shop-header__text">
+      <div class="page-header--desktop"><h1>Shopping</h1></div>
+      <p class="shop-header__subtitle">{{ subtitle }}</p>
+    </div>
+    {% if tabs %}
+      <nav class="shop-tabs" aria-label="Cook days">
+        {% for tab in tabs %}
+          <a class="shop-tabs__tab" href="{{ tab.url }}"{% if tab.selected %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </header>
+  <div id="shopping-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  {% include "planning/shopping/list.html" %}
+{% endblock %}
+{% block overlays %}
+  <c-dialog id="shopping-edit" title="Edit amount" class="shop-edit-dialog">
+    <div id="shopping-edit-body"></div>
+  </c-dialog>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/shopping.js' %}" defer></script>{% endblock %}
