@@ -135,11 +135,24 @@ commands first.
 
 ### Batch 2: #49 load balancer, servers, HTTPS (about $1.72 a day)
 
+Create the certificate and the HTTPS chain (backend service, URL map, HTTPS proxy, port 443
+rule) before the VMs: the certificate starts provisioning only once it is attached.
+
+Boot notes for #49:
+
+- VMs read secrets with a metadata-server token and the Secret Manager REST API (no gcloud on
+  Container-Optimized OS).
+- cloud-init runs `docker-credential-gcr configure-docker --registries=us-central1-docker.pkg.dev`
+  with a writable `HOME` (the root filesystem is read-only).
+- Cap database connections per VM: Gunicorn workers plus worker concurrency plus the proxy must
+  stay well under the `db-f1-micro` connection limit across both VMs.
+- Check per-server behavior over IAP SSH, since port 80 is open only to the load balancer.
+
 | Resource | Cost per day |
 | --- | --- |
 | Firewall: port 80 from 130.211.0.0/22 and 35.191.0.0/16; SSH from IAP 35.235.240.0/20 | free |
 | Cloud Router and Cloud NAT `callie-nat`; Private Google Access on the subnet | $0.23 |
-| Instance template (`e2-small`, Container-Optimized OS, no external IP, `callie-app` account, cloud-init) | in the group line |
+| Instance template (`e2-small`, Container-Optimized OS, no external IP, `callie-app` account with `--scopes=cloud-platform`, metadata `google-logging-enabled=true`, cloud-init) | in the group line |
 | Health check: HTTP `/healthz/` on port 80 | free |
 | Regional instance group `callie-mig`, 2 VMs, autohealing | $0.87 |
 | Google-managed certificate for the domain | free |
