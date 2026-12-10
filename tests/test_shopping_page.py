@@ -226,7 +226,10 @@ def test_nothing_to_buy(client, sp, today):
     page = text(client.get(URL))
     assert "Nothing to buy yet" in page
     assert "Put a plan on the calendar and its groceries show up here." in page
-    assert ">Plan a new week<" in page and ">Place a saved plan<" in page
+    button = r'<a href="([^"]+)"[^>]*><span class="btn__label">([^<]+)</span>'
+    links = dict(re.findall(button, page))
+    assert links[reverse("planning:generate")] == "Plan a new week"
+    assert links[reverse("planning:place")] == "Place a saved plan"
     assert "data-shop-add" not in page  # Penpot's Nothing to buy has no Add an item box
     assert "Buy by" not in page and "Next 7 days" not in page
 
