@@ -35,7 +35,7 @@ ACCEPTANCE_STRICT=1 ACCEPTANCE_COSTLY=1 .venv/bin/pytest tests/acceptance \
 - Locally, tests that need a plan load the `sample_plan` fixture ([rice example](data.md#components))
   and log in as its owner, then place it through the UI. On the live site they onboard and
   generate instead.
-- `costly` tests start a real generation or Callie turn on the live site: 25 of them, about one
+- `costly` tests start a real generation or Callie turn on the live site: 24 of them, about one
   generation each, plus a few Callie turns. They skip there unless `ACCEPTANCE_COSTLY=1`, and the
   run ends with how many were skipped. `hosted_only` tests need a real model and skip locally.
 - Tests for pages not on main yet are `xfail` with "waits on PR #N" (or the issue, when no PR
@@ -55,7 +55,9 @@ What a script can't do on the live site. `SITE` is
 2. **Onboarding:** fully scripted.
 3. **Generate:** scripted. The allergy and equipment check uses the app's own warnings (allergen
    tags, owned equipment), so it runs locally only; on the live site, open the saved plan and
-   confirm it shows no diet or equipment warning.
+   confirm it shows no diet or equipment warning. Shared components are checked against the
+   saved plan's batches locally; on the live site, confirm a "Shared:" line when the plan reuses
+   a component. Servings on the preview wait on issue #175.
 4. **Math:** scripted. Locally it checks the raw rice on the list equals what the one rice batch
    needs (330 g) and that the batch feeds two meals. Live it checks one rice line and that the
    rice prep step says "Feeds 2 meals" or more.
@@ -73,13 +75,13 @@ What a script can't do on the live site. `SITE` is
    scripts/prod-manage.sh shell -c "from rotation.services.placement import place_rotation_weeks as p; print(len(p()))"
    ```
 
-   The Rotation page steps wait on issue #45. The "New plan from Callie" row needs a day for its
+   The Rotation page steps wait on PR #170. The "New plan from Callie" row needs a day for its
    draft: after the task runs, open `SITE/rotation/` and confirm "Draft waiting" until you approve
    it.
 10. **Ownership and limits:** scripted. The 6th-plan check spends 5 real generations.
 11. **Own agent:** the scripts register a client, approve it on the Connect agent page, change a
     meal over MCP, check History and Undo, and check a revoked token is refused. Revoking from
-    Settings waits on issue #67. With a real client:
+    Settings waits on PR #174. With a real client:
 
     ```sh
     claude mcp add --transport http callie SITE/mcp
@@ -89,9 +91,8 @@ What a script can't do on the live site. `SITE` is
     Open the plan's History: the change shows under the agent's name, and Undo restores it.
     Revoke the agent in `SITE/settings/`; the next call fails with 401.
 12. **Deployment:** `/server_info/` and HTTPS are scripted. The two-instance check reads
-    `instance` from `/server_info/` until it sees two; on Dec 10 every instance said
-    `localhost`, so it fails until each instance gets its own name. Until then, check by hand that
-    `minScale` is 2:
+    `instance` from `/server_info/` over up to 40 fresh connections and passes once it sees two
+    different names (#167). If it fails, check by hand that `minScale` is 2:
 
     ```sh
     CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud run services describe callie-web \

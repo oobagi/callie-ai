@@ -10,7 +10,6 @@ from decimal import Decimal
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import waits_on
 from .flows import (
     RICE_BOX,
     RICE_LINE,
@@ -77,7 +76,6 @@ def test_shared_rice_counted_once_and_servings(site):
 
 
 @pytest.mark.costly
-@waits_on("PR #130")
 def test_us_units_change_display_only(site):
     page = site.new_page()
     _, plan = plan_account(site, page)
@@ -99,7 +97,7 @@ def test_us_units_change_display_only(site):
     page.goto("/settings/household/")
     page.locator("label").filter(has_text="US (cups, oz, lb)").click()
     page.get_by_role("button", name="Save", exact=True).click()
-    expect(page).to_have_url(re.compile(r"/settings/$"))
+    expect(page.get_by_role("status").filter(has_text="Household saved")).to_be_visible()
 
     open_shopping(page, sunday)
     expect(page.get_by_role("link", name=RICE_LINE)).to_have_attribute(

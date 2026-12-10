@@ -19,7 +19,7 @@ HOME = Household(
 
 
 @pytest.mark.costly
-@waits_on("PR #163")
+@waits_on("issue #175")
 def test_generate_preview_and_save(site):
     page = site.new_page()
     create_account(page, HOME)
@@ -35,15 +35,23 @@ def test_generate_preview_and_save(site):
     expect(page.get_by_role("button", name="Cancel")).to_be_visible()
     site.run_worker()
 
-    # Preview: a draft with Meals, Prep, and Groceries.
+    # Preview: a draft with Meals, Prep, and Groceries (templates/generate/preview.html).
     expect(page.get_by_text("Draft").first).to_be_visible(timeout=GENERATION_TIMEOUT)
     main = page.get_by_role("main")
-    expect(main.get_by_text(re.compile(r"Snack", re.I)).first).to_be_visible()
-    expect(main.get_by_text(re.compile(r"\d+(\.\d+)?[¼½¾]? servings?")).first).to_be_visible()
+    grid = main.get_by_role("region", name="Meals")
+    expect(grid.get_by_text(re.compile(r"Snack", re.I)).first).to_be_visible()
+    # Shared components sit on the cook day card: "Shared: <batch> for <meal> and <meal>." Read
+    # now; locally, checked against the saved plan's batches below.
+    shows_shared = grid.get_by_text(re.compile(r"^Shared: .+ for .+")).count() > 0
+    # The spec lists servings in the preview; read it now, assert it last so the rest still runs.
+    shows_servings = main.get_by_text(re.compile(r"\d+(\.\d+)?[¼½¾]? servings?")).count() > 0
     main.locator("label").filter(has_text=re.compile(r"^\s*Prep\s*$")).click()
-    expect(main.get_by_text(re.compile(r"Feeds \d+ meals?")).first).to_be_visible()
+    prep = main.get_by_role("region", name="Prep")
+    expect(prep.get_by_role("heading", name=re.compile(r"^Day \d+$")).first).to_be_visible()
+    expect(prep.get_by_role("listitem").first).to_be_visible()
     main.locator("label").filter(has_text=re.compile(r"^\s*Groceries\s*$")).click()
-    expect(main.get_by_text(re.compile(r"\d")).first).to_be_visible()
+    groceries = main.get_by_role("region", name="Groceries")
+    expect(groceries.get_by_text(re.compile(r"\d")).first).to_be_visible()
     expect(main.get_by_text(re.compile(r"peanut", re.I))).to_have_count(0)
 
     page.get_by_role("button", name="Save", exact=True).first.click()
@@ -54,6 +62,17 @@ def test_generate_preview_and_save(site):
 
     if not site.hosted:
         _check_rules(saved)
+        assert shows_shared == _has_shared(saved), "Shared components on the preview don't match"
+    assert shows_servings, "the draft preview shows no servings (issue #175)"
+
+
+def _has_shared(pk):
+    """Whether the plan has a component batch used by two or more meals (ai/drafts.py)."""
+    from ai.drafts import PlanView, _shared, compute_batches
+    from planning.models import PlanTemplate
+
+    batches, _ = compute_batches(PlanView.from_template(PlanTemplate.objects.get(pk=pk)))
+    return bool(_shared(batches))
 
 
 def _check_rules(pk):

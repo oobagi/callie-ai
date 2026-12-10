@@ -2,7 +2,7 @@
 week; turn it off and on; a "New plan from Callie" row reads "Draft waiting" until approved;
 the daily task run twice places each week once (docs/schedules.md).
 
-The Rotation page is issue #45 (no PR yet), so the page steps wait on it. The daily task's
+The Rotation page is PR #170, so the page steps wait on it. The daily task's
 "exactly once, 7 days ahead" runs today, locally, with the rows added by the rotation services."""
 
 import datetime
@@ -74,7 +74,7 @@ def test_daily_task_twice_places_a_once_seven_days_ahead(site):
 
 
 @pytest.mark.costly
-@waits_on("issue #45")
+@waits_on("PR #170")
 def test_rotation_page_a_a_b_skip_and_switch(site):
     page = site.new_page()
     _, plan_a = plan_account(site, page)
@@ -112,7 +112,7 @@ def test_rotation_page_a_a_b_skip_and_switch(site):
 
 
 @pytest.mark.costly
-@waits_on("issue #45")
+@waits_on("PR #170")
 def test_callie_row_waits_for_approval(site):
     page = site.new_page()
     plan_account(site, page)

@@ -38,6 +38,6 @@ def test_https_and_two_instances(site):
         seen.add(reply.json()["instance"])
         if len(seen) > 1:
             break
-    # Cloud Run's hostname is "localhost" in every instance, so this needs INSTANCE_NAME set per
-    # instance. Otherwise check min instances by hand (docs/acceptance.md, Hosted run).
+    # Each Cloud Run instance names itself on /server_info/ (#167). Two names in 40 fresh
+    # connections means at least two instances are serving.
     assert len(seen) >= 2, f"/server_info/ instance names: {seen}"

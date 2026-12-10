@@ -375,6 +375,22 @@ RICE_LINE = re.compile(r"^Edit amount for (?!Rice vinegar)[^,]*\brice\b[^,]*, ",
 RICE_BOX = re.compile(r"^(?!Rice vinegar)[^,]*\brice\b", re.I)
 
 
+def ask_callie(page, text):
+    """Open Callie with Ctrl+K, wait for its thread to load, and send `text`."""
+    page.keyboard.press("ControlOrMeta+k")
+    panel = page.locator("#callie")
+    expect(panel).to_be_visible()
+    # The thread loads on first open and replaces #callie-turns; a turn sent before that is
+    # swapped away. Loaded means old turns or the empty-state hello are there.
+    expect(panel.locator("#callie-turns > *").first).to_be_attached()
+    box = panel.get_by_role("textbox", name="Message Callie")
+    expect(box).to_be_focused()
+    box.fill(text)
+    box.press("Enter")
+    expect(panel.get_by_text(text).last).to_be_visible()
+    return panel
+
+
 def day_meals(page, day) -> list[str]:
     """Meal titles on the planner's day view for `day`, in order."""
     page.goto(f"/planner/?date={day:%Y-%m-%d}")

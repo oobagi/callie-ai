@@ -147,7 +147,7 @@ def servings_of(site, page, token, pk, meal_id):
 
 
 @pytest.mark.costly  # needs a plan; hosted that means a real generation
-def test_agent_changes_a_meal_history_shows_it_and_undo_restores(mcp_site):
+def test_agent_changes_a_meal_history_names_it_and_undo_restores(mcp_site):
     site = mcp_site
     page = site.new_page()
     _, plan = plan_account(site, page)
@@ -158,25 +158,10 @@ def test_agent_changes_a_meal_history_shows_it_and_undo_restores(mcp_site):
 
     page.goto(plan)
     history = page.get_by_role("region", name="History")
-    expect(history.get_by_role("listitem").first).to_contain_text(
-        re.compile(r"Connected agent|Acceptance agent")
-    )
+    expect(history.get_by_role("listitem").first).to_contain_text("Acceptance agent")
     page.get_by_role("main").get_by_role("button", name="Undo").first.click()
     expect(page).to_have_url(re.compile(rf"/plans/{pk}/"))
     assert servings_of(site, page, token, pk, meal_id) is None
-
-
-@pytest.mark.costly
-@waits_on("a History row that names the agent (docs/ai.md#mcp-server); no PR yet")
-def test_history_names_the_agent(mcp_site):
-    site = mcp_site
-    page = site.new_page()
-    _, plan = plan_account(site, page)
-    token = connect(site, page)
-    change_chicken_bowl_servings(site, page, token, plan_id(plan))
-    page.goto(plan)
-    history = page.get_by_role("region", name="History")
-    expect(history.get_by_role("listitem").first).to_contain_text("Acceptance agent")
 
 
 @pytest.mark.local_only
@@ -195,7 +180,7 @@ def test_revoked_agent_is_refused(mcp_site):
     assert rpc(site, page, token, "tools/list").status == 401
 
 
-@waits_on("issue #67")
+@waits_on("PR #174")
 def test_revoke_in_settings_refuses_the_next_call(mcp_site):
     site = mcp_site
     page = site.new_page()
@@ -207,7 +192,8 @@ def test_revoke_in_settings_refuses_the_next_call(mcp_site):
     agent = page.get_by_role("listitem").filter(has_text="Acceptance agent")
     expect(agent).to_be_visible()
     agent.get_by_role("button", name=re.compile(r"Revoke")).click()
-    confirm = page.get_by_role("button", name=re.compile(r"^Revoke"))
-    if confirm.count():
-        confirm.last.click()
+    # Wait for the confirm dialog to fade in; until then the row's own Revoke is on top.
+    dialog = page.get_by_role("dialog", name=re.compile(r"Revoke"))
+    dialog.get_by_role("button", name="Revoke").click()
+    expect(page.get_by_text("Acceptance agent revoked")).to_be_visible()
     assert rpc(site, page, token, "tools/list").status == 401

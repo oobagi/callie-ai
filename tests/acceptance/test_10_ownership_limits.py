@@ -7,8 +7,8 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import waits_on
 from .flows import (
+    ask_callie,
     create_account,
     csrf_post,
     day_meals,
@@ -25,10 +25,7 @@ def test_another_households_callie_turn_reveals_and_changes_nothing(site):
     owner = site.new_page()
     create_account(owner)
     owner.goto("/planner/")
-    owner.keyboard.press("ControlOrMeta+k")
-    expect(owner.locator("#callie")).to_be_visible()
-    owner.keyboard.type("What's on my plan this week?")  # the panel's box has focus
-    owner.keyboard.press("Enter")
+    ask_callie(owner, "What's on my plan this week?")
     turn = owner.locator("[id^='callie-turn-']").first
     expect(turn).to_be_attached()
     theirs = int(turn.get_attribute("id").rsplit("-", 1)[1])
@@ -83,7 +80,6 @@ def test_another_households_plans_are_not_found(site):
 
 
 @pytest.mark.costly
-@waits_on("PR #163")
 def test_second_run_while_one_runs_is_refused(site):
     page = site.new_page()
     create_account(page)
@@ -97,7 +93,6 @@ def test_second_run_while_one_runs_is_refused(site):
 
 
 @pytest.mark.costly
-@waits_on("PR #163")
 def test_sixth_plan_of_the_week_is_refused(site):
     page = site.new_page()
     create_account(page)

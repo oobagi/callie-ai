@@ -11,21 +11,11 @@ import pytest
 from playwright.sync_api import expect
 
 from .conftest import waits_on
-from .flows import GENERATION_TIMEOUT, day_meals, next_monday, place_plan, plan_account
+from .flows import GENERATION_TIMEOUT, ask_callie, day_meals, next_monday, place_plan, plan_account
 
 MEAT = re.compile(
     r"chicken|beef|pork|turkey|lamb|bacon|sausage|ham\b|tuna|salmon|cod|fish|shrimp", re.I
 )
-
-
-def ask_callie(page, text):
-    page.keyboard.press("ControlOrMeta+k")
-    panel = page.locator("#callie")
-    expect(panel).to_be_visible()
-    page.keyboard.type(text)  # the panel's box has focus
-    page.keyboard.press("Enter")
-    expect(panel.get_by_text(text).last).to_be_visible()
-    return panel
 
 
 def wait_until_done(panel):
@@ -68,7 +58,6 @@ def test_manual_eaters_change_undo_and_history(site):
 
 @pytest.mark.costly
 @pytest.mark.hosted_only
-@waits_on("PR #163")
 def test_callie_makes_tuesday_vegetarian_and_undoes(site):
     page = site.new_page()
     _, plan = plan_account(site, page)
@@ -93,7 +82,6 @@ def test_callie_makes_tuesday_vegetarian_and_undoes(site):
 
 @pytest.mark.costly
 @pytest.mark.hosted_only
-@waits_on("PR #163")
 def test_callie_asks_before_removing_a_dated_plan(site):
     page = site.new_page()
     _, plan = plan_account(site, page)
@@ -109,16 +97,36 @@ def test_callie_asks_before_removing_a_dated_plan(site):
 
 
 @pytest.mark.costly
-@waits_on("PR #130")
 def test_settings_exclusion_badges_meals(site):
+    """Diet changes later: placed meals that now break an exclusion show a warning badge
+    (docs/onboarding.md#saving-and-later-changes)."""
     page = site.new_page()
     _, plan = plan_account(site, page)
+    monday = next_monday()
+    place_plan(page, plan, monday)
     page.goto("/settings/allergens/")
-    page.get_by_role("group", name="Everyone").locator("label").filter(has_text="Fish").click()
+    everyone = page.get_by_role("group", name="Everyone")
+    everyone.locator("label").filter(has_text=re.compile(r"^\s*Fish\s*$")).click()
     page.get_by_role("button", name="Save", exact=True).click()
+    expect(page.get_by_role("status").filter(has_text=re.compile(r"saved", re.I))).to_be_visible()
 
     page.goto(plan)
-    tuna = page.get_by_role("link", name=re.compile(r"^Lunch Tuna pasta salad"))
-    expect(tuna).to_contain_text(re.compile(r"fish|can't eat|restriction|diet", re.I))
-    soup = page.get_by_role("link", name=re.compile(r"^Dinner Red lentil soup"))
-    expect(soup).not_to_contain_text(re.compile(r"fish", re.I))
+    expect(page.get_by_text("Check diet").first).to_be_visible()
+
+    badged, clean = 0, 0
+    for offset in range(7):
+        day = monday + datetime.timedelta(days=offset)
+        if not day_meals(page, day):
+            continue
+        rows = page.get_by_role("main").get_by_role("listitem")
+        tuna = rows.filter(has=page.get_by_role("link", name="Tuna pasta salad", exact=True))
+        soup = rows.filter(has=page.get_by_role("link", name="Red lentil soup", exact=True))
+        warning = re.compile(r"^Diet\s*:.*fish", re.I)
+        for row in tuna.all():
+            expect(row.get_by_role("button", name=warning)).to_be_visible()
+            badged += 1
+        for row in soup.all():
+            expect(row.get_by_role("button", name=warning)).to_have_count(0)
+            clean += 1
+    assert badged, "no placed Tuna pasta salad to check"
+    assert clean, "no placed Red lentil soup to compare"
