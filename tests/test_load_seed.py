@@ -76,6 +76,23 @@ def counts():
     return {model.__name__: model.objects.count() for model in MODELS}
 
 
+def recipe_count(root):
+    return len(seed_loader._read(root)["recipes"])
+
+
+def users_of(root, slug):
+    """Recipes that use `slug` as a component, directly or through another component."""
+    rows = seed_loader._read(root)["recipes"]
+    found, todo = set(), [slug]
+    while todo:
+        child = todo.pop()
+        for row in rows:
+            if row["slug"] not in found and any(c["recipe"] == child for c in row["components"]):
+                found.add(row["slug"])
+                todo.append(row["slug"])
+    return found
+
+
 # The real seed folder
 
 
@@ -230,7 +247,8 @@ def test_changed_recipe_gets_a_new_version_and_old_stays(tmp_path):
     assert list(old.ingredients.values_list("ingredient__slug", "amount")) == old_lines
     assert list(old.steps.values_list("key", "text")) == old_steps
     assert Recipe.objects.filter(slug="rice-bowl-with-egg").count() == 1
-    assert "recipes: 0 created, 1 updated, 2 unchanged, 0 skipped" in out
+    others = recipe_count(root) - 1
+    assert f"recipes: 0 created, 1 updated, {others} unchanged, 0 skipped" in out
 
     run(root)
     assert bowl.versions.count() == 2
@@ -242,7 +260,8 @@ def test_every_loaded_version_is_sealed(tmp_path):
     edit_recipe(root, "steamed-white-rice", lambda d: d.update(summary="Fluffy rice."))
     run(root)
 
-    assert RecipeVersion.objects.count() == 5
+    changed = 1 + len(users_of(root, "steamed-white-rice"))
+    assert RecipeVersion.objects.count() == recipe_count(root) + changed
     assert not RecipeVersion.objects.filter(sealed=False).exists()
 
 
@@ -257,7 +276,9 @@ def test_changed_component_versions_its_parents(tmp_path):
     bowl = Recipe.objects.get(slug="rice-bowl-with-egg").latest_version()
     assert (rice.number, bowl.number) == (2, 2)
     assert bowl.components.get().child == rice
-    assert "recipes: 0 created, 2 updated, 1 unchanged, 0 skipped" in out
+    changed = 1 + len(users_of(root, "steamed-white-rice"))
+    others = recipe_count(root) - changed
+    assert f"recipes: 0 created, {changed} updated, {others} unchanged, 0 skipped" in out
 
 
 def test_provenance_change_updates_recipe_without_a_new_version(tmp_path):
@@ -310,7 +331,8 @@ def test_unreviewed_records_are_skipped(tmp_path):
 
     assert not Recipe.objects.filter(slug="rice-bowl-with-egg").exists()
     assert Recipe.objects.filter(slug="steamed-white-rice").exists()
-    assert "recipes: 2 created, 0 updated, 0 unchanged, 1 skipped" in out
+    loaded = recipe_count(root) - 1
+    assert f"recipes: {loaded} created, 0 updated, 0 unchanged, 1 skipped" in out
 
 
 def test_unreviewed_record_already_loaded_is_left_alone(tmp_path):
