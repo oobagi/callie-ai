@@ -1615,6 +1615,268 @@ a.segmented__option:hover span {
   flex: none;
 }
 
+/* ---------- Date Navigator ---------- */
+
+/* The pill look (Planner and Nutrition headers). The Place panel styles its own week row. */
+
+.date-nav--pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: var(--button-height-md);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+.date-nav--pill .date-nav__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-size: var(--text-subhead);
+  text-decoration: none;
+}
+
+.date-nav--pill .date-nav__step:hover {
+  background: var(--surface-pressed);
+  color: var(--text-primary);
+}
+
+.date-nav--pill .date-nav__label {
+  min-width: 5.25rem;
+  text-align: center;
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+}
+
+/* ---------- Macros: split bar, Macro Bar, Macro Mini, eater rows (Nutrition, Recipe, Planner) ---------- */
+
+.macro--carbs {
+  background: var(--macro-carbs);
+}
+
+.macro--protein {
+  background: var(--macro-proteins);
+}
+
+.macro--fat {
+  background: var(--macro-fats);
+}
+
+.macro-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.macro-split__bar {
+  display: flex;
+  gap: var(--space-xxs);
+  height: 0.75rem;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.macro-split--compact .macro-split__bar {
+  height: 0.5rem;
+}
+
+.macro-split__part {
+  flex-basis: 0;
+  min-width: var(--space-xxs);
+}
+
+.macro-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.macro-split--compact .macro-legend,
+.macro-legend--small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.macro-legend--small {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.macro-legend__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-sm);
+}
+
+.macro-split--compact .macro-legend__item,
+.macro-legend--small .macro-legend__item {
+  gap: var(--space-xs);
+}
+
+.macro-legend__label {
+  color: var(--text-secondary);
+}
+
+.macro-legend__value {
+  flex-basis: 100%;
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+}
+
+.macro-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+.macro-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xxl);
+  padding: var(--card-padding);
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.macro-bar__kcal {
+  margin: 0;
+  font-size: var(--text-footnote);
+}
+
+.macro-bar__number {
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: 700;
+}
+
+.macro-mini {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.macro-mini__kcal {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.macro-mini__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+}
+
+.nutrition-card {
+  margin: 0;
+  padding: var(--card-padding);
+  list-style: none;
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.macro-eaters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.macro-eater {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.macro-eater__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-muted);
+  color: var(--text-primary);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.macro-eater__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.macro-eater__body p {
+  margin: 0;
+}
+
+.macro-eater__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  font-size: var(--text-callout);
+}
+
+.macro-eater__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.macro-eater__kcal {
+  flex: none;
+  font-weight: 600;
+}
+
+.macro-eater__avatar--other {
+  background: var(--warning-muted);
+}
+
+.macro-eater__note {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+/* Eater rows abbreviate the legend on phones ("C 210 g"). */
+.macro-legend__short {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .macro-legend__long {
+    display: none;
+  }
+
+  .macro-legend__short {
+    display: inline;
+  }
+}
+
 /* ---------- Number Stepper ---------- */
 
 /* 176 px: 8 + 40 + 4 + 72 + 4 + 40 + 8, the border drawn inside as in Penpot. */

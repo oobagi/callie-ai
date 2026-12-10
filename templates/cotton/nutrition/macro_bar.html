@@ -1,0 +1,14 @@
+{% comment %}
+Macro Bar: kcal and a split for one standard serving (recipe page), or "No data yet" when any
+ingredient lacks values. Never zeros.
+  macros   a planning.services.nutrition.Macros, or None
+{% endcomment %}
+<c-vars :macros />
+<section class="macro-bar" aria-label="Nutrition per serving">
+  {% if macros %}
+    <p class="macro-bar__kcal"><span class="macro-bar__number">{{ macros.kcal_shown|floatformat:"0g" }} kcal</span> <span class="t-secondary">per serving</span></p>
+    <c-nutrition.split :split="macros.legend" :compact="True" />
+  {% else %}
+    <p class="macro-bar__kcal"><span class="macro-bar__number">No data yet</span> <span class="t-secondary">for nutrition</span></p>
+  {% endif %}
+</section>
