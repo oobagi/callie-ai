@@ -14,3 +14,5 @@ accesslog = "-"
 errorlog = "-"
 # nginx sets X-Forwarded-For and X-Forwarded-Proto; it connects from loopback only.
 forwarded_allow_ips = "127.0.0.1"
+# Trust X-Forwarded-Proto only through Django (SECURE_PROXY_SSL_HEADER), never in Gunicorn.
+secure_scheme_headers = {}
