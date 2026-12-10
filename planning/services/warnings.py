@@ -147,6 +147,24 @@ def plan_warnings(plan: MealPlan | PlanTemplate | PlanView) -> list[PlanWarning]
     return [warning for meal in view.meals for warning in found.get(meal, ())]
 
 
+def break_diets(views: list[PlanView]) -> list[bool]:
+    """For each view of one household's plans, whether any meal breaks a firm diet or allergen
+    rule. Loads the household and recipe graphs once for the whole list (the Saved plans page)."""
+    if not views:
+        return []
+    household_id = views[0].household_id
+    meals = [[meal for meal in view.meals if _checkable(view, meal)] for view in views]
+    graphs = _load_graphs([meal.recipe_version for each in meals for meal in each], household_id)
+    under = _versions_under(graphs)
+    tags = _tags_by_version(graphs)
+    household = Household.objects.only("diet", "allergens").get(pk=household_id)
+    everyone = firm_tags(household.diet, household.allergens)
+    return [
+        any(_diet_warning(view, meal, everyone, under, tags) for meal in each)
+        for view, each in zip(views, meals, strict=True)
+    ]
+
+
 def _checkable(view: PlanView, meal: ViewMeal) -> bool:
     """A meal with another household's or an unfinished recipe is a plan error, not a warning."""
     version = meal.recipe_version
