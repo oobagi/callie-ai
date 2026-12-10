@@ -56,6 +56,10 @@ class RunCancelled(Exception):
     """The user cancelled the run. Raised at the next check, before any tool call or save."""
 
 
+class RunFailed(Exception):
+    """A runner (or its save) found a problem. The run fails with this message."""
+
+
 @dataclass
 class Outcome:
     """What a runner made. `save` runs inside the final transaction, after the cancel and
@@ -232,6 +236,8 @@ def execute_run(run_id: int) -> None:
         outcome = async_to_sync(_run_with_timeout)(runner, work)
     except RunCancelled:
         ending = (RunState.CANCELLED, "")
+    except RunFailed as error:
+        ending = (RunState.FAILED, str(error))
     except TimeoutError:
         ending = (RunState.FAILED, TOO_LONG)
     except UsageLimitExceeded as error:
@@ -251,6 +257,8 @@ def execute_run(run_id: int) -> None:
         return
     try:
         _finish(run_id, outcome)
+    except RunFailed as error:
+        _fail(run_id, RunState.FAILED, str(error))
     except Exception:
         logger.exception("Run %s failed while saving", run_id)
         error = TURN_ERRORS[WENT_WRONG] if run.kind == RunKind.AGENT_TURN else WENT_WRONG
