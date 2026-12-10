@@ -21,6 +21,12 @@
   display: none;
 }
 
+/* Open on the last page (theme.js reads the saved state before first paint), so it shows in
+   place before callie.js runs. */
+html.callie-open .callie[hidden] {
+  display: flex;
+}
+
 /* The page's dock sits behind the open panel in every frame. It is fixed, so hiding it moves
    nothing. */
 html.callie-open .ask-dock-slot {
@@ -53,7 +59,7 @@ html.callie-open .ask-dock-slot {
     border-left: 1px solid var(--border);
   }
 
-  .callie--left {
+  html.callie-left .callie {
     right: auto;
     left: var(--sidebar-width);
     border-right: 1px solid var(--border);
@@ -88,11 +94,58 @@ html.callie-open .ask-dock-slot {
     pointer-events: none;
   }
 
-  .callie--left {
+  html.callie-left .callie {
     right: auto;
     left: calc(var(--sidebar-width) + var(--space-lg));
     border: 0;
   }
+}
+
+/* ---------- Panel motion (docs/design.md#motion) ---------- */
+
+/* Opening slides and fades in from its side; phones rise from the bottom. With reduced motion
+   the panel tokens are 0, so it appears in place. */
+.callie.is-entering {
+  animation: callie-enter var(--motion-panel-duration) var(--motion-panel-easing);
+}
+
+@keyframes callie-enter {
+  from {
+    opacity: 0;
+    transform: var(--callie-enter-from);
+  }
+}
+
+.callie {
+  --callie-enter-from: translateY(var(--motion-panel-offset));
+}
+
+@media (min-width: 992px) {
+  .callie {
+    --callie-enter-from: translateX(var(--motion-panel-offset));
+  }
+
+  html.callie-left .callie {
+    --callie-enter-from: translateX(calc(-1 * var(--motion-panel-offset)));
+  }
+}
+
+/* Minimize and move run as view transitions (callie.js adds .callie-morph only while one runs):
+   the open panel and the dock share a name, so minimizing shrinks the panel into the dock, and
+   moving slides it across. The rest of the page doesn't fade. */
+html.callie-morph.callie-open .callie,
+html.callie-morph:not(.callie-open) .ask-dock-slot .ask-dock {
+  view-transition-name: callie;
+}
+
+::view-transition-group(callie) {
+  animation-duration: var(--motion-panel-duration);
+  animation-timing-function: var(--motion-panel-easing);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
 
 /* The thread scrolls under the header, which fades it out (no solid bars). */
@@ -423,6 +476,10 @@ html.callie-open .ask-dock-slot {
   line-height: var(--leading-caption);
 }
 
+.chat-changes__footer form {
+  display: contents;
+}
+
 /* ---------- Confirm card ---------- */
 
 .chat-confirm {
@@ -481,6 +538,16 @@ html.callie-open .ask-dock-slot {
 
 .chat-confirm__actions .btn {
   flex: 1;
+}
+
+/* The delete-account password: full width; the label and hint line up with the text in the
+   field, as on every form. */
+.chat-confirm__password {
+  align-self: stretch;
+}
+
+.chat-confirm__password .password-field {
+  margin: 0 !important;
 }
 
 /* ---------- Context chip ---------- */
@@ -647,5 +714,169 @@ html.callie-open .ask-dock-slot {
     border-radius: var(--radius-full);
     background: var(--surface-pressed);
     color: var(--text-secondary);
+  }
+}
+
+/* ---------- Turn states: limits and a failed turn ---------- */
+
+.chat-turn .banner__action form {
+  display: contents;
+}
+
+/* ---------- The minimized dock's status (Penpot "Ask Callie Dock/Status") ---------- */
+
+.ask-dock__avatar {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+/* A reply waiting: a dot on the mascot's top right, drawn over it, so nothing moves. */
+.ask-dock__dot {
+  position: absolute;
+  top: 0;
+  right: -0.125rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--surface);
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  box-sizing: content-box;
+  visibility: hidden;
+}
+
+.ask-dock[data-status="replied"] .ask-dock__dot,
+.ask-dock[data-status="waiting"] .ask-dock__dot {
+  visibility: visible;
+}
+
+.ask-dock.is-status .ask-dock__input,
+.ask-dock.is-status .ask-dock__shortcut,
+.ask-dock.is-status .ask-dock__send {
+  display: none;
+}
+
+.ask-dock__status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.ask-dock__status[hidden] {
+  display: none;
+}
+
+.ask-dock__status:focus-visible {
+  outline: none;
+}
+
+.ask-dock:has(.ask-dock__status:focus-visible) {
+  border-color: var(--border-focused);
+  box-shadow: var(--shadow-md), inset 0 0 0 1px var(--border-focused);
+}
+
+.ask-dock__status-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ask-dock__status-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 500;
+}
+
+.ask-dock__status-title > span:last-child,
+.ask-dock__status-detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ask-dock__status-detail {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+/* Spinner while a turn runs (slowed, not stopped, with reduced motion). */
+.ask-dock__spinner {
+  display: none;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--primary-muted);
+  border-top-color: var(--accent-text);
+  border-radius: var(--radius-full);
+  animation: chat-spin var(--motion-spinner-duration) linear infinite;
+}
+
+.ask-dock[data-status="working"] .ask-dock__spinner {
+  display: block;
+}
+
+.ask-dock__status-open {
+  flex: none;
+  pointer-events: none;
+}
+
+/* ---------- Live page updates ---------- */
+
+/* Shown in the toast stack, over the page and above the dock, so nothing on the page moves. */
+.live-banner {
+  width: 100%;
+  max-width: 35rem;
+  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
+  pointer-events: auto;
+}
+
+.live-banner .banner__title {
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 500;
+}
+
+/* A page item a turn changed: a primaryMuted tint that holds about 4 s, then fades
+   (`highlight`). Drawn under the item's content and over its own background, so nothing moves.
+   With reduced motion the easing is a step: it appears and disappears without a fade. */
+.callie-changed {
+  position: relative;
+  isolation: isolate;
+}
+
+.callie-changed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--motion-highlight-color);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  pointer-events: none;
+  animation: callie-changed calc(4s + var(--motion-highlight-duration)) var(--motion-highlight-easing) forwards;
+}
+
+@keyframes callie-changed {
+  0%,
+  76% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
   }
 }
