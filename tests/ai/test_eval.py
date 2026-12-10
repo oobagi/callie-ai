@@ -219,8 +219,24 @@ def test_a_cut_off_request_is_charged_its_worst_case():
 
     asyncio.run(go())
     # At least the 500-token output limit, plus the prompt.
-    assert spend.spent >= Decimal(500) / budget.MILLION
     assert spend.spent > Decimal(500) / budget.MILLION
+
+
+def test_a_stream_is_charged_its_usage():
+    async def stream(messages, info):
+        yield "hello there"
+
+    spend = Budget(prices={"x:new": Price(Decimal(1), Decimal(1))})
+    model = budget.CappedModel(FunctionModel(stream_function=stream), "x:new", spend)
+    messages = [ModelRequest.user_text_prompt("hi")]
+
+    async def go():
+        async with model.request_stream(messages, None, ModelRequestParameters()) as response:
+            async for _ in response:
+                pass
+
+    asyncio.run(go())
+    assert spend.spent > 0
 
 
 def test_costs_come_from_prices():

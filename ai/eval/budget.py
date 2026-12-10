@@ -152,9 +152,9 @@ class CappedModel(WrapperModel):
             if stream is None:
                 self._charge_cut_off(*_messages_and_settings(args, kwargs))
             else:
-                self.budget.add(self.name, stream.usage())
+                self.budget.add(self.name, stream.usage)
             raise
-        self.budget.add(self.name, stream.usage())
+        self.budget.add(self.name, stream.usage)
 
 
 def _messages_and_settings(args: tuple, kwargs: dict) -> tuple[Any, Any]:
