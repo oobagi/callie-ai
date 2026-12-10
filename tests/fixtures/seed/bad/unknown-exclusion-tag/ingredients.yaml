@@ -1,0 +1,3 @@
+ingredients:
+
+  - {slug: shrimp, name: Shrimp, aliases: [], category: meat-seafood, dimension: mass, exclusion_tags: [shellfish], provenance: {source: Callie team}, reviewed: false}

@@ -1,0 +1,11 @@
+ingredients:
+
+  - slug: salt
+    name: Salt
+    aliases: []
+    category: spices-seasonings
+    dimension: mass
+    exclusion_tags: []
+    nutrients: {fdc_id: 173468, data_type: sr_legacy, fdc_description: Salt, per: 100 mL, portion: {description: 1 tsp, grams: 6, ml: 4.93}, kcal: 0, carbs_g: 0, protein_g: 0, fat_g: 0}
+    provenance: {source: USDA FoodData Central}
+    reviewed: false

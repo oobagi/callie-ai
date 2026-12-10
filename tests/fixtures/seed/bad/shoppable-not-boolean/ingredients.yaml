@@ -1,0 +1,3 @@
+ingredients:
+
+  - {slug: ice, name: Ice, aliases: [], category: other, dimension: mass, exclusion_tags: [], shoppable: "no", provenance: {source: Callie team}, reviewed: false}
