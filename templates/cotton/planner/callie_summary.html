@@ -1,0 +1,10 @@
+{% load static %}
+{% comment %}
+Callie Summary: Callie with a speech bubble under the Planner header (phone) or atop the right
+column (desktop). The slot holds plain sentences with inline links, built from plan data.
+{% endcomment %}
+<c-vars class="" />
+<section class="callie-summary {{ class }}" aria-label="Callie's summary">
+  <img class="callie-summary__mascot" src="{% static 'img/callie.png' %}" width="64" height="56" alt="">
+  <div class="callie-summary__bubble">{{ slot }}</div>
+</section>

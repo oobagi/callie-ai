@@ -1,0 +1,17 @@
+{% comment %}
+Empty State (Penpot "Empty State"): icon circle, title, one line, and actions.
+  icon    a Bootstrap Icons name
+  title   the heading
+  body    named slot or attribute: the line under it
+The slot holds the action buttons.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars icon="calendar" title="" body="" class="" />
+<div class="state {{ class }}" {{ attrs }}>
+  <span class="state__icon" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></span>
+  <div class="state__text">
+    <h2 class="state__title">{{ title }}</h2>
+    {% if body %}<p class="state__body">{{ body }}</p>{% endif %}
+  </div>
+  {% if slot.strip %}<div class="state__actions">{{ slot }}</div>{% endif %}
+</div>

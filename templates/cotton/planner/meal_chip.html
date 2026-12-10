@@ -1,0 +1,15 @@
+{% comment %}
+Meal Chip (Penpot "Meal Chip"): one meal in a Calendar Day. Past days fade.
+  item   a planning.views.MealItem
+  past   the day is before today
+{% endcomment %}
+<c-vars item :past="False" />
+<a class="meal-chip{% if past %} is-past{% endif %}{% if item.clash %} meal-chip--clash{% endif %}" href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}" data-meal-id="{{ item.meal.pk }}">
+  <c-meal-thumb size="sm" kind="{{ item.meal.recipe_version.recipe.kind }}" />
+  <span class="meal-chip__text">
+    <span class="meal-chip__slot">{{ item.slot_label }}</span>
+    <span class="meal-chip__title">{{ item.title }}</span>
+    {% if item.eaters %}<span class="meal-chip__eaters"><i class="bi bi-person" aria-hidden="true"></i>{{ item.eaters }}</span>{% endif %}
+    {% for warning in item.warnings %}<span class="meal-chip__warning" title="{{ warning.text }}"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span></span>{% endfor %}
+  </span>
+</a>

@@ -1,0 +1,293 @@
+"""Planner Today and Calendar (#35) on the sample plan (Sun Dec 13 to Sat Dec 19, 2026)."""
+
+import datetime
+import json
+import re
+from unittest import mock
+from zoneinfo import ZoneInfo
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+
+from accounts.models import Household
+from catalog.models import RecipeVersion
+from planning.models import Meal, MealPlan, PlanState, PrepTask, ShoppingItem
+from planning.services.shopping import household_shopping, rebuild_shopping, set_item_checked
+from planning.views import _eaters_label, _plan_bars
+from rotation.models import Rotation, RotationRun, RunResult
+from tests.helpers import SAMPLE_SUNDAY, sample_plan
+
+pytestmark = pytest.mark.django_db
+
+MONDAY = SAMPLE_SUNDAY + datetime.timedelta(days=1)  # Dec 14
+TUESDAY = MONDAY + datetime.timedelta(days=1)
+LA = ZoneInfo("America/Los_Angeles")
+
+
+@pytest.fixture
+def sp():
+    return sample_plan()
+
+
+@pytest.fixture
+def owner(sp, client):
+    client.force_login(sp.household.owner)
+    return client
+
+
+def at(day, hour=9):
+    """Patch "now" to `hour` o'clock on `day` in the sample household's zone (LA)."""
+    moment = datetime.datetime.combine(day, datetime.time(hour), tzinfo=LA)
+    return mock.patch("django.utils.timezone.now", return_value=moment)
+
+
+def page(client, url):
+    response = client.get(url)
+    assert response.status_code == 200
+    return response, response.content.decode()
+
+
+def test_today_shows_the_days_meals_in_household_time(sp, owner):
+    # 07:30 UTC on Dec 15 is still Dec 14 in Los Angeles.
+    utc = datetime.datetime(2026, 12, 15, 7, 30, tzinfo=datetime.UTC)
+    with mock.patch("django.utils.timezone.now", return_value=utc):
+        response, html = page(owner, reverse("planning:planner"))
+    assert response.context["selected"] == MONDAY
+    assert response.context["week_label"] == "Dec 14–20"
+    slots = [item.meal.slot for item in response.context["selected_day"].meals]
+    assert slots == ["lunch", "dinner", "snack"]  # slot order, not alphabetical
+    assert "Planner" in html
+
+
+def test_date_param_picks_a_day(sp, owner):
+    with at(MONDAY):
+        response, _ = page(owner, reverse("planning:planner") + "?date=2026-12-17")
+    assert response.context["selected"] == datetime.date(2026, 12, 17)
+    assert response.context["selected_word"] == "Thursday"
+
+
+def test_bad_date_falls_back_to_today(sp, owner):
+    with at(MONDAY):
+        response, _ = page(owner, reverse("planning:planner") + "?date=not-a-date")
+    assert response.context["selected"] == MONDAY
+
+
+def test_calendar_moves_by_week(sp, owner):
+    with at(MONDAY):
+        response, _ = page(owner, reverse("planning:calendar") + "?week=2026-12-23")
+    assert response.context["selected"] == datetime.date(2026, 12, 21)
+    assert response.context["week_word"] == "Next week"
+    assert "week=2026-12-14" in response.context["prev_week_url"]
+    with at(MONDAY):
+        response, _ = page(owner, reverse("planning:calendar") + "?week=2026-12-16")
+    assert response.context["selected"] == MONDAY  # this week keeps today selected
+
+
+def test_reloading_changes_nothing(sp, owner):
+    def snapshot():
+        plans = list(MealPlan.objects.values_list("pk", "revision", "updated_at", "state"))
+        return (
+            plans,
+            Meal.objects.count(),
+            PrepTask.objects.count(),
+            ShoppingItem.objects.count(),
+            sp.plan.batches.count(),
+        )
+
+    before = snapshot()
+    with at(MONDAY):
+        first = page(owner, reverse("planning:planner"))[1]
+        second = page(owner, reverse("planning:planner"))[1]
+    assert snapshot() == before
+    strip = r'name="csrfmiddlewaretoken" value="[^"]+"|"x-csrftoken": "[^"]+"'
+    assert re.sub(strip, "", first) == re.sub(strip, "", second)
+
+
+def test_keep_both_clash_shows_both_meals(sp, owner):
+    other = MealPlan.objects.create(
+        household=sp.household, name="Extra", start_date=TUESDAY, days=1, cook_dates=[TUESDAY]
+    )
+    version = (
+        RecipeVersion.objects.filter(household=None, sealed=True).first()
+        or (sp.versions["steamed-rice"])
+    )
+    Meal.objects.create(plan=other, recipe_version=version, date=TUESDAY, slot="dinner")
+    with at(MONDAY):
+        response, html = page(owner, reverse("planning:planner") + "?date=2026-12-15")
+    dinners = [i for i in response.context["selected_day"].meals if i.meal.slot == "dinner"]
+    assert len(dinners) == 2
+    assert all(item.clash for item in dinners)
+    assert html.count("meal-chip--clash") == 2
+    for item in dinners:
+        assert f'data-meal-id="{item.meal.pk}"' in html
+
+
+def test_removed_plans_are_left_out(sp, owner):
+    sp.plan.state = PlanState.REMOVED
+    sp.plan.save(update_fields=["state"])
+    with at(MONDAY):
+        response, html = page(owner, reverse("planning:planner"))
+    assert response.context["week_is_empty"]
+    assert "Nothing planned this week" in html
+
+
+def test_no_meals_today_offers_navigation_and_placement(sp, owner):
+    sp.plan.meals.filter(date=TUESDAY).delete()
+    with at(TUESDAY):
+        response, html = page(owner, reverse("planning:planner"))
+    assert response.context["day_is_empty"]
+    assert "Nothing to cook today" in html
+    assert "Next up: lunch on Wed, Dec 16." not in html  # Wed has no lunch
+    assert "Next up: dinner on Wed, Dec 16." in html
+    place = reverse("planning:place")
+    assert place == "/planner/place/"
+    assert f'href="{place}?date=2026-12-15"' in html
+    # Date navigation: every day of the week and the week buttons stay on the page.
+    assert html.count('class="week-strip__day') == 7
+    assert response.context["prev_day_url"].endswith("date=2026-12-08")
+
+
+def test_empty_week_keeps_the_strip_and_offers_a_plan(sp, owner):
+    with at(datetime.date(2026, 12, 23)):
+        response, html = page(owner, reverse("planning:planner"))
+    assert response.context["week_is_empty"]
+    assert "Nothing planned this week" in html
+    assert html.count('class="week-strip__bars"') == 1  # the bar row keeps its space
+    assert f'href="{reverse("planning:place")}?date=2026-12-23"' in html
+
+
+def test_cook_day_shows_on_its_column(sp, owner):
+    with at(MONDAY):
+        response, html = page(owner, reverse("planning:planner"))
+    days = {day.date: day for day in response.context["days"]}
+    friday = datetime.date(2026, 12, 18)
+    assert days[friday].cook is not None
+    assert days[MONDAY].cook is None
+    assert html.count('class="cook-chip"') == 1
+    assert f"{reverse('planning:prep')}?date=2026-12-18" in html
+
+
+def test_callie_context_is_set(sp, owner):
+    with at(MONDAY):
+        response, html = page(owner, reverse("planning:planner"))
+    context = response.context["callie_context"]
+    assert context["page"] == "planner"
+    assert context["date"] == "2026-12-14"
+    assert context["plan_ids"] == [sp.plan.pk]
+    assert set(context["meal_ids"]) == set(
+        sp.plan.meals.filter(date=MONDAY).values_list("pk", flat=True)
+    )
+    found = re.search(r'<script id="callie-context" type="application/json">(.*?)</script>', html)
+    assert json.loads(found.group(1)) == context
+
+
+def test_summary_counts_items_left_to_buy(sp, owner):
+    rebuild_shopping(sp.plan)
+    friday = datetime.date(2026, 12, 18)
+    lines = household_shopping(sp.household, MONDAY, friday, with_custom=False).lines
+    set_item_checked(sp.household, lines[0].item_ids, True)
+    with at(MONDAY):
+        response, html = page(owner, reverse("planning:planner"))
+    assert response.context["shop_count"] == len(lines) - 1
+    assert f">{len(lines) - 1} items</a> to buy before" in html
+    assert "Friday's cook day" in html
+    assert reverse("planning:shopping") in html
+
+
+def test_summary_links_a_waiting_rotation_draft(sp, owner):
+    rotation = Rotation.objects.create(household=sp.household)
+    RotationRun.objects.create(
+        rotation=rotation,
+        week_start=MONDAY + datetime.timedelta(days=7),
+        result=RunResult.DRAFT_WAITING,
+    )
+    with at(MONDAY):
+        _, html = page(owner, reverse("planning:planner"))
+    assert "Next week&#x27;s draft is" in html
+    assert f'href="{reverse("rotation:rotation")}">ready to review' in html
+
+
+def test_summary_on_cook_day_offers_prep(sp, owner):
+    with at(SAMPLE_SUNDAY):
+        response, html = page(owner, reverse("planning:planner"))
+    assert response.context["cook_today"] is not None
+    assert "Today is cook day." in html
+    assert "Start prep" in html
+
+
+def test_up_next_is_the_next_meal_by_household_time(sp, owner):
+    with at(MONDAY, hour=16):
+        response, _ = page(owner, reverse("planning:planner"))
+    assert response.context["up_next"].meal.slot == "dinner"
+    with at(MONDAY, hour=22):
+        response, _ = page(owner, reverse("planning:planner"))
+    assert response.context["up_next"].meal.slot == "snack"
+
+
+def test_eaters_show_only_when_not_everyone(sp):
+    members = list(sp.household.members.all())
+    jo, max_, lily = sp.members["jo"], sp.members["max"], sp.members["lily"]
+    assert _eaters_label(members, members) == ""
+    assert _eaters_label([], members) == ""
+    assert _eaters_label([jo], members) == "Just you"
+    assert _eaters_label([lily], members) == "Lily only"
+    assert _eaters_label([max_, jo], members) == "You and Max"
+
+
+def test_plan_bar_covers_only_its_days(sp):
+    week = MONDAY, MONDAY + datetime.timedelta(days=6)
+    (bar,) = _plan_bars([sp.plan], *week)
+    # Sun Dec 13 to Sat Dec 19: starts last week, ends Saturday.
+    assert (bar.column, bar.span) == (1, 6)
+    assert bar.from_last_week and not bar.into_next_week
+
+
+def test_plan_bars_side_by_side_and_overlapping(sp):
+    household = sp.household
+    week = MONDAY, MONDAY + datetime.timedelta(days=6)
+
+    def plan(name, start, days):
+        return MealPlan(household=household, name=name, start_date=start, days=days, pk=0)
+
+    first = plan("Weeknight bowls", MONDAY, 3)
+    first.pk = 900001
+    second = plan("Weekend", MONDAY + datetime.timedelta(days=4), 3)
+    second.pk = 900002
+    bars = _plan_bars([second, first], *week)
+    assert [(b.plan.name, b.column, b.span) for b in bars] == [
+        ("Weeknight bowls", 1, 3),
+        ("Weekend", 5, 3),
+    ]
+
+    overlap = plan("Batch Thursday", MONDAY + datetime.timedelta(days=1), 4)
+    overlap.pk = 900003
+    bars = _plan_bars([first, overlap], *week)
+    assert len(bars) == 1
+    assert [o["plan"].name for o in bars[0].overlaps] == ["Batch Thursday"]
+    assert bars[0].overlaps[0]["offset"] == 1
+
+
+def test_overlapping_plan_shows_plus_one(sp, owner):
+    MealPlan.objects.create(
+        household=sp.household, name="Batch Thursday", start_date=TUESDAY, days=3, cook_dates=[]
+    )
+    with at(MONDAY):
+        _, html = page(owner, reverse("planning:planner"))
+    assert html.count(">+1</button>") == 2  # phone strip and desktop grid
+    assert "This week's plans" in html
+
+
+def test_another_households_plan_page_is_404(sp, client):
+    other = get_user_model().objects.create_user(username="other", email="other@example.com")
+    Household.objects.create(owner=other, name="Other", onboarding_step="done")
+    client.force_login(other)
+    assert client.get(reverse("planning:plan", args=[sp.plan.pk])).status_code == 404
+    with at(MONDAY):
+        response, _ = page(client, reverse("planning:planner"))
+    assert response.context["week_is_empty"]
+
+
+def test_planner_needs_login(client):
+    response = client.get(reverse("planning:planner"))
+    assert response.status_code == 302
