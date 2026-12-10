@@ -112,6 +112,23 @@ def test_removing_an_allergy_asks_first(sp, deps):
     )["error"] == ("invalid")
 
 
+@pytest.mark.django_db(transaction=True)
+def test_a_confirmed_removal_runs_outside_a_test_transaction(sp, deps):
+    # Outside a wrapping transaction the lookup's row lock needs its own atomic block.
+    step = call(
+        household_tools.remove_exclusion, deps, name="sesame", kind="allergy", member_id=LILY
+    )
+    assert step.summary == "Removed Sesame from Lily"
+    assert sp.household.members.get(pk=LILY).allergens == []
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("name", ["", "x" * 81])
+def test_a_bad_exclusion_name_is_refused(deps, name):
+    error = refused(household_tools.add_exclusion, deps, name=name, kind="allergy", member_id=JO)
+    assert error["error"] == "invalid"
+
+
 # Library and calendar
 
 

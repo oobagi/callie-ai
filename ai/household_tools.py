@@ -277,12 +277,13 @@ async def remove_exclusion(
     field = "allergens" if kind == "allergy" else "diet"
 
     def find():
-        holder = _holder(ctx.deps.household, member_id)
-        entries = getattr(holder, field) or []
-        match = next((entry for entry in entries if _same(entry["name"], name)), None)
-        if match is None:
-            raise EditError(f"{_who(holder)} has no {kind} named {name}.")
-        return _who(holder), match["name"]
+        with transaction.atomic():
+            holder = _holder(ctx.deps.household, member_id)
+            entries = getattr(holder, field) or []
+            match = next((entry for entry in entries if _same(entry["name"], name)), None)
+            if match is None:
+                raise EditError(f"{_who(holder)} has no {kind} named {name}.")
+            return _who(holder), match["name"]
 
     who, label = await service(find)
     ask(ctx, f"Remove {label} from {who}'s {'allergies' if kind == 'allergy' else 'diets'}?")
