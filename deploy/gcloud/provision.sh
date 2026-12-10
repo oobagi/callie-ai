@@ -3,7 +3,7 @@
 # what exists. Needs the `cloud` lock. Builds and deploys are in scripts/deploy.sh.
 #
 # Created before this script by the orchestrator, checked here: APIs, budget, Artifact
-# Registry repo `callie`, service account `callie-app` and its roles, both secrets.
+# Registry repo `callie`, service account `callie-app` and its roles, the three secrets.
 #
 # Usage: deploy/gcloud/provision.sh [--reset-db-password]
 set -euo pipefail
@@ -16,7 +16,7 @@ reset_password=false
 log "Checking what must already exist"
 gcloud artifacts repositories describe "$REPO" --location="$REGION" --format='value(name)' >/dev/null
 gcloud iam service-accounts describe "$SA" --format='value(email)' >/dev/null
-for secret in "$SECRET_KEY_SECRET" "$DB_PASSWORD_SECRET"; do
+for secret in "$SECRET_KEY_SECRET" "$DB_PASSWORD_SECRET" "$RESEND_KEY_SECRET"; do
   gcloud secrets versions describe latest --secret="$secret" --format='value(state)' >/dev/null
 done
 

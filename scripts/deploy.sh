@@ -87,7 +87,9 @@ gcloud sql backups create --instance="$SQL_INSTANCE" --description="before deplo
 
 # Same settings for the job and the service. libpq reads PGHOST (the Cloud SQL socket
 # directory Cloud Run mounts) and PGPASSWORD, so DATABASE_URL carries neither.
+# RESEND_API_KEY makes settings send reset email through Resend (EMAIL_BACKEND is the fallback).
 secrets="SECRET_KEY=$SECRET_KEY_SECRET:latest,PGPASSWORD=$DB_PASSWORD_SECRET:latest"
+secrets="$secrets,RESEND_API_KEY=$RESEND_KEY_SECRET:latest"
 common=(--region="$REGION" --image="$image" --service-account="$SA"
   --set-cloudsql-instances="$SQL_CONNECTION" --set-secrets="$secrets" --cpu=1 --memory=512Mi)
 env_file=$(mktemp)
@@ -109,6 +111,7 @@ SECURE_HSTS_SECONDS: "3600"
 WEB_CONCURRENCY: "2"
 AI_MODEL: "test"
 EMAIL_BACKEND: "django.core.mail.backends.dummy.EmailBackend"
+DEFAULT_FROM_EMAIL: "$FROM_EMAIL"
 EOF
 }
 
