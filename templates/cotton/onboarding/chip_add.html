@@ -4,10 +4,11 @@ step with the new chip picked and saves nothing yet.
   name     text field name
   action   the Add button's value
   label    the text box's accessible name
+  text     the chip's words (default "Add your own")
 {% endcomment %}
-<c-vars name action label="Add your own" placeholder="" :open="False" />
+<c-vars name action label="Add your own" text="Add your own" placeholder="" :open="False" />
 <details class="chip-add"{% if open %} open{% endif %}>
-  <summary class="chip"><c-icon name="plus" /> Add your own</summary>
+  <summary class="chip"><c-icon name="plus" /> {{ text }}</summary>
   <div class="chip-add__form">
     <input class="form-control" type="text" name="{{ name }}" maxlength="80" aria-label="{{ label }}" placeholder="{{ placeholder }}" data-add-input autocomplete="off">
     <button type="submit" class="btn btn-secondary btn-sm" name="action" value="{{ action }}">Add</button>
