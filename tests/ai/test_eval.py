@@ -11,16 +11,23 @@ from types import SimpleNamespace
 
 import pytest
 from django.core.management import CommandError, call_command
+from django.db import connection
+from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
+from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.usage import RequestUsage
 
-from accounts.models import Household
-from ai import turns, validation
-from ai.eval import harness, scenarios
-from ai.eval.harness import ERROR, FAIL, PASS, SKIPPED, Provider, Result
+from accounts.models import Household, User
+from ai import generation, scripted, turns, validation
+from ai.eval import budget, harness, scenarios
+from ai.eval.budget import Budget, Price
+from ai.eval.harness import ERROR, FAIL, PASS, SKIPPED, Provider
 from ai.eval.scenarios import PLAN, TURN, Scenario
-from ai.models import GenerationRun
+from ai.manifest import DraftRepair
+from ai.models import Conversation, GenerationRun
 from ai.requests import PlanRequest
-from catalog.models import Recipe
+from catalog.models import Ingredient, Recipe
+from planning.models import MealPlan, PlanTemplate
 
 pytestmark = pytest.mark.django_db
 
@@ -103,7 +110,7 @@ def test_dry_run_runs_every_scenario_and_keeps_nothing(seeded, tmp_path):
 
     table = eval_command("--dry-run", "--output", str(output))
 
-    assert table.startswith("| Provider | Valid plans | Firm exclusions broken | Library reuse")
+    assert table.startswith("| Provider | Valid plans | Firm exclusions broken | Caught before")
     data = json.loads(output.read_text())
     assert data["dry_run"] is True
     results = {r["scenario"]: r for r in data["results"]}
@@ -116,11 +123,13 @@ def test_dry_run_runs_every_scenario_and_keeps_nothing(seeded, tmp_path):
             assert result["requests"] > 0 and result["input_tokens"] > 0
             assert result["samples"]["recipes"] and result["samples"]["prep"]
     assert results["library-miss"]["new_ingredients"] > 0
-    # The scripted chat model only reads usage, so edits fail and the multi-step ask waits for
-    # #31b's shopping tools.
+    # The scripted chat model only reads usage, so the edits fail.
     assert results["turn-single-edit"]["outcome"] == FAIL
-    assert results["turn-multi-step"]["outcome"] == SKIPPED
-    assert "| test | turn-multi-step | skipped |" in table
+    assert results["turn-multi-step"]["notes"] == [
+        "Didn't call move_meal.",
+        "Called none of add_shopping_item, read_shopping_list.",
+    ]
+    assert "| test | turn-multi-step | fail |" in table
     # Every scenario rolled back.
     assert GenerationRun.objects.count() == 0
     assert Household.objects.count() == households
@@ -171,15 +180,54 @@ def test_a_broken_scenario_fails_the_command(seeded, monkeypatch):
 # Scoring
 
 
-def test_spending_cap_skips_the_rest(fixtures, monkeypatch):
-    def costly(fixtures, scenario, label, repaired):
-        return Result(label, scenario.key, scenario.kind, cost=Decimal("0.60"))
+def test_the_cap_stops_the_next_request_mid_run(seeded, fixtures):
+    # $1 per 1,000 tokens: the manifest request alone spends more than the cap, so the recipe
+    # request after it never starts, and the next scenario doesn't either.
+    picked = fixtures.pick(["solo-1-day", "solo-7-days"])
+    results = harness.run_all(
+        fixtures,
+        picked,
+        [Provider("t", "test", "test")],
+        max_cost=Decimal("0.50"),
+        prices={"test": Price(Decimal(1000), Decimal(1000))},
+    )
+    first, second = results
+    assert first.outcome == SKIPPED and first.requests == 1
+    assert first.notes == ["Stopped mid-run at the spending cap of $0.50."]
+    assert first.cost > Decimal("0.50")
+    assert second.outcome == SKIPPED and second.requests == 0
+    assert second.notes == ["Spending cap of $0.50 reached."]
+    assert "| t | none | 0 | 0 |" in harness.render(results)
+    assert GenerationRun.objects.count() == 0
 
-    monkeypatch.setattr(harness, "run_one", costly)
-    picked = fixtures.pick(["solo-1-day", "solo-7-days", "crowd-1-day"])
-    results = harness.run_all(fixtures, picked, [Provider("a", "x:y", "x:y")], max_cost=Decimal(1))
-    assert [r.outcome for r in results] == [PASS, PASS, SKIPPED]
-    assert results[2].notes == ["Spending cap of $1 reached."]
+
+def test_costs_come_from_prices():
+    usage = RequestUsage(input_tokens=2_000_000, output_tokens=1_000_000)
+    budget = Budget(prices={"x:new": Price(Decimal("0.5"), Decimal(2))})
+    assert budget.cost("x:new", usage) == Decimal("3")
+    assert budget.cost("test", usage) == 0
+    assert budget.cost("anthropic:claude-haiku-5-5", usage) > 0
+    with pytest.raises(UsageLimitExceeded, match="No price for x:old"):
+        budget.cost("x:old", usage)
+
+
+def test_price_parse():
+    assert Price.parse("openai:new=0.5,2") == ("openai:new", Price(Decimal("0.5"), Decimal(2)))
+    for bad in ("openai:new", "openai:new=1", "=1,2", "a=x,2", "a=-1,2", "a=nan,2"):
+        with pytest.raises(ValueError):
+            Price.parse(bad)
+
+
+def test_unpriced_models_stop_a_real_run(seeded):
+    assert budget.unpriced(["test", "anthropic:claude-sonnet-5-5", "openai:fake"], {}) == [
+        "openai:fake"
+    ]
+    assert budget.unpriced(["openai:fake"], {"openai:fake": Price(Decimal(1), Decimal(1))}) == []
+    with pytest.raises(CommandError, match="No price for openai:fake"):
+        eval_command("--provider", "a=openai:fake", "--max-cost", "1")
+    with pytest.raises(ValueError):
+        Price.parse("openai:fake")
+    assert GenerationRun.objects.count() == 0
 
 
 def test_a_repair_is_counted(seeded, fixtures):
@@ -190,13 +238,41 @@ def test_a_repair_is_counted(seeded, fixtures):
     assert clean.outcome == PASS and not clean.repaired
 
 
-def test_a_refusal_passes_only_when_no_plan_is_expected(seeded, fixtures):
-    refused = one(fixtures, plan_scenario(fixtures, "repair-fail-test", plan=False))
-    assert refused.outcome == PASS and refused.repaired
-    assert refused.notes[0].startswith("Refused: Callie couldn't fix its plan")
+def refuse_on_repair(monkeypatch):
+    """The repair call says the request can't be met."""
 
-    wanted = one(fixtures, plan_scenario(fixtures, "repair-fail-test"))
+    def repair_model(context):
+        def repair(messages, info):
+            manifest = scripted.build_manifest(context)
+            return scripted._respond(info, DraftRepair(manifest=manifest, impossible="No shrimp."))
+
+        return FunctionModel(repair, model_name="test")
+
+    monkeypatch.setattr(scripted, "repair_model", repair_model)
+
+
+def test_only_a_deliberate_refusal_passes(seeded, fixtures, monkeypatch):
+    # A repair that just fails again is not a refusal.
+    failed = one(fixtures, plan_scenario(fixtures, "repair-fail-test", plan=False))
+    assert failed.outcome == FAIL and failed.repaired
+    assert failed.notes[0].startswith("No plan: Callie couldn't fix its plan")
+
+    refuse_on_repair(monkeypatch)
+    refused = one(fixtures, plan_scenario(fixtures, "repair-test", plan=False))
+    assert refused.outcome == PASS
+    assert refused.notes == ["Refused: Callie can't make this plan: No shrimp. Nothing was saved."]
+
+    wanted = one(fixtures, plan_scenario(fixtures, "repair-test"))
     assert wanted.outcome == FAIL and wanted.notes[0].startswith("No plan:")
+
+
+def test_a_firm_exclusion_it_couldnt_fix_is_caught(seeded, fixtures, monkeypatch):
+    broken = validation.DraftError(validation.FIRM_EXCLUSION, "meal:0:dinner:0", "Shrimp for Lou")
+    monkeypatch.setattr(generation, "trial_draft", lambda run, plan, context: [broken])
+    result = one(fixtures, plan_scenario(fixtures, plan=False))
+    assert result.outcome == FAIL and result.repaired and result.caught_violations == 1
+    assert result.notes[0].startswith("Broke a firm exclusion and couldn't fix it:")
+    assert "| test | 0/1 (0%) | 0 | 1 |" in harness.render([result])
 
 
 def test_a_provider_error_is_not_a_refusal(seeded, fixtures):
@@ -247,6 +323,29 @@ def test_refused_calls_count_as_wasted():
     ]
     assert [harness._landed(call) for call in calls] == [True, False, False]
     assert sum(harness._refused(call) for call in calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("key", "break_at"),
+    [("solo-1-day", "_recipe_samples"), ("turn-asks-first", "_landed")],
+)
+def test_a_scenario_that_breaks_midway_keeps_nothing(seeded, fixtures, monkeypatch, key, break_at):
+    def counts():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM procrastinate_jobs")
+            jobs = cursor.fetchone()[0]
+        models = (User, Household, GenerationRun, Conversation, PlanTemplate, MealPlan, Recipe)
+        return [model.objects.count() for model in (*models, Ingredient)] + [jobs]
+
+    def broken(*args):
+        raise RuntimeError("broke after the run")
+
+    before = counts()
+    monkeypatch.setattr(harness, break_at, broken)
+    result = one(fixtures, by_key(fixtures, key))
+    assert result.outcome == ERROR and result.requests > 0
+    assert result.notes == ["RuntimeError: broke after the run"]
+    assert counts() == before
 
 
 def test_missing_tools_skip_a_turn(fixtures):

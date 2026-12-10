@@ -6,10 +6,12 @@
 
 `--dry-run` runs every provider on the test model: no network, no keys, no cost. Without it each
 provider runs on its own model strings (PydanticAI's "provider:model" names), so the run spends
-money and needs `--max-cost`. With no `--provider`, it runs the configured AI_MODEL and
-AI_PLAN_MODEL. Nothing the scenarios write is kept. Prints the results table as Markdown;
-`--output` also writes every result, with sample recipes, prep sessions, and replies for the
-human review, as JSON.
+money and needs `--max-cost`, which every model request checks first. A real model genai-prices
+can't price needs `--price MODEL=IN,OUT` (USD per million tokens), or the run won't start.
+
+With no `--provider`, it runs the configured AI_MODEL and AI_PLAN_MODEL. Nothing the scenarios
+write is kept. Prints the results table as Markdown; `--output` also writes every result, with
+sample recipes, prep sessions, and replies for the human review, as JSON.
 """
 
 import json
@@ -20,7 +22,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from ai.agents import TEST
-from ai.eval import harness, scenarios
+from ai.eval import budget, harness, scenarios
 from catalog.models import Recipe
 
 
@@ -52,12 +54,20 @@ class Command(BaseCommand):
             metavar="USD",
             help="Stop starting scenarios once this much is spent. Required on real models.",
         )
+        parser.add_argument(
+            "--price",
+            action="append",
+            default=[],
+            metavar="MODEL=IN,OUT",
+            help="USD per million input and output tokens for a model genai-prices doesn't know.",
+        )
         parser.add_argument("--output", metavar="PATH", help="Also write every result as JSON.")
 
     def handle(self, *args, **options):
         dry_run = options["dry_run"]
         try:
             providers = [harness.Provider.parse(text) for text in options["provider"]]
+            prices = dict(budget.Price.parse(text) for text in options["price"])
             fixtures = scenarios.load()
             picked = fixtures.pick(options["scenario"])
         except ValueError as error:
@@ -71,6 +81,13 @@ class Command(BaseCommand):
         max_cost = _cost(options["max_cost"])
         if not dry_run and max_cost is None and any(p.live for p in providers):
             raise CommandError("Set --max-cost for a run on real models, or use --dry-run.")
+        if not dry_run:
+            models = [m for p in providers for m in (p.chat_model, p.plan_model)]
+            if missing := budget.unpriced(models, prices):
+                raise CommandError(
+                    f"No price for {', '.join(missing)}, so the cap can't count it. "
+                    "Pass --price MODEL=IN,OUT in USD per million tokens."
+                )
         if not Recipe.objects.filter(owner=None).exists():
             raise CommandError("The recipe library is empty. Run manage.py load_seed first.")
 
@@ -81,6 +98,7 @@ class Command(BaseCommand):
             picked,
             providers,
             max_cost=max_cost,
+            prices=prices,
             dry_run=dry_run,
             report=lambda r: self.stderr.write(f"{r.provider} {r.scenario}: {r.outcome}"),
         )

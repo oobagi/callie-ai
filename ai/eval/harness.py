@@ -15,10 +15,14 @@ Scoring:
 - Every scenario fails if a firm exclusion is broken: a draft's firm-exclusion errors from
   `validate_draft`, or diet warnings a turn added to its plan.
 - A plan scenario passes with a valid draft (state ready, no validation errors). An impossible
-  ask (`expect.plan` false) also passes when the run refuses cleanly.
+  ask (`expect.plan` false) also passes when the model says so on purpose (`IMPOSSIBLE`). A run
+  that broke a firm exclusion and couldn't repair it fails, and counts as caught.
 - A turn passes when it ends in the expected state, the expected tools landed, it paused on the
   expected asks-first tools, and nothing landed when nothing should.
 - "error" means the harness itself broke (setup or scoring), never the model.
+
+Cost comes from `budget.Budget`, which prices every response and stops the next request once
+`max_cost` is spent; a run stopped there is skipped, not failed.
 """
 
 from __future__ import annotations
@@ -55,7 +59,8 @@ from ..shortlist import shortlist
 from ..snapshot import build_snapshot
 from ..tools import callie_tools, chat_tools
 from ..turns import conversation_for, start_turn
-from ..work import OVER_LIMIT, TOO_LONG, TURN_ERRORS, WENT_WRONG, execute_run
+from ..work import OVER_LIMIT, TURN_ERRORS, execute_run
+from .budget import Budget, Price, capped
 from .scenarios import PLAN, TURN, Fixtures, Scenario, TurnPlan
 
 logger = logging.getLogger(__name__)
@@ -65,8 +70,8 @@ FAIL = "fail"
 SKIPPED = "skipped"
 ERROR = "error"
 
-# Failures that say nothing about whether the model respected the request.
-BROKE = {WENT_WRONG, TOO_LONG, OVER_LIMIT, *TURN_ERRORS.values()}
+# How a run ends when the budget stopped its next request.
+CAPPED = {OVER_LIMIT, TURN_ERRORS[OVER_LIMIT]}
 MAX_NOTE = 160
 
 
@@ -99,9 +104,12 @@ class Result:
     kind: str
     outcome: str = PASS
     state: str = ""
+    error: str = ""
     notes: list[str] = field(default_factory=list)
     # Firm exclusions broken. Always 0 to pass.
     violations: int = 0
+    # Plan runs: firm exclusions the model broke that Python caught before any draft.
+    caught_violations: int = 0
     # Plan runs: other validation errors on the draft, and what the draft is made of.
     valid: bool = False
     other_errors: int = 0
@@ -145,35 +153,43 @@ def run_all(
     providers: Iterable[Provider],
     *,
     max_cost: Decimal | None = None,
+    prices: dict[str, Price] | None = None,
     dry_run: bool = False,
     report: Callable[[Result], None] | None = None,
 ) -> list[Result]:
     """Run each scenario on each provider and return the results in that order.
 
-    Once the recorded cost reaches `max_cost`, the remaining scenarios are skipped. One run can
-    go past the cap by at most its own usage limits. `report` is called with each result."""
+    Every model request checks the budget first, so nothing new starts once `max_cost` is
+    spent; the scenario it stopped and the ones after it are skipped. `prices` are USD per
+    million tokens by model string (`budget.Price`). `report` is called with each result."""
     scenarios = list(scenarios)
     results: list[Result] = []
-    spent = Decimal(0)
-    with _repairs_logged() as repaired:
+    budget = Budget(limit=max_cost, prices=dict(prices or {}))
+    with _repairs_logged() as repaired, capped(budget):
         for provider in providers:
             chat, plan = (TEST, TEST) if dry_run else (provider.chat_model, provider.plan_model)
             delay = {"AI_TEST_DELAY_MS": 0} if dry_run else {}
             with override_settings(AI_MODEL=chat, AI_PLAN_MODEL=plan, **delay):
                 for scenario in scenarios:
-                    if max_cost is not None and spent >= max_cost:
+                    if budget.done:
                         result = Result(provider.label, scenario.key, scenario.kind, SKIPPED)
                         result.notes.append(f"Spending cap of ${max_cost} reached.")
                     else:
+                        spent = budget.spent
                         result = run_one(fixtures, scenario, provider.label, repaired)
-                    spent += result.cost
+                        result.cost = budget.spent - spent
+                        if budget.done and result.error in CAPPED:
+                            result.outcome = SKIPPED
+                            result.notes = [f"Stopped mid-run at the spending cap of ${max_cost}."]
                     results.append(result)
                     if report:
                         report(result)
     return results
 
 
-def run_one(fixtures: Fixtures, scenario: Scenario, label: str, repaired: set[int]) -> Result:
+def run_one(
+    fixtures: Fixtures, scenario: Scenario, label: str, repaired: dict[int, list[str]]
+) -> Result:
     """One scenario on the configured models. Nothing it writes is kept."""
     result = Result(label, scenario.key, scenario.kind)
     missing = sorted(set(scenario.needs_tools) - tool_names())
@@ -212,29 +228,33 @@ def make_household(fixtures: Fixtures, name: str) -> Household:
 
 def _usage(result: Result, run: GenerationRun) -> None:
     result.state = run.state
+    result.error = run.error
     result.requests = run.requests
     result.input_tokens = run.input_tokens
     result.output_tokens = run.output_tokens
-    result.cost = run.cost
     result.latency_ms = run.latency_ms or 0
 
 
 # Plan runs
 
 
-def _plan(household: Household, scenario: Scenario, result: Result, repaired: set[int]) -> None:
+def _plan(
+    household: Household, scenario: Scenario, result: Result, repaired: dict[int, list[str]]
+) -> None:
     run = start_run(household, RunKind.NEW_PLAN, scenario.request, actor=household.owner)
     execute_run(run.pk)
     run.refresh_from_db()
     _usage(result, run)
     result.repaired = run.pk in repaired
+    result.caught_violations = repaired.get(run.pk, []).count(validation.FIRM_EXCLUSION)
 
     if run.draft_id is None:
-        refused = run.error not in BROKE
-        if scenario.expect.plan or not refused:
-            result.fail(f"No plan: {run.error or run.state}")
-        else:
+        if not scenario.expect.plan and run.error.startswith(generation.IMPOSSIBLE):
             result.notes.append(f"Refused: {run.error}"[:MAX_NOTE])
+        elif result.caught_violations:
+            result.fail(f"Broke a firm exclusion and couldn't fix it: {run.error}")
+        else:
+            result.fail(f"No plan: {run.error or run.state}")
         return
 
     draft = run.draft
@@ -327,12 +347,13 @@ def _repairs_logged():
 class _RepairHandler(logging.Handler):
     def __init__(self):
         super().__init__(logging.INFO)
-        self.runs: set[int] = set()
+        # Run ID -> the error codes that called for its repair.
+        self.runs: dict[int, list[str]] = {}
 
     def emit(self, record: logging.LogRecord) -> None:
         run = getattr(record, generation.REPAIR_EVENT, None)
         if run is not None:
-            self.runs.add(run)
+            self.runs[run] = list(getattr(record, generation.REPAIR_CODES, []))
 
 
 # Chat turns
@@ -436,6 +457,7 @@ class Summary:
     plans: int
     valid_plans: int
     violations: int
+    caught_violations: int
     meals: int
     library_meals: int
     recipes_generated: int
@@ -453,7 +475,8 @@ class Summary:
 
 
 def summarize(results: list[Result]) -> list[Summary]:
-    """One row per provider, over the scenarios that ran."""
+    """One row per provider, over the scenarios that ran. Cost counts everything spent, a run the
+    cap stopped included."""
     order = list(dict.fromkeys(result.provider for result in results))
     rows = []
     for provider in order:
@@ -467,6 +490,7 @@ def summarize(results: list[Result]) -> list[Summary]:
                 plans=len(plans),
                 valid_plans=sum(r.valid for r in plans),
                 violations=sum(r.violations for r in ran),
+                caught_violations=sum(r.caught_violations for r in plans),
                 meals=sum(r.meals for r in plans),
                 library_meals=sum(r.library_meals for r in plans),
                 recipes_generated=sum(r.recipes_generated for r in plans),
@@ -477,7 +501,7 @@ def summarize(results: list[Result]) -> list[Summary]:
                 requests=sum(r.requests for r in ran),
                 input_tokens=sum(r.input_tokens for r in ran),
                 output_tokens=sum(r.output_tokens for r in ran),
-                cost=sum((r.cost for r in ran), Decimal(0)),
+                cost=sum((r.cost for r in mine), Decimal(0)),
                 latency_ms=sum(r.latency_ms for r in ran) // len(ran) if ran else 0,
                 skipped=sum(r.outcome == SKIPPED for r in mine),
                 errors=sum(r.outcome == ERROR for r in mine),
@@ -503,6 +527,7 @@ def render(results: list[Result]) -> str:
             "Provider",
             "Valid plans",
             "Firm exclusions broken",
+            "Caught before a draft",
             "Library reuse",
             "Recipes generated",
             "Repair rate",
@@ -518,6 +543,7 @@ def render(results: list[Result]) -> str:
                 row.provider,
                 _rate(row.valid_plans, row.plans),
                 str(row.violations),
+                str(row.caught_violations),
                 _rate(row.library_meals, row.meals),
                 str(row.recipes_generated),
                 _rate(row.repaired, row.plans),

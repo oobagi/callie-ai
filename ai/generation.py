@@ -76,8 +76,12 @@ MAX_STORAGE_RULES = 40
 MAX_ERROR = 255
 
 logger = logging.getLogger(__name__)
-# A log record's `repair_run` is the run that needed a repair call (the provider eval counts them).
+# A log record's `repair_run` is the run that needed a repair call, and `repair_codes` the error
+# codes that called for it (the provider eval reads both).
 REPAIR_EVENT = "repair_run"
+REPAIR_CODES = "repair_codes"
+# How a run fails when the model says the request can't be met.
+IMPOSSIBLE = "Callie can't make this plan:"
 
 # Marks a household-only ingredient Callie made up, so the preview lists it under things to
 # check (docs/recipes.md#records).
@@ -447,7 +451,7 @@ async def generate(work: RunWork) -> Outcome:
             "Run %s needs a repair: %s",
             work.run.pk,
             errors[0].code,
-            extra={REPAIR_EVENT: work.run.pk},
+            extra={REPAIR_EVENT: work.run.pk, REPAIR_CODES: [error.code for error in errors]},
         )
         plan = await _repair(work, context, manifest, written, errors)
         errors = await sync_to_async(trial_draft)(work.run, plan, context)
@@ -509,7 +513,7 @@ async def _repair(
     result = await work.run_agent(agent, prompt)
     repair = result.output
     if repair.impossible:
-        raise _failed(f"Callie can't make this plan: {repair.impossible} Nothing was saved.")
+        raise _failed(f"{IMPOSSIBLE} {repair.impossible} Nothing was saved.")
 
     plan = check_manifest(repair.manifest, context)
     await sync_to_async(check_amounts)(work.run.household, repair.recipes)
