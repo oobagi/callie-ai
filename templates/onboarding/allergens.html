@@ -1,0 +1,27 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}Any allergies or foods I should never use?{% endblock %}
+{% block prompt_body %}{% if values.targets|length > 1 %}Set them for everyone, then add anything one person avoids.{% endif %}{% endblock %}
+{% block fields %}
+  {% if values.targets|length > 1 %}
+    <fieldset class="field">
+      <legend class="form-label">Who is this for?</legend>
+      <div class="segmented" role="radiogroup" aria-label="Who is this for?" data-tabs>
+        {% for target in values.targets %}
+          <label class="segmented__option"><input type="radio" name="target" value="{{ target.key }}" aria-controls="allergens-{{ target.key }}"{% if target.key == values.active %} checked{% endif %}><span>{{ target.label }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endif %}
+  {% for target in values.targets %}
+    <fieldset class="chip-group allergen-panel{% if target.key == values.active %} is-active{% endif %}" id="allergens-{{ target.key }}" data-panel="{{ target.key }}"{% if target.error %} aria-describedby="allergens-{{ target.key }}_error"{% endif %}>
+      <legend class="allergen-panel__legend">{% if target.key == "everyone" %}Everyone{% else %}Only {{ target.label }}{% endif %}</legend>
+      <c-chip name="none-{{ target.key }}" value="1" selected="{% if target.none %}1{% endif %}" data-none-chip>No allergies</c-chip>
+      {% for option in target.options %}
+        <c-chip name="allergens-{{ target.key }}" value="{{ option.name }}" selected="{% if option.selected %}1{% endif %}" class="chip--coral" data-allergen-chip>{{ option.name }}</c-chip>
+      {% endfor %}
+      <c-onboarding.chip-add name="allergen_new-{{ target.key }}" action="add-allergens-{{ target.key }}" label="Add a food to avoid" placeholder="Like nightshades" />
+      {% if target.key != "everyone" %}<p class="allergen-panel__hint">Leave empty if {{ target.label }} avoids only what everyone does.</p>{% endif %}
+      <c-onboarding.field-error id="allergens-{{ target.key }}_error" message="{{ target.error }}" />
+    </fieldset>
+  {% endfor %}
+{% endblock %}

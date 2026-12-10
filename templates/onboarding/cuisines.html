@@ -1,0 +1,19 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}What do you love to eat?{% endblock %}
+{% block prompt_body %}Optional. Helps me pick recipes.{% endblock %}
+{% block fields %}
+  <fieldset class="chip-group">
+    <legend class="visually-hidden">Cuisines</legend>
+    {% for option in values.options %}
+      <c-chip name="cuisines" value="{{ option.name }}" selected="{% if option.selected %}1{% endif %}" class="chip--{{ option.tone }}">{{ option.name }}</c-chip>
+    {% endfor %}
+    <c-onboarding.chip-add name="cuisine_new" action="add-cuisines" label="Add a cuisine" placeholder="Like Ethiopian" />
+  </fieldset>
+  <c-onboarding.field-error id="cuisines_error" message="{{ errors.cuisines }}" />
+  <div class="field">
+    <label class="form-label" for="id_cuisine_notes">Anything else? (optional)</label>
+    <textarea class="form-control{% if errors.cuisine_notes %} is-invalid{% endif %}" id="id_cuisine_notes" name="cuisine_notes" rows="4" maxlength="500" placeholder="Quick weeknight stir-fries, not too spicy." aria-describedby="id_cuisine_notes_count{% if errors.cuisine_notes %} id_cuisine_notes_error{% endif %}" data-count="id_cuisine_notes_count">{{ values.cuisine_notes }}</textarea>
+    <div class="form-text" id="id_cuisine_notes_count">{{ values.cuisine_notes|length }} / 500</div>
+    <c-onboarding.field-error id="id_cuisine_notes_error" message="{{ errors.cuisine_notes }}" />
+  </div>
+{% endblock %}
