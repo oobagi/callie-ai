@@ -234,7 +234,7 @@ def test_edit_makes_a_private_version_and_seed_stays_the_same():
     home, other = household("home"), household("other")
     seed = Recipe.objects.create(slug="soup", kind="dish", provenance_source="original")
     v1 = version(seed)
-    v2 = version(seed, number=2, household=home, title="Our soup")
+    v2 = version(seed, number=2, household=home, sealed=True, title="Our soup")
     assert seed.current_version_for(home) == v2
     assert seed.current_version_for(other) == v1
     assert seed.current_version_for(None) == v1
@@ -246,7 +246,7 @@ def test_household_edit_wins_over_a_newer_seed_version():
     home, other = household("home"), household("other")
     seed = Recipe.objects.create(slug="soup", kind="dish", provenance_source="original")
     version(seed)
-    mine = version(seed, number=2, household=home, title="Our soup")
+    mine = version(seed, number=2, household=home, sealed=True, title="Our soup")
     version(seed, number=3, title="Soup, updated")
     newer = version(seed, number=4, title="Soup, updated again")
     assert seed.current_version_for(home) == mine
@@ -259,8 +259,8 @@ def test_household_newest_own_version_wins():
     home = household("home")
     seed = Recipe.objects.create(slug="soup", kind="dish", provenance_source="original")
     version(seed)
-    version(seed, number=2, household=home, title="Our soup")
-    newest = version(seed, number=3, household=home, title="Our soup, again")
+    version(seed, number=2, household=home, sealed=True, title="Our soup")
+    newest = version(seed, number=3, household=home, sealed=True, title="Our soup, again")
     assert seed.current_version_for(home) == newest
 
 
@@ -624,3 +624,11 @@ def test_household_delete_cascades_through_its_private_recipes():
     comp_v.seal()
     home.delete()
     assert not RecipeVersion.objects.filter(pk__in=[dish_v.pk, comp_v.pk]).exists()
+
+
+def test_current_version_skips_an_unsealed_household_draft():
+    home = household("home")
+    seed = Recipe.objects.create(slug="soup", kind="dish", provenance_source="original")
+    v1 = version(seed)
+    version(seed, number=2, household=home, title="Draft soup")
+    assert seed.current_version_for(home) == v1
