@@ -57,6 +57,10 @@ def gcloud_names(**env):
     return secret, model, plan_model
 
 
+def test_prod_model_can_be_switched_off_for_one_deploy():
+    assert gcloud_names(PROD_AI_MODEL="test")[1] == "test"
+
+
 def test_settings_take_the_model_from_the_environment():
     assert ai_settings(AI_MODEL=HAIKU, AI_PLAN_MODEL=HAIKU)[:2] == [HAIKU, HAIKU]
 
