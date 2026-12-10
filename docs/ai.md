@@ -337,8 +337,8 @@ limit at 150,000. Eval spend across every run was about $0.17 of its $3.00 cap.
   recipe_id or new_recipe, not both.") is wrong when neither is given; a one-run test with a
   corrected message passed 2 of the 4 failed scenarios, but both 7-day plans still failed, so
   the message alone doesn't fix it. This needs a fix in generation before the demo.
-- **Turns pass 5 of 5** at the 150,000 token limit, in two runs. At the old 40,000 limit 4 of 5
-  stopped on the usage limit.
+- **Turns pass 5 of 5 in one run and 4 of 5 in the other** at the 150,000 token limit; the
+  "asks first" turn failed once. At the old 40,000 limit 4 of 5 stopped on the usage limit.
 - **No firm exclusion was ignored** in any run. The shellfish household got a shellfish-free
   scampi-style pasta, and the peanut allergy turn refused the peanut dish and offered others.
 - **Repairs:** none ran; failed plans failed before the draft step.

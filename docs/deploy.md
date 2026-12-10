@@ -251,6 +251,18 @@ newest revision.
 `--rollback` skips the clean-tree check, the build, the backup, and migrations. It moves web
 traffic, points the worker at that commit's image and restarts it, then checks `/healthz/`.
 
+### Turn live AI off
+
+Chat and plans run on the worker, and a rollback keeps the worker on the production model. To stop
+model calls without changing code, deploy or roll back with the test model:
+
+```sh
+PROD_AI_MODEL=test scripts/deploy.sh --rollback <live sha>
+```
+
+Callie then answers with canned test output. Run the same command without `PROD_AI_MODEL` to turn
+it back on.
+
 ### Migrations
 
 Rollback leaves the database as it is, so old code runs on the new schema. That is safe because,
