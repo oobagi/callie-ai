@@ -24,6 +24,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
 from accounts.scoping import get_household
@@ -46,6 +47,7 @@ from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor
 from planning.services.prep import PrepDay, PrepItem
 from planning.views import MealItem
+from planning.views_place import WARNING_TITLES
 from planning.views_plan import MealRow, _eaters_note, _groceries
 from rotation.services.weeks import household_today
 
@@ -610,6 +612,23 @@ def _slot_label(meal):
     return MealSlot(meal.slot).label if meal.slot in MealSlot.values else meal.slot.title()
 
 
+def _draft_warning(warning, meal) -> dict:
+    """A draft meal's warning for its pill and popup, like the Planner's (views_place
+    warning_popup) but with no cook-day fix: a draft isn't on the calendar yet."""
+    _where, _, body = warning.message.partition(": ")
+    title = meal.recipe_version.title
+    ask = f"Help me fix {title} in this draft: {body or warning.message}"
+    return {
+        "label": "Check",
+        "text": warning.message,
+        "kind": warning.kind,
+        "title": WARNING_TITLES.get(warning.kind, "Check this meal"),
+        "body": body or warning.message,
+        "fix_day": None,
+        "ask_url": f"{reverse('ai:callie')}?{urlencode({'q': ask})}",
+    }
+
+
 def _preview(request, household, run, *, start=None, review=None):
     """The preview page. A rotation week's draft (#45) passes its week's `start` and `review`:
     the Approve and Discard URLs that replace Save and Discard."""
@@ -634,7 +653,7 @@ def _preview(request, household, run, *, start=None, review=None):
                     title=meal.recipe_version.title,
                     slot_label=_slot_label(meal),
                     eaters=note,
-                    warnings=[{"label": "Check", "text": w.message} for w in entry.warnings],
+                    warnings=[_draft_warning(w, meal) for w in entry.warnings],
                 )
             )
             rows.append(MealRow(meal, note))
