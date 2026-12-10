@@ -8,16 +8,12 @@ Frames: Desktop · Shopping, Mobile · Shopping List, their Several cook days an
 ahead boards, Edit amount, Add item, and Nothing to buy.
 {% endcomment %}
 {% block title %}Shopping{% endblock %}
-{% block topbar_title %}{% if empty %}Shopping list{% else %}Shopping{% endif %}{% endblock %}
+{% block topbar_title %}Shopping{% endblock %}
 {% block topbar_subtitle %}{% if not empty %}{{ subtitle }}{% endif %}{% endblock %}
 {% block main_class %}page--narrow shop-page{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/shopping.css' %}">{% endblock %}
 {% block content %}
-  <header class="shop-header">
-    <div class="page-header--desktop">
-      <h1>Shopping</h1>
-      {% if not empty %}<p class="shop-header__subtitle">{{ subtitle }}</p>{% endif %}
-    </div>
+  <c-page-header title="Shopping" summary="{% if not empty %}{{ subtitle }}{% endif %}" :phone_actions="tabs" class="shop-header">
     {% if tabs %}
       <c-segmented-tabs label="Cook days" links class="shop-tabs">
         {% for tab in tabs %}
@@ -25,7 +21,7 @@ ahead boards, Edit amount, Add item, and Nothing to buy.
         {% endfor %}
       </c-segmented-tabs>
     {% endif %}
-  </header>
+  </c-page-header>
   <div id="shopping-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
   {% include "planning/shopping/list.html" %}
 {% endblock %}

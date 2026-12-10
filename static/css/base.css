@@ -264,6 +264,23 @@ main:focus {
 
 /* ---------- Page shell ---------- */
 
+/* Two widths: wide for the Planner calendar and dense grids, narrow (reading width) for lists,
+   forms, and prose. Signed-in pages with the sidebar always use the wide frame, centered, and a
+   narrow page keeps its content at reading width on the frame's left edge. So the title, header,
+   and gutters never move when you switch sections (#192). */
+:root {
+  --page-padding-top: var(--space-lg);
+  --page-header-gap: var(--space-xl);
+  /* The title plus one summary line, so content starts at the same height on every section. */
+  --page-header-min-height: calc(var(--leading-large-title) + var(--space-xs) + var(--leading-body));
+}
+
+@media (min-width: 992px) {
+  :root {
+    --page-padding-top: var(--space-xxl);
+  }
+}
+
 .page {
   flex: 1 0 auto;
   width: 100%;
@@ -283,7 +300,7 @@ main:focus {
 
 /* Signed-in pages keep room for the Ask Callie dock at the bottom. */
 .app .page {
-  padding-top: var(--space-lg);
+  padding-top: var(--page-padding-top);
   padding-bottom: var(--page-bottom);
 }
 
@@ -302,29 +319,64 @@ main:focus {
     padding-inline: var(--space-xl);
   }
 
-  /* Only when the sidebar is there; focused flows empty the nav block. */
+  /* Only when the sidebar is there; focused flows empty the nav block and stay centered. */
   .app:has(> .sidebar) {
     padding-left: var(--sidebar-width);
   }
 
-  .app .page {
-    padding-top: var(--space-xxl);
+  .app:has(> .sidebar) .page--narrow {
+    max-width: calc(var(--page-width-wide) + 2 * var(--space-xl));
+  }
+
+  /* Zero specificity, so a block's own max-width still wins. */
+  :where(.app:has(> .sidebar) .page--narrow) > * {
+    max-width: var(--page-width-narrow);
   }
 }
 
+/* Page Header (cotton/page_header.html): title and summary at the left, controls at the right.
+   The title block keeps its spot whatever the controls' height; the controls center on it. */
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--page-header-gap);
+}
+
+.app .page-header {
+  min-height: var(--page-header-min-height);
+}
+
+.page-header__text {
+  align-self: flex-start;
+  min-width: 0;
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
 }
 
 /* The phone top bar already shows the title. */
 @media (max-width: 991.98px) {
   .app .page-header--desktop {
     display: none;
+  }
+
+  .app .page-header--phone-actions {
+    min-height: 0;
+  }
+
+  .app .page-header--phone-actions .page-header__text {
+    display: none;
+  }
+
+  .page-header--phone-actions .page-header__actions {
+    flex: 1;
   }
 }
 
@@ -374,8 +426,10 @@ main:focus {
 }
 
 .page-header__summary {
-  margin-top: var(--space-xs);
+  margin: var(--space-xs) 0 0;
   color: var(--text-secondary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .stack {
@@ -592,9 +646,11 @@ main:focus {
   flex: none;
 }
 
+/* Always room for a subtitle line, so the title sits at the same height on every page (#192). */
 .top-bar__heading {
   flex: 1;
   min-width: 0;
+  min-height: calc(var(--leading-callout) + var(--leading-caption));
   display: flex;
   flex-direction: column;
 }

@@ -1,29 +1,6 @@
 /* Rotation page and Past weeks (#45). Penpot: Rotation, Rotation · Off / Draft waiting / Week
    failed / Empty, Past weeks, Add a plan, New plan from Callie, Rotation Item. */
 
-.rotation-page {
-  max-width: calc(50rem + 2 * var(--screen-horizontal-padding));
-}
-
-.rotation-page--past {
-  max-width: calc(var(--page-width-narrow) + 2 * var(--screen-horizontal-padding));
-}
-
-@media (min-width: 992px) {
-  .rotation-page {
-    max-width: calc(50rem + 2 * var(--space-xl));
-  }
-
-  .rotation-page--past {
-    max-width: calc(var(--page-width-narrow) + 2 * var(--space-xl));
-  }
-}
-
-.rotation-header .page-header__summary {
-  margin: var(--space-xs) 0 0;
-  font-size: var(--text-body);
-}
-
 .rotation-list {
   display: flex;
   flex-direction: column;

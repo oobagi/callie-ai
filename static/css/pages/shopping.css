@@ -1,47 +1,10 @@
 /* Shopping List (#38). Frames: "Desktop · Shopping", "Mobile · Shopping List", their Several
    cook days and No cook day ahead boards, Edit amount, Add item, and Nothing to buy. */
 
-/* Penpot's Shopping board is 800 wide, wider than the other single-column pages. */
-.shop-page {
-  --page-width-narrow: 50rem;
-}
-
-/* Title and the Buy by line at the left, cook-day tabs at the right. On phones the top bar
-   shows both, and the tabs fill the row. */
-.shop-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-lg);
-  margin-bottom: var(--space-row);
-}
-
-.shop-header h1 {
-  margin: 0;
-  font-size: var(--text-large-title);
-  line-height: var(--leading-large-title);
-  font-weight: var(--weight-large-title);
-}
-
-.shop-header__subtitle {
-  margin: var(--space-xs) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--text-callout);
-  line-height: var(--leading-callout);
-}
-
+/* The shared Page Header holds the title, the Buy by line, and the cook-day tabs. On phones
+   the top bar shows the title, and the tabs fill the row. */
 .shop-tabs {
   flex: 1;
-}
-
-@media (max-width: 991.98px) {
-  .app .shop-page {
-    padding-top: var(--space-sm);
-  }
-
-  .shop-header:not(:has(.shop-tabs)) {
-    display: none;
-  }
 }
 
 @media (min-width: 992px) {

@@ -13,12 +13,7 @@ the switch and rows, which htmx swaps after a drag.
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}"><link rel="stylesheet" href="{% static 'css/pages/rotation.css' %}">{% endblock %}
 {% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
 {% block content %}
-  <header class="page-header page-header--desktop rotation-header">
-    <div>
-      <h1>Rotation</h1>
-      <p class="page-header__summary">Repeats every week</p>
-    </div>
-  </header>
+  <c-page-header title="Rotation" summary="Repeats every week" />
   {% if rows %}
     {% include "rotation/_list.html" %}
     <a class="rotation-past" href="{% url 'rotation:past' %}">Past weeks<c-icon name="chevron-right" /></a>
