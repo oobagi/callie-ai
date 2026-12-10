@@ -7,7 +7,8 @@ Summary and meals follow. Desktop: the week grid, then the day's meals with the 
 next cook day on the right.
 {% endcomment %}
 {% block title %}Planner{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/planner.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/planner.css' %}"><link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}">{% endblock %}
+{% block messages %}{% load plans %}{% plan_toasts as toasts %}{% include "plans/_toasts.html" with toast_next=request.get_full_path %}{% endblock %}
 {% block topbar_title %}{{ selected_word }}{% endblock %}
 {% block topbar_subtitle %}{{ selected_label }}{% endblock %}
 {% block topbar_actions %}
@@ -90,7 +91,7 @@ next cook day on the right.
             <p class="planner-day__date">{{ selected_label }}</p>
           </div>
           <ul class="meal-list" data-callie-refresh="plan">
-            {% for item in selected_day.meals %}<c-planner.meal-row :item="item" />{% endfor %}
+            {% for item in selected_day.meals %}<c-planner.meal-row :item="item" next="{{ request.get_full_path }}" />{% endfor %}
             <li class="meal-list__add"><a href="{{ place_url }}"><c-icon name="plus" />Add a meal</a></li>
           </ul>
         {% endif %}
@@ -120,3 +121,5 @@ next cook day on the right.
     </div>
   {% endif %}
 {% endblock %}
+{% block overlays %}<div id="plan-edit"></div>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/plan_edit.js' %}" defer></script>{% endblock %}

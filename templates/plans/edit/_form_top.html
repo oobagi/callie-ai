@@ -1,0 +1,6 @@
+{% comment %}Hidden fields and form-wide errors shared by every edit form.{% endcomment %}
+{% csrf_token %}
+{{ form.revision }}
+<input type="hidden" name="as" value="{% if sheet %}sheet{% else %}dialog{% endif %}">
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+{% if form.non_field_errors %}<p class="plan-edit__error" role="alert"><c-icon name="circle-exclamation-point" />{{ form.non_field_errors|first }}</p>{% endif %}

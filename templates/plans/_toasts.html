@@ -1,9 +1,9 @@
-{% comment %}Toasts from plan actions; "Archived … · Undo" and "Copy made · Open" carry a button.{% endcomment %}
+{% comment %}Toasts from plan actions; "Deleted … · Undo", "Archived … · Undo", and "Copy made · Open" carry a button.{% endcomment %}
 {% for toast in toasts %}
   <c-toast tone="{{ toast.tone }}">
     {{ toast.text }}
     {% if toast.action == "Undo" %}
-      <c-slot name="action"><form method="post" action="{{ toast.url }}">{% csrf_token %}<c-button type="submit" variant="primary" size="xs">Undo</c-button></form></c-slot>
+      <c-slot name="action"><form method="post" action="{{ toast.url }}">{% csrf_token %}{% if toast.revision %}<input type="hidden" name="revision" value="{{ toast.revision }}">{% endif %}{% if toast_next %}<input type="hidden" name="next" value="{{ toast_next }}">{% endif %}<c-button type="submit" variant="primary" size="xs">Undo</c-button></form></c-slot>
     {% elif toast.action %}
       <c-slot name="action"><c-button variant="primary" size="xs" href="{{ toast.url }}">{{ toast.action }}</c-button></c-slot>
     {% endif %}

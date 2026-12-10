@@ -1,6 +1,7 @@
 from django.urls import path
 
-from . import views
+from . import views, views_plan
+from .views_plan import DATED, SAVED
 
 app_name = "planning"
 
@@ -13,16 +14,55 @@ urlpatterns = [
     path("generate/", views.GenerateView.as_view(), name="generate"),
     path("prep/", views.PrepView.as_view(), name="prep"),
     path("plans/new/", views.NewPlanView.as_view(), name="plan_new"),
-    # A dated plan's page (#37). It shares /plans/<id>/ with saved plans once #37 builds it.
-    path("plans/dated/<int:pk>/", views.PlanDetailView.as_view(), name="dated_plan"),
-    path("plans/<int:pk>/", views.plan_detail, name="plan"),
+    path("plans/<int:pk>/", views_plan.saved_plan, name="plan"),
     path("plans/<int:pk>/place/", views.PlacePlanView.as_view(), name="plan_place"),
     path("plans/<int:pk>/favorite/", views.plan_favorite, name="plan_favorite"),
     path("plans/<int:pk>/duplicate/", views.plan_duplicate, name="plan_duplicate"),
     path("plans/<int:pk>/archive/", views.plan_archive, name="plan_archive"),
     path("plans/<int:pk>/unarchive/", views.plan_unarchive, name="plan_unarchive"),
     path("plans/<int:pk>/rename/", views.plan_rename, name="plan_rename"),
-    path("plans/<int:pk>/undo/", views.plan_undo, name="plan_undo"),
+    # The plan page's edits (#37): the same routes for a saved plan or draft and a dated plan.
+    path("plans/<int:pk>/undo/", views_plan.plan_undo, {"kind": SAVED}, name="plan_undo"),
+    path(
+        "plans/<int:pk>/undo/<int:change>/",
+        views_plan.plan_undo_to,
+        {"kind": SAVED},
+        name="plan_undo_to",
+    ),
+    path(
+        "plans/<int:pk>/meals/<int:meal>/<slug:action>/",
+        views_plan.meal_edit,
+        {"kind": SAVED},
+        name="plan_meal",
+    ),
+    path("plans/<int:pk>/cook-day/", views_plan.cook_day, {"kind": SAVED}, name="plan_cook_day"),
+    path("plans/dated/<int:pk>/", views_plan.dated_plan, name="dated_plan"),
+    path(
+        "plans/dated/<int:pk>/undo/",
+        views_plan.plan_undo,
+        {"kind": DATED},
+        name="dated_plan_undo",
+    ),
+    path(
+        "plans/dated/<int:pk>/undo/<int:change>/",
+        views_plan.plan_undo_to,
+        {"kind": DATED},
+        name="dated_plan_undo_to",
+    ),
+    path(
+        "plans/dated/<int:pk>/meals/<int:meal>/<slug:action>/",
+        views_plan.meal_edit,
+        {"kind": DATED},
+        name="dated_plan_meal",
+    ),
+    path(
+        "plans/dated/<int:pk>/cook-day/",
+        views_plan.cook_day,
+        {"kind": DATED},
+        name="dated_plan_cook_day",
+    ),
+    path("plans/dated/<int:pk>/remove/", views_plan.dated_plan_remove, name="dated_plan_remove"),
+    path("plans/dated/<int:pk>/save/", views_plan.dated_plan_save, name="dated_plan_save"),
     path("shopping/", views.ShoppingView.as_view(), name="shopping"),
     path("shopping/check/", views.shopping_check, name="shopping_check"),
     path("shopping/add/", views.shopping_add, name="shopping_add"),

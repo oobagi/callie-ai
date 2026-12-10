@@ -1,0 +1,21 @@
+<div id="picker-results" class="picker-results">
+  {% if cards %}
+    <ul class="list-card" role="list">
+      {% for card in cards %}
+        <li>
+          <button type="submit" name="recipe" value="{{ card.version.pk }}" form="plan-edit-form" class="meal-row__link picker-row"{% if card.version.pk == current %} aria-current="true"{% endif %}>
+            <c-recipe-thumb :version="card.version" />
+            <span class="meal-row__text">
+              <span class="meal-row__slot">{{ card.recipe.get_kind_display }} · {{ card.total_minutes }} min</span>
+              <span class="meal-row__title">{{ card.version.title }}</span>
+              {% if card.version.pk == current %}<span class="meal-row__eaters">In this slot now</span>{% endif %}
+            </span>
+            <c-icon name="chevron-right" class="meal-row__chevron" />
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="plan-side__sub">No recipes match. Try another word or filter.</p>
+  {% endif %}
+</div>

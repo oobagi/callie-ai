@@ -1,13 +1,13 @@
 {% load plans %}
-{% for number, day in prep_days %}
+{% for label, day in prep_days %}
   <div class="plan-day">
-    <h2 class="plan-day__title">Day {{ number }}</h2>
+    <h2 class="plan-day__title">{{ label }}</h2>
     <p class="plan-day__summary">{{ day.active_min|add:day.hands_off_min|duration }} · {{ day.active_min }} min hands-on</p>
     <ol class="list-card prep-list">
       {% for item in day.tasks %}
         <li class="prep-item">
           <span class="prep-item__recipe">{{ item.batch.recipe_version.title }}</span>
-          <span class="prep-item__text">{% if item.step %}{{ item.step.text }}{% else %}Thaw {{ item.meal.recipe_version.title|lower }} for Day {{ item.meal.day|add:1 }}{% endif %}</span>
+          <span class="prep-item__text">{% if item.step %}{{ item.step.text }}{% elif dated %}Thaw {{ item.meal.recipe_version.title|lower }} for {{ item.meal.day|date:"l" }}{% else %}Thaw {{ item.meal.recipe_version.title|lower }} for Day {{ item.meal.day|add:1 }}{% endif %}</span>
           {% if item.step and item.step.total_minutes %}<span class="prep-item__time">{{ item.step.total_minutes }} min</span>{% endif %}
         </li>
       {% endfor %}

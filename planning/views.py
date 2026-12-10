@@ -1,5 +1,6 @@
-"""Planner pages: Today and Calendar (#35), the Saved plans list and the saved plan page (#59),
-the Shopping List (#38), plus placeholder routes for pages still to come.
+"""Planner pages: Today and Calendar (#35), the Saved plans list and its actions (#59), the
+Shopping List (#38), plus placeholder routes for pages still to come. The plan page and its
+edits are in views_plan.py.
 
 Today (`/planner/`) and Calendar (`/planner/calendar/`) share one template: the week grid (the
 phone's week strip), the selected day's meals, and the Callie Summary. Every date is the
@@ -16,14 +17,12 @@ import datetime
 from collections import defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
-from functools import lru_cache
 from itertools import pairwise
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.staticfiles import finders
 from django.db.models import Prefetch
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -35,7 +34,7 @@ from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
 from accounts.scoping import StaleRevision, get_for_household_or_404, get_household
-from catalog.models import Category, OwnedEquipment
+from catalog.models import Category
 from planning.forms import AddItemForm, AmountForm
 from planning.models import (
     ChangeSource,
@@ -48,16 +47,15 @@ from planning.models import (
     ShoppingItem,
 )
 from planning.services import library
-from planning.services.batches import PlanView, compute_batches
+from planning.services.batches import PlanView
 from planning.services.buy_units import buy_amount, buy_quantity
-from planning.services.edits import Actor, EditError, NothingToUndo, undo
+from planning.services.edits import Actor, EditError
 from planning.services.prep import compute_prep
 from planning.services.quantities import COUNT, format_quantity, split_quantity
 from planning.services.shopping import (
     ShoppingError,
     add_custom_item,
     clear_bought,
-    grocery_estimate,
     household_shopping,
     set_item_checked,
     set_user_amount,
@@ -102,16 +100,6 @@ class PrepView(PlaceholderView):
     extra_context = {"page_title": "Prep", "nav_section": "planner"}
 
 
-class PlanDetailView(PlaceholderView):
-    """A dated plan's page (#37). Another household's plan is a 404."""
-
-    extra_context = {"page_title": "Plan", "nav_section": "planner"}
-
-    def get(self, request, *args, **kwargs):
-        get_for_household_or_404(MealPlan, get_household(request), pk=kwargs["pk"])
-        return super().get(request, *args, **kwargs)
-
-
 class NewPlanView(PlaceholderView):
     """New plan (#36 builds it)."""
 
@@ -132,12 +120,11 @@ FILTERS = [
     (library.ARCHIVED, "Archived", "archive"),
 ]
 
-SLOT_ORDER = {slot: index for index, slot in enumerate(MealSlot.values)}
-HISTORY_SHOWN = 3
-
-# Toast actions ride on a message's extra tags: "action-<kind>-<plan id>".
+# Toast actions ride on a message's extra tags: "action-<kind>-<plan id>". An edit's Undo uses
+# "action-undo-<saved|dated>:<plan id>" and posts the plan's current revision.
 UNDO_ARCHIVE = "unarchive"
 OPEN_PLAN = "open"
+UNDO_EDIT = "undo"
 
 
 def _page(title, **context):
@@ -159,6 +146,22 @@ class Toast:
     tone: str
     action: str = ""
     url: str = ""
+    revision: int | None = None
+
+
+def _undo_target(request, ref):
+    """The Undo URL and current revision for "saved:<id>" or "dated:<id>", if it's this
+    household's plan."""
+    kind, _sep, pk = ref.partition(":")
+    model, name = (MealPlan, "dated_plan_undo") if kind == "dated" else (PlanTemplate, "plan_undo")
+    revision = (
+        model.objects.filter(pk=pk if pk.isdigit() else 0, household__owner=request.user)
+        .values_list("revision", flat=True)
+        .first()
+    )
+    if revision is None:
+        return "", None
+    return reverse(f"planning:{name}", args=[pk]), revision
 
 
 def _toasts(request):
@@ -166,6 +169,7 @@ def _toasts(request):
     toasts = []
     for message in messages.get_messages(request):
         action = url = ""
+        revision = None
         for tag in message.extra_tags.split():
             if not tag.startswith("action-"):
                 continue
@@ -174,7 +178,10 @@ def _toasts(request):
                 action, url = "Undo", reverse("planning:plan_unarchive", args=[pk])
             elif kind == OPEN_PLAN:
                 action, url = "Open", reverse("planning:plan", args=[pk])
-        toasts.append(Toast(str(message), message.level_tag, action, url))
+            elif kind == UNDO_EDIT:
+                url, revision = _undo_target(request, pk)
+                action = "Undo" if url else ""
+        toasts.append(Toast(str(message), message.level_tag, action, url, revision))
     return toasts
 
 
@@ -207,204 +214,6 @@ def saved_plans(request):
     if request.htmx and request.htmx.target == "plan-results":
         return render(request, "plans/_results.html", context)
     return render(request, "plans/list.html", context)
-
-
-# ---------- Plan page ----------
-
-
-@dataclass(frozen=True)
-class MealRow:
-    meal: object  # ViewMeal
-    eaters_note: str
-
-    @property
-    def version(self):
-        return self.meal.recipe_version
-
-    @property
-    def slot_label(self):
-        return MealSlot(self.meal.slot).label
-
-
-@dataclass(frozen=True)
-class PlanDay:
-    number: int
-    meals: list
-
-
-@dataclass(frozen=True)
-class GlanceCookDay:
-    label: str
-    minutes: int
-
-
-@dataclass(frozen=True)
-class EquipmentTile:
-    equipment: object
-    image: str
-    owned: bool
-
-
-@dataclass(frozen=True)
-class GroceryGroup:
-    label: str
-    lines: list
-
-
-@dataclass(frozen=True)
-class HistoryRow:
-    who: str
-    text: str
-    when: str
-    icon: str
-
-
-def _join(names):
-    if len(names) <= 2:
-        return " and ".join(names)
-    return ", ".join(names[:-1]) + f", and {names[-1]}"
-
-
-def _eaters_note(meal, members):
-    """Blank when everyone eats it; "Just you" for the owner alone; else their names."""
-    ids = {eater.pk for eater in meal.eaters}
-    if not ids or ids == {member.pk for member in members}:
-        return ""
-    if len(ids) == 1 and next(iter(meal.eaters)).is_owner:
-        return "Just you"
-    return _join([member.name for member in members if member.pk in ids])
-
-
-def _days(template, view, members):
-    by_day = defaultdict(list)
-    for meal in view.meals:
-        by_day[meal.day].append(meal)
-    return [
-        PlanDay(
-            number=day + 1,
-            meals=[
-                MealRow(meal, _eaters_note(meal, members))
-                for meal in sorted(
-                    by_day.get(day, ()),
-                    key=lambda meal: (SLOT_ORDER.get(meal.slot, 9), meal.slot_index),
-                )
-            ],
-        )
-        for day in range(template.days)
-    ]
-
-
-def _cook_days(prep, template):
-    one = len(template.cook_days) <= 1
-    return [
-        GlanceCookDay(
-            label="Cook day" if one else f"Day {day + 1} cook",
-            minutes=prep[day].active_min + prep[day].hands_off_min if day in prep else 0,
-        )
-        for day in sorted(template.cook_days)
-    ]
-
-
-@lru_cache(maxsize=64)
-def _equipment_image(slug):
-    path = f"img/equipment/{slug}.png"
-    return path if finders.find(path) else ""
-
-
-def _equipment(batches, household):
-    """Every piece of equipment the plan's batches use (components included), with whether the
-    household has it. Sorted by name."""
-    seen = {}
-    for batch in batches:
-        for item in batch.recipe_version.equipment.all():
-            seen[item.pk] = item
-    owned = set(
-        OwnedEquipment.objects.filter(household=household, equipment_id__in=seen).values_list(
-            "equipment_id", flat=True
-        )
-    )
-    return [
-        EquipmentTile(item, _equipment_image(item.slug), item.pk in owned)
-        for item in sorted(seen.values(), key=lambda item: item.name)
-    ]
-
-
-def _groceries(template):
-    labels = dict(Category.choices)
-    groups = defaultdict(list)
-    for line in grocery_estimate(template):
-        groups[line.category].append(line)
-    return [
-        GroceryGroup(labels.get(category, category), lines) for category, lines in groups.items()
-    ]
-
-
-def _when(moment, household, today):
-    local = moment.astimezone(ZoneInfo(household.timezone))
-    clock = local.strftime("%-I:%M %p")
-    if local.date() == today:
-        return f"Today, {clock}"
-    if local.date() == today - datetime.timedelta(days=1):
-        return f"Yesterday, {clock}"
-    return f"{local:%b} {local.day}, {clock}"
-
-
-_SOURCES = {
-    ChangeSource.CALLIE: ("Callie", "sparkles"),
-    ChangeSource.CONNECTED_AGENT: ("Connected agent", "plug"),
-}
-
-
-def _person(actor, household, user):
-    """Who made a manual change: you, the household's owner by their profile name, or a name."""
-    if actor is None or actor.pk == user.pk:
-        return "You"
-    if actor.pk == household.owner_id:
-        owner = household.members.filter(is_owner=True).first()
-        if owner:
-            return owner.name
-    return actor.get_full_name() or "Someone"
-
-
-def _history(template, household, user, today):
-    rows = []
-    for change in template.changes.select_related("actor"):
-        who, icon = _SOURCES.get(change.source, ("", "user"))
-        if not who:
-            who = _person(change.actor, household, user)
-        summary = change.summary[:1].lower() + change.summary[1:]
-        rows.append(HistoryRow(who, summary, _when(change.created_at, household, today), icon))
-    return rows
-
-
-@login_required
-def plan_detail(request, pk):
-    household = get_household(request)
-    template = _template_or_404(household, pk)
-    view = PlanView.from_template(template)
-    members = list(household.members.order_by("position", "pk"))
-    batches, _errors = compute_batches(view)
-    prep = compute_prep(view)
-    today = household_today(household)
-    history = _history(template, household, request.user, today)
-    context = _page(
-        template.name or "Plan",
-        template=template,
-        in_rotation=RotationEntry.objects.filter(template=template).exists(),
-        breaks_restrictions=any(w.kind == DIET for w in plan_warnings(template)),
-        confirm_archive=request.GET.get("confirm") == "archive",
-        days=_days(template, view, members),
-        people=len({eater.pk for meal in view.meals for eater in meal.eaters}),
-        cook_days=_cook_days(prep, template),
-        equipment=_equipment(batches, household),
-        prep_days=[(day + 1, prep[day]) for day in sorted(prep)],
-        groceries=_groceries(template),
-        history=history[:HISTORY_SHOWN],
-        all_history=history,
-        can_undo=bool(history),
-        toasts=_toasts(request),
-    )
-    return render(request, "plans/detail.html", context)
 
 
 # ---------- Actions ----------
@@ -497,24 +306,6 @@ def plan_rename(request, pk):
     name = request.POST.get("name", "")
     if _run(request, lambda: library.rename_template(template, name, _actor(request))):
         messages.success(request, "Name saved.")
-    return redirect("planning:plan", pk=pk)
-
-
-@require_POST
-@login_required
-def plan_undo(request, pk):
-    household = get_household(request)
-    template = _template_or_404(household, pk)
-    try:
-        undo(template, request.POST.get("revision", ""), _actor(request))
-    except NothingToUndo:
-        messages.info(request, "Nothing to undo.")
-    except StaleRevision:
-        messages.error(request, "Plan changed, reload.")
-    except EditError as error:
-        messages.error(request, str(error))
-    else:
-        messages.success(request, "Undone.")
     return redirect("planning:plan", pk=pk)
 
 

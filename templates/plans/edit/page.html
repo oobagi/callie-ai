@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}An edit popup as a plain page, for a browser without script.{% endcomment %}
+{% block title %}{{ popup.title }}{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to {{ page.name }}" href="{{ cancel_url }}" />{% endblock %}
+{% block topbar_title %}{{ popup.title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}">{% endblock %}
+{% block content %}
+  <div class="plan-edit plan-edit--page">
+    <h1 class="plan-edit__title">{{ popup.title }}</h1>
+    {% include popup.body %}
+    {% if not popup.own_actions %}<div class="dialog__actions">{% include "plans/edit/_actions.html" %}</div>{% endif %}
+  </div>
+{% endblock %}
