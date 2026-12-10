@@ -35,6 +35,7 @@ urlpatterns = [
     path("shopping/check/", views.shopping_check, name="shopping_check"),
     path("shopping/add/", views.shopping_add, name="shopping_add"),
     path("shopping/clear/", views.shopping_clear, name="shopping_clear"),
+    path("shopping/remove/", views.shopping_remove, name="shopping_remove"),
     path("shopping/edit/", views.shopping_edit, name="shopping_edit"),
     path("shopping/amount/", views.shopping_amount, name="shopping_amount"),
     path("nutrition/", nutrition_views.nutrition_page, name="nutrition"),

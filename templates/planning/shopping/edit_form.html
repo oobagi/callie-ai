@@ -12,9 +12,14 @@ or on its own page without JavaScript. With htmx the item name fills the dialog'
     <c-input :field="form.amount" />
     {% if has_unit %}<c-select :field="form.unit" />{% endif %}
   </div>
-  {% if target.edited or not target.custom %}
-    <button type="submit" name="reset" value="1" class="shop-edit__reset">{% if target.custom %}Clear amount{% else %}Reset to computed{% endif %}</button>
-  {% endif %}
+  <div class="shop-edit__links">
+    {% if target.edited or not target.custom %}
+      <button type="submit" name="reset" value="1" class="shop-edit__reset">{% if target.custom %}Clear amount{% else %}Reset to computed{% endif %}</button>
+    {% endif %}
+    {% if target.custom %}
+      <button type="submit" class="shop-edit__remove" formaction="{% url 'planning:shopping_remove' %}" hx-post="{% url 'planning:shopping_remove' %}" hx-target="#shopping-list" hx-swap="outerHTML">Remove item</button>
+    {% endif %}
+  </div>
   <div class="dialog__actions">
     <c-button variant="secondary" size="md" href="{{ back_url }}" class="dialog__cancel" data-bs-dismiss="modal">Cancel</c-button>
     <c-button variant="primary" size="md" type="submit" class="shop-edit__save">Save</c-button>
