@@ -1,5 +1,6 @@
 {% comment %}
-The avatar at the bottom of the sidebar and its menu: Settings, theme, Log out.
+The avatar at the bottom of the sidebar and its menu: Settings, Log out. The theme item comes
+back with #58, which saves it to the household.
 Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
 {% endcomment %}
 <c-vars user />
@@ -10,7 +11,6 @@ Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
     </button>
   </c-slot>
   <c-menu-item href="{% url 'accounts:settings' %}" icon="gear">Settings</c-menu-item>
-  <c-menu-item icon="moon" data-theme-toggle>Dark mode</c-menu-item>
   <li>
     <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}

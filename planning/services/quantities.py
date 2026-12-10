@@ -208,3 +208,94 @@ def format_quantity(amount: object, dimension: str, units: str = METRIC) -> str:
 def _display_value(value: Decimal) -> Decimal:
     # A positive amount never shows as 0; the smallest shown step is 0.01.
     return value if value > 0 else Decimal("0.01")
+
+
+# Words people type for each unit, in either system. Counts take no unit.
+_UNIT_WORDS: dict[str, dict[str, Decimal]] = {
+    MASS: {
+        "g": Decimal(1),
+        "gram": Decimal(1),
+        "grams": Decimal(1),
+        "kg": Decimal(1000),
+        "oz": _OZ,
+        "ounce": _OZ,
+        "ounces": _OZ,
+        "lb": _OZ * 16,
+        "lbs": _OZ * 16,
+        "pound": _OZ * 16,
+        "pounds": _OZ * 16,
+    },
+    VOLUME: {
+        "ml": Decimal(1),
+        "l": Decimal(1000),
+        "tsp": _TSP,
+        "teaspoon": _TSP,
+        "teaspoons": _TSP,
+        "tbsp": _TBSP,
+        "tablespoon": _TBSP,
+        "tablespoons": _TBSP,
+        "fl oz": _FL_OZ,
+        "cup": _CUP,
+        "cups": _CUP,
+        "qt": _QUART,
+        "quart": _QUART,
+        "quarts": _QUART,
+        "gal": _GALLON,
+        "gallon": _GALLON,
+        "gallons": _GALLON,
+    },
+    COUNT: {"": Decimal(1)},
+}
+
+_VULGAR_FRACTIONS = {
+    "¼": "1/4",
+    "½": "1/2",
+    "¾": "3/4",
+    "⅓": "1/3",
+    "⅔": "2/3",
+    "⅛": "1/8",
+}
+
+
+def _parse_number(text: str) -> Decimal:
+    """ "2", "0.5", "1/4", "1 1/2", or "1½" as a Decimal."""
+    for glyph, fraction in _VULGAR_FRACTIONS.items():
+        text = text.replace(glyph, f" {fraction}")
+    total = Decimal(0)
+    parts = text.split()
+    if not parts:
+        raise QuantityError("Enter an amount.")
+    for part in parts:
+        if "/" in part:
+            top, _, bottom = part.partition("/")
+            numerator, denominator = _to_decimal(top), _to_decimal(bottom)
+            if denominator == 0:
+                raise QuantityError(f"Not an amount: {part!r}")
+            total += numerator / denominator
+        else:
+            total += _to_decimal(part)
+    return total
+
+
+def parse_quantity(text: str, dimension: str) -> Quantity:
+    """Read a typed amount such as "2 oz", "1/4 cup", "250 g", or "½" into base units.
+
+    Accepts metric and US units for the dimension, so either display setting round-trips the
+    text `format_quantity` shows. Counts take a bare number.
+    """
+    _check_dimension(dimension)
+    cleaned = " ".join(str(text).strip().lower().replace(",", "").split())
+    words = _UNIT_WORDS[dimension]
+    # Longest unit first, so "fl oz" wins over "oz".
+    for word in sorted(words, key=len, reverse=True):
+        if word and cleaned.endswith(word):
+            number = cleaned[: -len(word)].strip()
+            if number and (number[-1].isdigit() or number[-1] in _VULGAR_FRACTIONS):
+                return Quantity(_parse_number(number) * words[word], dimension)
+    if dimension != COUNT:
+        raise QuantityError(
+            "Add a unit, like 2 oz or 250 g."
+            if dimension == MASS
+            else "Add a unit, like 1/4 cup or 60 mL."
+        )
+    return Quantity(_parse_number(cleaned), dimension)

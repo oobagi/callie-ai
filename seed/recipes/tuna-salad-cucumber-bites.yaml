@@ -1,0 +1,40 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: tuna-salad-cucumber-bites
+title: Tuna salad cucumber bites
+kind: snack
+summary: Lemony tuna salad to spoon onto cucumber rounds.
+yield: {amount: 4, unit: count}
+storage_rule: deli-salads
+equipment: []
+tags:
+  cuisine: [american]
+  category: [protein]
+ingredients:
+  - {ingredient: tuna-canned-in-water, amount: 230, unit: g}
+  - {ingredient: mayonnaise, amount: 60, unit: g}
+  - {ingredient: celery, amount: 60, unit: g}
+  - {ingredient: lemon, amount: 0.5, unit: count}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+  - {ingredient: cucumber, amount: 600, unit: g}
+components: []
+steps:
+  - id: mix
+    text: Drain the tuna and mix it with the diced celery, mayonnaise, lemon juice, and pepper.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: slice
+    text: Slice the cucumbers into thick rounds.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: pack
+    text: Pack the tuna salad and cucumber rounds separately. Top the rounds just before eating.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [mix, slice]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

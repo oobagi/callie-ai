@@ -1,0 +1,57 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: chana-masala
+title: Chana masala with rice
+kind: dish
+summary: Chickpeas simmered in a spiced tomato and onion sauce, served with rice.
+yield: {amount: 4, unit: count}
+storage_rule: soups-and-stews
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [indian]
+  category: [curry]
+ingredients:
+  - {ingredient: chickpeas-canned, amount: 500, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: ginger-root, amount: 15, unit: g}
+  - {ingredient: diced-tomatoes-canned, amount: 400, unit: g}
+  - {ingredient: garam-masala, amount: 6, unit: g}
+  - {ingredient: ground-cumin, amount: 3, unit: g}
+  - {ingredient: ground-turmeric, amount: 2, unit: g}
+  - {ingredient: canola-oil, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 5, unit: g}
+  - {ingredient: cilantro, amount: 10, unit: g}
+  - {ingredient: water, amount: 240, unit: mL}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: chop
+    text: Dice the onion and grate the garlic and ginger.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: saute
+    text: Cook the onion in the oil until golden, then add the garlic and ginger.
+    active_minutes: 4
+    hands_off_minutes: 8
+    after: [chop]
+  - id: spice
+    text: Stir in the spices for a minute.
+    active_minutes: 1
+    hands_off_minutes: 1
+    after: [saute]
+  - id: simmer
+    text: Add the tomatoes, drained chickpeas, water, and salt and simmer until thick, mashing a few chickpeas.
+    active_minutes: 3
+    hands_off_minutes: 20
+    after: [spice]
+  - id: pack
+    text: Stir in the chopped cilantro and pack with the rice in four containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [simmer]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

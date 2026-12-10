@@ -1,0 +1,56 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: tofu-vegetable-stir-fry
+title: Tofu vegetable stir-fry
+kind: dish
+summary: Crispy tofu and crisp vegetables in a garlic ginger sauce over rice.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [chinese]
+  category: [stir fry]
+ingredients:
+  - {ingredient: broccoli, amount: 400, unit: g}
+  - {ingredient: bell-pepper, amount: 2, unit: count}
+  - {ingredient: carrot, amount: 150, unit: g}
+  - {ingredient: soy-sauce, amount: 60, unit: mL}
+  - {ingredient: brown-sugar, amount: 20, unit: g}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: ginger-root, amount: 10, unit: g}
+  - {ingredient: cornstarch, amount: 10, unit: g}
+  - {ingredient: canola-oil, amount: 30, unit: mL}
+  - {ingredient: water, amount: 120, unit: mL}
+components:
+  - {recipe: baked-tofu, amount: 450, unit: g}
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: chop
+    text: Cut the broccoli into florets and slice the pepper and carrot.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: sauce
+    text: Whisk the soy sauce, brown sugar, cornstarch, grated garlic and ginger, and the water.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: stir-fry
+    text: Stir-fry the vegetables in the oil over high heat until crisp-tender.
+    active_minutes: 7
+    hands_off_minutes: 0
+    after: [chop]
+  - id: combine
+    text: Add the tofu and sauce and stir until glossy.
+    active_minutes: 2
+    hands_off_minutes: 2
+    after: [stir-fry, sauce]
+  - id: pack
+    text: Pack with the rice in four containers.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [combine]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

@@ -2,6 +2,7 @@ from decimal import Decimal
 from zoneinfo import available_timezones
 
 from allauth.decorators import rate_limit
+from django import forms
 from django.conf import settings
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -350,6 +351,16 @@ class SettingsView(LoginRequiredMixin, TemplateView):
     extra_context = {"page_title": "Settings", "nav_section": "settings"}
 
 
+class ComponentsDemoForm(forms.Form):
+    """A bound form with errors, to show the controls' `:field` option."""
+
+    household = forms.CharField(label="Household name", max_length=40)
+    units = forms.ChoiceField(label="Units", choices=[("us", "US"), ("metric", "Metric")])
+    agree = forms.BooleanField(
+        label="Share my plans with the household", help_text="Everyone in it can edit them."
+    )
+
+
 class ComponentsView(TemplateView):
     """Every shared control on one page, for builders and design checks. DEBUG only."""
 
@@ -359,3 +370,8 @@ class ComponentsView(TemplateView):
         if not settings.DEBUG:
             raise Http404
         return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        form = ComponentsDemoForm({"demo-household": "", "demo-units": "metric"}, prefix="demo")
+        form.is_valid()
+        return super().get_context_data(form=form, **kwargs)
