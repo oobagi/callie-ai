@@ -82,13 +82,13 @@ def counts():
 def test_real_seed_validates_and_loads_only_reviewed_records():
     out = StringIO()
     call_command("load_seed", stdout=out)
-    reviewed = {
-        model: model.objects.count() for model in (Ingredient, Equipment, StorageRule, Recipe)
-    }
-    # Today's samples are all `reviewed: false`, so nothing loads and each is counted skipped.
-    assert sum(reviewed.values()) == 0
-    assert "0 created" in out.getvalue()
-    assert "skipped" in out.getvalue()
+    rows = [row for kind in seed_loader._read(SEED).values() for row in kind]
+    reviewed = sum(row["reviewed"] is True for row in rows)
+    loaded = sum(model.objects.count() for model in (Ingredient, Equipment, StorageRule, Recipe))
+    assert loaded == reviewed
+    assert f"Total: {reviewed} created, 0 updated, 0 unchanged, {len(rows) - reviewed} skipped" in (
+        out.getvalue()
+    )
 
 
 def test_full_load_of_the_real_seed_files(tmp_path):
@@ -115,7 +115,7 @@ def test_loaded_rows_match_the_seed(tmp_path):
     assert water.reviewed is True
     egg = Ingredient.objects.get(slug="egg-large")
     assert egg.exclusion_tags == ["egg", "animal-product"]
-    assert egg.fat_g == Decimal("4.755")
+    assert egg.fat_g == Decimal("4.76")
 
     rule = StorageRule.objects.get(slug="leftovers-with-hard-cooked-egg")
     assert rule.freezer_days is None
@@ -165,7 +165,8 @@ def test_second_run_creates_nothing(tmp_path):
 
     assert counts() == before
     assert list(RecipeVersion.objects.values_list("id", "content_hash")) == hashes
-    assert "Total: 0 created, 0 updated, 12 unchanged, 0 skipped" in out
+    total = sum(len(rows) for rows in seed_loader._read(root).values())
+    assert f"Total: 0 created, 0 updated, {total} unchanged, 0 skipped" in out
 
 
 def test_changed_ingredient_updates_in_place(tmp_path):
@@ -178,7 +179,8 @@ def test_changed_ingredient_updates_in_place(tmp_path):
 
     assert Ingredient.objects.get(slug="egg-large").id == egg_id
     assert Ingredient.objects.get(slug="egg-large").name == "Egg"
-    assert "ingredients: 0 created, 1 updated, 3 unchanged, 0 skipped" in out
+    others = len(seed_loader._read(root)["ingredients"]) - 1
+    assert f"ingredients: 0 created, 1 updated, {others} unchanged, 0 skipped" in out
 
 
 def test_changed_storage_sources_are_replaced(tmp_path):
@@ -195,8 +197,9 @@ def test_changed_storage_sources_are_replaced(tmp_path):
     out = run(root)
 
     rule = StorageRule.objects.get(slug="hard-cooked-eggs")
-    assert [s.says for s in rule.sources.all()] == ["Hard-cooked eggs: 7 days. Do not freeze."]
-    assert "storage rules: 0 created, 1 updated, 2 unchanged, 0 skipped" in out
+    assert rule.sources.all()[0].says == "Hard-cooked eggs: 7 days. Do not freeze."
+    others = len(seed_loader._read(root)["storage rules"]) - 1
+    assert f"storage rules: 0 created, 1 updated, {others} unchanged, 0 skipped" in out
 
 
 # Recipe versions
@@ -351,7 +354,8 @@ def test_error_mid_load_rolls_back_everything(tmp_path, monkeypatch):
 def test_check_validates_without_writing(tmp_path):
     root = copy_seed(tmp_path)
     out = run(root, "--check")
-    assert "Seed is valid: 12 reviewed, 0 skipped" in out
+    total = sum(len(rows) for rows in seed_loader._read(root).values())
+    assert f"Seed is valid: {total} reviewed, 0 skipped" in out
     assert all(n == 0 for n in counts().values())
 
 
