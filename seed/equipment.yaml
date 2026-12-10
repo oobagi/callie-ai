@@ -1,0 +1,15 @@
+# Shared equipment list. Households mark have or don't have.
+# Format: docs/recipes.md#seed-format
+
+equipment:
+  - slug: saucepan-with-lid
+    name: Saucepan with lid
+    provenance:
+      source: Callie team
+    reviewed: false
+
+  - slug: stovetop
+    name: Stovetop
+    provenance:
+      source: Callie team
+    reviewed: false

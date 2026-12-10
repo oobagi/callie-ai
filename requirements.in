@@ -10,4 +10,5 @@ django-environ
 whitenoise
 django-cotton
 python-dateutil
+PyYAML
 pydantic-ai-slim[openai,anthropic]
