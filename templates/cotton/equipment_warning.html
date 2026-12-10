@@ -10,7 +10,7 @@
   <span class="equipment-warning__key">
     <c-equipment-legend />
     {% if compact and items|length > 1 %}
-      <span aria-hidden="true">· {{ items|length|add:"-1" }} more</span>
+      <span class="equipment-warning__count" aria-hidden="true">· {{ items|length|add:"-1" }} more</span>
       <span class="visually-hidden">{% for item in items|slice:"1:" %}{{ item.name }} (missing){% if not forloop.last %}, {% endif %}{% endfor %}</span>
     {% endif %}
   </span>

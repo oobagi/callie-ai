@@ -3551,10 +3551,16 @@ a.settings-row:focus-visible {
 
 .equipment-warning__key {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: baseline;
   gap: var(--space-xs);
   color: var(--text-secondary);
   font-size: var(--text-caption);
+}
+
+.equipment-warning__count {
+  white-space: nowrap;
 }
 
 .equipment-warning .equipment-picture .equipment-mark {

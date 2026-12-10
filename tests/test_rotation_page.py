@@ -438,7 +438,9 @@ def test_a_draft_meals_warning_popup_explains_it_without_an_edit_link():
         CottonCompiler().process('<c-planner.meal-popup :item="item" :warning="warning" />')
     )
     version = SimpleNamespace(title="Pad thai")
-    message = SimpleNamespace(kind=DIET, message="Tue dinner: Pad thai has peanuts.")
+    message = SimpleNamespace(
+        kind=DIET, message="Tue dinner: Pad thai has peanuts.", missing_equipment=()
+    )
     warning = _draft_warning(message, SimpleNamespace(recipe_version=version))
     draft = SimpleNamespace(meal=SimpleNamespace(pk=1, plan_id=None, plan=None))
     placed = SimpleNamespace(meal=SimpleNamespace(pk=2, plan_id=7, plan=None))

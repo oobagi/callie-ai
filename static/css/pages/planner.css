@@ -720,7 +720,7 @@
     color: var(--text-primary);
   }
 
-  .meal-chip.is-past:not(:has(.equipment-warning)) {
+  .meal-chip.is-past {
     opacity: 0.5;
   }
 
