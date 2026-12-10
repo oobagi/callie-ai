@@ -1,0 +1,20 @@
+{% comment %}
+An edit popup loaded into #plan-edit by plan_edit.js: a dialog on desktop, a sheet on phones
+(`sheet`). `popup.body` is the form. `popup.submit` names the save button; it's empty when a tap
+saves (Choose a recipe keeps only Cancel). Move has its buttons in its clash bar (`own_actions`).
+{% endcomment %}
+{% if sheet and popup.own_actions %}
+  <c-sheet id="plan-edit-popup" title="{{ popup.title }}" class="plan-edit plan-edit--wide">{% include popup.body %}</c-sheet>
+{% elif sheet %}
+  <c-sheet id="plan-edit-popup" title="{{ popup.title }}" class="plan-edit">
+    {% include popup.body %}
+    <c-slot name="actions">{% include "plans/edit/_actions.html" %}</c-slot>
+  </c-sheet>
+{% elif popup.own_actions %}
+  <c-dialog id="plan-edit-popup" title="{{ popup.title }}" class="plan-edit plan-edit--wide">{% include popup.body %}</c-dialog>
+{% else %}
+  <c-dialog id="plan-edit-popup" title="{{ popup.title }}" class="plan-edit">
+    {% include popup.body %}
+    <c-slot name="actions">{% include "plans/edit/_actions.html" %}</c-slot>
+  </c-dialog>
+{% endif %}

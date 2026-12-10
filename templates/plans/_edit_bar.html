@@ -1,0 +1,20 @@
+{% comment %}
+Edit Bar (Penpot "Edit Bar"): a dated plan's changes since it was placed, with Undo, History,
+and Save to library. Desktop only; phones have Undo and the More menu in the top bar.
+{% endcomment %}
+<div class="edit-bar">
+  <p class="edit-bar__text">{% if removed %}Removed from the calendar{% else %}{{ changes_label }}{% endif %}</p>
+  {% if not removed %}
+    <form method="post" action="{% url 'planning:dated_plan_undo' plan.pk %}" class="plan-undo">
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ plan.revision }}">
+      <c-button type="submit" variant="secondary" size="sm" icon="undo-2" disabled="{% if not can_undo %}disabled{% endif %}">Undo</c-button>
+    </form>
+  {% endif %}
+  <c-button variant="secondary" size="sm" icon="rotate-ccw-clock" data-plan-popup="history">History</c-button>
+  {% if not removed %}
+    <form method="post" action="{% url 'planning:dated_plan_save' plan.pk %}" class="plan-undo">
+      {% csrf_token %}
+      <c-button type="submit" variant="primary" size="sm" icon="bookmark-plus">Save to library</c-button>
+    </form>
+  {% endif %}
+</div>

@@ -1,0 +1,457 @@
+/* Plan edit popups (#37): Choose a recipe, Servings, Who's eating, Move, and Add a cook day.
+   Loaded by the plan page and the Planner, which both open them (static/js/plan_edit.js), with
+   the meal menu's phone-sheet header. */
+
+/* A meal's menu: on phones it's a sheet headed by the meal and when it is. */
+.meal-menu__head,
+.meal-menu__cancel {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .meal-menu__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: 0 0 var(--space-lg);
+  }
+
+  .meal-menu__name {
+    font-size: var(--text-title-3);
+    line-height: var(--leading-title-3);
+    font-weight: 600;
+  }
+
+  .meal-menu__sub {
+    color: var(--text-secondary);
+    font-size: var(--text-subhead);
+  }
+
+  .meal-menu__cancel {
+    display: block;
+    padding-top: var(--space-lg);
+  }
+}
+
+.plan-edit--wide.dialog {
+  --bs-modal-width: 68rem;
+}
+
+.plan-edit__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.plan-edit--page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-width: 40rem;
+}
+
+.plan-edit--page .move-grid {
+  min-width: 40rem;
+}
+
+.plan-edit__title {
+  margin: 0;
+  font-size: var(--text-title-1);
+  line-height: var(--leading-title-1);
+  font-weight: 700;
+}
+
+.plan-edit__sub,
+.plan-edit__line {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.plan-edit__line {
+  color: var(--text-primary);
+}
+
+.plan-edit__label {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+}
+
+.plan-edit__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--error);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.plan-edit__stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.plan-edit__unit {
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+}
+
+.plan-edit__total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0 var(--space-lg);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+}
+
+/* Choose a recipe */
+.picker-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.picker-filters {
+  display: flex;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.picker-filters .chip {
+  flex: none;
+}
+
+.picker-results .list-card {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.picker-row[aria-current="true"] {
+  background: var(--primary-muted);
+}
+
+/* Move: slots by days. */
+.move-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.move-head__note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+}
+
+.move-scroll {
+  overflow-x: auto;
+}
+
+.move-grid {
+  display: grid;
+  grid-template-columns: 5.5rem repeat(var(--move-days), minmax(6.5rem, 1fr));
+  gap: var(--space-sm);
+  align-items: stretch;
+}
+
+.move-grid__head,
+.move-grid__slot {
+  display: flex;
+  align-items: center;
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+}
+
+.move-grid__head {
+  justify-content: center;
+  color: var(--text-secondary);
+}
+
+.move-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  cursor: pointer;
+}
+
+.move-cell.is-filled {
+  border-style: solid;
+  background: var(--surface);
+}
+
+.move-cell.is-here {
+  color: var(--text-secondary);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.move-cell:hover:not(.is-here) {
+  background: var(--card-muted);
+}
+
+.move-cell:has(.move-cell__input:checked) {
+  border: 2px solid var(--primary);
+  background: var(--primary-muted);
+  font-weight: 600;
+}
+
+.move-cell.has-meal:has(.move-cell__input:checked) {
+  border-color: var(--error);
+}
+
+.move-cell:has(.move-cell__input:focus-visible) {
+  outline: var(--focus-ring);
+}
+
+.move-cell__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.move-cell__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.move-cell__badge {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--error);
+  color: var(--text-inverse);
+  font-size: var(--text-overline);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+  visibility: hidden;
+}
+
+[data-bs-theme="dark"] .move-cell__badge {
+  color: #fff;
+}
+
+.move-cell.has-meal:has(.move-cell__input:checked) .move-cell__badge {
+  visibility: visible;
+}
+
+.move-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+  padding: var(--space-lg);
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+}
+
+.move-bar__text {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.move-bar__title {
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+}
+
+.move-bar__where {
+  min-height: var(--leading-subhead);
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.move-bar__actions {
+  display: flex;
+  gap: var(--space-md);
+}
+
+/* Add a cook day */
+.cook-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cook-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.cook-day__note {
+  min-height: var(--leading-caption);
+  color: var(--accent-text);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+}
+
+.cook-day .chip:has(.chip__input:disabled) {
+  opacity: 0.5;
+}
+
+/* Room for the longest list, so picking another day doesn't move the buttons. */
+.cook-feeds {
+  min-height: calc(var(--feed-rows) * 3.125rem + 2px);
+}
+
+.cook-feed {
+  display: flex;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.cook-feed__where {
+  flex: none;
+  min-width: 11rem;
+  color: var(--text-secondary);
+}
+
+.cook-feed__title {
+  font-weight: 600;
+}
+
+/* Bootstrap focuses the popup itself on open; only its controls show a ring. */
+.offcanvas:focus-visible,
+.modal:focus-visible {
+  outline: none;
+}
+
+/* Move on a phone: pick a day, then a slot. */
+.move-days {
+  display: flex;
+  gap: var(--space-sm);
+  margin: 0 calc(-1 * var(--space-lg));
+  padding: 0 var(--space-lg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.move-days .chip {
+  flex: none;
+}
+
+.move-day {
+  display: flex;
+  flex-direction: column;
+}
+
+.move-day[hidden] {
+  display: none;
+}
+
+.move-day__title {
+  margin: 0 0 var(--space-xs);
+  padding: 0 var(--space-sm);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+}
+
+.move-slot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  min-height: 3.5rem;
+  padding: var(--space-sm);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.move-slot.is-here {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.move-slot:has(.move-cell__input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-muted);
+}
+
+.move-slot.has-meal:has(.move-cell__input:checked) {
+  border-color: var(--error);
+}
+
+.move-slot:has(.move-cell__input:focus-visible) {
+  outline: var(--focus-ring);
+}
+
+.move-slot__label {
+  flex: none;
+  width: 4.5rem;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+}
+
+.move-slot__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.move-slot__title {
+  color: var(--text-secondary);
+}
+
+/* The picked slot shows the meal moving in; what's there now moves to the clash line. */
+.move-slot__moving,
+.move-slot:has(.move-cell__input:checked) .move-slot__title {
+  display: none;
+}
+
+.move-slot:has(.move-cell__input:checked) .move-slot__moving {
+  display: block;
+  font-weight: 600;
+}
+
+.move-slot__clash {
+  visibility: hidden;
+  color: var(--error);
+  font-size: var(--text-footnote);
+}
+
+.move-slot:has(.move-cell__input:checked) .move-slot__clash {
+  visibility: visible;
+}
+
+.move-phone-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}

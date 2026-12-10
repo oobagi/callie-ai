@@ -8,6 +8,7 @@ the meal on desktop; on phones the Menu's sheet styles make it a sheet.
   trigger  named slot: the control that opens it; give it data-bs-toggle="dropdown",
            data-bs-auto-close="outside", and aria-expanded="false"
 Clash choices post to planning:meal_clash; Add a cook day posts to planning:meal_cook_day.
+A warning popup ends with Remove from planner (#195), which posts to planning:meal_remove.
 {% endcomment %}
 <c-vars item :warning="None" align="start" class="" />
 <div class="menu dropdown meal-popup-host {{ class }}">
@@ -29,6 +30,12 @@ Clash choices post to planning:meal_clash; Add a cook day posts to planning:meal
         <c-button variant="{% if warning.fix_day %}secondary{% else %}primary{% endif %}" size="md" href="{{ warning.ask_url }}" class="w-100">Ask Callie</c-button>
         {% if item.meal.plan_id %}<c-button variant="secondary" size="md" href="{% url 'planning:dated_plan' item.meal.plan_id %}" class="w-100">Edit meal</c-button>{% endif %}
       </div>
+      <form method="post" action="{% url 'planning:meal_remove' item.meal.pk %}" class="meal-popup__remove">
+        {% csrf_token %}
+        <input type="hidden" name="revision" value="{{ item.meal.plan.revision }}">
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <c-button type="submit" variant="ghost" size="md" icon="trash" class="btn-danger-label w-100">Remove from planner</c-button>
+      </form>
     {% else %}
       <form method="post" action="{% url 'planning:meal_clash' item.meal.pk %}">
         {% csrf_token %}
