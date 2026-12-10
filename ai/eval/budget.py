@@ -2,8 +2,9 @@
 
 `Budget` prices each response as it lands: from an explicit price for that model string
 (`--price MODEL=IN,OUT`, USD per million tokens), else from genai-prices, which PydanticAI uses
-too. The test model costs nothing unless a test gives it a price. A real model neither knows is
-refused before the eval starts (`unpriced`), so nothing is ever counted as free.
+too. The test model costs nothing unless a test gives it a price. A real model neither prices,
+or prices at zero for both input and output, is refused before the eval starts (`unpriced`), so
+nothing is ever counted as free.
 
 While the eval runs, `ai.agents.eval_wrapper` wraps every agent's model in `CappedModel`, which
 refuses the next request once the budget is spent. Requests that start together (generation
@@ -19,7 +20,6 @@ from decimal import Decimal
 from typing import Any
 
 from genai_prices import calc_price
-from genai_prices.data_snapshot import get_snapshot
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.models import Model
 from pydantic_ai.models.wrapper import WrapperModel
@@ -33,6 +33,8 @@ SPENT = "The eval's spending cap is spent."
 # A request cut off before its response (a run timeout, or a failed recipe chunk cancelling the
 # other) has usually been billed anyway, so it is charged as if it had used this much output.
 WORST_OUTPUT_TOKENS = 8_000
+# A million tokens each way: any real price makes this cost more than zero.
+_SAMPLE = RequestUsage(input_tokens=1_000_000, output_tokens=1_000_000)
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,10 @@ class Price:
     def of(self, usage: RequestUsage) -> Decimal:
         return (usage.input_tokens * self.input + usage.output_tokens * self.output) / MILLION
 
+    @property
+    def free(self) -> bool:
+        return self.input == 0 and self.output == 0
+
 
 def _split(model: str) -> tuple[str | None, str]:
     provider, _, name = model.rpartition(":")
@@ -67,20 +73,24 @@ def _split(model: str) -> tuple[str | None, str]:
 
 
 def known_price(model: str) -> bool:
-    """genai-prices has a price for this "provider:model" string."""
+    """genai-prices has a price above zero for this "provider:model" string."""
     provider, name = _split(model)
     try:
-        get_snapshot().find_provider_model(
-            name, provider=None, provider_id=provider, provider_api_url=None
-        )
+        price = calc_price(_SAMPLE, name, provider_id=provider)
     except LookupError:
         return False
-    return True
+    return price.total_price > 0
 
 
 def unpriced(models: Iterable[str], prices: dict[str, Price]) -> list[str]:
-    """The real models that have no price, so the eval can't cap what they spend."""
-    return sorted({m for m in models if m != TEST and m not in prices and not known_price(m)})
+    """The real models with no price, or a price of zero, so the eval can't cap what they spend."""
+
+    def priced(model: str) -> bool:
+        if model in prices:
+            return not prices[model].free
+        return known_price(model)
+
+    return sorted({m for m in models if m != TEST and not priced(m)})
 
 
 @dataclass
