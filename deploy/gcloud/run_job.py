@@ -2,7 +2,9 @@
 
 `gcloud run jobs execute --args` fails on some gcloud versions (the API rejects a field they
 send), so this calls the Run v2 API. Reads an access token on stdin.
-Usage: gcloud auth print-access-token | python3 -I deploy/gcloud/run_job.py PROJECT REGION JOB ARG...
+Usage:
+    gcloud auth print-access-token |
+        python3 -I deploy/gcloud/run_job.py PROJECT REGION JOB ARG...
 Prints the execution name. Exits 1 if the execution fails.
 """
 
