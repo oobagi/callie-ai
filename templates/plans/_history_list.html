@@ -1,6 +1,21 @@
+{% comment %}Every change, newest first, each with "Undo to here" (docs/data.md#plan-history).{% endcomment %}
 {% if all_history %}
-  <ul class="list-card" role="list">
-    {% for row in all_history %}<c-plans.history-item :row="row" />{% endfor %}
+  <ul class="history-list" role="list">
+    {% for row in all_history %}
+      <li class="history-row">
+        <span class="history-item__icon" aria-hidden="true"><c-icon name="{{ row.icon }}" /></span>
+        <span class="history-row__text">
+          <span class="history-row__summary">{{ row.summary }}</span>
+          <span class="history-row__meta">{{ row.who }} · {{ row.when }}</span>
+        </span>
+        {% if can_undo %}
+          <form method="post" action="{% if dated %}{% url 'planning:dated_plan_undo_to' plan.pk row.pk %}{% else %}{% url 'planning:plan_undo_to' plan.pk row.pk %}{% endif %}">
+            {% csrf_token %}<input type="hidden" name="revision" value="{{ plan.revision }}">
+            <button type="submit" class="history-row__undo">Undo to here<span class="visually-hidden">: {{ row.summary }}</span></button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
   </ul>
 {% else %}
   <p class="plan-side__sub">No changes yet.</p>

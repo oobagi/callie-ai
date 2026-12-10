@@ -1,0 +1,11 @@
+{% comment %}Servings (Penpot "Servings"). Setting the eaters' own total clears the override.{% endcomment %}
+<form id="plan-edit-form" class="plan-edit__form" method="post" action="{{ action_url }}" hx-post="{{ action_url }}" hx-swap="outerHTML">
+  {% include "plans/edit/_form_top.html" %}
+  <p class="plan-edit__sub">{{ popup.subtitle }}</p>
+  {% if makes %}<p class="plan-edit__line">{{ makes }}</p>{% endif %}
+  <div class="plan-edit__stepper">
+    <c-number-stepper name="servings" value="{{ value }}" label="Servings" min="0.25" max="99" step="0.25" :fraction="True" error="{{ form.servings.errors|first }}" />
+    <span class="plan-edit__unit">servings</span>
+  </div>
+  {% if form.servings.errors %}<p class="plan-edit__error" id="id_servings_error" role="alert">{{ form.servings.errors|first }}</p>{% endif %}
+</form>

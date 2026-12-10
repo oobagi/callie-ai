@@ -5,9 +5,11 @@
   leaves any week with a run alone, so a skipped week stays skipped on every rerun. Don't skip
   deletes the skip run and the week lands as usual. Skipping a Callie week whose AI run is still
   going cancels that run, so no model call or draft comes after the skip.
-- Skipping a week already on the planner takes its dated plan off but keeps it on the run, so
-  Don't skip puts that same plan back with its edits (`restore_plan`), even after the week
-  started. Days already past come back as they were.
+- Skipping a week already on the planner takes its dated plan off (History: "Skipped on your
+  rotation") but keeps it on the run, so Don't skip puts that same plan back with its edits
+  (`restore_plan`), even after the week started or while the rotation is off. Days already past
+  come back as they were. A plan removed any other way stays removed: Don't skip then follows the
+  usual rule.
 - Edits change only weeks that haven't landed: a decided week (started, placed, or with a Callie
   draft) keeps its run, dated plan, and progress. Week k uses row k mod length until a row edit.
   Each add, remove, or move then re-anchors the rotation from the stored result of the latest
@@ -42,6 +44,7 @@ from planning.models import MAX_DAYS, ChangeSource, MealSlot, PlanState, PlanTem
 from planning.services.batches import PlanValidationError, ViewMeal
 from planning.services.edits import Actor, EditError
 from planning.services.placement import (
+    SKIPPED_SUMMARY,
     _hidden_template,
     _recipe_version,
     remove_plan,
@@ -287,14 +290,14 @@ def skip_week(
             run = RotationRun(rotation=rotation, week_start=start)
             run.entry = entry_for_week(rotation, start)
         plan = run.meal_plan
-        on_planner = plan is not None and plan.state != PlanState.REMOVED
-        if start <= today and not on_planner:
+        if start <= today and not on_planner(run):
             # Don't skip couldn't undo it: the week would land with days already gone.
             raise EditError("This week has started, so it can't be skipped.")
-        if on_planner:
+        if on_planner(run):
             if not confirm:
                 raise OnPlanner(run)
-            remove_plan(plan, actor or Actor(household.owner, ChangeSource.MANUAL))
+            actor = actor or Actor(household.owner, ChangeSource.MANUAL)
+            remove_plan(plan, actor, summary=SKIPPED_SUMMARY)
         ai_run = run.generation_run
         if ai_run is not None and ai_run.state in (
             RunState.QUEUED,
@@ -307,26 +310,41 @@ def skip_week(
         return run
 
 
+def on_planner(run: RotationRun | None) -> bool:
+    """Whether the week's dated plan is on the planner (landed and not removed)."""
+    plan = run.meal_plan if run is not None and run.meal_plan_id else None
+    return plan is not None and plan.state != PlanState.REMOVED
+
+
+def skip_took_plan_off(run: RotationRun) -> bool:
+    """Whether this skipped week's plan came off the planner through the skip, and nothing
+    changed it since: its latest History line is the skip's removal."""
+    plan = run.meal_plan if run.meal_plan_id else None
+    if plan is None or plan.state != PlanState.REMOVED:
+        return False
+    last = plan.changes.order_by("-id").values_list("summary", flat=True).first()
+    return last == SKIPPED_SUMMARY
+
+
 def can_unskip(run: RotationRun, today: datetime.date) -> bool:
-    """Whether Don't skip can undo this skipped week: it hasn't started, or the plan that was on
-    the planner can go back (any time before the week ends)."""
+    """Whether Don't skip can undo this skipped week: the skip took its plan off the planner and
+    the week hasn't ended, or the week hasn't started."""
     if not run.skipped:
         return False
-    if run.meal_plan_id is not None:
+    if skip_took_plan_off(run):
         return week_end(run.week_start) >= today
     return run.week_start > today
 
 
 def _put_back(household: Household, run: RotationRun, actor: Actor) -> None:
-    """Don't skip on a week whose plan came off the planner: the same dated plan goes back with
-    its edits, and the week reads placed again. Call inside the edit's transaction."""
+    """Don't skip on a week whose skip took its plan off the planner: the same dated plan goes
+    back with its edits, and the week reads placed again. Call inside the edit's transaction."""
     plan = run.meal_plan
-    if plan.state == PlanState.REMOVED:
-        try:
-            with transaction.atomic():
-                restore_plan(plan, plan.revision, actor)
-        except PlanValidationError as error:
-            raise EditError(INVALID_PLAN) from error
+    try:
+        with transaction.atomic():
+            restore_plan(plan, plan.revision, actor, removal=SKIPPED_SUMMARY)
+    except PlanValidationError as error:
+        raise EditError(INVALID_PLAN) from error
     run.skipped, run.result, run.reason = False, RunResult.PLACED, ""
     run.save(update_fields=["skipped", "result", "reason", "updated_at"])
 
@@ -340,10 +358,11 @@ def unskip_week(
 ) -> list[RotationRun]:
     """Don't skip: the week lands as usual. Returns the runs placed now.
 
-    A week whose plan came off the planner when it was skipped gets that same plan back, edits
-    and all (as `actor`, default the owner by hand), and returns its run; this works until the
-    week ends. Otherwise it deletes the skip run so the placement task places the week; if it is
-    due now it lands right away.
+    A week whose skip took its plan off the planner gets that same plan back, edits and all (as
+    `actor`, default the owner by hand), and returns its run; this works until the week ends,
+    even while the rotation is off. Otherwise it deletes the skip run so the placement task
+    places the week; if it is due now it lands right away. A plan removed some other way stays
+    removed.
 
     A Callie week whose draft is still live keeps its run and goes back to draft waiting, so no
     second AI run starts; returns no runs then. One approved before the skip places its saved
@@ -368,7 +387,7 @@ def unskip_week(
             if week_end(start) < today:
                 raise EditError("That week is over.")
             raise EditError("This week has started, so it stays skipped.")
-        if run.meal_plan_id is not None:
+        if skip_took_plan_off(run):
             _put_back(household, run, actor or Actor(household.owner, ChangeSource.MANUAL))
             return [run]
         ai_run = run.generation_run

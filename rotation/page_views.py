@@ -152,7 +152,7 @@ def _row(row_week, rotation, today) -> Row:
         row.can_retry = can_retry(run, today)
     elif result == RunResult.PLACED:
         row.status = "This week" if start == this_week else "On your planner"
-        row.on_planner = run.meal_plan_id is not None
+        row.on_planner = edits.on_planner(run)
     elif start == this_week:
         row.status = "This week"
     elif entry.is_callie:
@@ -168,7 +168,7 @@ def _row(row_week, rotation, today) -> Row:
 def _rows(rotation, today):
     weeks = row_weeks(rotation, today)
     prefetch_related_objects([w.entry for w in weeks], "template", _meals("template__meals"))
-    prefetch_related_objects([w.run for w in weeks if w.run], "generation_run")
+    prefetch_related_objects([w.run for w in weeks if w.run], "generation_run", "meal_plan")
     return [_row(week, rotation, today) for week in weeks]
 
 

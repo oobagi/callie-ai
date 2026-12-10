@@ -129,7 +129,7 @@ def test_skipping_a_week_on_the_planner_asks_first(sp):
     plan.refresh_from_db()
     assert plan.state == PlanState.REMOVED
     assert not plan.batches.exists() and not plan.shopping_items.exists()
-    assert PlanChange.objects.filter(plan=plan, summary="Removed from the calendar").exists()
+    assert PlanChange.objects.filter(plan=plan, summary="Skipped on your rotation").exists()
     assert (run.pk, run.skipped, run.result, run.meal_plan) == (
         placed.pk,
         True,
@@ -235,7 +235,7 @@ def test_dont_skip_puts_back_the_same_plan_with_its_edits(sp):
     assert plan.batches.exists() and plan.shopping_items.exists()
     assert PrepTask.objects.filter(batch__plan=plan).exists()
     assert list(live_plans(STARTED)) == [plan]  # no second copy
-    assert not PlanChange.objects.filter(plan=plan, summary="Removed from the calendar").exists()
+    assert not PlanChange.objects.filter(plan=plan, summary="Skipped on your rotation").exists()
     assert place_due_weeks(rotation, DUE + DAY) == []
 
 

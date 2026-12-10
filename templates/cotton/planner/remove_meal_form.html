@@ -1,0 +1,8 @@
+{% comment %}
+Remove from planner (#195): the hidden form a meal's menu or popup submits with
+form="meal-remove-<meal id>". Takes this date's meal off; its plan's other dates stay.
+  meal   a planning.models.Meal on a dated plan
+  next   where to come back to
+{% endcomment %}
+<c-vars meal next="" />
+<form id="meal-remove-{{ meal.pk }}" method="post" action="{% url 'planning:meal_remove' meal.pk %}" hidden>{% csrf_token %}<input type="hidden" name="revision" value="{{ meal.plan.revision }}"><input type="hidden" name="next" value="{{ next }}"></form>

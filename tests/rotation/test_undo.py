@@ -166,6 +166,60 @@ def test_a_started_week_with_no_plan_on_the_planner_cant_be_skipped(sp):
     assert run.result == RunResult.FAILED
 
 
+def removed_by_hand(sp, rotation):
+    """Place the week, then remove its plan from its plan page (not a skip)."""
+    from planning.services.placement import remove_plan
+
+    [placed] = place_due_weeks(rotation, DUE)
+    plan = placed.meal_plan
+    remove_plan(plan, Actor(sp.household.owner, ChangeSource.MANUAL))
+    return plan
+
+
+def test_dont_skip_leaves_a_plan_removed_by_hand_removed_once_the_week_started(sp):
+    # The review's repro: remove the plan by hand, skip before the week, Don't skip after it
+    # started. The user's own removal stands.
+    from rotation.services.edits import can_unskip, unskip_week
+
+    rotation = rotate(sp, sp.template)
+    plan = removed_by_hand(sp, rotation)
+    run = skip_week(rotation, STARTED, today=DUE)  # off the planner already: no confirm
+
+    started = STARTED + 2 * DAY
+    assert not can_unskip(run, started)
+    with pytest.raises(EditError, match="stays skipped"):
+        unskip_week(rotation, STARTED, today=started)
+    plan.refresh_from_db()
+    run.refresh_from_db()
+    assert (plan.state, run.result) == (PlanState.REMOVED, RunResult.SKIPPED)
+
+
+def test_dont_skip_before_the_week_places_afresh_after_a_removal_by_hand(sp):
+    from rotation.services.edits import unskip_week
+
+    rotation = rotate(sp, sp.template)
+    plan = removed_by_hand(sp, rotation)
+    skip_week(rotation, STARTED, today=DUE)
+
+    [run] = unskip_week(rotation, STARTED, today=DUE)
+
+    plan.refresh_from_db()
+    assert plan.state == PlanState.REMOVED  # stays removed
+    assert run.result == RunResult.PLACED and run.meal_plan != plan
+
+
+def test_planner_undo_cant_put_back_a_skipped_plan(sp):
+    from planning.services.placement import restore_plan
+
+    rotation = rotate(sp, sp.template)
+    [placed] = place_due_weeks(rotation, DUE)
+    skip_week(rotation, STARTED, confirm=True, today=DUE)
+    plan = placed.meal_plan
+    plan.refresh_from_db()
+    with pytest.raises(EditError, match="can't be put back"):
+        restore_plan(plan, plan.revision, Actor(sp.household.owner, ChangeSource.MANUAL))
+
+
 # Try again on a discarded Callie draft
 
 
@@ -271,6 +325,14 @@ def test_a_discarded_week_shows_try_again(sp, owner):
 
     run.rotation.refresh_from_db()
     assert run.rotation.runs.get(week_start=STARTED).result == RunResult.DRAFT_WAITING
+
+
+def test_the_menu_doesnt_offer_skip_on_a_started_week_whose_plan_was_removed(sp, owner):
+    rotation = rotate(sp, sp.template)
+    removed_by_hand(sp, rotation)
+    with mock.patch("django.utils.timezone.now", return_value=MONDAY_LA + 9 * DAY):
+        text = page(owner.get(reverse("rotation:rotation")))
+    assert "Skip Dec 21–27" not in text and "comes off your planner" not in text
 
 
 def test_dont_skip_shows_on_a_started_week_whose_plan_came_off(sp, owner):

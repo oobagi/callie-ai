@@ -46,8 +46,9 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
   Callie week while its draft is still being made stops it. Skip needs the rotation turned on at
   least once, so the week has a row. A week that started can be skipped only while its plan is
   on the planner, so Don't skip can always undo a skip.
-- **Don't skip** on a week whose plan came off the planner puts that same plan back, with its
-  edits, until the week ends. Days already past show as they were. Any other week shows Don't
+- **Don't skip** on a week whose skip took its plan off the planner puts that same plan back,
+  with its edits, until the week ends, even while the rotation is off. Days already past show as
+  they were. A plan removed some other way (its plan page, the Planner) stays removed. Any other week shows Don't
   skip only before it starts; once it starts, it stays skipped, since it would land with days
   already gone. On a Callie week, a draft still waiting comes back as "Draft waiting", and a plan
   approved before the skip lands again; neither drafts a new plan.
