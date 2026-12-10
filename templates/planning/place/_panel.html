@@ -1,0 +1,226 @@
+{% comment %}
+Calendar placement panel (#60). The same markup fills the Place dialog (a sheet on phones) and
+the standalone page. Links and forms stay inside the panel through hx-boost; without script they
+load the page. See planning/views_place.py.
+Desktop: the week grid of meals already planned with the new ones on top, the clash list, and
+Cancel and Place. Phones: the week strip, then the placement's days (or the clash cards).
+{% endcomment %}
+<div class="place{% if in_dialog %} place--dialog{% endif %}" id="place-panel" hx-boost="true" hx-target="this" hx-swap="outerHTML" hx-push-url="false">
+{% if choosing %}
+  <header class="place__header">
+    <div class="place__heading">
+      <h2 class="place__title" id="place-title">Place on the calendar</h2>
+      <p class="place__lead">Pick a saved plan or a recipe.</p>
+    </div>
+    {% if in_dialog %}<c-button variant="secondary" size="sm" icon="x" label="Close" class="place__close" data-bs-dismiss="modal" />{% endif %}
+  </header>
+  <c-segmented-tabs label="What to place" class="place-choose__tabs">
+    <c-segmented-tab name="place-tab" value="plan" checked="{% if tab != 'recipe' %}1{% endif %}">Saved plan</c-segmented-tab>
+    <c-segmented-tab name="place-tab" value="recipe" checked="{% if tab == 'recipe' %}1{% endif %}">Recipe</c-segmented-tab>
+  </c-segmented-tabs>
+  <section class="place-choose place-choose--plan" aria-label="Saved plans">
+    {% if templates %}
+      <ul class="place-list" role="list">
+        {% for template, url in templates %}
+          <li><a class="place-list__row" href="{{ url }}">
+            <span class="place-list__icon" aria-hidden="true"><c-icon name="notebook-text" /></span>
+            <span class="place-list__text"><span class="place-list__title">{{ template.name }}</span><span class="place-list__meta">{{ template.days }} day{{ template.days|pluralize }}{% if template.is_favorite %} · Favorite{% endif %}</span></span>
+            <c-icon name="chevron-right" class="place-list__chevron" />
+          </a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <c-empty-state icon="notebook-text" title="No saved plans yet">
+        Make a plan, or place a recipe.
+        <c-slot name="actions"><c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button></c-slot>
+      </c-empty-state>
+    {% endif %}
+  </section>
+  <section class="place-choose place-choose--recipe" aria-label="Recipes">
+    <form method="get" action="{{ base_url }}" class="place-choose__search" role="search">
+      <input type="hidden" name="tab" value="recipe">
+      {% for name, value in keep.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <c-search-field name="q" label="Search recipes" value="{{ query }}" />
+    </form>
+    {% if cards %}
+      <ul class="place-list" role="list">
+        {% for card, url in cards %}
+          <li><a class="place-list__row" href="{{ url }}">
+            <c-recipe-thumb :version="card.version" />
+            <span class="place-list__text"><span class="place-list__title">{{ card.version.title }}</span><span class="place-list__meta">{{ card.recipe.get_kind_display }}{% if card.total_minutes %} · {{ card.total_minutes }} min{% endif %}</span></span>
+            <c-icon name="chevron-right" class="place-list__chevron" />
+          </a></li>
+        {% endfor %}
+      </ul>
+      {% if more_recipes %}<p class="place__note">{{ more_recipes }} more. Search to find one.</p>{% endif %}
+    {% else %}
+      <c-empty-state icon="search" title="No recipes match">Try another word.</c-empty-state>
+    {% endif %}
+  </section>
+{% else %}
+  <form class="place__form" method="post" action="{{ action_url }}" aria-labelledby="place-title">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <input type="hidden" name="placement_key" value="{{ placement_key }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <input type="hidden" name="seen" value="{{ seen }}">
+    <input type="hidden" name="week" value="{{ picked.week|date:'Y-m-d' }}">
+    {% if picked.template %}
+      <input type="hidden" name="plan" value="{{ picked.template.pk }}">
+      <input type="hidden" name="start" value="{{ picked.start|date:'Y-m-d' }}">
+    {% else %}
+      <input type="hidden" name="recipe" value="{{ picked.recipe.pk }}">
+      <input type="hidden" name="date" value="{{ picked.start|date:'Y-m-d' }}">
+      <input type="hidden" name="slot" value="{{ picked.slot|default:'' }}">
+    {% endif %}
+
+    <header class="place__header">
+      <div class="place__heading">
+        <h2 class="place__title" id="place-title">Place {{ name }}</h2>
+        <p class="place__lead place__lead--desktop">
+          {% if picked.template %}
+            {% if clash_rows %}{{ days_label }} from {{ preview.start|date:"D, M j" }}. {{ clash_rows|length }} slot{{ clash_rows|length|pluralize:" already has a meal,s already have meals" }} from {{ clash_plans }}; choose for each.{% else %}{{ days_label }}. Pick the first day; green cells show where its meals land.{% endif %}
+          {% else %}Tap a slot to put it there.{% endif %}
+        </p>
+        <p class="place__lead place__lead--phone">{% if picked.template %}{{ days_label }}. Pick the start day.{% else %}Pick a day, then a slot.{% endif %}</p>
+      </div>
+      {% if in_dialog %}
+        <c-button variant="secondary" size="sm" icon="x" label="Close" class="place__close" data-bs-dismiss="modal" />
+      {% else %}
+        <c-button variant="secondary" size="sm" icon="x" label="Close" class="place__close" href="{{ next_url }}" hx-boost="false" />
+      {% endif %}
+    </header>
+
+    {% if error %}<c-alert tone="error">{{ error }}</c-alert>{% endif %}
+
+    <div class="place__toolbar">
+      <c-date-nav label="{{ week_label }}" prev_href="{{ prev_url }}" next_href="{{ next_week_url }}" class="place__weeks" />
+      <p class="place__range">{% if picked.template and range_label %}{{ range_label }}{% else %}Showing meals already planned{% endif %}</p>
+    </div>
+
+    {# Desktop: the week grid. #}
+    <div class="place-grid" role="group" aria-label="{% if picked.template %}Start day{% else %}Day and meal slot{% endif %}">
+      <span class="place-grid__corner" aria-hidden="true"></span>
+      {% for column in columns %}
+        <span class="place-grid__head{% if column.is_today %} is-today{% endif %}{% if column.past %} is-past{% endif %}">{{ column.date|date:"D" }}<span>{{ column.date.day }}</span></span>
+      {% endfor %}
+      {% for slot, row in rows %}
+        <span class="place-grid__slot">{{ slot.label }}</span>
+        {% for cell in row %}
+          {% if cell.url %}<a class="place-cell{% if cell.new %} place-cell--new{% elif not cell.existing %} place-cell--open{% endif %}{% if cell.clash %} place-cell--clash{% endif %}" href="{{ cell.url }}"{% if cell.picked %} aria-current="true"{% endif %}>
+          {% else %}<span class="place-cell is-past{% if cell.new %} place-cell--new{% elif not cell.existing %} place-cell--open{% endif %}{% if cell.clash %} place-cell--clash{% endif %}">{% endif %}
+            <span class="visually-hidden">{{ cell.date|date:"l, F j" }}, {{ slot.label }}: </span>
+            {% if cell.new %}
+              <span class="place-cell__title">{{ cell.new|join:", " }}</span>
+              {% if cell.clash %}<span class="place-cell__badge">Clash</span>{% else %}<span class="visually-hidden"> (new)</span>{% endif %}
+            {% elif cell.existing %}
+              <span class="place-cell__existing">{{ cell.existing|join:", " }}</span>
+            {% else %}<span class="visually-hidden">open</span>{% endif %}
+          {% if cell.url %}</a>{% else %}</span>{% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    {# Phones: the week strip. #}
+    <nav class="place-strip" aria-label="{% if picked.template %}Start day{% else %}Day{% endif %}">
+      {% for column in columns %}<span class="place-strip__weekday{% if column.is_today %} is-today{% elif column.past %} is-past{% endif %}" aria-hidden="true">{{ column.date|date:"D"|upper }}</span>{% endfor %}
+      {% for column in columns %}
+        {% if column.url %}<a class="place-strip__day{% if column.picked %} is-picked{% elif column.lands %} is-landing{% endif %}" href="{{ column.url }}"{% if column.picked %} aria-current="date"{% endif %}>
+        {% else %}<span class="place-strip__day is-past">{% endif %}
+          <span class="visually-hidden">{{ column.date|date:"l, F j" }}</span>
+          <span class="place-strip__date" aria-hidden="true">{{ column.date.day }}</span>
+          <span class="place-strip__mark{% if column.lands %} is-landing{% endif %}" aria-hidden="true">{% if column.cook %}<c-icon name="flame" />{% elif column.has_meals or column.lands %}<span class="place-strip__dot"></span>{% endif %}</span>
+        {% if column.url %}</a>{% else %}</span>{% endif %}
+      {% endfor %}
+    </nav>
+
+    {# Phones: the placement's days, slot by slot. A plan with clashes shows the clash cards instead. #}
+    {% if picked.recipe or not clash_rows %}
+      <div class="place-days">
+        {% for day in day_rows %}
+          <section class="place-day" aria-label="{{ day.date|date:'l, F j' }}">
+            <h3 class="place-day__date">{{ day.date|date:"D, M j" }}</h3>
+            <ul class="place-day__slots" role="list">
+              {% for row in day.slots %}
+                <li>
+                  {% if picked.recipe %}
+                    <a class="place-slot{% if row.picked %} is-picked{% endif %}{% if row.picked and row.clash %} is-clash{% endif %}" href="{{ row.url }}"{% if row.picked %} aria-current="true"{% endif %}>
+                      <span class="place-slot__label">{{ row.slot.label }}</span>
+                      {% if row.picked %}
+                        <span class="place-slot__text"><span class="place-slot__new">{% if row.clash %}New: {% endif %}{{ name }}</span>{% if row.clash %}<span class="place-slot__clash">Replaces {{ row.existing|join:", " }}?</span>{% else %}<span class="place-slot__here">Placing here</span>{% endif %}</span>
+                        {% if not row.clash %}<c-icon name="circle-check" class="place-slot__check" />{% endif %}
+                      {% else %}
+                        <span class="place-slot__existing">{% if row.existing %}{{ row.existing|join:", " }}{% else %}Open{% endif %}</span>
+                      {% endif %}
+                    </a>
+                  {% else %}
+                    <div class="place-slot">
+                      <span class="place-slot__label">{{ row.slot.label }}</span>
+                      {% if row.new %}<span class="place-slot__new">{{ row.new|join:", " }}</span><span class="place-pill">New</span>
+                      {% else %}<span class="place-slot__existing">{% if row.existing %}{{ row.existing|join:", " }}{% else %}Open{% endif %}</span>{% endif %}
+                    </div>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if clash_rows %}
+      <fieldset class="place-clashes{% if picked.recipe %} place-clashes--recipe{% endif %}">
+        <legend class="visually-hidden">Clashes</legend>
+        {% for clash in clash_rows %}
+          <div class="place-clash">
+            <div class="place-clash__text place-clash__text--desktop">
+              <p class="place-clash__title">{% if picked.recipe %}Clashes with {{ clash.existing }}{% else %}{{ clash.new }} clashes with {{ clash.existing }}{% endif %}</p>
+              <p class="place-clash__where">{{ clash.date|date:"D, M j" }} · {{ clash.slot_label }}</p>
+            </div>
+            <div class="place-clash__text place-clash__text--phone">
+              <p class="place-clash__where">{{ clash.date|date:"D j" }}<br>{{ clash.slot_label }}</p>
+              <p class="place-clash__title">New: {{ clash.new }}<span>Already here: {{ clash.existing }}</span></p>
+            </div>
+            <c-segmented-tabs label="{{ clash.date|date:'D, M j' }} {{ clash.slot_label }}" class="place-clash__choices">
+              {% if not picked.recipe %}<c-segmented-tab name="choice-{{ clash.key }}" value="keep_existing" checked="{% if clash.choice == 'keep_existing' %}1{% endif %}">Keep existing</c-segmented-tab>{% endif %}
+              {% if picked.recipe %}<c-segmented-tab name="choice-{{ clash.key }}" value="keep_both" checked="{% if clash.choice == 'keep_both' %}1{% endif %}">Keep both</c-segmented-tab>{% endif %}
+              <c-segmented-tab name="choice-{{ clash.key }}" value="replace" checked="{% if clash.choice == 'replace' %}1{% endif %}">Replace</c-segmented-tab>
+              {% if not picked.recipe %}<c-segmented-tab name="choice-{{ clash.key }}" value="keep_both" checked="{% if clash.choice == 'keep_both' %}1{% endif %}">Keep both</c-segmented-tab>{% endif %}
+            </c-segmented-tabs>
+          </div>
+        {% endfor %}
+      </fieldset>
+    {% endif %}
+
+    {% if warnings %}
+      <ul class="place-warnings" role="list" aria-label="Warnings">
+        {% for warning in warnings %}<li><c-icon name="triangle-exclamation-point" />{{ warning.message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if picked.recipe %}
+      <div class="place-eaters">
+        <div class="place-eaters__who">
+          <p class="place-eaters__label">Who's eating</p>
+          <ul class="place-eaters__chips" role="list">{% for member in members %}<li class="place-eaters__chip">{% if member.is_owner %}You{% else %}{{ member.name }}{% endif %}</li>{% endfor %}</ul>
+        </div>
+        <div class="place-eaters__servings">
+          <p class="place-eaters__label">Servings</p>
+          <p class="place-eaters__amount">{{ servings }}</p>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="place__footer">
+      {% if clash_rows and picked.template %}
+        <p class="place__summary"><strong>{{ clash_rows|length }} clash{{ clash_rows|length|pluralize:"es" }} with {{ clash_plans }}</strong>Choose for each slot above.</p>
+      {% endif %}
+      <div class="place__actions">
+        {% if in_dialog %}<c-button variant="secondary" size="md" class="place__cancel" data-bs-dismiss="modal">Cancel</c-button>
+        {% else %}<c-button variant="secondary" size="md" class="place__cancel" href="{{ next_url }}" hx-boost="false">Cancel</c-button>{% endif %}
+        <c-button type="submit" size="md" class="place__submit" disabled="{% if not preview %}1{% endif %}">Place</c-button>
+      </div>
+    </div>
+  </form>
+{% endif %}
+</div>

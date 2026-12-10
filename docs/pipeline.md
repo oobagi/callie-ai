@@ -277,6 +277,7 @@ The only PRs that change models, strictly in this order. One open at a time.
 | M6 | #41 | `Rotation`, `RotationEntry`, `RotationRun`, and any missing planning field | Domain |
 | M7 | #64 | `Conversation`; turn fields on `GenerationRun` | AI |
 | M8 | #65a | `ConnectedAgent` (and the OAuth provider app) | Domain |
+| M9 | #44 | `Rotation.anchor_week`, `Rotation.anchor_position` (nullable or defaulted) | Domain |
 
 - A missing field rides the owning lane's next train slot, never a new slot. Missing planning
   fields ride M6.

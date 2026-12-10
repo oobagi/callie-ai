@@ -5,6 +5,50 @@
  * Only transform and opacity are animated (docs/design.md#motion).
  */
 
+/* ---------- Font ---------- */
+
+/* Inter 4.1 (SIL OFL, static/fonts/LICENSE-inter.txt), self-hosted. One variable file holds
+   weights 400 to 800 (the token weights) at text optical size, Latin and Latin Extended only;
+   other characters fall back by unicode-range. Built from the release's InterVariable.ttf:
+     fonttools varLib.instancer InterVariable.ttf opsz=14 wght=400:800 -o inter.ttf
+     fonttools subset inter.ttf --unicodes=<the unicode-range below> --layout-features='*'
+       --flavor=woff2 --output-file=inter-4.1-latin.woff2
+   base.html preloads it. `optional`: if Inter isn't ready by first paint (a slow first visit),
+   the page stays on the fallback instead of swapping and moving text; the next page has it. */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: optional;
+  src: url("../fonts/inter-4.1-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0100-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2150-215F, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Arial scaled to Inter's average letter width and line box, so text sits where Inter would
+   put it. Regular is matched to Inter 400, bold to Inter 600 (the most used bold weight).
+   size-adjust = Inter avg width / Arial avg width (English letter frequencies); the overrides
+   are Inter's hhea ascent 1984, descent 494, line gap 0 (of 2048) divided by size-adjust. */
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 400 500;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 107.28%;
+  ascent-override: 90.30%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 100.93%;
+  ascent-override: 95.98%;
+  descent-override: 23.90%;
+  line-gap-override: 0%;
+}
+
 /* ---------- Bootstrap theme mapping ---------- */
 
 :root,
@@ -314,6 +358,12 @@ main:focus {
 .breadcrumbs [aria-current="page"] {
   color: var(--text-primary);
   font-weight: 600;
+}
+
+/* Separators stay muted and regular next to the current page (Penpot breadcrumb). */
+.breadcrumbs [aria-current="page"]::before {
+  color: var(--text-secondary);
+  font-weight: 400;
 }
 
 /* Phones show a back button in the top bar instead. */
@@ -2945,4 +2995,83 @@ html:not(.js) .ask-dock__shortcut {
 
 .equipment-tile--missing .equipment-tile__name {
   color: var(--text-secondary);
+}
+
+/* ---------- Ingredient Tip ---------- */
+
+/* An ingredient word inside step text: green and semibold, underlined on desktop only (as in
+   Penpot's phone and desktop frames). Pressed, it gets a tint. */
+.ingredient-word {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25rem;
+  cursor: pointer;
+}
+
+@media (min-width: 992px) {
+  .ingredient-word {
+    text-decoration: underline;
+  }
+}
+
+.ingredient-word[aria-expanded="true"],
+.ingredient-word[aria-expanded="true"]:focus-visible {
+  background: var(--primary-muted);
+  box-shadow: 0 0 0 var(--space-xs) var(--primary-muted);
+  text-decoration: none;
+}
+
+.ingredient-word:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* The popover: placed by static/js/popover_tip.js. */
+.ingredient-tip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: var(--space-lg);
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.ingredient-tip:popover-open {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.ingredient-tip__name {
+  font-weight: 600;
+}
+
+.ingredient-tip__amount {
+  color: var(--text-secondary);
+}
+
+.ingredient-tip--list:popover-open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+.ingredient-tip__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-lg);
 }
