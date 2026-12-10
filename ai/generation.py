@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
@@ -73,6 +74,10 @@ FILL_CHUNK = 6
 MAX_CATALOG = 300
 MAX_STORAGE_RULES = 40
 MAX_ERROR = 255
+
+logger = logging.getLogger(__name__)
+# A log record's `repair_run` is the run that needed a repair call (the provider eval counts them).
+REPAIR_EVENT = "repair_run"
 
 # Marks a household-only ingredient Callie made up, so the preview lists it under things to
 # check (docs/recipes.md#records).
@@ -438,6 +443,12 @@ async def generate(work: RunWork) -> Outcome:
     plan = check_recipes(plan, written, context)
     errors = await sync_to_async(trial_draft)(work.run, plan, context)
     if errors:
+        logger.info(
+            "Run %s needs a repair: %s",
+            work.run.pk,
+            errors[0].code,
+            extra={REPAIR_EVENT: work.run.pk},
+        )
         plan = await _repair(work, context, manifest, written, errors)
         errors = await sync_to_async(trial_draft)(work.run, plan, context)
         if errors:
