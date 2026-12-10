@@ -21,6 +21,12 @@
   display: none;
 }
 
+/* The page's dock sits behind the open panel in every frame. It is fixed, so hiding it moves
+   nothing. */
+html.callie-open .ask-dock-slot {
+  visibility: hidden;
+}
+
 @media (max-width: 991.98px) {
   .callie {
     inset: 0;
@@ -68,9 +74,18 @@
     border: 0;
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-dialog);
-    /* Penpot draws the stroke inside the panel without moving its content. */
-    outline: 1px solid var(--border);
-    outline-offset: -1px;
+  }
+
+  /* Penpot's inside stroke (--border). Drawn over the header and footer, which have their own
+     backgrounds, so the edge shows all the way round, and it moves no content. */
+  .callie::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 1px solid var(--border);
+    border-radius: inherit;
+    pointer-events: none;
   }
 
   .callie--left {

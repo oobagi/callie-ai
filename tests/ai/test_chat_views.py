@@ -7,7 +7,8 @@ import pytest
 from django.urls import reverse
 from procrastinate.contrib.django.models import ProcrastinateJob
 
-from ai.models import GenerationRun, RunState
+from ai.limits import week_start
+from ai.models import GenerationRun, RunKind, RunState
 from ai.turns import conversation_for, start_turn
 from ai.work import execute_run
 from tests.test_recipes import make_recipe, rule  # noqa: F401 (fixture)
@@ -157,6 +158,27 @@ def test_answering_a_turn_that_isnt_waiting_just_shows_it(owner_client, home):
 
 
 @pytest.mark.django_db
+def test_a_refused_confirm_keeps_the_turn_and_its_card(owner_client, home):
+    waiting = finish(turn(home, "confirm-test"))
+    # A plan build holds the household's one AI slot.
+    GenerationRun.objects.create(
+        household=home, kind=RunKind.NEW_PLAN, state=RunState.RUNNING, week_start=week_start(home)
+    )
+    response = owner_client.post(
+        reverse("ai:chat_answer", args=[waiting.pk]), {"approve": "yes"}, HTTP_HX_REQUEST="true"
+    )
+    html = response.content.decode()
+    waiting.refresh_from_db()
+    assert waiting.state == RunState.WAITING
+    # The swap target is the turn, so the reply must be the whole turn again.
+    assert f'id="callie-turn-{waiting.pk}"' in html
+    assert "confirm-test" in html
+    assert "Needs your OK" in html
+    assert 'value="yes"' in html
+    assert "Callie is already working on a request." in html
+
+
+@pytest.mark.django_db
 def test_a_limit_shows_under_the_message(owner_client, home):
     send(owner_client, "First")
     response = send(owner_client, "Second")
@@ -189,6 +211,19 @@ def test_chat_views_need_login(client, home):
     assert client.post(reverse("ai:chat_send"), {"text": "hi"}).status_code == 302
     assert client.get(reverse("ai:chat_turn", args=[run.pk])).status_code == 302
     assert client.post(reverse("ai:chat_answer", args=[run.pk])).status_code == 302
+
+
+@pytest.mark.django_db
+def test_an_expired_login_sends_the_whole_page_to_login(client, home):
+    run = turn(home)
+    response = client.get(
+        reverse("ai:chat_turn", args=[run.pk]),
+        HTTP_HX_REQUEST="true",
+        HTTP_HX_CURRENT_URL="http://testserver/shopping/",
+    )
+    assert response.status_code == 200
+    assert response["HX-Redirect"] == f"{reverse('account_login')}?next=/shopping/"
+    assert b"<form" not in response.content
 
 
 # The panel on pages
@@ -231,3 +266,5 @@ def test_the_callie_page_opens_the_panel_with_the_question(owner_client):
     assert 'class="callie is-open"' in html
     assert 'data-ask="Swap &lt;b&gt;dinners&lt;/b&gt;"' in html
     assert "data-callie-dock" not in html
+    # Closing it leaves for the Planner when there's no app page to go back to.
+    assert f'data-leave="{reverse("planning:planner")}"' in html

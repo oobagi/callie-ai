@@ -3,7 +3,7 @@
 One chat turn: the user's message, then Callie's steps, reply, what changed, and any ask. While
 the turn runs (or goes on after Confirm or Cancel), it polls `ai:chat_turn` and swaps itself.
 Tool results render from the turn's plain-word steps and changes, so new tools need no change
-here. Text from the user and the model is escaped.
+here. Text from the user and the model is escaped. `notice` says why an answer didn't go through.
 {% endcomment %}
 <article class="chat-turn" id="callie-turn-{{ turn.id }}" data-turn-state="{{ turn.state }}"
   {% if not turn.done and not turn.waiting %}hx-get="{% url 'ai:chat_turn' turn.id %}" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
@@ -26,6 +26,7 @@ here. Text from the user and the model is escaped.
         {% for question in turn.confirmation.questions %}{{ question }}{% if not forloop.last %} {% endif %}{% endfor %}
       </c-chat.confirm-card>
     {% endif %}
+    {% if notice %}<c-alert tone="error">{{ notice }}</c-alert>{% endif %}
     {% if turn.state == "failed" %}
       <c-alert tone="error" title="Callie stopped{% if turn.changes %} after {{ turn.changes|length }} change{{ turn.changes|length|pluralize }}{% endif %}">{{ turn.error|default:"Something went wrong. Nothing else changed." }}</c-alert>
     {% elif turn.state == "cancelled" %}

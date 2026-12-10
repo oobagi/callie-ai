@@ -7,11 +7,12 @@ full screen. Closed until the dock, Cmd+K, or the Callie page opens it (callie.j
   context  the view's `callie_context`: {"label", "kind", and IDs such as "recipe": 12}
   open     render it open (the Callie page)
   ask      a message to send once it opens (the Callie page's `q`)
+  leave    where closing goes when the panel is the page itself (the Callie page)
 The thread loads from `ai:chat_thread` the first time the panel opens.
 {% endcomment %}
-<c-vars section="" title="" :context="None" :open="False" ask="" />
+<c-vars section="" title="" :context="None" :open="False" ask="" leave="" />
 <div class="callie{% if open %} is-open{% endif %}" id="callie" role="dialog" aria-modal="false" aria-labelledby="callie-title"
-     data-section="{{ section }}"{% if ask %} data-ask="{{ ask }}"{% endif %}{% if not open %} hidden{% endif %}>
+     data-section="{{ section }}"{% if leave %} data-leave="{{ leave }}"{% endif %}{% if ask %} data-ask="{{ ask }}"{% endif %}{% if not open %} hidden{% endif %}>
   <c-chat.header />
   <div class="callie__thread" id="callie-thread" hx-get="{% url 'ai:chat_thread' %}" hx-trigger="callie:load once" hx-swap="innerHTML">
     <div class="callie__turns" id="callie-turns" aria-live="polite"></div>

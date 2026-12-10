@@ -111,7 +111,7 @@ def test_navigating_mid_turn_keeps_the_turn(page, home):
     expect(panel.locator(".chat-user__bubble")).to_have_text("Swap Tuesday and Thursday dinners")
     expect(panel.get_by_text("Getting started")).to_be_visible()
     run = GenerationRun.objects.get(household=home)
-    assert run.request["context"] == {"page": "planner"}
+    assert run.request["context"]["page"] == "planner"
 
     # Leave mid-turn. The turn runs in the worker, so the next page's panel picks it up.
     page.goto(page.base_url + "/shopping/")
@@ -174,3 +174,40 @@ def test_phone_opens_callie_full_screen_and_back_closes_it(page, home):
     page.keyboard.press("Enter")
     expect(panel.locator(".chat-user__bubble")).to_have_text("Hi")
     assert GenerationRun.objects.get(household=home).request["context"] == {}
+
+
+def test_the_page_dock_hides_behind_the_open_panel(page, home):
+    expect = sync_api.expect
+    page.goto(page.base_url + "/planner/")
+    dock = page.locator("[data-callie-dock]")
+    expect(dock).to_be_visible()
+    before = dock.bounding_box()
+    page.keyboard.press("ControlOrMeta+k")
+    expect(page.locator("#callie")).to_be_visible()
+    expect(dock).to_be_hidden()
+    page.keyboard.press("Escape")
+    expect(dock).to_be_visible()
+    assert dock.bounding_box() == before  # nothing moved
+
+
+def test_closing_the_callie_page_goes_to_the_planner(page, home):
+    expect = sync_api.expect
+    page.goto(page.base_url + "/callie/")
+    panel = page.locator("#callie")
+    expect(panel).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page).to_have_url(page.base_url + "/planner/")
+    expect(page.locator("[data-callie-dock]")).to_be_visible()
+
+
+def test_the_panel_edge_shows_in_dark_mode(page, home):
+    page.goto(page.base_url + "/planner/")
+    page.evaluate("() => { document.documentElement.dataset.bsTheme = 'dark'; }")
+    page.keyboard.press("ControlOrMeta+k")
+    sync_api.expect(page.locator("#callie")).to_be_visible()
+    edge = page.evaluate(
+        "() => { const s = getComputedStyle(document.getElementById('callie'), '::after');"
+        " return [s.borderTopWidth, s.borderTopColor, s.zIndex]; }"
+    )
+    # Penpot's dark --border stroke, drawn over the header so the top edge shows too.
+    assert edge == ["1px", "rgb(54, 54, 54)", "2"]

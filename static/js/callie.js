@@ -15,6 +15,8 @@
   var ready = false;
   var queued = null;
   var opener = null;
+  // The Callie page is only the panel, so closing it leaves the page.
+  var leave = panel.dataset.leave;
 
   // What the page says the user is looking at. The chip's label and kind are only for show.
   function pageContext() {
@@ -54,7 +56,7 @@
       panel.classList.add("is-open");
       document.documentElement.classList.add("callie-open");
       // Phones: the browser's Back minimizes Callie, like the header's Back.
-      if (phone.matches) history.pushState({ callie: true }, "");
+      if (phone.matches && !leave) history.pushState({ callie: true }, "");
     }
     if (!requested) {
       requested = true;
@@ -63,8 +65,24 @@
     if (focus !== false) input.focus({ preventScroll: true });
   }
 
+  // Where closing the Callie page goes: the app page the user came from, else the Planner.
+  function leavePage() {
+    var from = null;
+    try {
+      from = document.referrer ? new URL(document.referrer) : null;
+    } catch (error) {
+      from = null;
+    }
+    var back = from && from.origin === location.origin && from.pathname !== location.pathname;
+    location.assign(back ? from.href : leave);
+  }
+
   function close(fromHistory) {
     if (!isOpen()) return;
+    if (leave) {
+      leavePage();
+      return;
+    }
     panel.hidden = true;
     panel.classList.remove("is-open");
     document.documentElement.classList.remove("callie-open");

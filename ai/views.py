@@ -6,12 +6,15 @@ for the Callie panel (#66): the thread, a sent message, one turn while the panel
 Confirm or Cancel answer."""
 
 import json
+from functools import wraps
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
+from django_htmx.http import HttpResponseClientRedirect
 
 from accounts.scoping import get_household
 
@@ -127,9 +130,28 @@ def _turn_view(run) -> dict:
     return {**turn_status(run), "time": run.finished_at or run.created_at}
 
 
-def _turn_response(request: HttpRequest, run, *, sent: bool = False) -> HttpResponse:
+def _chat_login_required(view):
+    """`login_required` for the panel. A signed-out htmx request (a session that expired
+    mid-turn) sends the whole page to the login page, back to the page the user was on, instead
+    of swapping the login form into the thread."""
+
+    @wraps(view)
+    def wrapped(request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        if request.user.is_authenticated:
+            return view(request, *args, **kwargs)
+        if request.htmx:
+            page = request.htmx.current_url_abs_path or "/"
+            return HttpResponseClientRedirect(redirect_to_login(page).url)
+        return redirect_to_login(request.get_full_path())
+
+    return wrapped
+
+
+def _turn_response(
+    request: HttpRequest, run, *, sent: bool = False, notice: str = ""
+) -> HttpResponse:
     turn = _turn_view(run)
-    context = {"turn": turn, "tz": run.household.timezone, "sent": sent}
+    context = {"turn": turn, "tz": run.household.timezone, "sent": sent, "notice": notice}
     response = render(request, "ai/chat/_turn.html", context)
     if turn["done"] and turn["changed"]:
         # Pages refresh the parts a turn changed (docs/ai.md#the-agent, "Live page updates").
@@ -142,7 +164,7 @@ def _notice(request: HttpRequest, message: str, text: str = "") -> HttpResponse:
     return render(request, "ai/chat/_notice.html", {"message": message, "text": text})
 
 
-@login_required
+@_chat_login_required
 @require_GET
 def chat_thread(request: HttpRequest) -> HttpResponse:
     household = get_household(request)
@@ -150,7 +172,7 @@ def chat_thread(request: HttpRequest) -> HttpResponse:
     return render(request, "ai/chat/_thread.html", {"turns": turns, "tz": household.timezone})
 
 
-@login_required
+@_chat_login_required
 @require_POST
 def chat_send(request: HttpRequest) -> HttpResponse:
     household = get_household(request)
@@ -165,13 +187,13 @@ def chat_send(request: HttpRequest) -> HttpResponse:
     return _turn_response(request, run, sent=True)
 
 
-@login_required
+@_chat_login_required
 @require_GET
 def chat_turn(request: HttpRequest, run_id: int) -> HttpResponse:
     return _turn_response(request, get_turn(get_household(request), run_id))
 
 
-@login_required
+@_chat_login_required
 @require_POST
 def chat_answer(request: HttpRequest, run_id: int) -> HttpResponse:
     """Confirm or Cancel from the confirm card; the turn re-renders and polls again."""
@@ -182,5 +204,6 @@ def chat_answer(request: HttpRequest, run_id: int) -> HttpResponse:
     except TurnNotWaiting:
         run.refresh_from_db()
     except LimitReached as limit:
-        return _notice(request, limit.message)
+        # Still waiting: keep the turn and its card, say why, and let them Confirm again.
+        return _turn_response(request, run, notice=limit.message)
     return _turn_response(request, run)

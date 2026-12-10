@@ -1,12 +1,14 @@
 {% extends "base.html" %}
 {% comment %}
 The Callie page: where the dock sends without JS, and a link straight to the chat. It renders the
-panel open; callie.js sends the dock's message from `q`. No dock here: this is Callie.
+panel open; callie.js sends the dock's message from `q`. No dock here: this is Callie. Closing
+it goes back to the page the user came from, or the Planner.
 {% endcomment %}
 {% block title %}Callie{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{% url 'planning:planner' %}" />{% endblock %}
 {% block topbar_title %}Callie{% endblock %}
 {% block dock %}{% endblock %}
 {% block callie %}
-  <c-chat.panel :open="True" ask="{{ request.GET.q|slice:':2000' }}" />
+  {% url 'planning:planner' as planner_url %}
+  <c-chat.panel :open="True" leave="{{ planner_url }}" ask="{{ request.GET.q|slice:':2000' }}" />
 {% endblock %}
