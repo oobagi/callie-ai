@@ -10,7 +10,7 @@
     <c-button variant="primary" size="md" icon="plus-lg" href="{% url 'catalog:recipe_new' %}">New recipe</c-button>
   </header>
   <form class="recipes-toolbar" method="get" action="{% url 'catalog:recipes' %}" role="search"
-        hx-get="{% url 'catalog:recipes' %}" hx-target="#recipe-results" hx-select="#recipe-results" hx-swap="outerHTML"
+        hx-get="{% url 'catalog:recipes' %}" hx-target="#recipe-results" hx-swap="outerHTML"
         hx-push-url="true" hx-trigger="input delay:300ms, submit">
     <c-recipes.search name="q" :value="query" label="Search recipes" />
     <fieldset class="recipes-filters">
@@ -24,5 +24,7 @@
     </fieldset>
     <noscript><c-button type="submit" variant="secondary" size="sm">Search</c-button></noscript>
   </form>
+  {% comment %}Stays in the page so screen readers hear each new count; searches update it out of band.{% endcomment %}
+  <p id="recipe-count" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{% include "recipes/_count.html" %}</p>
   {% include "recipes/_results.html" %}
 {% endblock %}
