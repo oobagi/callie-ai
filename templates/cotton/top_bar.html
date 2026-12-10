@@ -1,8 +1,16 @@
 {% comment %}
-Phone top bar on signed-in pages. Slots: start (menu button or back link), title, actions.
+Phone top bar on signed-in pages (Penpot "Mobile Top Bar"). Slots:
+  start     the menu button on section pages, a back link on detail pages (40 px round buttons)
+  title     the page title
+  subtitle  optional line under the title ("Serves 4", "Buy by Sun, Nov 22")
+  actions   page controls on the right, 40 px round icon buttons
+Pages fill these through base.html's topbar_* blocks. Desktop hides the bar.
 {% endcomment %}
 <header class="top-bar">
   <div class="top-bar__start">{{ start }}</div>
-  {% if title.strip %}<h1 class="top-bar__title">{{ title }}</h1>{% else %}<div class="top-bar__title"></div>{% endif %}
-  <div class="top-bar__actions">{{ actions }}</div>
+  <div class="top-bar__heading">
+    {% if title.strip %}<h1 class="top-bar__title">{{ title }}</h1>{% endif %}
+    {% if subtitle.strip %}<p class="top-bar__subtitle">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if actions.strip %}<div class="top-bar__actions">{{ actions }}</div>{% endif %}
 </header>

@@ -3,6 +3,8 @@
 {% block title %}{% if recipe %}Edit recipe{% else %}New recipe{% endif %}{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Cancel" href="{{ cancel_url }}" />{% endblock %}
 {% block topbar_title %}{% if recipe %}Edit recipe{% else %}New recipe{% endif %}{% endblock %}
+{% block topbar_subtitle %}{% if recipe %}{{ version.title }}{% endif %}{% endblock %}
+{% block dock %}<c-ask-dock placeholder="Ask Callie about this dish..." desktop_placeholder="Ask Callie about this recipe..." />{% endblock %}
 {% block main_class %}page--narrow{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}">{% endblock %}
 {% block content %}
@@ -12,7 +14,7 @@
   {% else %}
     {% include "recipes/_breadcrumb.html" with current="New recipe" %}
   {% endif %}
-  <header class="recipe-header recipe-header--form">
+  <header class="recipe-header recipe-header--form page-header--desktop">
     <h1 class="recipe-header__title">{% if recipe %}Edit recipe{% else %}New recipe{% endif %}</h1>
     {% if recipe %}<p class="recipe-header__summary">{{ version.title }}</p>{% endif %}
   </header>

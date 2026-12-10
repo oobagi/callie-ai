@@ -1,0 +1,21 @@
+{% load static %}
+{% comment %}
+Ask Callie dock (Penpot "Ask Callie Dock"): the one way into Callie, floating at the bottom of
+every signed-in page on phone and desktop (docs/design.md, docs/experience.md#callie).
+  section              nav_section; picks Penpot's placeholder for that section
+  placeholder          phone text; overrides the section's on detail pages
+  desktop_placeholder  desktop text (Penpot words it differently); base.js swaps it in at 992 px
+Sending opens the Callie page with the message in `q`; Cmd+K or Ctrl+K focuses the box (base.js).
+The chat itself is #66.
+{% endcomment %}
+<c-vars section="" placeholder="" desktop_placeholder="" />
+<div class="ask-dock-slot">
+  <form class="ask-dock" method="get" action="{% url 'ai:callie' %}" aria-label="Ask Callie">
+    <img class="ask-dock__mascot" src="{% static 'img/callie.png' %}" width="40" height="35" alt="">
+    <input class="ask-dock__input" type="text" name="q" autocomplete="off" aria-label="Message Callie" data-ask-dock
+           placeholder="{% if placeholder %}{{ placeholder }}{% elif section == 'planner' %}Ask Callie to swap a meal...{% elif section == 'shopping' %}Ask Callie about your list...{% elif section == 'recipes' %}Ask Callie for a recipe...{% elif section == 'rotation' %}Ask Callie to skip a week...{% elif section == 'nutrition' %}Ask Callie about nutrition...{% elif section == 'settings' %}Ask Callie about settings...{% else %}Message Callie...{% endif %}"
+           data-desktop-placeholder="{% if desktop_placeholder %}{{ desktop_placeholder }}{% elif placeholder %}{{ placeholder }}{% elif section == 'planner' %}Ask Callie to change this week...{% elif section == 'shopping' %}Ask Callie to add or swap items...{% elif section == 'recipes' %}Ask Callie for a recipe idea...{% elif section == 'rotation' %}Ask Callie about your rotation...{% elif section == 'nutrition' %}Ask Callie about your nutrition...{% elif section == 'settings' %}Ask Callie about settings...{% else %}Message Callie...{% endif %}">
+    <kbd class="ask-dock__shortcut" aria-hidden="true">⌘K</kbd>
+    <c-button type="submit" variant="primary" size="md" icon="arrow-up" label="Send" class="ask-dock__send" />
+  </form>
+</div>

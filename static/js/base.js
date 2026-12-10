@@ -1,4 +1,4 @@
-// Shared page behavior: the theme toggle, toasts, and Number Steppers. Popups (dialog, sheet, menu) use
+// Shared page behavior: the theme toggle, toasts, Number Steppers, and the Ask Callie shortcut. Popups (dialog, sheet, menu) use
 // Bootstrap's data attributes and need no code here.
 (function () {
   var root = document.documentElement;
@@ -104,5 +104,30 @@
   // Toasts that arrive in an htmx swap show themselves too.
   document.addEventListener("htmx:afterSwap", function (event) {
     showToasts(event.target);
+  });
+
+  // Cmd+K (Ctrl+K elsewhere) puts the cursor in the Ask Callie dock (docs/experience.md).
+  var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  if (!isMac) {
+    document.querySelectorAll(".ask-dock__shortcut").forEach(function (hint) {
+      hint.textContent = "Ctrl K";
+    });
+  }
+  // Penpot words the dock's placeholder differently on desktop.
+  var wide = window.matchMedia("(min-width: 992px)");
+  function syncDockPlaceholder() {
+    document.querySelectorAll("[data-ask-dock]").forEach(function (input) {
+      if (!input.dataset.phonePlaceholder) input.dataset.phonePlaceholder = input.placeholder;
+      input.placeholder = wide.matches ? input.dataset.desktopPlaceholder : input.dataset.phonePlaceholder;
+    });
+  }
+  syncDockPlaceholder();
+  wide.addEventListener("change", syncDockPlaceholder);
+  document.addEventListener("keydown", function (event) {
+    if ((event.key || "").toLowerCase() !== "k" || !(isMac ? event.metaKey : event.ctrlKey)) return;
+    var input = document.querySelector("[data-ask-dock]");
+    if (!input) return;
+    event.preventDefault();
+    input.focus();
   });
 })();
