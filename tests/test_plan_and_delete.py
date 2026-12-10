@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client
 
-from accounts.account_views import callie_words, household_phrase
+from accounts.account_views import callie_percent, callie_words, household_phrase
 from accounts.models import Household
 from accounts.services import create_account
 from ai.limits import week_start
@@ -113,6 +113,30 @@ def test_plan_pages_need_login():
 )
 def test_callie_meter_words(percent, words):
     assert callie_words(percent) == words
+
+
+@pytest.mark.parametrize(
+    ("left", "percent", "words"),
+    [
+        ("2.00", 0, "None used"),
+        ("1.995", 1, "A little used"),  # half a cent spent isn't "None used"
+        ("1.00", 50, "About half used"),
+        ("0.005", 99, "Almost all used"),  # chat still works, so not "All used"
+        ("0", 100, "All used"),
+    ],
+)
+def test_callie_meter_edges(left, percent, words):
+    assert callie_percent(Decimal("2.00"), Decimal(left)) == percent
+    assert callie_words(percent) == words
+
+
+@pytest.mark.parametrize(
+    ("cost", "words"), [("0.005", "A little used"), ("1.995", "Almost all used")]
+)
+def test_plan_page_meter_near_the_edges(client, user, settings, cost, words):
+    settings.AI_WEEKLY_BUDGET_USD = "2.00"
+    run(user.household, RunKind.AGENT_TURN, cost=cost)
+    assert words in client.get("/settings/plan/").content.decode()
 
 
 def test_household_phrase(user):
