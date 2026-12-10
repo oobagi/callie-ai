@@ -5,7 +5,7 @@ kind: dish
 summary: Cold penne with tuna, peas, carrots, and celery in a lemony mayo dressing.
 yield: {amount: 4, unit: count}
 storage_rule: deli-salads
-equipment: []
+equipment: [saucepan-with-lid, stovetop]
 tags:
   cuisine: [american]
   category: [pasta, salad]
@@ -18,14 +18,20 @@ ingredients:
   - {ingredient: lemon, amount: 1, unit: count}
   - {ingredient: salt, amount: 3, unit: g}
   - {ingredient: black-pepper, amount: 1, unit: g}
+  - {ingredient: water, amount: 1000, unit: mL}
 components:
   - {recipe: cooked-penne, amount: 600, unit: g}
 steps:
-  - id: thaw
-    text: Rinse the peas and carrots under warm water to thaw, then drain well.
+  - id: boil
+    text: Bring the water to a boil, add the frozen peas and carrots, and boil for 2 to 3 minutes.
+    active_minutes: 2
+    hands_off_minutes: 12
+    after: []
+  - id: chill-veg
+    text: Drain, rinse under cold water until cool, and drain well.
     active_minutes: 2
     hands_off_minutes: 0
-    after: []
+    after: [boil]
   - id: chop
     text: Dice the celery and onion and drain the tuna.
     active_minutes: 6
@@ -35,7 +41,7 @@ steps:
     text: Mix the mayonnaise, lemon juice, salt, and pepper, then fold in everything else.
     active_minutes: 4
     hands_off_minutes: 0
-    after: [thaw, chop]
+    after: [chill-veg, chop]
   - id: chill
     text: Chill before packing into four containers.
     active_minutes: 2

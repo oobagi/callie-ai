@@ -28,7 +28,7 @@ steps:
     hands_off_minutes: 0
     after: []
   - id: brown
-    text: Brown the beef, breaking it up, then pour off most of the fat.
+    text: Brown the beef, breaking it up, until it reaches 160°F (71°C), then pour off most of the fat.
     active_minutes: 8
     hands_off_minutes: 0
     after: [prep]

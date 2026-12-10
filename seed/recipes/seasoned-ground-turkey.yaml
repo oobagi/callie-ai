@@ -32,7 +32,7 @@ steps:
     hands_off_minutes: 0
     after: [chop]
   - id: brown
-    text: Add the turkey and cook, breaking it up, until no pink remains.
+    text: Add the turkey and cook, breaking it up, until it reaches 165°F (74°C).
     active_minutes: 8
     hands_off_minutes: 0
     after: [soften]

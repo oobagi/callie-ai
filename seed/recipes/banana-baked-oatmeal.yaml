@@ -19,6 +19,7 @@ ingredients:
   - {ingredient: ground-cinnamon, amount: 3, unit: g}
   - {ingredient: salt, amount: 2, unit: g}
   - {ingredient: blueberries, amount: 150, unit: g}
+  - {ingredient: canola-oil, amount: 5, unit: mL}
 components: []
 steps:
   - id: preheat
@@ -32,7 +33,7 @@ steps:
     hands_off_minutes: 0
     after: []
   - id: pour
-    text: Pour into the greased baking dish and scatter the blueberries on top.
+    text: Oil the baking dish, pour in the oat mix, and scatter the blueberries on top.
     active_minutes: 2
     hands_off_minutes: 0
     after: [mix]

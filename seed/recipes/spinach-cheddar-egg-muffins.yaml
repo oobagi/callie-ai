@@ -46,7 +46,7 @@ steps:
     hands_off_minutes: 0
     after: [grease, chop, whisk]
   - id: bake
-    text: Bake until set in the center.
+    text: Bake until set in the center and 160°F (71°C).
     active_minutes: 1
     hands_off_minutes: 22
     after: [preheat, fill]

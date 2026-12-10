@@ -29,7 +29,7 @@ steps:
     hands_off_minutes: 0
     after: []
   - id: brown
-    text: Cook the onion and pepper in the oil until soft, then add the turkey and garlic and cook until no pink remains.
+    text: Cook the onion and pepper in the oil until soft, then add the turkey and garlic and cook until the turkey reaches 165°F (74°C).
     active_minutes: 10
     hands_off_minutes: 0
     after: [chop]

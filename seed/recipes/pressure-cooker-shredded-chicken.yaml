@@ -30,7 +30,7 @@ steps:
     hands_off_minutes: 30
     after: [season]
   - id: shred
-    text: Shred the chicken with two forks and toss it with a little of the cooking liquid.
+    text: Check that the thickest piece reads 165°F (74°C), then shred with two forks and toss with a little of the cooking liquid.
     active_minutes: 6
     hands_off_minutes: 0
     after: [cook]

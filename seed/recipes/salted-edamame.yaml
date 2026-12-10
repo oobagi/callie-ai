@@ -18,7 +18,7 @@ steps:
   - id: boil-water
     text: Bring the water to a boil.
     active_minutes: 1
-    hands_off_minutes: 8
+    hands_off_minutes: 12
     after: []
   - id: cook
     text: Add the edamame and cook until tender.

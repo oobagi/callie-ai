@@ -12,7 +12,7 @@ tags:
   category: [grain, side]
 ingredients:
   - {ingredient: quinoa-raw, amount: 255, unit: g}
-  - {ingredient: water, amount: 500, unit: mL}
+  - {ingredient: water, amount: 600, unit: mL}
   - {ingredient: salt, amount: 3, unit: g}
 components: []
 steps:
@@ -31,6 +31,11 @@ steps:
     active_minutes: 1
     hands_off_minutes: 5
     after: [simmer]
+  - id: cool
+    text: Spread on a tray to cool, then cover and refrigerate within 2 hours.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [rest]
 provenance:
   source: original
   author: Callie team

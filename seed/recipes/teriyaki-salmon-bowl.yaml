@@ -32,7 +32,7 @@ steps:
     hands_off_minutes: 5
     after: []
   - id: glaze
-    text: Set the salmon on the sheet pan and brush with half the sauce.
+    text: Set aside half the sauce for serving. Set the salmon on the sheet pan and brush it with the other half.
     active_minutes: 3
     hands_off_minutes: 0
     after: [sauce]
@@ -42,12 +42,12 @@ steps:
     hands_off_minutes: 12
     after: [preheat, glaze]
   - id: edamame
-    text: Boil the edamame in the rest of the water until tender, then drain.
+    text: Bring the rest of the water to a boil, add the edamame, and cook until tender, then drain.
     active_minutes: 2
-    hands_off_minutes: 8
+    hands_off_minutes: 15
     after: [sauce]
   - id: assemble
-    text: Divide the rice, salmon, and edamame among four containers, spoon over the rest of the sauce, and top with sliced scallions.
+    text: Divide the rice, salmon, and edamame among four containers, spoon over the reserved sauce, and top with sliced scallions.
     active_minutes: 5
     hands_off_minutes: 0
     after: [bake, edamame]

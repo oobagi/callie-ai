@@ -19,9 +19,9 @@ ingredients:
 components: []
 steps:
   - id: boil
-    text: Cover the eggs with water, bring to a boil, then simmer.
+    text: Cover the eggs with water, bring to a boil, then simmer for 10 minutes.
     active_minutes: 3
-    hands_off_minutes: 10
+    hands_off_minutes: 20
     after: []
   - id: cool
     text: Cool the eggs in cold water, then peel.
