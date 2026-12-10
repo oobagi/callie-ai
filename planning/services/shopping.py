@@ -228,8 +228,9 @@ def household_shopping(
     """The household's list for batches cooked from `start` through `end`, in one query.
 
     The page calls this once per cook-day tab, from the day after the previous cook day (or
-    today) through that cook day. Lines from every dated plan are merged by ingredient and unit
-    dimension, then grouped by category. Removed plans are left out. Household items are
+    today) through that cook day. Lines from every dated plan are merged by cook date,
+    ingredient and unit dimension (docs: only lines with the same cook date merge), then grouped
+    by category. Removed plans are left out. Household items are
     included when `with_custom` is set (the default tab) until "Clear bought" removes them.
     """
     computed = Q(plan__isnull=False, cook_date__gte=start, cook_date__lte=end) & ~Q(
@@ -242,16 +243,16 @@ def household_shopping(
         .order_by("id")
     )
 
-    merged: dict[tuple[int, str], list[ShoppingItem]] = defaultdict(list)
+    merged: dict[tuple, list[ShoppingItem]] = defaultdict(list)
     custom = []
     for row in rows:
         if row.plan_id is None:
             custom.append(row)
         else:
-            merged[(row.ingredient_id, row.unit_dimension)].append(row)
+            merged[(row.cook_date, row.ingredient_id, row.unit_dimension)].append(row)
 
     by_category: dict[str, list[MergedLine]] = defaultdict(list)
-    for (_ingredient_id, dimension), items in merged.items():
+    for (_cook_date, _ingredient_id, dimension), items in merged.items():
         ingredient = items[0].ingredient
         line = MergedLine(ingredient, dimension, ingredient.category, tuple(items))
         by_category[line.category].append(line)

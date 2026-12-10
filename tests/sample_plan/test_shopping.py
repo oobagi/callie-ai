@@ -199,6 +199,21 @@ def test_sunday_rice_edits_leave_wednesday_rice_alone_across_rebuilds(sp):
     assert sunday_line().quantity == Decimal(300)
 
 
+def test_lines_merge_only_within_one_cook_date(sp):
+    bowl = sp.versions["chicken-rice-bowl"]
+    sp.plan.cook_dates = [SAMPLE_SUNDAY, WEDNESDAY, SAMPLE_FRIDAY]
+    sp.plan.save()
+    add_meal(sp.plan, bowl, WEDNESDAY, "lunch", [sp.members["jo"]])
+    rebuild(sp.plan)
+    # A range that spans two cook dates keeps one rice line per date.
+    shopping = household_shopping(sp.household, SAMPLE_SUNDAY, WEDNESDAY)
+    rice = [line for line in shopping.lines if line.ingredient == sp.raw_rice]
+    assert sorted({item.cook_date for item in line.items}.pop() for line in rice) == [
+        SAMPLE_SUNDAY,
+        WEDNESDAY,
+    ]
+
+
 def test_checks_and_edits_stay_on_lines_that_still_exist(sp):
     rebuild(sp.plan)
     rice = items(sp.plan)[(SAMPLE_SUNDAY, "sample-white-rice")]
