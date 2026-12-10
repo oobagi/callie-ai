@@ -79,6 +79,8 @@ class Actor:
     def __post_init__(self):
         if self.source not in ChangeSource.values:
             raise ValueError(f"Unknown change source: {self.source!r}")
+        if self.source == ChangeSource.CONNECTED_AGENT and not self.agent:
+            raise ValueError("A connected agent's change needs its name.")
 
 
 # Ops. Ids may be given as ids or model instances. A dated plan's days are dates; a saved plan's
@@ -473,6 +475,7 @@ def apply_edit(plan: Plan, op: Op, revision: int | str, actor: Actor) -> PlanCha
                 actor=actor.user,
                 source=actor.source,
                 run=actor.run,  # the model refuses another household's run
+                agent=actor.agent or "",
                 summary=summary[: PlanChange._meta.get_field("summary").max_length],
                 before=before,
             )

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Connect agent: django-oauth-toolkit's consent step (accounts.views.ConnectAgentView).
+`application.name` is the client's own registered name: user text, so it only goes in slots
+and plain template output, never a cotton `:` attribute.
+{% endcomment %}
+{% block title %}{% if application %}Connect {{ application.name|truncatechars:40 }}{% else %}Connect agent{% endif %}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/connect.css' %}">
+{% endblock %}
+{% block topbar_start %}
+  {% if not error %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Cancel" type="submit" form="connect-agent" />{% endif %}
+{% endblock %}
+{% block topbar_title %}{% if application %}Connect {{ application.name|truncatechars:40 }}{% else %}Connect agent{% endif %}{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{# A sign-in step: the Penpot frames have no Ask Callie dock. #}
+{% block dock %}{% endblock %}
+{% block content %}
+<div class="connect-agent{% if not error %} connect-agent--consent{% endif %}">
+  {% if error %}
+    <c-onboarding.prompt title="That connect link didn't work">
+      Go back to your agent and try connecting again.
+    </c-onboarding.prompt>
+    <c-alert tone="error">{{ error.description|default:error.error }}</c-alert>
+  {% else %}
+    <c-onboarding.prompt>
+      <c-slot name="heading">{{ application.name|truncatechars:40 }} wants to connect to your Callie account</c-slot>
+      It will use the same tools Callie does, with the same checks.
+    </c-onboarding.prompt>
+
+    <form class="connect-agent__account" method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <span class="connect-agent__email">Signed in as {{ user.email }}</span>
+      <button type="submit" class="connect-agent__switch">Not you?</button>
+    </form>
+
+    <form id="connect-agent" class="connect-agent__form" method="post">
+      {% csrf_token %}
+      {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+      <fieldset class="connect-agent__access">
+        <legend class="connect-agent__label">What can it do?</legend>
+        <div class="selection-list">
+          <c-selection-row name="access" value="read" title="Read only" icon="eye" :selected="read_only">See plans, recipes, the rotation, and shopping lists</c-selection-row>
+          {% if can_write %}
+            <c-selection-row name="access" value="write" title="Read and write" icon="pencil" :selected="True">
+              <span class="d-lg-none">Also change plans and lists, shown in History</span><span class="d-none d-lg-inline">Also change plans and lists. Changes show in History with its name.</span>
+            </c-selection-row>
+          {% endif %}
+        </div>
+      </fieldset>
+      {% if form.errors %}<c-alert tone="error">Something went wrong. Go back to your agent and try again.</c-alert>{% endif %}
+      <p class="connect-agent__note">
+        <span class="d-lg-none">Big changes still ask you first. Revoke any time in Settings.</span><span class="d-none d-lg-inline">Deleting your account and other big changes still ask you first. Revoke access any time in Settings.</span>
+      </p>
+      <div class="connect-agent__actions">
+        <c-button type="submit" name="allow" value="1" class="connect-agent__allow">Allow</c-button>
+        <c-button variant="ghost" type="submit">Cancel</c-button>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
