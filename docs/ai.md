@@ -188,8 +188,9 @@ stronger model.
    exclusions and equipment checked in Python. Pass compact summaries (including fridge days and
    whether it freezes) and IDs so the plan respects storage limits; fetch full
    instructions only for chosen recipes. Never inject the whole library or history.
-3. **Plan manifest:** the model returns meals (day, slot, recipe ID, eaters), cook days, and
-   requests for missing recipes.
+3. **Plan manifest:** the model returns meals (day, slot, recipe, eaters), cook days, and
+   requests for missing recipes. Every meal's recipe is required in the output schema: a
+   shortlisted recipe ID or a requested recipe's key.
 4. **Fill gaps:** generate missing recipes in small bounded chunks. Unknown ingredients become
    household-only ingredients ([Recipes](recipes.md#records)). Hallucinated recipe IDs are never
    silently accepted.
@@ -307,7 +308,8 @@ built and is untested.
 ### Results
 
 `manage.py eval_providers` on Haiku 5.5, Dec 10, 2026, all 14 scenarios, with the turn token
-limit at 150,000. Eval spend across every run was about $0.17 of its $3.00 cap.
+limit at 150,000. Eval spend across every run was about $0.17 of its $3.00 cap, plus $0.05 for
+the two plan reruns after the recipe fix below.
 
 | Provider | Valid plans | Firm exclusions broken | Caught before a draft | Library reuse | Recipes generated | Repair rate | Turns passed | Wasted tool calls | Requests | Tokens in / out | Cost | Avg latency |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -330,18 +332,47 @@ limit at 150,000. Eval spend across every run was about $0.17 of its $3.00 cap.
 | turn-firm-exclusion | pass | 3 | 45985 | $0.0049 | 4.6 s |
 | turn-asks-first | pass | 2 | 30096 | $0.0032 | 3.5 s |
 
-- **Plans pass about half the time.** Across three full or partial runs, 13 of 26 plan runs made
-  a draft. Every failure is the same: the manifest lists meals with a day and slot but no
-  `recipe_id` or `new_recipe`, the one output retry repeats it, and the run fails with nothing
-  saved. Which scenarios fail changes from run to run. The validator's retry message ("Give
-  recipe_id or new_recipe, not both.") is wrong when neither is given; a one-run test with a
-  corrected message passed 2 of the 4 failed scenarios, but both 7-day plans still failed, so
-  the message alone doesn't fix it. This needs a fix in generation before the demo.
+- **Plans passed about half the time before the recipe fix.** Across three full or partial runs,
+  13 of 26 plan runs made a draft. Every failure was the same: the manifest listed meals with a
+  day and slot but no `recipe_id` or `new_recipe`, the one output retry repeated it, and the run
+  failed with nothing saved. See [Recipe fix](#recipe-fix) for the cause and the rerun.
 - **Turns pass 5 of 5** at the 150,000 token limit, in two runs. At the old 40,000 limit 4 of 5
   stopped on the usage limit.
 - **No firm exclusion was ignored** in any run. The shellfish household got a shellfish-free
   scampi-style pasta, and the peanut allergy turn refused the peanut dish and offered others.
 - **Repairs:** none ran; failed plans failed before the draft step.
+
+### Recipe fix
+
+Haiku 5.5 answers the manifest through Anthropic's strict structured output, so the output schema
+is enforced while the model writes. The schema had `recipe_id` and `new_recipe` both optional,
+so a meal with neither was valid output. Each meal now has a required `recipe`, either
+`{"recipe_id": N}` or `{"new_recipe": key}`, and the retry message names the meal ("Day 2 dinner
+has no recipe. Set its recipe to ...") instead of "not both". Firm exclusion checks are
+unchanged.
+
+Plan scenarios only, Haiku 5.5, Dec 10, 2026:
+
+| Run | Valid plans | Firm exclusions broken | Library reuse | Recipes generated | Requests | Tokens in / out | Cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Before: last full run | 5/9 (55%) | 0 | 43/53 (81%) | 4 | 15 | not split from turns | $0.0253 |
+| Before: all runs | 13/26 (50%) | 0 | | | | | |
+| After: run 1 | 9/9 (100%) | 0 | 77/89 (86%) | 7 | 13 | 109545 / 27300 | $0.0246 |
+| After: run 2 | 9/9 (100%) | 0 | 72/95 (75%) | 8 | 13 | 109610 / 26874 | $0.0244 |
+
+| Scenario | Before (last full run) | After (runs 1 and 2) |
+| --- | --- | --- |
+| solo-1-day | pass | pass, pass |
+| solo-7-days | fail | pass, pass |
+| family-7-days-snacks | pass | pass, pass |
+| crowd-1-day | fail | pass, pass |
+| crowd-7-days-snacks | fail | pass, pass |
+| shared-and-conflicting | pass | pass, pass |
+| nested-components | pass | pass, pass |
+| library-miss | pass | pass, pass |
+| impossible-shellfish | fail | pass, pass |
+
+No run needed a repair call, and no output retry was needed: each manifest call took one request.
 
 ### Review of sample recipes and prep sessions
 
