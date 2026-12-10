@@ -181,7 +181,8 @@ def fail_if_active(run_id: int) -> None:
     with transaction.atomic():
         run = _locked(run_id)
         if run is not None and run.state in ACTIVE_STATES:
-            _end(run, RunState.FAILED, WENT_WRONG)
+            turn = run.kind == RunKind.AGENT_TURN
+            _end(run, RunState.FAILED, TURN_ERRORS[WENT_WRONG] if turn else WENT_WRONG)
 
 
 def _finish(run_id: int, outcome: Outcome | None) -> None:
