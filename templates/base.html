@@ -1,0 +1,19 @@
+{% load django_bootstrap5 %}<!doctype html>
+{# Placeholder until #4 ships the real base.html. Same block names; replaced on rebase. #}
+<html lang="en" data-bs-theme="{{ theme }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Callie{% endblock %} · Callie</title>
+    {% bootstrap_css %}
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <main class="container py-4">
+      {% for message in messages %}<div class="alert alert-info" role="status">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    {% bootstrap_javascript %}
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>
