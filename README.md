@@ -50,17 +50,46 @@ flowchart LR
 Long AI calls run in a background worker, never inside a web request. The servers and the
 worker share one database, which also holds sessions and the job queue.
 
+## Live site
+
+<https://callie-web-704484046063.us-central1.run.app> runs on Google Cloud: Cloud Run for the
+web app, Cloud SQL for PostgreSQL, and a small VM for the worker. How to deploy, check, roll
+back, rotate secrets, and tear it down is in [Deploy](docs/deploy.md).
+
 ## Run it locally
 
 Requires [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```sh
-cp .env.example .env
+git clone https://github.com/oobagi/callie-ai.git && cd callie-ai
+cp .env.example .env       # local settings; AI_MODEL=test needs no AI key
 make setup                 # create .venv and install pinned packages
-source .venv/bin/activate
-make check                 # confirm the environment works
 make db                    # start local PostgreSQL in Docker
+make check                 # confirm the environment works
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py createcachetable
+.venv/bin/python manage.py load_seed    # recipes and ingredients
+make test                  # pytest
+make run                   # http://localhost:8000
+make worker                # second terminal: runs plan generation and other jobs
 ```
+
+Open <http://localhost:8000/join/> to set up a household and sign up, or run
+`.venv/bin/python manage.py createsuperuser` for an admin login at `/admin/`. Reset emails print
+in the `make run` terminal.
+
+## Run it in Codespaces
+
+Open the repo on GitHub, then **Code**, **Codespaces**, **Create codespace on main**. The first
+boot installs uv, copies `.env.example` to `.env`, and runs `make setup`. Every start runs
+`make db`. No secrets are needed.
+
+Codespaces serves port 8000 at an `https://<codespace>-8000.app.github.dev` address. The dev
+container already allows that address and its form posts, so `.env` needs no edits.
+
+In the terminal, run the same commands as locally from `make check` on. When `make run`
+starts, Codespaces opens the forwarded port 8000 in the browser; the **Ports** tab has the link
+too.
 
 ## Documentation
 

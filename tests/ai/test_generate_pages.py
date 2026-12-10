@@ -4,6 +4,8 @@ Runs use `AI_MODEL=test` (the scripted models), and run in the test by calling `
 """
 
 import datetime
+import re
+from decimal import Decimal
 from html import escape
 
 import pytest
@@ -11,11 +13,12 @@ from django.db import connection
 from django.test import override_settings
 from django.urls import reverse
 
+from ai.drafts import draft_preview
 from ai.models import GenerationRun, RunKind, RunState
 from ai.runs import start_run
 from ai.work import WENT_WRONG, execute_run
-from catalog.models import Ingredient
-from planning.models import PlanTemplate
+from catalog.models import Ingredient, RecipeKind
+from planning.models import PlanTemplate, PrepKind
 from planning.views_generate import PlanRequestForm
 
 from . import test_generation
@@ -289,6 +292,27 @@ def test_preview_shows_the_draft(owner, ready):
     assert reverse("planning:generate_save", args=[ready.pk]) in page
     assert reverse("planning:generate_discard", args=[ready.pk]) in page
     assert "Save and add to rotation" in page  # #45
+
+
+def test_preview_prep_shows_each_dish_servings(owner, ready):
+    """#175: each dish batch's first prep step names its servings, as the Prep page does."""
+    page = owner.get(reverse("planning:generate_run", args=[ready.pk])).content.decode()
+    prep = page.split('data-plan-panel="prep"')[1].split('data-plan-panel="groceries"')[0]
+
+    preview = draft_preview(ready)
+    dishes = {
+        id(item.batch): item.batch
+        for day in preview.prep.values()
+        for item in day.tasks
+        if item.kind == PrepKind.STEP
+        and item.batch.recipe_version.recipe.kind != RecipeKind.COMPONENT
+    }.values()
+    assert dishes
+    for batch in dishes:
+        number = batch.amount.quantize(Decimal("0.1")).normalize()
+        label = f"{escape(batch.recipe_version.title)} ({number:f} serving"
+        assert prep.count(label) == 1, label
+    assert re.search(r"\(\d+(\.\d+)? servings?\)", prep)
 
 
 def test_preview_marks_new_ingredients(owner, ready):
