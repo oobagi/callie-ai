@@ -41,13 +41,25 @@ from planning.services.quantities import (
         # US volume
         ("2.5", VOLUME, "us", "0.51 tsp"),
         ("5", VOLUME, "us", "1 tsp"),
+        ("13.8", VOLUME, "us", "2.8 tsp"),  # just under 1 tbsp
         ("14.7867648", VOLUME, "us", "1 tbsp"),
+        ("55", VOLUME, "us", "3.7 tbsp"),  # just under 1/4 cup
         ("30", VOLUME, "us", "2 tbsp"),
         ("59.15", VOLUME, "us", "0.25 cup"),
         ("240", VOLUME, "us", "1 cup"),
         ("500", VOLUME, "us", "2.1 cups"),
-        ("946.36", VOLUME, "us", "32 fl oz"),
-        ("1000", VOLUME, "us", "34 fl oz"),
+        # US volume stays in cups up to 16 cups (#96)
+        ("922.7", VOLUME, "us", "3.9 cups"),  # just under 4 cups
+        ("946.352946", VOLUME, "us", "4 cups"),
+        ("1000", VOLUME, "us", "4.2 cups"),  # just over 4 cups
+        ("2000", VOLUME, "us", "8.5 cups"),  # the issue's example
+        ("3785.411784", VOLUME, "us", "16 cups"),
+        # Then quarts, then gallons from 4 gallons
+        ("3786", VOLUME, "us", "4 qt"),  # just over 16 cups
+        ("4000", VOLUME, "us", "4.2 qt"),
+        ("10000", VOLUME, "us", "11 qt"),
+        ("15141.647136", VOLUME, "us", "4 gal"),
+        ("20000", VOLUME, "us", "5.3 gal"),
         # Counts stay counts in both systems
         ("3", COUNT, "metric", "3"),
         ("3", COUNT, "us", "3"),
@@ -152,7 +164,8 @@ def test_tag_accepts_quantity(engine):
     [
         ("14.7", VOLUME, "1 tbsp"),  # 2.98 tsp rounds to 3 tsp
         ("58.9", VOLUME, "0.25 cup"),  # 3.98 tbsp rounds to 4 tbsp
-        ("946", VOLUME, "32 fl oz"),  # 3.998 cups rounds to 4 cups
+        ("3780", VOLUME, "16 cups"),  # 15.98 cups stays in cups at 16 cups
+        ("15100", VOLUME, "4 gal"),  # 15.96 qt rounds to 16 qt
     ],
 )
 def test_rounding_up_moves_to_next_unit(amount, dimension, expected):
