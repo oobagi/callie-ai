@@ -23,6 +23,7 @@ from planning.services.graph import (
     NOT_COMPONENT,
     TOO_DEEP,
     UNKNOWN_COMPONENT,
+    UNSEALED,
     ComponentLine,
     CycleError,
     GraphValidationError,
@@ -301,3 +302,40 @@ def test_unsaved_amounts_must_be_positive():
     seal_all()
     errors = validate_graph(dish("bowl"), [ComponentLine(rice.pk, Decimal("0"), "g")])
     assert codes(errors) == [AMOUNT]
+
+
+def test_a_hidden_version_reveals_nothing_about_its_contents():
+    them = household("them")
+    secret_oil = Ingredient.objects.create(
+        slug="secret-oil", name="secret-oil", category="other", unit_dimension="volume", owner=them
+    )
+    inner = version("their-inner-paste", owner=them)
+    theirs = version("their-secret-sauce", yield_unit="mL", owner=them)
+    uses(theirs, secret_oil, "50", unit="g")  # a bad line of their own
+    needs(theirs, inner, "10")
+    needs(theirs, version("missing-later"), "10")
+    bowl = dish("bowl")
+    seal_all(bowl)
+
+    errors = validate_graph(bowl, [ComponentLine(theirs.pk, Decimal("10"), "mL")])
+    assert codes(errors) == [UNKNOWN_COMPONENT]
+    assert errors[0].target_id == theirs.pk
+    text = " ".join(e.message for e in errors)
+    for name in ("their-secret-sauce", "secret-oil", "their-inner-paste", "missing-later"):
+        assert name not in text
+    assert {e.target_id for e in errors} | {e.version_id for e in errors} <= {theirs.pk, bowl.pk}
+
+
+def test_unsealed_children_are_rejected():
+    oil = ingredient("oil", "volume")
+    draft = version("draft-sauce", yield_unit="mL")
+    uses(draft, oil, "50", unit="g")
+    bowl = dish("bowl")
+    needs(bowl, draft, "10")
+    bowl.seal()
+
+    errors = validate_graph(bowl)
+    assert codes(errors) == [UNSEALED]
+    assert errors[0].target_id == draft.pk
+    with pytest.raises(GraphValidationError):
+        flatten(bowl)

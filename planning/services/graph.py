@@ -37,6 +37,7 @@ UNKNOWN_COMPONENT = "unknown_component"
 NOT_COMPONENT = "not_component"
 DIMENSION = "dimension"
 AMOUNT = "amount"
+UNSEALED = "unsealed"
 
 
 @dataclass(frozen=True)
@@ -119,36 +120,42 @@ class _Graph:
 
 
 def _load(version: RecipeVersion, pending: Iterable[ComponentLine] | None = None) -> _Graph:
-    """Read the version's whole graph with one query per level, stopping at loops."""
+    """Read the version's graph with a few queries per level, stopping at loops.
+
+    Only versions the root's household can see are loaded, and only sealed ones are walked into,
+    so nothing about another household's recipes can reach an error message.
+    """
     root = version.pk if version.pk is not None else _Root()
     graph = _Graph(root=root, household_id=version.household_id)
     graph.versions[root] = version
     explored = {root}
+    visible = RecipeVersion.objects.visible_to(graph.household_id).select_related("recipe")
+
+    def reach(child_ids: set) -> set:
+        """Load the visible children not seen yet; return the sealed ones to walk into."""
+        new = child_ids - graph.versions.keys()
+        graph.versions.update(visible.in_bulk(new))
+        return {
+            key for key in child_ids - explored if key in graph.versions and _walkable(graph, key)
+        }
 
     if pending is not None:
         lines = list(pending)
         graph.components[root] = lines
-        wanted = {line.child_id for line in lines} - {root}
-        found = RecipeVersion.objects.select_related("recipe").in_bulk(wanted)
-        graph.versions.update(found)
-        frontier = set(found)
+        frontier = reach({line.child_id for line in lines})
     else:
         frontier = {root}
 
     while frontier:
         explored |= frontier
-        found_next = set()
-        rows = RecipeComponent.objects.filter(parent_id__in=frontier).select_related(
-            "child__recipe"
-        )
+        rows = RecipeComponent.objects.filter(parent_id__in=frontier)
+        child_ids = set()
         for row in rows:
             graph.components[row.parent_id].append(
                 ComponentLine(child_id=row.child_id, amount=row.amount, unit=row.unit)
             )
-            graph.versions.setdefault(row.child_id, row.child)
-            if row.child_id not in explored:
-                found_next.add(row.child_id)
-        frontier = found_next
+            child_ids.add(row.child_id)
+        frontier = reach(child_ids)
 
     saved = [key for key in explored if not isinstance(key, _Root)]
     for line in RecipeIngredient.objects.filter(version_id__in=saved).select_related("ingredient"):
@@ -156,8 +163,9 @@ def _load(version: RecipeVersion, pending: Iterable[ComponentLine] | None = None
     return graph
 
 
-def _visible(child: RecipeVersion, household_id: int | None) -> bool:
-    return child.household_id is None or child.household_id == household_id
+def _walkable(graph: _Graph, key: Hashable) -> bool:
+    """The root is always walked; a child only once it is sealed."""
+    return key == graph.root or graph.versions[key].sealed
 
 
 def _check_lines(graph: _Graph) -> tuple[list[GraphError], dict[Hashable, list[Hashable]]]:
@@ -169,7 +177,7 @@ def _check_lines(graph: _Graph) -> tuple[list[GraphError], dict[Hashable, list[H
         parent_id = graph.id_of(parent)
         for line in lines:
             child = graph.versions.get(line.child_id)
-            if child is None or not _visible(child, graph.household_id):
+            if child is None:
                 errors.append(
                     GraphError(
                         UNKNOWN_COMPONENT,
@@ -181,7 +189,16 @@ def _check_lines(graph: _Graph) -> tuple[list[GraphError], dict[Hashable, list[H
                 )
                 continue
             edges[parent].append(line.child_id)
-            if child.recipe.kind != RecipeKind.COMPONENT:
+            if not _walkable(graph, line.child_id):
+                errors.append(
+                    GraphError(
+                        UNSEALED,
+                        f"{graph.title(parent)} uses {child.title}, which isn't finished yet.",
+                        parent_id,
+                        child.pk,
+                    )
+                )
+            elif child.recipe.kind != RecipeKind.COMPONENT:
                 errors.append(
                     GraphError(
                         NOT_COMPONENT,
@@ -261,7 +278,8 @@ def validate_graph(
     """Check the version's component graph. An empty list means it's valid.
 
     Catches cycles, nesting deeper than `MAX_DEPTH`, component IDs that don't exist or belong to
-    another household, children that aren't components, and lines in the wrong unit. Pass
+    another household, children that aren't sealed yet or aren't components, and lines in the
+    wrong unit. Pass
     `components` to check unsaved lines in place of the version's saved ones; the version itself
     may be unsaved then.
     """
