@@ -77,28 +77,53 @@ the worker VM. Pass `--reset-db-password` after rotating the password secret.
 
 ## Deploy
 
+Needs, on the machine that runs it: `gcloud` with a configuration named `csci565`, signed in as
+an account with deploy rights on the project; `git` with `origin` pointing at GitHub; `curl`;
+and `python3`. The first IAP SSH to the worker makes an SSH key and adds it to that account
+through OS Login. The scripts set `CLOUDSDK_ACTIVE_CONFIG_NAME=csci565` themselves
+(`deploy/gcloud/env.sh`).
+
 From a clean checkout, with the `cloud` lock:
 
 ```sh
 scripts/deploy.sh               # deploys HEAD; it must be on origin/main
-scripts/deploy.sh --sha <sha>   # any other commit on origin/main
+scripts/deploy.sh --sha <sha>   # any other commit on origin/main (short SHAs work)
 ```
 
-It refuses a dirty tree or a commit not on `origin/main`, then:
+It fetches `origin/main` and refuses a dirty tree or a commit not on it, then:
 
-1. Builds the image on Cloud Build from the GitHub commit, tagged with the full SHA (skipped if
-   the tag exists).
+1. Builds the image on Cloud Build from the GitHub commit, tagged with the full SHA, and pushes
+   it to Artifact Registry (skipped if the tag exists). The SHA is baked into the image as
+   `GIT_SHA`.
 2. Takes an on-demand Cloud SQL backup.
-3. Runs migrations once (`callie-migrate` job), then `load_seed`, which changes nothing when
-   rerun.
-4. Rolls out `callie-web`. A new revision gets traffic only after `/healthz/` answers, so the
-   site stays up.
+3. Runs migrations once (`callie-migrate` job: `migrate`, then `createcachetable`), then
+   `load_seed`, which changes nothing when rerun.
+4. Rolls out `callie-web` as revision `callie-web-<first 12 of the SHA>-<time>`. A new revision
+   gets traffic only after its `/healthz/` startup probe passes, so the site stays up.
 5. Points the worker VM at the same image and restarts the worker over IAP SSH with OS Login.
    If SSH fails, it stops and starts the VM, which shuts the worker down cleanly.
-6. Checks `https://<url>/healthz/`.
+6. Checks `https://<url>/healthz/` up to 6 times, 10 seconds apart, and fails if it never
+   answers 200.
+
+`deploy/smoke-test.sh` is not part of the deploy. CI runs it on every pull request against the
+built image (health, static files, `/server_info/`, and 503 with the database stopped).
 
 The worker VM reads its image from instance metadata and its secrets from Secret Manager each
 time it starts. It waits, logging why, until the image has the `procrastinate` command (#7).
+
+### Check a deploy
+
+1. `https://callie-web-704484046063.us-central1.run.app/healthz/` answers 200.
+2. `/server_info/` shows `git_sha` equal to the full SHA you deployed.
+3. Reload `/server_info/` a few times. `instance` reads `callie-web-<sha>-<time>/<instance id>`,
+   and two different instance ids show up, one per Cloud Run instance (#167). Images built
+   before #167 show `localhost`.
+4. The worker's logs show `callie-worker: starting <image>` with the same SHA:
+
+   ```sh
+   CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud compute ssh callie-worker --zone=us-central1-a \
+     --tunnel-through-iap --command='sudo journalctl -u callie-worker -n 20'
+   ```
 
 ## Email
 
@@ -117,12 +142,7 @@ The worker sends no email today. Its boot config picks up the key after
 `deploy/gcloud/provision.sh` syncs it and the VM restarts
 (`gcloud compute instances reset callie-worker --zone=us-central1-a`).
 
-To rotate the key, with a file holding only the new key, then deploy again:
-
-```sh
-CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud secrets versions add callie-resend-api-key \
-  --data-file=<key file>
-```
+To rotate the key, see [Secrets](#secrets).
 
 ### Check a live reset
 
@@ -158,6 +178,41 @@ After a deploy, with the team test inbox:
    Each send logs `Resend accepted email <id>`; Resend's dashboard shows the same id as
    delivered. A refused send logs `Resend refused an email: HTTP <code> <error name>`.
 
+## Secrets
+
+All three live only in Secret Manager in the project. Values never go in the repo, the image,
+instance metadata, a command line, or logs.
+
+| Secret | Read as | Used by |
+| --- | --- | --- |
+| `callie-secret-key` | `SECRET_KEY` | web, migrate job, worker |
+| `callie-db-password` | `PGPASSWORD`; also the `callie` database user's password | web, migrate job, worker |
+| `callie-resend-api-key` | `RESEND_API_KEY` | web, migrate job, worker |
+
+Cloud Run reads `latest` when an instance starts; the worker reads `latest` each time its
+service starts. To rotate one, with the `cloud` lock:
+
+1. Write the new value to a file that holds only that value, outside the repo.
+2. Add it as a new version, then delete the file:
+
+   ```sh
+   CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud secrets versions add <secret> --data-file=<file>
+   ```
+
+3. For `callie-db-password` only: set the database user's password from the secret.
+   Connections that use the old password fail until step 4 finishes.
+
+   ```sh
+   deploy/gcloud/provision.sh --reset-db-password
+   ```
+
+4. Run `scripts/deploy.sh`. It makes a new revision, which reads the new version, and restarts
+   the worker, which does too.
+5. Disable the old version once the site works:
+   `gcloud secrets versions disable <version> --secret=<secret>`.
+
+A new `callie-secret-key` signs everyone out and voids open reset links.
+
 ## Management commands
 
 Cloud Run has no shell into a running container. This runs one command as an execution of the
@@ -184,16 +239,40 @@ CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud run services update-traffic callie-we
   --region=us-central1 --to-revisions=<revision>=100
 ```
 
-The registry keeps the newest 5 images, so rollback reaches the last 5 builds. The next deploy
-sends traffic back to the newest revision.
+The registry keeps the newest 5 images, so rollback reaches the last 5 builds. Only revisions
+from `scripts/deploy.sh` carry the SHA in their name. The next deploy sends traffic back to the
+newest revision.
 
-Migrations do not roll back, so each migration must work with the code before it. Restore a
-Cloud SQL backup only if data itself is broken.
+`--rollback` skips the clean-tree check, the build, the backup, and migrations. It moves web
+traffic, points the worker at that commit's image and restarts it, then checks `/healthz/`.
+
+### Migrations
+
+Rollback leaves the database as it is, so old code runs on the new schema. That is safe because,
+since the site went live, every migration is additive only
+([pipeline](pipeline.md#migration-train)): new tables, new nullable or defaulted columns, new
+indexes. A drop or rename waits for a later deploy, after no live code uses the column.
+
+If a migration itself must be undone:
+
+1. Roll back the code first: `scripts/deploy.sh --rollback <last good sha>`.
+2. Take a backup:
+   `CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud sql backups create --instance=callie-db`.
+3. Reverse it with the migrate job, which still holds the newer image that knows the migration:
+
+   ```sh
+   scripts/prod-manage.sh migrate <app> <last good migration>
+   ```
+
+4. Revert the migration on `main` in a PR, so the next deploy does not apply it again.
+
+Reversing a migration can delete data, so get Jaden's yes before step 3. Restore a Cloud SQL
+backup only if the data itself is broken.
 
 ## Teardown
 
-After grading, and no later than Sat Dec 26, with `CLOUDSDK_ACTIVE_CONFIG_NAME=csci565`. In
-this order:
+Only with Jaden's yes. After grading, and no later than Sat Dec 26, with
+`CLOUDSDK_ACTIVE_CONFIG_NAME=csci565`. In this order:
 
 ```sh
 gcloud run services delete callie-web --region=us-central1
@@ -238,6 +317,7 @@ billing report the next day for anything left.
 - [IP address pricing](https://cloud.google.com/vpc/network-pricing)
 - [Artifact Registry pricing](https://cloud.google.com/artifact-registry/pricing)
 - [Secret Manager pricing](https://cloud.google.com/secret-manager/pricing)
+- [Cloud Run secrets](https://cloud.google.com/run/docs/configuring/services/secrets)
 - [Cloud Build pricing](https://cloud.google.com/build/pricing)
 - [Resend send email API](https://resend.com/docs/api-reference/emails/send-email)
 - [Resend quotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits)
