@@ -10,6 +10,7 @@ from decimal import Decimal
 
 import pytest
 from asgiref.sync import sync_to_async
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import connection
@@ -344,13 +345,18 @@ def test_test_model_honors_the_delay_setting():
 
 
 @pytest.mark.django_db(transaction=True)
-@override_settings(AI_RUN_TIMEOUT_SECONDS=0.05)
-def test_run_over_the_timeout_fails(home, runner):
+def test_run_over_the_timeout_fails(home, runner, monkeypatch):
     saved = []
 
     async def slow(run_work):
         await run_work.run_agent(make_agent("test-plan", plan=True), "Plan")
-        await asyncio.sleep(5)
+        # Jump the loop's clock past the run timeout instead of racing a real one, so the agent
+        # step always finishes first and the timeout always fires next.
+        loop = asyncio.get_running_loop()
+        later = loop.time() + settings.AI_RUN_TIMEOUT_SECONDS + 1
+        monkeypatch.setattr(loop, "time", lambda: later)
+        for _ in range(10):
+            await asyncio.sleep(0)
         return Outcome(save=saved.append)
 
     runner(slow)

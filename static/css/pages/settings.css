@@ -350,6 +350,135 @@ a.add-row {
   background: var(--surface-pressed);
 }
 
+a.settings-danger-row {
+  text-decoration: none;
+}
+
+a.settings-danger-row:hover {
+  color: var(--error);
+}
+
+/* ---------- Plan and usage, Callie plan, Delete account (#70) ---------- */
+
+.settings-lead {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.settings-lead--muted {
+  color: var(--text-secondary);
+}
+
+.settings-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+/* Plan and usage rows: label and amount, the bar, then a note. */
+.usage-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+}
+
+.usage-meter__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.usage-meter__label {
+  font-weight: 600;
+}
+
+.usage-meter__value {
+  color: var(--text-secondary);
+  text-align: end;
+}
+
+.usage-meter__track {
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+  overflow: hidden;
+}
+
+.usage-meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+}
+
+.usage-meter__note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.usage-meter__note--small {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+/* What the plan includes: a check and a line, 52 px a row. */
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 600;
+}
+
+.settings-check .icon {
+  flex: none;
+  color: var(--accent-text);
+  font-size: var(--icon-small);
+}
+
+/* What deleting removes: icon and line in one card, no row lines. */
+.settings-effects {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-lg);
+  list-style: none;
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.settings-effects li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.settings-effects .icon {
+  flex: none;
+  margin-top: 0.0625rem;
+  color: var(--text-secondary);
+  font-size: var(--icon-small);
+}
+
+.settings-form .password-field {
+  margin-bottom: 0 !important;
+}
+
 /* ---------- Email sent ---------- */
 
 .settings-sent {
@@ -395,6 +524,10 @@ a.add-row {
   }
 
   .settings-form {
+    gap: var(--space-lg);
+  }
+
+  .settings-page--plan {
     gap: var(--space-lg);
   }
 
