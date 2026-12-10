@@ -357,7 +357,7 @@ def scripted_turn(messages: list[ModelMessage], info: AgentInfo) -> ModelRespons
 
 
 def scripted_model() -> FunctionModel:
-    return FunctionModel(scripted_turn)
+    return FunctionModel(scripted_turn, model_name=TEST)
 
 
 def callie_agent():

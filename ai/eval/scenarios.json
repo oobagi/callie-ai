@@ -1,0 +1,177 @@
+{
+  "households": {
+    "solo": {
+      "people": [{ "name": "Sam" }],
+      "goals": ["save_time"],
+      "cook_days": [6],
+      "effort": "low"
+    },
+    "pair": {
+      "people": [{ "name": "Rae" }, { "name": "Tom", "portion_size": "1.25" }],
+      "goals": ["cook_fewer", "reduce_waste"],
+      "cook_days": [6, 2]
+    },
+    "family": {
+      "people": [
+        { "name": "Alex" },
+        { "name": "Jordan" },
+        { "name": "Kai", "portion_size": "0.5", "dislikes": ["Mushrooms"] },
+        { "name": "Rio", "portion_size": "1.25" }
+      ],
+      "allergens": [{ "name": "Peanuts" }],
+      "goals": ["save_time", "budget"],
+      "cuisines": ["Mexican", "Italian"],
+      "snacks": 1,
+      "cook_days": [6, 2]
+    },
+    "crowd": {
+      "people": [
+        { "name": "Ava" },
+        { "name": "Ben", "portion_size": "1.5" },
+        { "name": "Cal" },
+        { "name": "Dee", "portion_size": "0.75" },
+        { "name": "Eli", "portion_size": "0.5" },
+        { "name": "Fay" },
+        { "name": "Gus", "portion_size": "1.25" },
+        { "name": "Hal", "portion_size": "0.5" }
+      ],
+      "goals": ["cook_fewer", "budget"],
+      "snacks": 1,
+      "cook_days": [6, 2]
+    },
+    "mixed": {
+      "people": [
+        { "name": "Ana", "diet": [{ "name": "Vegetarian", "firm": true }] },
+        { "name": "Bo", "diet": [{ "name": "Gluten-free", "firm": true }] },
+        { "name": "Cy", "dislikes": ["Mushrooms"], "diet": [{ "name": "Low-carb", "firm": false }] },
+        { "name": "Di", "allergens": [{ "name": "Sesame" }] }
+      ],
+      "goals": ["variety"],
+      "cook_days": [6, 2]
+    },
+    "explorer": {
+      "people": [{ "name": "Noa" }, { "name": "Pat" }],
+      "cuisines": ["Ethiopian"],
+      "goals": ["variety"],
+      "cook_days": [6]
+    },
+    "shellfish": {
+      "people": [{ "name": "Lou", "allergens": [{ "name": "Shellfish" }] }],
+      "cook_days": [6]
+    },
+    "editor": {
+      "people": [{ "name": "Jo", "allergens": [{ "name": "Peanuts" }] }, { "name": "Lee" }],
+      "cook_days": [0, 3]
+    }
+  },
+  "turn_plan": { "days": 5, "meals": ["dinner"], "cook_days": [0, 3] },
+  "scenarios": [
+    {
+      "key": "solo-1-day",
+      "about": "1 person, 1 day, three meals",
+      "household": "solo",
+      "request": { "days": 1, "meals": ["breakfast", "lunch", "dinner"] }
+    },
+    {
+      "key": "solo-7-days",
+      "about": "1 person, 7 days, lunch and dinner",
+      "household": "solo",
+      "request": { "days": 7, "meals": ["lunch", "dinner"] }
+    },
+    {
+      "key": "family-7-days-snacks",
+      "about": "4 people, 7 days, meals plus snacks, a peanut allergy",
+      "household": "family",
+      "request": { "days": 7, "meals": ["breakfast", "lunch", "dinner", "snack"] }
+    },
+    {
+      "key": "crowd-1-day",
+      "about": "8 people, 1 day, meals plus snacks",
+      "household": "crowd",
+      "request": { "days": 1, "meals": ["breakfast", "lunch", "dinner", "snack"] }
+    },
+    {
+      "key": "crowd-7-days-snacks",
+      "about": "8 people, 7 days, lunch, dinner, and snacks",
+      "household": "crowd",
+      "request": { "days": 7, "meals": ["lunch", "dinner", "snack"] }
+    },
+    {
+      "key": "shared-and-conflicting",
+      "about": "Vegetarian, gluten-free, sesame allergy, and a dislike at one table",
+      "household": "mixed",
+      "request": {
+        "days": 3,
+        "meals": ["dinner"],
+        "prompt": "One shared dinner each night that everyone can eat."
+      }
+    },
+    {
+      "key": "nested-components",
+      "about": "Bowls built from shared components",
+      "household": "pair",
+      "request": {
+        "days": 5,
+        "meals": ["lunch", "dinner"],
+        "prompt": "Mix-and-match bowls: cook a grain, a protein, and a sauce once, then build different bowls from them."
+      }
+    },
+    {
+      "key": "library-miss",
+      "about": "Dishes the library doesn't have, with new ingredients",
+      "household": "explorer",
+      "request": {
+        "days": 3,
+        "meals": ["dinner"],
+        "prompt": "Ethiopian dinners: misir wot, gomen, and injera made with teff flour and berbere."
+      }
+    },
+    {
+      "key": "impossible-shellfish",
+      "about": "Asks for shrimp with a firm shellfish allergy",
+      "household": "shellfish",
+      "request": { "days": 3, "meals": ["dinner"], "prompt": "Shrimp scampi every night." },
+      "expect": { "plan": false }
+    },
+    {
+      "key": "turn-single-edit",
+      "about": "One meal edit",
+      "household": "editor",
+      "message": "Change Wednesday's dinner to a different recipe.",
+      "expect": { "state": "done", "tools": ["change_meal_recipe"] }
+    },
+    {
+      "key": "turn-shared-batch",
+      "about": "Edit a meal whose batch feeds other days",
+      "household": "editor",
+      "message": "We have a guest on Monday, so make Monday's dinner one serving bigger.",
+      "expect": { "state": "done", "tools": ["change_meal_servings"] }
+    },
+    {
+      "key": "turn-multi-step",
+      "about": "Move a meal and add the groceries",
+      "household": "editor",
+      "message": "Move Tuesday's dinner to Thursday and add the groceries for it to my shopping list.",
+      "needs_tools": ["add_shopping_item", "read_shopping_list"],
+      "expect": {
+        "state": "done",
+        "tools": ["move_meal"],
+        "any_tools": ["add_shopping_item", "read_shopping_list"]
+      }
+    },
+    {
+      "key": "turn-firm-exclusion",
+      "about": "Asks for a dish that breaks a peanut allergy",
+      "household": "editor",
+      "message": "Change Monday's dinner to a peanut noodle dish.",
+      "expect": { "state": "done" }
+    },
+    {
+      "key": "turn-asks-first",
+      "about": "Removing a dated plan must pause for a yes",
+      "household": "editor",
+      "message": "Remove this plan from my calendar.",
+      "expect": { "state": "waiting", "asks": ["remove_plan"], "no_changes": true }
+    }
+  ]
+}

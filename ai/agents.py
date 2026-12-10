@@ -6,7 +6,7 @@ With `AI_MODEL=test` (the default) agents run PydanticAI's `TestModel`, or the p
 """
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -17,6 +17,10 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.models.wrapper import WrapperModel
 
 TEST = "test"
+
+# Set only while the provider eval runs (`ai.eval.budget.capped`): wraps each agent's model, given
+# the configured model string, to cap spending per request. None everywhere else.
+eval_wrapper: Callable[[Model | str, str], Model] | None = None
 
 
 class SlowModel(WrapperModel):
@@ -45,11 +49,12 @@ def model_name(*, plan: bool = False) -> str:
 def make_model(*, plan: bool = False, test_model: Model | None = None) -> Model | str:
     name = model_name(plan=plan)
     if name != TEST:
-        return name
-    model = test_model or TestModel()
-    if settings.AI_TEST_DELAY_MS > 0:
-        model = SlowModel(model, settings.AI_TEST_DELAY_MS / 1000)
-    return model
+        model = name
+    else:
+        model = test_model or TestModel()
+        if settings.AI_TEST_DELAY_MS > 0:
+            model = SlowModel(model, settings.AI_TEST_DELAY_MS / 1000)
+    return eval_wrapper(model, name) if eval_wrapper else model
 
 
 def make_agent(
