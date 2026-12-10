@@ -1,0 +1,28 @@
+{% comment %}Fields for renaming and retagging a household ingredient. Needs `form`, `ingredient`, `back`.{% endcomment %}
+<form id="ingredient-form-{{ ingredient.pk }}" class="stack" method="post" action="{% url 'catalog:ingredient_edit' ingredient.pk %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ back }}">
+  {% if form.non_field_errors %}<c-alert tone="error">{{ form.non_field_errors|join:" " }}</c-alert>{% endif %}
+  <p class="t-secondary">Only your household has this ingredient. Check what it contains so diet and allergy checks stay right.</p>
+  <div class="field">
+    <label class="form-label" for="{{ form.name.auto_id }}">Name</label>
+    {{ form.name }}
+    {% for error in form.name.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="field">
+    <label class="form-label" for="{{ form.category.auto_id }}">Aisle</label>
+    {{ form.category }}
+  </div>
+  <fieldset class="tag-picker">
+    <legend class="form-label">Contains</legend>
+    <div class="cluster">
+      {% for value, label in form.exclusion_tags.field.choices %}
+        {% if value in form.exclusion_tags.value %}
+          <c-chip name="{{ form.exclusion_tags.html_name }}" value="{{ value }}" :selected="True">{{ label }}</c-chip>
+        {% else %}
+          <c-chip name="{{ form.exclusion_tags.html_name }}" value="{{ value }}">{{ label }}</c-chip>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </fieldset>
+</form>
