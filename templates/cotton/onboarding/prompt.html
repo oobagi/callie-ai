@@ -6,7 +6,7 @@ Put user text (a name) in the `heading` slot instead of `title`.
 {% endcomment %}
 <c-vars title="" size="sm" />
 <div class="callie-prompt callie-prompt--{{ size }}">
-  <img class="callie-prompt__mascot" src="{% static 'img/callie.png' %}" alt="" width="{% if size == 'lg' %}140{% else %}64{% endif %}" height="{% if size == 'lg' %}140{% else %}64{% endif %}">
+  <img class="callie-prompt__mascot" src="{% static 'img/callie.png' %}" alt="" width="{% if size == 'lg' %}160{% else %}64{% endif %}" height="{% if size == 'lg' %}139{% else %}64{% endif %}">
   <div class="callie-prompt__bubble">
     <h1 class="callie-prompt__title">{% if heading %}{{ heading }}{% else %}{{ title }}{% endif %}</h1>
     {% if slot.strip %}<p class="callie-prompt__body">{{ slot }}</p>{% endif %}

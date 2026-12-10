@@ -35,6 +35,11 @@ def seed_onboarding(client, **answers):
     session.save()
 
 
+def seed_reviewed(client, **answers):
+    """Answers with every step through Review done, as when /join/ opens."""
+    seed_onboarding(client, completed_steps=[s.value for s in Step if s != Step.ACCOUNT], **answers)
+
+
 def join_data(**overrides):
     return {"name": "Ana", "email": EMAIL, "password": PASSWORD, **overrides}
 
@@ -84,15 +89,17 @@ def test_join_creates_account_and_household_from_session(client):
 
 
 @pytest.mark.django_db
-def test_join_without_session_answers_uses_defaults(client):
+def test_join_with_default_answers_uses_defaults(client):
+    seed_reviewed(client)
     client.post("/join/", join_data())
     household = Household.objects.get(owner__email=EMAIL)
-    assert household.onboarding_step == Step.HOUSEHOLD
+    assert household.onboarding_step == "done"
     assert household.members.get().is_owner
 
 
 @pytest.mark.django_db
 def test_double_submitted_join_makes_one_account(client):
+    seed_reviewed(client)
     first = client.post("/join/", join_data())
     second = client.post("/join/", join_data())
     assert first.status_code == second.status_code == 302
@@ -102,6 +109,7 @@ def test_double_submitted_join_makes_one_account(client):
 
 @pytest.mark.django_db
 def test_join_with_a_taken_email_shows_a_field_error(client, user):
+    seed_reviewed(client)
     response = client.post("/join/", join_data(email="COOK@example.com"))
     assert response.status_code == 200
     assert "email" in response.context["form"].errors
@@ -110,6 +118,7 @@ def test_join_with_a_taken_email_shows_a_field_error(client, user):
 
 @pytest.mark.django_db
 def test_join_rejects_a_weak_password(client):
+    seed_reviewed(client)
     response = client.post("/join/", join_data(password="123"))
     assert response.status_code == 200
     assert "password" in response.context["form"].errors
@@ -118,6 +127,7 @@ def test_join_rejects_a_weak_password(client):
 
 @pytest.mark.django_db
 def test_join_keeps_other_answers_after_an_error(client):
+    seed_reviewed(client)
     response = client.post("/join/", join_data(password="123"))
     form = response.context["form"]
     assert form["email"].value() == EMAIL
