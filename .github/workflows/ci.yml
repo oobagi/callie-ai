@@ -44,3 +44,14 @@ jobs:
           .venv/bin/python manage.py check
           .venv/bin/python manage.py makemigrations --check --dry-run
           .venv/bin/pytest
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the production image for linux/amd64
+        run: docker build --platform linux/amd64 --build-arg GIT_SHA=${{ github.sha }} -t callie:ci .
+      - name: Smoke test (healthz 200, then 503 with the database stopped)
+        run: deploy/smoke-test.sh callie:ci
+      - name: Image size
+        run: docker image ls callie:ci --format '{{.Size}}'
