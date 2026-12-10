@@ -21,7 +21,15 @@ from ai.models import RunState
 from ai.tools import TOOL_RETRIES, CallieDeps, Refusal, callie_tools, chat_tools
 from ai.turns import confirm_turn, conversation_for, start_turn, turn_status, undo_turn
 from catalog.models import RecipeVersion
-from planning.models import ChangeSource, Meal, MealPlan, PlanChange, PlanState
+from planning.models import (
+    ChangeSource,
+    Meal,
+    MealPlan,
+    PlanChange,
+    PlanState,
+    PrepTask,
+    ShoppingItem,
+)
 from planning.services.edits import (
     Actor,
     AddMeal,
@@ -772,10 +780,33 @@ def test_undo_keeps_a_placed_plan_the_user_edited_since(monkeypatch):
         placed, ChangeServings(meal.pk, 2), placed.revision, Actor(owner, ChangeSource.MANUAL)
     )
 
+    assert turn_status(run)["can_undo"] is False
     with pytest.raises(EditError, match="changed after that reply"):
         undo_turn(run, owner)
     placed.refresh_from_db()
     assert placed.state != PlanState.REMOVED
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("started", ["shopping", "prep"])
+def test_undo_keeps_a_placed_plan_with_shopping_or_prep_started(monkeypatch, started):
+    sp = sample_plan()
+    scripted(monkeypatch, place_week(sp, choice=None, start="2027-01-03"))
+    run = finish(start(sp.household, "Put my saved week on Jan 3"))
+    placed = MealPlan.objects.exclude(pk=sp.plan.pk).get()
+    if started == "shopping":
+        rows = ShoppingItem.objects.filter(plan=placed)
+    else:
+        rows = PrepTask.objects.filter(batch__plan=placed)
+    assert rows.exists()
+    rows.filter(pk=rows.first().pk).update(checked=True)
+
+    assert turn_status(run)["can_undo"] is False
+    with pytest.raises(EditError, match="You've started shopping or prep for Sample week"):
+        undo_turn(run, sp.household.owner)
+    placed.refresh_from_db()
+    assert placed.state != PlanState.REMOVED
+    assert rows.filter(checked=True).exists()
 
 
 @pytest.mark.django_db(transaction=True)

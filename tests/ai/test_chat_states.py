@@ -273,10 +273,18 @@ def test_the_card_says_where_to_change_back_what_undo_keeps(owner_client, home):
         ("create_recipe", "Made Chili", ["recipes"]),
     )
     assert turns.kept_note(run) == (
-        "Saved plan, shopping, and recipe changes stay. Change them in Planner, Shopping, or "
-        "Recipes."
+        "Saved plan, shopping, and recipe changes stay. Change them in Saved plans, Shopping, "
+        "or Recipes."
     )
-    logged(run, ("delete_meal", "Removed the snack", ["plan", "shopping"]))
+    # Turn Undo, the plan's Undo, and unsaved drafts say nothing.
+    logged(
+        run,
+        ("delete_meal", "Removed the snack", ["plan", "shopping"]),
+        ("build_plan", "Built a draft", ["library"]),
+        ("generate_plan", "Made a draft", ["library"]),
+        ("rework_plan", "Reworked the draft", ["library"]),
+        ("undo_plan_change", "Undid the last change", ["plan", "shopping"]),
+    )
     assert turns.kept_note(run) == ""
 
 
@@ -284,7 +292,7 @@ def test_undoable_tools_are_real_tools():
     from ai.tools import callie_tools, chat_tools
 
     names = set(callie_tools.tools) | set(chat_tools.tools)
-    assert turns.UNDOABLE_TOOLS | turns.UNDO_TOOLS <= names
+    assert turns.UNDOABLE_TOOLS | turns.QUIET_TOOLS <= names
 
 
 @pytest.mark.django_db(transaction=True)
