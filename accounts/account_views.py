@@ -69,16 +69,22 @@ def callie_words(percent: int) -> str:
 
 def plan_usage(household) -> Usage:
     """This week's plans and Callie budget for `household`."""
-    budget = weekly_budget()
-    if budget > 0:
-        used = (budget - callie_budget_left(household)) / budget
-    else:
-        used = Decimal(1)
     return Usage(
         plans_used=plans_used_this_week(household),
         plans_per_week=settings.AI_PLANS_PER_WEEK,
-        callie_percent=round(100 * used),
+        callie_percent=callie_percent(weekly_budget(), callie_budget_left(household)),
     )
+
+
+def callie_percent(budget: Decimal, left: Decimal) -> int:
+    """Share of the budget used, 0 to 100. 0 only when nothing is spent and 100 only when
+    nothing is left (when chat stops), so rounding never says "None used" or "All used"
+    while that isn't true."""
+    if budget <= 0 or left <= 0:
+        return 100
+    if left >= budget:
+        return 0
+    return min(99, max(1, round(100 * (budget - left) / budget)))
 
 
 def _page(request, template, context, status=200):

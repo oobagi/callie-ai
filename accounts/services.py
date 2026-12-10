@@ -11,9 +11,11 @@ from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.utils import timezone
 
 from catalog.models import Equipment, OwnedEquipment
+from planning.models import TemplateMeal
 from planning.services.batches import PlanValidationError
 
 from .models import ONBOARDING_DONE, Household, HouseholdMember
@@ -206,20 +208,40 @@ def remove_member(household, member_id) -> HouseholdMember:
     """Remove an eater profile. The owner's own profile can't be removed.
 
     The profile drops off every meal it was on. Raises `HouseholdMember.DoesNotExist` for
-    another household's id and `ValidationError` for the owner.
+    another household's id and `ValidationError` for the owner, or when the person is the only
+    eater of a meal in an upcoming plan or a saved plan (which the rotation may place later).
     """
     member = household.members.select_for_update().get(pk=member_id)
     if member.is_owner:
         raise ValidationError("You can't remove your own profile.", code="owner")
+    only_eater = ValidationError(
+        f"{member.name} is the only eater on some meals. Change those meals first.",
+        code="only_eater",
+    )
+    if _only_eater_in_saved_plans(household, member):
+        raise only_eater
     member.delete()
     try:
         rebuild_open_plans(household)
     except PlanValidationError as error:  # some meal had only this person; roll back
-        raise ValidationError(
-            f"{member.name} is the only eater on some meals. Change those meals first.",
-            code="only_eater",
-        ) from error
+        raise only_eater from error
     return member
+
+
+def _only_eater_in_saved_plans(household, member) -> bool:
+    """True when `member` is the only eater of a meal in a saved plan (including archived and
+    hidden 1-day plans, which rotation rows point at). Unsaved drafts are left out. A servings
+    override keeps a meal valid with no eaters, so those don't count."""
+    return (
+        TemplateMeal.objects.filter(
+            template__household=household,
+            template__is_draft=False,
+            servings_override__isnull=True,
+        )
+        .annotate(eater_count=Count("eaters"))
+        .filter(eater_count=1, eaters=member)
+        .exists()
+    )
 
 
 def rebuild_open_plans(household) -> None:

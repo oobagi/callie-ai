@@ -144,6 +144,18 @@ def test_revoke_ignores_an_offsite_next(client, owner):
     assert response["Location"] == AGENTS
 
 
+def test_revoking_twice_is_a_no_op_with_the_same_message(client, owner):
+    give_token(owner, name="Claude")
+    agent = agent_named("Claude")
+    client.force_login(owner)
+    first = client.post(revoke_url(agent), {"next": SETTINGS}, follow=True)
+    revoked_at = agent_named("Claude").revoked_at
+    second = client.post(revoke_url(agent), {"next": SETTINGS}, follow=True)  # double click
+    assert first.status_code == second.status_code == 200
+    assert "Claude revoked" in second.content.decode()
+    assert agent_named("Claude").revoked_at == revoked_at
+
+
 def test_signed_out_users_go_to_login(client, owner):
     give_token(owner, name="Claude")
     assert client.get(AGENTS).status_code == 302
