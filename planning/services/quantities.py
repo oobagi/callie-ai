@@ -36,6 +36,10 @@ class _Unit:
     symbol: str
     factor: Decimal  # base units (g or mL) per one of this unit
     minimum: Decimal  # smallest base amount shown in this unit
+    above: bool = False  # take over only above minimum, so minimum itself stays in the smaller unit
+
+    def reached_by(self, base: Decimal) -> bool:
+        return base > self.minimum if self.above else base >= self.minimum
 
 
 # Exact definitions: 1 oz = 28.349523125 g, 1 US tsp = 4.92892159375 mL.
@@ -44,6 +48,8 @@ _TSP = Decimal("4.92892159375")
 _TBSP = _TSP * 3
 _FL_OZ = _TBSP * 2
 _CUP = _FL_OZ * 8
+_QUART = _CUP * 4
+_GALLON = _QUART * 4
 
 # Smallest unit first. A larger unit takes over once the amount reaches its minimum.
 _TABLE: dict[tuple[str, str], tuple[_Unit, ...]] = {
@@ -59,13 +65,14 @@ _TABLE: dict[tuple[str, str], tuple[_Unit, ...]] = {
         _Unit("mL", Decimal(1), Decimal(0)),
         _Unit("L", Decimal(1000), Decimal(1000)),
     ),
-    # tsp under 1 tbsp, tbsp under 1/4 cup, cups under 4 cups (1 quart), then fl oz,
-    # which matches how large liquids like broth and milk are labeled in US stores.
+    # tsp under 1 tbsp, tbsp under 1/4 cup, cups up to 16 cups like a recipe card,
+    # quarts above that, and gallons from 4 gallons.
     (VOLUME, US): (
         _Unit("tsp", _TSP, Decimal(0)),
         _Unit("tbsp", _TBSP, _TBSP),
         _Unit("cups", _CUP, _CUP / 4),
-        _Unit("fl oz", _FL_OZ, _CUP * 4),
+        _Unit("qt", _QUART, _CUP * 16, above=True),
+        _Unit("gal", _GALLON, _GALLON * 4),
     ),
 }
 
@@ -183,10 +190,10 @@ def format_quantity(amount: object, dimension: str, units: str = METRIC) -> str:
         return _number(_display_value(_round(base)))
 
     ladder = _TABLE[(dimension, units)]
-    index = max(i for i, unit in enumerate(ladder) if base >= unit.minimum)
+    index = max(i for i, unit in enumerate(ladder) if unit.reached_by(base))
     value = _round(base / ladder[index].factor)
     # Rounding up can reach the next unit's threshold (999.6 g shows as 1 kg).
-    while index + 1 < len(ladder) and value * ladder[index].factor >= ladder[index + 1].minimum:
+    while index + 1 < len(ladder) and ladder[index + 1].reached_by(value * ladder[index].factor):
         index += 1
         unit = ladder[index]
         # Show at least the threshold so 15.9 oz reads "1 lb", not "0.99 lb".
