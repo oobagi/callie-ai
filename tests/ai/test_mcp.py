@@ -316,3 +316,16 @@ def test_made_up_tokens_are_limited_by_ip(client, sp, settings):
     assert rpc(client, "made-up-2", "tools/list").status_code == 401
     assert rpc(client, "made-up-3", "tools/list").status_code == 429
     assert rpc(client, real, "tools/list").status_code == 200
+
+
+@pytest.mark.parametrize("method", ["tools/list", "tools/call"])
+def test_setup_failures_are_not_leaked(client, sp, fake_tools, monkeypatch, method):
+    async def broken(*args):
+        raise DatabaseError('relation "secret_internal_table" does not exist')
+
+    monkeypatch.setattr(mcp_server, "_tools", broken)
+    params = {"name": "change_servings", "arguments": {}} if method == "tools/call" else None
+    response = rpc(client, give_token(sp.household.owner), method, params)
+    text = response.content.decode()
+    assert "secret_internal_table" not in text
+    assert "DatabaseError" not in text

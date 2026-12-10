@@ -201,12 +201,25 @@ def _log_call(caller: Caller, name: str, arguments, result: CallToolResult) -> N
     )
 
 
+async def _load() -> tuple[Caller, RunContext[CallieDeps], dict]:
+    """The caller, a tool context, and their tools. An unexpected failure is logged and the
+    agent gets a plain error, never the exception text."""
+    try:
+        caller = await current_caller()
+        ctx = run_context(caller)
+        return caller, ctx, await _tools(caller, ctx)
+    except ToolError:
+        raise
+    except Exception:
+        logger.exception("MCP setup failed")
+        raise ToolError(TOOL_FAILED) from None
+
+
 class CallieMCP(MCPServer):
     """MCPServer whose tools come from `callie_tools` instead of its own registry."""
 
     async def list_tools(self) -> list[MCPTool]:
-        caller = await current_caller()
-        tools = await _tools(caller, run_context(caller))
+        _, _, tools = await _load()
         return [
             MCPTool(
                 name=name,
@@ -218,9 +231,8 @@ class CallieMCP(MCPServer):
         ]
 
     async def call_tool(self, name, arguments, context=None) -> CallToolResult:
-        caller = await current_caller()
-        ctx = run_context(caller)
-        tool = (await _tools(caller, ctx)).get(name)
+        caller, ctx, tools = await _load()
+        tool = tools.get(name)
         if tool is None:
             raise ToolError(f"Unknown tool: {name}")
         try:
