@@ -1,6 +1,10 @@
 """Shared content components: Callie Prompt, Section Header, Settings Row, Status Pill, Recipe
 Thumbnail, and Empty State."""
 
+import re
+from pathlib import Path
+
+from django.conf import settings
 from django.template import engines
 from django_cotton.compiler_regex import CottonCompiler
 
@@ -45,13 +49,37 @@ def test_settings_row_link_warning_and_plain():
             v=ATTACK,
         )
     )
-    assert html.startswith('<a href="/a/" class="settings-row settings-row--stacked has-warning ')
+    assert html.startswith('<a href="/a/" class="settings-row settings-row--stacked ')
     assert "&lt;script&gt;" in html and "<script>" not in html
     assert "settings-row__warning" in html and "lucide.svg#chevron-right" in html
     assert "Edit allergens" in html
     plain = squash(render('<c-settings-row label="Ava" value="Peanuts" />'))
     assert plain.startswith('<div class="settings-row settings-row--inline ')
-    assert "chevron" not in plain and "has-warning" not in plain
+    assert "chevron" not in plain and "settings-row__warning" not in plain
+
+
+def test_settings_row_puts_each_warning_on_its_own_line():
+    html = render(
+        '<c-settings-row layout="stacked" label="Allergens" value="Peanuts" :warnings="w" />',
+        w=['Confirm what "x" covers', ATTACK],
+    )
+    assert html.count('class="settings-row__warning"') == 2
+    assert "Confirm what &quot;x&quot; covers" in html and "<script>" not in html
+
+
+def test_every_cotton_tag_in_templates_has_a_component():
+    """A renamed or deleted component fails here instead of at runtime on the page that uses it."""
+    root = Path(settings.BASE_DIR) / "templates"
+    cotton = root / "cotton"
+    missing = []
+    for path in root.rglob("*.html"):
+        for name in set(re.findall(r"<c-([a-z0-9_.-]+)", path.read_text())):
+            if name in ("vars", "slot"):
+                continue
+            base = cotton.joinpath(*name.replace("-", "_").split("."))
+            if not (base.with_suffix(".html").exists() or (base / "index.html").exists()):
+                missing.append(f"{path.relative_to(root)}: <c-{name}>")
+    assert not missing, missing
 
 
 def test_status_pill_tones_and_list_item():
