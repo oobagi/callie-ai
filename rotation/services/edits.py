@@ -30,6 +30,8 @@ from dataclasses import dataclass, field
 from django.db import transaction
 
 from accounts.models import Household
+from ai.models import RunState
+from ai.requests import MAX_PROMPT
 from catalog.models import Recipe, RecipeVersion
 from planning.models import MAX_DAYS, ChangeSource, MealSlot, PlanState, PlanTemplate
 from planning.services.batches import ViewMeal
@@ -266,6 +268,10 @@ def skip_week(
         return run
 
 
+# AI run states with no draft to keep when a skipped Callie week comes back.
+_NO_DRAFT_STATES = (RunState.FAILED, RunState.CANCELLED, RunState.DISCARDED)
+
+
 def unskip_week(
     rotation: Rotation, week_start: datetime.date, *, today: datetime.date | None = None
 ) -> list[RotationRun]:
@@ -284,6 +290,12 @@ def unskip_week(
             return []
         if start <= today:
             raise EditError("This week has started, so it stays skipped.")
+        ai_run = run.generation_run
+        if ai_run is not None and ai_run.state not in _NO_DRAFT_STATES:
+            # A Callie week keeps its draft: back to waiting, not a second AI run.
+            run.skipped, run.result, run.reason = False, RunResult.DRAFT_WAITING, ""
+            run.save(update_fields=["skipped", "result", "reason", "updated_at"])
+            return []
         _keep_row(rotation, run, today)
         run.delete()
     return _place_now(rotation, today)[0]
@@ -359,6 +371,8 @@ def _callie_row(request) -> dict:
     prompt = prompt.strip() if isinstance(prompt, str) else ""
     if not prompt:
         raise EditError("Tell Callie what to plan.")
+    if len(prompt) > MAX_PROMPT:
+        raise EditError(f"Keep it under {MAX_PROMPT} characters.")
     days = request.get("days")
     if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= MAX_DAYS:
         raise EditError(f"Pick 1 to {MAX_DAYS} days.")

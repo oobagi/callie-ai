@@ -10,7 +10,9 @@ started with no run gets a skipped run (the task was down), so rows stay tied to
   alone. The household row is locked while a rotation's weeks are placed, and the run is unique by
   (rotation, week start), so a repeated or concurrent run places each week once.
 - A placement that fails records result failed with a reason and leaves the calendar unchanged.
-- Callie rows are #43: this task makes no run for them yet.
+- A Callie row's week starts an AI run that drafts the plan, and reads "draft waiting" until the
+  user approves it (`rotation.services.callie`, #43). Waiting weeks are brought up to date with
+  their AI runs first.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ import logging
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.models import Household
@@ -29,6 +32,7 @@ from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor, EditError
 from planning.services.placement import KEEP_BOTH, apply_placement, preview_placement
 from rotation.models import Rotation, RotationRun, RunResult
+from rotation.services.callie import draft_week, sync_callie_weeks
 from rotation.services.weeks import WEEK, entry_for_week, household_today, week_start
 
 logger = logging.getLogger(__name__)
@@ -62,7 +66,7 @@ def _pending(rotation: Rotation, today: datetime.date):
     pending = []
     for start in weeks:
         entry = entry_for_week(rotation, start, entries)
-        if start in taken or entry is None or entry.is_callie:  # Callie rows: #43
+        if start in taken or entry is None:
             continue
         pending.append((start, entry))
     return pending
@@ -91,7 +95,9 @@ def place_due_weeks(rotation: Rotation, today: datetime.date) -> list[RotationRu
 
     Started weeks with no run get result skipped (`skipped` stays false: that flag is the user's
     Skip). The due week is placed, or gets result failed with a reason if placement can't be made.
+    A Callie row's due week starts its AI run instead (result draft waiting, or failed).
     """
+    sync_callie_weeks(rotation, today)
     if not _pending(rotation, today):
         return []
     with transaction.atomic():
@@ -108,6 +114,8 @@ def place_due_weeks(rotation: Rotation, today: datetime.date) -> list[RotationRu
             run = RotationRun(rotation=rotation, week_start=start, entry=entry)
             if start <= today:
                 run.result = RunResult.SKIPPED
+            elif entry.is_callie:
+                draft_week(household, run, entry)
             else:
                 try:
                     with transaction.atomic():
@@ -137,7 +145,10 @@ def place_rotation_weeks(now: datetime.datetime | None = None) -> list[RotationR
     """
     now = now or timezone.now()
     runs = []
-    rotations = Rotation.objects.filter(is_on=True).select_related("household").order_by("pk")
+    # A rotation turned off still has its waiting Callie weeks brought up to date.
+    waiting = Q(runs__result=RunResult.DRAFT_WAITING)
+    rotations = Rotation.objects.filter(Q(is_on=True) | waiting).distinct()
+    rotations = rotations.select_related("household").order_by("pk")
     for rotation in rotations:
         try:
             today = household_today(rotation.household, now)
