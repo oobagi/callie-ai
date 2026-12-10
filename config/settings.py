@@ -142,3 +142,33 @@ LOGGING = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# --- Spike #63 (throwaway) ---
+INSTALLED_APPS += ["oauth2_provider"]
+LOGIN_URL = "/admin/login/"
+MCP_ISSUER_URL = env.str("MCP_ISSUER_URL", default="http://localhost:8763")
+MCP_RESOURCE_URL = env.str("MCP_RESOURCE_URL", default="http://localhost:8763/mcp")
+OAUTH2_PROVIDER = {
+    "SCOPES": {"read": "Read your plans", "write": "Change your plans"},
+    "DEFAULT_SCOPES": ["read"],
+    "PKCE_REQUIRED": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_METHOD": True,  # S256 only
+    "COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PASSWORD_GRANT": True,
+    "ALLOWED_REDIRECT_URI_SCHEMES": ["https", "http"],  # http only for localhost clients
+    "ACCESS_TOKEN_EXPIRE_SECONDS": 3600,
+    "ROTATE_REFRESH_TOKEN": True,
+    "DCR_ENABLED": True,
+    "DCR_REGISTRATION_PERMISSION_CLASSES": ("oauth2_provider.dcr.AllowAllDCRPermission",),
+    "OAUTH2_RESPONSE_TYPES_SUPPORTED": ["code"],
+    "OAUTH2_GRANT_TYPES_SUPPORTED": ["authorization_code", "refresh_token"],
+    "OAUTH2_TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED": [
+        "none",
+        "client_secret_post",
+        "client_secret_basic",
+    ],
+    "OAUTH2_PROTECTED_RESOURCE_NAME": "Callie",
+    "OIDC_ISS_ENDPOINT": MCP_ISSUER_URL,  # one issuer for root metadata and /o/ views
+    # Pin it: behind nginx `Host $host` drops the port, so a derived value can drift.
+    "OAUTH2_PROTECTED_RESOURCE_IDENTIFIER": MCP_RESOURCE_URL,
+}
