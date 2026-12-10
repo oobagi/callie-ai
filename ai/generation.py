@@ -1,4 +1,4 @@
-"""Plan draft generation (docs/ai.md#generation-pipeline, steps 3-5).
+"""Plan draft generation (docs/ai.md#generation-pipeline, steps 3-6).
 
 The runner for new-plan and rotation runs:
 
@@ -8,14 +8,18 @@ The runner for new-plan and rotation runs:
 3. Check the manifest in Python. A recipe ID that wasn't shortlisted is never accepted. At most
    MAX_RECIPES distinct recipes and MAX_NEW_RECIPES new ones per run.
 4. Write the requested recipes in chunks of FILL_CHUNK, one model call each, all at once.
-5. Check those recipes in Python, then return an `Outcome` whose `save` writes everything.
+5. Check those recipes in Python.
+6. Validate the full draft (`validation.validate_draft`) on a trial write that is always rolled
+   back. If it has errors, make one repair call with them, check the repaired plan the same way,
+   and fail the run if it still has errors or the model says the request can't be met. Then
+   return an `Outcome` whose `save` writes everything.
 
-Every model call happens here, outside any transaction. `save` runs inside `execute_run`'s
-final transaction (after the cancel and owner checks) and writes the household-only
-ingredients, the new private recipes, and the draft PlanTemplate. It then calculates the draft
-with the planning services (servings, batches, components) and calls `validate_draft` (#29). Any
-problem raises `RunFailed`, which rolls the whole write back. So a failed or cancelled run
-writes nothing.
+Every model call happens here, outside any transaction, and goes through `RunWork.run_agent`, so
+the repair call counts toward the run's request limit and its recorded usage. `save` runs inside
+`execute_run`'s final transaction (after the cancel and owner checks) and writes the
+household-only ingredients, the new private recipes, and the draft PlanTemplate, then validates
+it again. Any problem raises `RunFailed`, which rolls the whole write back. So a failed or
+cancelled run writes nothing.
 
 Quantities never come from the model: meals carry eaters, not servings, and batches, shopping,
 and prep are calculated from them by `planning.services`. The model writes only per-batch
@@ -27,10 +31,11 @@ from __future__ import annotations
 import asyncio
 import json
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
 
 from asgiref.sync import sync_to_async
+from django.db import transaction
 from django.db.models import F, Q
 from django.db.models.expressions import RawSQL
 from django.utils.text import slugify
@@ -51,19 +56,18 @@ from catalog.models import (
     hash_content,
 )
 from planning.models import MealSlot, PlanTemplate, TemplateMeal
-from planning.services.batches import PlanView, compute_batches
 from planning.services.graph import CycleError, topological_order
 from planning.services.quantities import QuantityError, parse_quantity
 
 from . import scripted, validation
 from .agents import make_agent
-from .manifest import NewRecipe, PlanManifest, RecipeBatch
+from .manifest import DraftRepair, NewRecipe, PlanManifest, RecipeBatch
 from .models import GenerationRun, RunKind
 from .shortlist import RecipeSummary, shortlist
 from .snapshot import RequestSnapshot, SnapshotError, build_snapshot
 from .work import Outcome, RunFailed, RunWork, register_runner
 
-MAX_RECIPES = 24
+MAX_RECIPES = validation.MAX_RECIPES
 MAX_NEW_RECIPES = 12
 FILL_CHUNK = 6
 MAX_CATALOG = 300
@@ -118,6 +122,19 @@ Write the requested recipes for a household's meal prep, one batch each.
   Write their amounts in the component's yield unit.
 - storage is one of the listed storage rule slugs. equipment lists owned equipment IDs only.
 - Never use an ingredient a firm exclusion rules out.
+"""
+
+REPAIR_INSTRUCTIONS = """\
+Your meal-prep plan failed checks. Fix every listed error and return the whole corrected manifest.
+
+- Each error has a code, a target, and a message. Meal targets are meal:day:slot:index (days
+  start at 0); slot targets name a day, slot, and the member who needs a meal there.
+- Keep everything that already works. Follow the same rules as before: shortlisted recipe_ids
+  only, new_recipes for anything else, every requested day, slot, and eater covered.
+- recipes: write out only the new recipes you add or change, in full. New recipes you keep
+  unchanged are reused as they are.
+- If the request can't be met (for example, every option breaks a firm exclusion), say which
+  requirement in impossible, in one short sentence, instead of guessing.
 """
 
 
@@ -330,23 +347,8 @@ async def _write_recipes(
     stays inside its timeout. Each chunk's ingredient amounts are checked as soon as it comes
     back; a problem fails the run and cancels the other chunks."""
     requests = list(manifest.new_recipes)
-    new_components = [
-        {"key": r.key, "title": r.title} for r in requests if r.kind == RecipeKind.COMPONENT
-    ]
-    snapshot = context.snapshot
-    shared = {
-        "firm_exclusions": [entry.name for entry in snapshot.firm_exclusions],
-        "preferences": snapshot.preferences.model_dump(mode="json"),
-        "effort": snapshot.effort,
-        "equipment": [item.model_dump(mode="json") for item in snapshot.equipment],
-        "storage_rules": list(context.storage_rules),
-        "catalog": list(context.catalog),
-        "components": [
-            {"recipe_id": s.recipe_id, "title": s.title, "yield_unit": s.yield_unit}
-            for s in context.components
-        ],
-        "new_components": new_components,
-    }
+    new_components = _new_components(manifest)
+    shared = _fill_context(context, manifest)
 
     async def write(chunk) -> list[NewRecipe]:
         agent = make_agent(
@@ -372,6 +374,32 @@ async def _write_recipes(
     except ExceptionGroup as errors:
         raise _first(errors) from None
     return [recipe for task in tasks for recipe in task.result()]
+
+
+def _new_components(manifest: PlanManifest) -> list[dict]:
+    return [
+        {"key": r.key, "title": r.title}
+        for r in manifest.new_recipes
+        if r.kind == RecipeKind.COMPONENT
+    ]
+
+
+def _fill_context(context: Context, manifest: PlanManifest) -> dict:
+    """What a model writing new recipes needs to know, for fill and repair calls."""
+    snapshot = context.snapshot
+    return {
+        "firm_exclusions": [entry.name for entry in snapshot.firm_exclusions],
+        "preferences": snapshot.preferences.model_dump(mode="json"),
+        "effort": snapshot.effort,
+        "equipment": [item.model_dump(mode="json") for item in snapshot.equipment],
+        "storage_rules": list(context.storage_rules),
+        "catalog": list(context.catalog),
+        "components": [
+            {"recipe_id": s.recipe_id, "title": s.title, "yield_unit": s.yield_unit}
+            for s in context.components
+        ],
+        "new_components": _new_components(manifest),
+    }
 
 
 def _first(errors: BaseExceptionGroup) -> BaseException:
@@ -408,10 +436,78 @@ async def generate(work: RunWork) -> Outcome:
     plan = check_manifest(manifest, context)
     written = await _write_recipes(work, context, manifest) if plan.requests else []
     plan = check_recipes(plan, written, context)
+    errors = await sync_to_async(trial_draft)(work.run, plan, context)
+    if errors:
+        plan = await _repair(work, context, manifest, written, errors)
+        errors = await sync_to_async(trial_draft)(work.run, plan, context)
+        if errors:
+            raise _failed(f"Callie couldn't fix its plan: {errors[0].message} Nothing was saved.")
     return Outcome(save=lambda run: save_draft(run, plan, context))
 
 
-# Step 5: write, calculate, and validate in one transaction
+# Step 6: validate, with at most one repair call
+
+
+class _Rollback(Exception):
+    def __init__(self, errors: list[validation.DraftError]):
+        self.errors = errors
+
+
+def trial_draft(run: GenerationRun, plan: Plan, context: Context) -> list[validation.DraftError]:
+    """The draft's validation errors, from a write that is always rolled back. Targets that name
+    a recipe version are rewritten to the recipe ID or new recipe key the model knows."""
+    try:
+        with transaction.atomic():
+            written = _write_draft(run, plan, context)
+            errors = validation.validate_draft(written.draft, context.snapshot)
+            raise _Rollback([_relabel(error, written.labels) for error in errors])
+    except _Rollback as rollback:
+        return rollback.errors
+
+
+def _relabel(error: validation.DraftError, labels: dict[str, str]) -> validation.DraftError:
+    return replace(error, target=labels.get(error.target, error.target))
+
+
+async def _repair(
+    work: RunWork,
+    context: Context,
+    manifest: PlanManifest,
+    written: list[NewRecipe],
+    errors: list[validation.DraftError],
+) -> Plan:
+    """One repair call: send the errors with the plan that caused them, then check the repaired
+    plan as the first one was. Raises `RunFailed` if the model says the request can't be met."""
+    agent = make_agent(
+        "plan-repair",
+        plan=True,
+        test_model=scripted.repair_model(context),
+        output_type=DraftRepair,
+        instructions=REPAIR_INSTRUCTIONS,
+    )
+    prompt = _json(
+        {
+            **_fill_context(context, manifest),
+            "request": context.snapshot.model_dump(mode="json"),
+            "shortlist": [summary.model_dump(mode="json") for summary in context.shortlist],
+            "manifest": manifest.model_dump(mode="json"),
+            "new_recipes": [recipe.model_dump(mode="json") for recipe in written],
+            "errors": [asdict(error) for error in errors],
+        }
+    )
+    result = await work.run_agent(agent, prompt)
+    repair = result.output
+    if repair.impossible:
+        raise _failed(f"Callie can't make this plan: {repair.impossible} Nothing was saved.")
+
+    plan = check_manifest(repair.manifest, context)
+    await sync_to_async(check_amounts)(work.run.household, repair.recipes)
+    by_key = {recipe.key: recipe for recipe in written}
+    by_key.update({recipe.key: recipe for recipe in repair.recipes})
+    return check_recipes(plan, [by_key[key] for key in plan.requests if key in by_key], context)
+
+
+# Writing the draft: new ingredients, new recipes, and the plan
 
 
 def save_draft(run: GenerationRun, plan: Plan, context: Context) -> None:
@@ -420,6 +516,28 @@ def save_draft(run: GenerationRun, plan: Plan, context: Context) -> None:
     Runs inside `execute_run`'s final transaction. Raises `RunFailed` on any problem, which
     rolls every write back.
     """
+    written = _write_draft(run, plan, context)
+    problems = validation.validate_draft(written.draft, context.snapshot)
+    if problems:
+        raise _failed(f"Callie's plan didn't pass checks: {problems[0].message} Nothing was saved.")
+    run.draft = written.draft
+    run.draft_meta = {"recipes": written.recipes, "ingredients": written.ingredients}
+
+
+@dataclass(frozen=True)
+class Written:
+    """A written draft. `recipes` and `ingredients` are the IDs made for it; `labels` maps each
+    version's error target to the name the model knows it by ("version:12" -> "recipe:5" or
+    "new_recipe:callie-bowl")."""
+
+    draft: PlanTemplate
+    recipes: list[int]
+    ingredients: list[int]
+    labels: dict[str, str]
+
+
+def _write_draft(run: GenerationRun, plan: Plan, context: Context) -> Written:
+    """Write the draft, its new recipes, and new ingredients. Call inside a transaction."""
     household = run.household
     ingredients, made_ingredients = _ingredients(household, plan.recipes, run)
     versions = _shortlisted_versions(household, plan, context)
@@ -464,15 +582,9 @@ def save_draft(run: GenerationRun, plan: Plan, context: Context) -> None:
         )
         row.eaters.set([members[eater] for eater in meal.eaters])
 
-    _, errors = compute_batches(PlanView.from_template(draft))
-    if errors:
-        raise _failed(f"Callie's plan doesn't work out: {errors[0].message} Nothing was saved.")
-    problems = validation.validate_draft(draft, context.snapshot)
-    if problems:
-        raise _failed(f"Callie's plan didn't pass checks: {problems[0].message} Nothing was saved.")
-
-    run.draft = draft
-    run.draft_meta = {"recipes": made_recipes, "ingredients": made_ingredients}
+    labels = {f"version:{v.pk}": f"recipe:{v.recipe_id}" for v in versions.values()}
+    labels |= {f"version:{v.pk}": f"new_recipe:{key}" for key, v in new_versions.items()}
+    return Written(draft, made_recipes, made_ingredients, labels)
 
 
 def _shortlisted_versions(
