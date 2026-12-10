@@ -42,9 +42,13 @@ point_worker() {
 
 check_health() {
   local url="https://$service_host/healthz/" code
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url")
-  echo "$url -> $code"
-  [[ "$code" == 200 ]] || die "health check failed"
+  for _ in 1 2 3 4 5 6; do
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url" || true)
+    echo "$url -> $code"
+    [[ "$code" == 200 ]] && return 0
+    sleep 10
+  done
+  die "health check failed"
 }
 
 if [[ "$mode" == rollback ]]; then
@@ -128,7 +132,8 @@ if [[ -n "$other" && "$other" != "$service_host" ]]; then hosts="$hosts,$other";
 write_env "$hosts"
 gcloud run deploy "$SERVICE" "${common[@]}" --env-vars-file="$env_file" \
   --port=8080 --min-instances=2 --max-instances=2 --cpu-throttling --concurrency=40 \
-  --timeout=120 --allow-unauthenticated --quiet
+  --timeout=120 --allow-unauthenticated --quiet \
+  --startup-probe=httpGet.path=/healthz/,httpGet.port=8080,periodSeconds=2,timeoutSeconds=2,failureThreshold=30
 gcloud run services update-traffic "$SERVICE" --region="$REGION" --to-latest --quiet >/dev/null
 other=$(gcloud run services describe "$SERVICE" --region="$REGION" --format='value(status.url)' \
   | sed 's#https://##')
