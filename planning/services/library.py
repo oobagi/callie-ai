@@ -28,7 +28,7 @@ from accounts.models import Household
 from planning.models import MealPlan, MealSlot, PlanState, PlanTemplate, TemplateMeal
 from planning.services.batches import PlanValidationError, PlanView, compute_batches
 from planning.services.edits import Actor, EditError, _lock
-from planning.services.warnings import DIET, plan_warnings
+from planning.services.warnings import break_diets
 from rotation.models import Rotation, RotationEntry
 from rotation.services.weeks import household_today, row_weeks
 
@@ -310,24 +310,24 @@ def _calendar_uses(household: Household, ids: set[int], today: datetime.date) ->
 
 
 def _rotation_uses(household: Household, templates: dict, today: datetime.date) -> dict:
-    """Each template's next rotation week, if the rotation is on. A week that already has a run
-    is left out: placed weeks show as calendar uses, and skipped or failed weeks bring nothing."""
+    """Each template's next rotation week, if the rotation is on. When the row's week this cycle
+    already has a run (placed, skipped, or failed), its next use is the same week next cycle: a
+    placed week shows as a calendar use until it ends."""
     rotation = Rotation.objects.filter(household=household, is_on=True).first()
     if rotation is None:
         return {}
+    rows = row_weeks(rotation, today)
+    cycle = datetime.timedelta(weeks=len(rows))
     found: dict[int, NextUse] = {}
-    for row in row_weeks(rotation, today):
+    for row in rows:
         template = templates.get(row.entry.template_id)
-        if template is None or row.run is not None:
+        if template is None:
             continue
-        end = row.week_start + datetime.timedelta(days=template.days - 1)
-        if template.pk not in found or row.week_start < found[template.pk].start:
-            found[template.pk] = NextUse(row.week_start, end, ROTATION)
+        start = row.week_start + cycle if row.run is not None else row.week_start
+        end = start + datetime.timedelta(days=template.days - 1)
+        if template.pk not in found or start < found[template.pk].start:
+            found[template.pk] = NextUse(start, end, ROTATION)
     return found
-
-
-def _breaks_restrictions(template: PlanTemplate) -> bool:
-    return any(warning.kind == DIET for warning in plan_warnings(template))
 
 
 def _matches(template: PlanTemplate, cuisines: frozenset[str], query: str) -> bool:
@@ -367,9 +367,12 @@ def saved_plans(
         ).values_list("template_id", flat=True)
     )
 
+    views = {pk: PlanView.from_template(template) for pk, template in templates.items()}
+    breaks = dict(zip(views, break_diets(list(views.values())), strict=True))
+
     cards = []
     for template in templates.values():
-        view = PlanView.from_template(template)
+        view = views[template.pk]
         cuisines = frozenset(tag for meal in view.meals for tag in meal.recipe_version.cuisine_tags)
         if filters.query and not _matches(template, cuisines, filters.query):
             continue
@@ -390,7 +393,7 @@ def saved_plans(
                 next_use=min(uses, key=lambda use: use.start, default=None),
                 in_planner=in_planner,
                 in_rotation=template.pk in listed,
-                breaks_restrictions=_breaks_restrictions(template),
+                breaks_restrictions=breaks[template.pk],
             )
         )
     return cards

@@ -5,6 +5,8 @@ from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from accounts.models import Household, HouseholdMember
 from catalog.models import Recipe, RecipeVersion, hash_content
@@ -327,19 +329,52 @@ def test_next_use_in_the_rotation(sp):
     assert cards["Sample week"].in_rotation
 
 
-def test_rotation_weeks_with_a_run_or_an_off_rotation_are_not_a_next_use(sp):
-    lunches = _template(sp, "Lunches")
-    rotation = _rotation(sp, lunches)
+def test_a_rotation_week_with_a_run_rolls_to_the_next_cycle(sp):
+    lunches = _template(sp, "Lunches", days=3)
+    dinners = _template(sp, "Dinners")
+    rotation = _rotation(sp, lunches, dinners)
     RotationRun.objects.create(
         rotation=rotation, week_start=MONDAY_14, skipped=True, result=RunResult.SKIPPED
     )
-    [card] = [c for c in saved_plans(sp.household, today=TODAY) if c.template == lunches]
-    assert card.next_use is None  # this week skipped; it lands next week only after today moves
-    rotation.runs.all().delete()
-    rotation.is_on = False
-    rotation.save(update_fields=["is_on"])
+    cards = {c.template.name: c for c in saved_plans(sp.household, today=TODAY)}
+    # Two rows, so a skipped Dec 14 comes back two weeks later.
+    use = cards["Lunches"].next_use
+    assert (use.where, use.start, use.end) == (ROTATION, MONDAY_14 + 14 * DAY, MONDAY_14 + 16 * DAY)
+    assert cards["Dinners"].next_use.start == MONDAY_14 + 7 * DAY
+
+
+def test_an_off_rotation_is_not_a_next_use(sp):
+    lunches = _template(sp, "Lunches")
+    _rotation(sp, lunches, on=False)
     [card] = [c for c in saved_plans(sp.household, today=TODAY) if c.template == lunches]
     assert card.next_use is None and card.in_rotation
+
+
+def test_today_defaults_to_the_households_date(sp, monkeypatch):
+    # 3 AM UTC on Sun Dec 20 is still Sat Dec 19, the plan's last day, in Los Angeles.
+    sp.household.timezone = "America/Los_Angeles"
+    sp.household.save(update_fields=["timezone"])
+    now = datetime.datetime(2026, 12, 20, 3, tzinfo=datetime.UTC)
+    monkeypatch.setattr("rotation.services.weeks.timezone.now", lambda: now)
+    assert saved_plans(sp.household)[0].in_planner
+    sp.household.timezone = "UTC"
+    sp.household.save(update_fields=["timezone"])
+    assert not saved_plans(sp.household)[0].in_planner
+
+
+def test_the_list_runs_a_fixed_number_of_queries(sp):
+    def count():
+        with CaptureQueriesContext(connection) as queries:
+            saved_plans(sp.household, today=TODAY)
+        return len(queries)
+
+    _rotation(sp, _template(sp, "Plan 0"))
+    _template(sp, "Plan 1")
+    few = count()
+    for number in range(2, 12):
+        meal = _template(sp, f"Plan {number}").meals.get()
+        meal.eaters.set(sp.members.values())
+    assert count() == few
 
 
 def test_warning_badge_for_plans_that_break_restrictions(sp):
