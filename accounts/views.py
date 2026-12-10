@@ -483,8 +483,18 @@ def _check_client_metadata(metadata: dict):
         pieces = str(entry).split()
         if len(pieces) != 1:
             return _registration_error("invalid_redirect_uri", "One URI per entry.")
-        parts = urlsplit(pieces[0])
-        if parts.scheme == "http" and parts.hostname not in LOOPBACK_HOSTS:
+        uri = pieces[0]
+        try:
+            parts = urlsplit(uri)
+            host = parts.hostname
+        except ValueError:
+            return _registration_error("invalid_redirect_uri", "That redirect URI isn't valid.")
+        # A user part or a backslash can make browsers and parsers disagree on the host.
+        if "\\" in uri or "@" in parts.netloc:
+            return _registration_error(
+                "invalid_redirect_uri", "Redirect URIs can't have a user part or backslashes."
+            )
+        if parts.scheme == "http" and host not in LOOPBACK_HOSTS:
             return _registration_error(
                 "invalid_redirect_uri", "http redirect URIs must use a loopback host."
             )

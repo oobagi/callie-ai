@@ -175,7 +175,15 @@ def test_https_and_loopback_redirects_register(client, redirect):
 
 @pytest.mark.parametrize(
     "redirect",
-    ["http://evil.example.com/cb", "https://ok.example/cb http://evil.example.com/cb"],
+    [
+        "http://evil.example.com/cb",
+        "https://ok.example/cb http://evil.example.com/cb",
+        "http://[::1]@evil.example.com/cb",
+        "http://evil.example.com\\@127.0.0.1/cb",
+        "http://user@127.0.0.1/cb",
+        "https://ok.example\\@evil.example.com/cb",
+        "http://[::1/cb",
+    ],
 )
 def test_http_redirect_must_be_loopback(client, redirect):
     response = register(client, redirect=redirect)

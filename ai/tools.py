@@ -6,6 +6,9 @@
   reuses them.
 - A tool returns a `Step`: the plain words the chat shows, what a write `changed`, and data for
   the model.
+- A read tool is registered with `reads`; MCP marks it read-only and lets a read-scope token
+  call it. Heavy-work tools carry `HEAVY_WORK` metadata and stay off MCP. Anything else is a
+  write (docs/ai.md#mcp-server).
 - An asks-first tool is registered with `asks_first` and calls `ask(ctx, question)` after its
   checks pass. The first call pauses the turn with that question; the call runs for real only
   when the user confirms, and checks everything again then.
@@ -28,20 +31,34 @@ from pydantic_core import to_jsonable_python
 
 from accounts.models import Household
 from accounts.scoping import get_for_household_or_404
+from planning.models import ChangeSource
+from planning.services.edits import Actor
 
 from .limits import callie_budget_left, plans_used_this_week, weekly_budget
 from .usage import log_tool_call
 from .work import RunWork
 
 ASKS_FIRST = {"asks_first": True}
+READS = {"read_only": True}
+HEAVY_WORK = {"heavy_work": True}
 
 
 @dataclass
 class CallieDeps:
+    """`actor` is the signed-in owner. `agent` is the connected agent's name for MCP calls."""
+
     household: Household
     actor: Any = None
     work: RunWork | None = None
     caller: str = "Callie"
+    agent: str | None = None
+
+    def edit_actor(self):
+        """Who plan edits are recorded as: Callie (with its run), or the connected agent."""
+        if self.agent:
+            return Actor(self.actor, ChangeSource.CONNECTED_AGENT, agent=self.agent)
+        run = self.work.run if self.work else None
+        return Actor(self.actor, ChangeSource.CALLIE, run=run)
 
 
 class Step(BaseModel):
@@ -57,6 +74,11 @@ class Step(BaseModel):
 callie_tools: FunctionToolset[CallieDeps] = FunctionToolset()
 # Only with AI_MODEL=test, so the scripted test turn can pause without keys.
 test_tools: FunctionToolset[CallieDeps] = FunctionToolset()
+
+
+def reads(toolset: FunctionToolset[CallieDeps]):
+    """Register a read tool: it changes nothing, so MCP marks it read-only."""
+    return toolset.tool(metadata=READS)
 
 
 def asks_first(toolset: FunctionToolset[CallieDeps]):
@@ -153,7 +175,7 @@ def turn_toolsets(test_mode: bool) -> list[AbstractToolset[CallieDeps]]:
 # Tools
 
 
-@callie_tools.tool
+@reads(callie_tools)
 async def read_usage_left(ctx: RunContext[CallieDeps]) -> Step:
     """How much of this week's Callie use is left: plans, and the chat budget as a percent."""
 
