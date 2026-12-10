@@ -8,83 +8,83 @@ equipment:
     name: Stovetop
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: oven
     name: Oven
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: saucepan-with-lid
     name: Saucepan with lid
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: large-pot
     name: Large pot with lid
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: skillet
     name: Large skillet
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: sheet-pan
     name: Sheet pan
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: baking-dish
     name: Baking dish (9 x 13 inch)
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: muffin-tin
     name: 12-cup muffin tin
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   # Non-basic
   - slug: rice-cooker
     name: Rice cooker
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: electric-pressure-cooker
     name: Electric pressure cooker
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: slow-cooker
     name: Slow cooker
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: food-processor
     name: Food processor
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: blender
     name: Blender
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true
 
   - slug: air-fryer
     name: Air fryer
     provenance:
       source: Callie team
-    reviewed: false
+    reviewed: true

@@ -97,8 +97,9 @@ target is at least 8.
 | crustacean-shellfish | sheet-pan-shrimp-fajitas | 23 |
 | sesame | chicken-fried-rice, korean-beef-rice-bowl, chickpea-shawarma-bowl | 21 |
 
-Wheat comes from soy sauce, penne, and flour tortillas. Coconut milk carries no `tree-nut` tag
-(the reviewer should confirm; see `ingredients.yaml`).
+Wheat comes from soy sauce, penne, and flour tortillas. Coconut milk carries no `tree-nut` tag:
+FDA's 2025 allergen guidance (Edition 5) dropped coconut from its tree nut list. Rolled oats carry
+`gluten` (cross-contact with wheat is common unless labeled gluten-free).
 
 **Storage (scenario 8).** No freezer days (7): hard-cooked-eggs, deviled-eggs,
 tuna-salad-cucumber-bites, turkey-cheddar-roll-ups, lemon-herb-vinaigrette,
@@ -117,6 +118,6 @@ chinese (3), japanese (2), korean (1), thai (1), middle eastern (2), plus plain 
 **Dietary variants:** vegetarian dishes: rice-bowl-with-egg, baked-ziti, chana-masala, peanut-tofu-noodle-bowl,
 spinach-cheddar-egg-muffins, banana-baked-oatmeal, red-lentil-soup, tofu-vegetable-stir-fry,
 chickpea-shawarma-bowl. Vegan among those: chana-masala, peanut-tofu-noodle-bowl,
-red-lentil-soup, tofu-vegetable-stir-fry, chickpea-shawarma-bowl. Gluten-free (no wheat):
-the 13 wheat-free dishes above. Pork: pork-carnitas-tacos. Beef: beef-and-broccoli,
+red-lentil-soup, tofu-vegetable-stir-fry, chickpea-shawarma-bowl. Gluten-free: the 13
+wheat-free dishes above except banana-baked-oatmeal (oats carry `gluten`), so 12. Pork: pork-carnitas-tacos. Beef: beef-and-broccoli,
 korean-beef-rice-bowl.

@@ -22,7 +22,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169756/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: brown-rice-long-grain-raw
     name: Brown rice, long-grain
@@ -42,7 +42,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169703/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: quinoa-raw
     name: Quinoa
@@ -62,7 +62,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168874/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: penne-pasta-dry
     name: Penne pasta
@@ -82,7 +82,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169736/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: rice-noodles-dry
     name: Rice noodles
@@ -102,14 +102,14 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169742/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: rolled-oats
     name: Rolled oats
     aliases: [old-fashioned oats, oats]
     category: grains-pasta
     dimension: mass
-    exclusion_tags: []
+    exclusion_tags: [gluten]
     nutrients:
       fdc_id: 173904
       data_type: sr_legacy
@@ -122,7 +122,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173904/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: flour-tortilla
     name: Flour tortilla, 10-inch
@@ -144,7 +144,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/175037/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: corn-tortilla
     name: Corn tortilla
@@ -166,7 +166,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/175036/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: tortilla-chips
     name: Tortilla chips
@@ -186,7 +186,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173143/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: whole-wheat-crackers
     name: Whole-wheat crackers
@@ -206,7 +206,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172749/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: chicken-thigh-boneless-raw
     name: Chicken thighs, boneless skinless
@@ -226,7 +226,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173627/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: chicken-breast-boneless-raw
     name: Chicken breast, boneless skinless
@@ -246,7 +246,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171077/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: ground-turkey-raw
     name: Ground turkey
@@ -266,7 +266,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171505/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: ground-beef-85-lean-raw
     name: Ground beef, 85% lean
@@ -286,7 +286,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171796/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: beef-sirloin-raw
     name: Beef top sirloin steak
@@ -306,7 +306,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174055/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: pork-shoulder-raw
     name: Pork shoulder
@@ -326,7 +326,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/167845/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: salmon-fillet-raw
     name: Salmon fillet
@@ -346,7 +346,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/175167/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: cod-fillet-raw
     name: Cod fillet
@@ -366,7 +366,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171955/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: shrimp-raw
     name: Shrimp, raw
@@ -386,7 +386,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/175179/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: tuna-canned-in-water
     name: Canned tuna in water
@@ -406,7 +406,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173709/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: deli-turkey-sliced
     name: Sliced deli turkey
@@ -426,7 +426,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174572/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: tofu-firm
     name: Firm tofu
@@ -446,7 +446,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172475/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: black-beans-dry
     name: Dried black beans
@@ -466,7 +466,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173734/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: chickpeas-canned
     name: Canned chickpeas
@@ -486,7 +486,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173800/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: red-lentils-dry
     name: Red lentils
@@ -506,7 +506,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174284/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: edamame-shelled-frozen
     name: Frozen shelled edamame
@@ -526,7 +526,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168410/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: egg-large
     name: Egg, large
@@ -548,7 +548,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171287/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: cheddar-cheese
     name: Cheddar cheese
@@ -568,7 +568,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173414/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: feta-cheese
     name: Feta cheese
@@ -588,7 +588,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173420/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: mozzarella-part-skim
     name: Mozzarella, part-skim
@@ -608,7 +608,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170847/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: parmesan-grated
     name: Parmesan, grated
@@ -628,7 +628,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171247/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: greek-yogurt-plain-nonfat
     name: Plain nonfat Greek yogurt
@@ -648,7 +648,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170894/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: milk-2-percent
     name: Milk, 2%
@@ -670,7 +670,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171267/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: yellow-onion
     name: Yellow onion
@@ -692,7 +692,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170000/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: red-onion
     name: Red onion
@@ -714,7 +714,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170000/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: scallions
     name: Scallions
@@ -734,7 +734,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170005/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: carrot
     name: Carrots
@@ -754,7 +754,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170393/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: celery
     name: Celery
@@ -774,7 +774,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169988/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: broccoli
     name: Broccoli
@@ -794,7 +794,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170379/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: spinach
     name: Spinach
@@ -814,7 +814,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168462/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: tomato
     name: Tomatoes
@@ -834,7 +834,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170457/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: cucumber
     name: Cucumber
@@ -854,7 +854,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168409/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: zucchini
     name: Zucchini
@@ -874,7 +874,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169291/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: bell-pepper
     name: Bell pepper
@@ -896,7 +896,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170108/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: cilantro
     name: Cilantro
@@ -916,7 +916,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169997/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: basil
     name: Basil, fresh
@@ -936,7 +936,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172232/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: ginger-root
     name: Fresh ginger
@@ -956,7 +956,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169231/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: garlic
     name: Garlic clove
@@ -978,7 +978,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169230/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: blueberries
     name: Blueberries
@@ -998,7 +998,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171711/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: grapes
     name: Grapes
@@ -1018,7 +1018,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174683/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: apple
     name: Apples
@@ -1038,7 +1038,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171688/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: banana
     name: Banana
@@ -1060,7 +1060,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173944/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: avocado
     name: Avocado
@@ -1082,7 +1082,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171706/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: lime
     name: Lime
@@ -1104,7 +1104,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168155/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: lemon
     name: Lemon
@@ -1126,7 +1126,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/167746/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: frozen-corn
     name: Frozen corn
@@ -1146,7 +1146,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168398/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: frozen-peas-and-carrots
     name: Frozen peas and carrots
@@ -1166,7 +1166,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170425/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: diced-tomatoes-canned
     name: Canned diced tomatoes
@@ -1186,7 +1186,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170051/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: crushed-tomatoes-canned
     name: Canned crushed tomatoes
@@ -1206,7 +1206,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170501/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: coconut-milk-canned
     name: Coconut milk, canned
@@ -1228,7 +1228,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170173/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: vegetable-broth
     name: Vegetable broth
@@ -1250,7 +1250,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171583/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: soy-sauce
     name: Soy sauce
@@ -1272,7 +1272,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174277/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: tahini
     name: Tahini
@@ -1292,7 +1292,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170189/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: peanut-butter
     name: Peanut butter, smooth
@@ -1312,7 +1312,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174294/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: mayonnaise
     name: Mayonnaise
@@ -1332,7 +1332,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171009/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: yellow-mustard
     name: Yellow mustard
@@ -1352,7 +1352,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172234/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: honey
     name: Honey
@@ -1372,7 +1372,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169640/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: maple-syrup
     name: Maple syrup
@@ -1394,7 +1394,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169661/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: brown-sugar
     name: Brown sugar
@@ -1414,7 +1414,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168833/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: cornstarch
     name: Cornstarch
@@ -1434,7 +1434,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169698/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: baking-powder
     name: Baking powder
@@ -1454,7 +1454,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172803/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: olive-oil
     name: Olive oil
@@ -1476,7 +1476,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171413/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: canola-oil
     name: Canola oil
@@ -1498,7 +1498,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172336/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: sesame-oil
     name: Sesame oil
@@ -1520,7 +1520,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171016/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: red-wine-vinegar
     name: Red wine vinegar
@@ -1542,7 +1542,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172240/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: salt
     name: Salt
@@ -1562,7 +1562,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173468/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: black-pepper
     name: Black pepper
@@ -1582,7 +1582,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170931/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: garlic-powder
     name: Garlic powder
@@ -1602,7 +1602,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171325/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: chili-powder
     name: Chili powder
@@ -1622,7 +1622,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171319/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: ground-cumin
     name: Ground cumin
@@ -1642,7 +1642,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170923/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: paprika
     name: Paprika
@@ -1662,7 +1662,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171329/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: dried-oregano
     name: Dried oregano
@@ -1682,7 +1682,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171328/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: ground-cinnamon
     name: Ground cinnamon
@@ -1702,7 +1702,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171320/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: curry-powder
     name: Curry powder
@@ -1722,7 +1722,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170924/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: ground-turmeric
     name: Ground turmeric
@@ -1742,7 +1742,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172231/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: garam-masala
     name: Garam masala
@@ -1753,7 +1753,7 @@ ingredients:
     provenance:
       source: Callie team
       notes: No FoodData Central match; nutrients left blank.
-    reviewed: false
+    reviewed: true
 
   - slug: pine-nuts
     name: Pine nuts
@@ -1773,7 +1773,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170591/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: almonds
     name: Almonds
@@ -1793,7 +1793,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170567/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: sesame-seeds
     name: Sesame seeds
@@ -1813,7 +1813,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170150/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: orange-juice
     name: Orange juice
@@ -1835,7 +1835,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169098/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: water
     name: Water
@@ -1858,4 +1858,4 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/175103/nutrients
-    reviewed: false
+    reviewed: true
