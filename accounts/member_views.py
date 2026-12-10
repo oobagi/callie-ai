@@ -7,6 +7,7 @@ accept page at /invite/<token>/ is public; joining needs the invited, verified e
 from allauth.account.adapter import get_adapter
 from allauth.account.models import EmailAddress
 from allauth.core import ratelimit
+from allauth.core.internal import ratelimit as ratelimit_impl
 from allauth.decorators import rate_limit
 from allauth.utils import build_absolute_uri
 from django import forms
@@ -31,6 +32,10 @@ ROLE_CHOICES = [
     (Role.CHILD.value, "Child", "Sees the plan and recipes. Checks off shopping and prep."),
 ]
 WAIT_TO_RESEND = "Link already sent. Wait a few minutes before sending another."
+# Invite sends per IP, on top of the per-household limits in households.create_invite. Kept here
+# with allauth's limiter, not in ACCOUNT_RATE_LIMITS, so it holds without a settings change.
+INVITE_SEND_RATES = {"invite_send": "20/h/ip"}
+TOO_MANY_FROM_HERE = "Too many invites sent from this network. Try again in an hour."
 
 
 def _members_url() -> str:
@@ -87,10 +92,26 @@ def send_invite(request, invite, token) -> None:
 def settings_invite(request):
     """Invite someone by email as an Adult (the default) or a Child."""
     household = get_household(request, Action.MANAGE)
+    email = request.user.email
+    if not households.email_verified(request.user, email):
+        # Invites go out under the Owner's name, so their own address must be confirmed first.
+        if request.method == "POST":
+            if _send_verification(request, request.user, email):
+                messages.success(request, f"Link sent to {email}")
+            else:
+                messages.error(request, WAIT_TO_RESEND)
+            return redirect("accounts:settings_invite")
+        return render(
+            request,
+            "settings/invite.html",
+            {"nav_section": "settings", "title": "Invite someone", "unverified": True},
+        )
     form = InviteForm(request.POST or None, initial={"role": Role.ADULT.value})
     status = 200
     if request.method == "POST":
-        if form.is_valid():
+        if form.is_valid() and not _invite_send_allowed(request):
+            form.add_error("email", TOO_MANY_FROM_HERE)
+        elif form.is_valid():
             try:
                 invite, token = households.create_invite(
                     household, request.user, form.cleaned_data["email"], form.cleaned_data["role"]
@@ -165,6 +186,14 @@ def settings_leave(request):
 
 
 # --- Accept ------------------------------------------------------------------------------------
+
+
+def _invite_send_allowed(request) -> bool:
+    return bool(
+        ratelimit_impl.consume(
+            request, app="accounts.invites", action="invite_send", config=INVITE_SEND_RATES
+        )
+    )
 
 
 def _send_verification(request, user, email) -> bool:

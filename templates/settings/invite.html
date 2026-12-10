@@ -1,15 +1,19 @@
 {% extends "settings/_edit.html" %}
-{% comment %}Invite someone (#210): an email and a role. Owner only.{% endcomment %}
+{% comment %}Invite someone (#210): an email and a role. Owner only, once their own email is confirmed.{% endcomment %}
 {% block summary %}<p class="page-header__summary">They get a link that works once, for 7 days.</p>{% endblock %}
 {% block fields %}
-  <c-input :field="form.email" type="email" autocomplete="off" placeholder="name@example.com" />
-  <fieldset class="settings-fieldset">
-    <legend class="form-label">Role</legend>
-    <div class="selection-list" role="radiogroup" aria-label="Role">
-      {% for value, label, hint, selected in role_choices %}
-        <c-selection-row name="role" value="{{ value }}" title="{{ label }}" icon="{% if value == 'child' %}list-checks{% else %}user{% endif %}" :selected="selected">{{ hint }}</c-selection-row>
-      {% endfor %}
-    </div>
-  </fieldset>
+  {% if unverified %}
+    <c-alert tone="warning" title="Confirm your email first">Invites go out under your name, so confirm {{ request.user.email }} before you send one. We'll email you a link.</c-alert>
+  {% else %}
+    <c-input :field="form.email" type="email" autocomplete="off" placeholder="name@example.com" />
+    <fieldset class="settings-fieldset">
+      <legend class="form-label">Role</legend>
+      <div class="selection-list" role="radiogroup" aria-label="Role">
+        {% for value, label, hint, selected in role_choices %}
+          <c-selection-row name="role" value="{{ value }}" title="{{ label }}" icon="{% if value == 'child' %}list-checks{% else %}user{% endif %}" :selected="selected">{{ hint }}</c-selection-row>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endif %}
 {% endblock %}
-{% block save_label %}Send invite{% endblock %}
+{% block save_label %}{% if unverified %}Send confirm link{% else %}Send invite{% endif %}{% endblock %}

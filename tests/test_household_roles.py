@@ -7,6 +7,7 @@ import pytest
 from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.test import Client
 from django.urls import reverse
@@ -66,6 +67,10 @@ def sp():
     rebuild_batches(plan.plan)
     rebuild_shopping(plan.plan)
     rebuild_prep(plan.plan)
+    owner = plan.household.owner
+    EmailAddress.objects.update_or_create(
+        user=owner, email=owner.email, defaults={"primary": True, "verified": True}
+    )
     return plan
 
 
@@ -567,7 +572,6 @@ def test_an_owner_with_members_cant_join_elsewhere(sp, adult):
     other = make_household("other")
     owner = sp.household.owner
     token = invite_token(other, owner.email)
-    EmailAddress.objects.create(user=owner, email=owner.email, primary=True, verified=True)
     client = signed_in(owner)
     html = client.get(reverse("accounts:invite", args=[token])).content.decode()
     assert "Remove them in Settings first" in html and "Join household" not in html
@@ -599,3 +603,70 @@ def test_a_member_deleting_their_login_cancels_their_ai_runs(sp, adult):
     mine.refresh_from_db()
     assert mine.state == RunState.CANCELLED
     assert Household.objects.filter(pk=sp.household.pk).exists()
+
+
+# --- Fix round 2 ------------------------------------------------------------------------------
+
+
+def test_an_unverified_owner_confirms_their_email_before_inviting():
+    household = make_household("sam")
+    owner = household.owner
+    EmailAddress.objects.filter(user=owner).update(verified=False)
+    client = signed_in(owner)
+    url = reverse("accounts:settings_invite")
+
+    html = client.get(url).content.decode()
+    assert "Confirm your email first" in html and "Send confirm link" in html
+    assert 'name="email"' not in html
+
+    response = client.post(url, {"email": "pat@example.com", "role": "adult"})
+    assert response.status_code == 302
+    assert not Invite.objects.exists()
+    [sent] = mail.outbox
+    assert sent.to == [owner.email] and "pat@example.com" not in sent.body
+    with pytest.raises(InviteError, match="Confirm your email"):
+        create_invite(household, owner, "pat@example.com", Role.ADULT)
+
+
+def test_invite_sends_are_capped_per_ip():
+    cache.clear()
+    url = reverse("accounts:settings_invite")
+    owners = [make_household(name).owner for name in ("ann", "bo", "cy")]
+    for n in range(20):  # 10 a day per household, so two households reach 20
+        client = signed_in(owners[n // 10])
+        response = client.post(url, {"email": f"p{n}@example.com", "role": "adult"})
+        assert response.status_code == 302
+    response = signed_in(owners[2]).post(url, {"email": "p20@example.com", "role": "adult"})
+    assert response.status_code == 400
+    assert "from this network" in response.content.decode()
+    assert len(mail.outbox) == 20
+    other_ip = signed_in(owners[2]).post(
+        url, {"email": "p20@example.com", "role": "adult"}, REMOTE_ADDR="10.0.0.2"
+    )
+    assert other_ip.status_code == 302
+
+
+def test_an_owner_joining_elsewhere_cancels_their_households_invites(sp):
+    owner = sp.household.owner
+    pending = invite_token(sp.household, "pat@example.com")
+    other = make_household("other")
+    accept_invite(owner, invite_token(other, owner.email))
+
+    assert find_invite(pending).revoked_at is not None
+    pat = make_user("pat")
+    with pytest.raises(InviteError, match="invite was cancelled"):
+        accept_invite(pat, pending)
+    assert household_and_role(pat) == (None, None)
+
+
+def test_an_invite_from_an_owner_who_is_away_is_refused(sp):
+    owner = sp.household.owner
+    pat = make_user("pat")
+    token = invite_token(sp.household, pat.email)
+    join(owner, make_household("other"))  # joined without the accept flow, so nothing revoked
+
+    html = signed_in(pat).get(reverse("accounts:invite", args=[token])).content.decode()
+    assert "has joined another household" in html and "Join household" not in html
+    with pytest.raises(InviteError, match="has joined another household"):
+        accept_invite(pat, token)
+    assert household_and_role(pat) == (None, None)

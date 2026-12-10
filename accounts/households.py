@@ -20,6 +20,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import Household, Invite, Membership, Role
@@ -38,6 +39,8 @@ OWNER_WITH_MEMBERS = (
     "without an Owner, then open this invite again."
 )
 ELSEWHERE = "You're in another household. Leave it first."
+CONFIRM_FIRST = "Confirm your email before you send invites."
+OWNER_AWAY = "Whoever sent this invite has joined another household. Ask them for a new one."
 MEMBER_ROLES = (Role.ADULT, Role.CHILD)
 
 
@@ -110,7 +113,8 @@ def create_invite(household: Household, invited_by, email: str, role) -> tuple[I
 
     Inviting the same address again replaces its pending invite. Raises `InviteError` for a bad
     address, a bad role, someone already in the household, too many pending invites, or a send
-    limit: 10 emails per household a day, and one per address an hour.
+    limit: 10 emails per household a day, and one per address an hour. The sender's own email
+    must be verified.
     """
     email = (email or "").strip().lower()
     try:
@@ -118,6 +122,8 @@ def create_invite(household: Household, invited_by, email: str, role) -> tuple[I
     except ValidationError:
         raise InviteError("Enter an email address.") from None
     role = _role(role)
+    if invited_by is not None and not email_verified(invited_by, invited_by.email):
+        raise InviteError(CONFIRM_FIRST)
     Household.objects.select_for_update().filter(pk=household.pk).first()
     if _in_household(household, email):
         raise InviteError("That person is already in your household.")
@@ -164,6 +170,8 @@ def invite_problem(invite: Invite | None, now=None) -> str:
         return "This invite was already used."
     if invite.expires_at <= now:
         return "This invite expired. Ask for a new one."
+    if Membership.objects.filter(user_id=invite.household.owner_id).exists():
+        return OWNER_AWAY
     return ""
 
 
@@ -189,20 +197,27 @@ def accept_invite(user, token: str) -> Membership:
     The login's verified email must be the invited one. A login in another household as a
     member must leave it first. A login that owns a household keeps it saved; joining doesn't
     change it, but its other members must be removed first so it is never left without its
-    Owner. Raises `InviteError` with the reason.
+    Owner, and its pending invites are cancelled. An invite from an Owner who is now a member
+    elsewhere is refused. Raises `InviteError` with the reason.
     """
+    token_hash = _hash(token or "")
     with transaction.atomic():
-        invite = (
-            Invite.objects.select_for_update()
-            .filter(token_hash=_hash(token or ""))
-            .select_related("household")
-            .first()
-        )
+        # Households first, in pk order, then the invite row: the order create_invite and an
+        # Owner joining elsewhere use too, so two accepts can't deadlock.
+        target = Invite.objects.filter(token_hash=token_hash).values("household_id")
+        owned = Household.objects.filter(owner=user).values("pk")
+        locked = {
+            h.pk: h
+            for h in Household.objects.select_for_update()
+            .filter(Q(pk__in=target) | Q(pk__in=owned))
+            .order_by("pk")
+        }
+        invite = Invite.objects.select_for_update().filter(token_hash=token_hash).first()
         if problem := invite_problem(invite):
             raise InviteError(problem)
         if user.email.lower() != invite.email or not email_verified(user, invite.email):
             raise InviteError(f"This invite is for {invite.email}. Log in with that email.")
-        household = Household.objects.select_for_update().get(pk=invite.household_id)
+        household = locked[invite.household_id]
         if household.owner_id == user.pk:
             raise InviteError("You already own this household.")
         current = Membership.objects.select_for_update().filter(user=user).first()
@@ -210,8 +225,15 @@ def accept_invite(user, token: str) -> Membership:
             if current.household_id == household.pk:
                 raise InviteError("You're already in this household.")
             raise InviteError(ELSEWHERE)
-        if Membership.objects.filter(household__owner=user).exists():
+        if Membership.objects.filter(user_id=household.owner_id).exists():
+            raise InviteError(OWNER_AWAY)
+        own = [h for h in locked.values() if h.owner_id == user.pk]
+        if Membership.objects.filter(household__in=own).exists():
             raise InviteError(OWNER_WITH_MEMBERS)
+        # Nobody runs the saved household while its Owner is away, so its invites stop working.
+        Invite.objects.filter(household__in=own, accepted_at=None, revoked_at=None).update(
+            revoked_at=timezone.now()
+        )
         try:
             with transaction.atomic():
                 membership = Membership.objects.create(

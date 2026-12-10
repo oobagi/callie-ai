@@ -45,9 +45,11 @@ A login is in one household at a time. The Owner is `Household.owner`; Adults an
 
 ### Invites
 
-1. The Owner enters an email and a role (Adult by default) in Settings > Members. A pending
-   invite for the same address is replaced. A household sends at most 10 invite emails a day,
-   and one per address an hour; past that the page says so and sends nothing.
+1. The Owner enters an email and a role (Adult by default) in Settings > Members. Their own
+   email must be verified first; until then the page offers allauth's confirm link instead. A
+   pending invite for the same address is replaced. A household sends at most 10 invite emails
+   a day, and one per address an hour, and one IP sends at most 20 an hour; past that the page
+   says so and sends nothing.
 2. The app's normal mail sender sends a link with a random token. Only its SHA-256 is stored.
    It works once, for 7 days, until revoked.
 3. The link's page says who invited you, to what, and as what role.
@@ -58,7 +60,9 @@ A login is in one household at a time. The Owner is `Household.owner`; Adults an
    - A login that owns a household joins only by choice: the page says its own household stays
      saved, untouched, while it is away. Leaving or being removed returns it there. If that
      household has other members, they are removed first, so it never runs without its Owner.
-     Its rotation keeps placing weeks meanwhile (scheduled writes act on the household itself).
+     Joining cancels its pending invites, and an invite from an Owner who is away no longer
+     works. Its rotation keeps placing weeks meanwhile (scheduled writes act on the household
+     itself).
    - A member of another household leaves it first.
 4. Join household creates the membership and marks the invite used.
 
