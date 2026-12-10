@@ -280,6 +280,11 @@ def _manifest(context, meals, new_recipes=(), cook_days=(0,)):
     return PlanManifest(cook_days=list(cook_days), meals=meals, new_recipes=list(new_recipes))
 
 
+def every_dinner(days=3, **pick):
+    """A dinner pick for each day of the default three-day request, so the draft validates."""
+    return [MealPick(day=day, slot="dinner", **pick) for day in range(days)]
+
+
 @pytest.mark.parametrize("whose", ["other household", "made up"])
 def test_unknown_recipe_id_is_never_accepted(
     home, eaters, library, other, rule, monkeypatch, whose
@@ -380,9 +385,7 @@ def test_unused_new_recipes_are_not_written(home, eaters, library, monkeypatch):
     ]
     use_manifest(
         monkeypatch,
-        lambda ctx: _manifest(
-            ctx, [MealPick(day=0, slot="dinner", new_recipe="used")], new_recipes=requests
-        ),
+        lambda ctx: _manifest(ctx, every_dinner(new_recipe="used"), new_recipes=requests),
     )
     use_recipes(monkeypatch, lambda ctx, req: new_dish(req.key))
 
@@ -399,9 +402,7 @@ def _one_new_dish(monkeypatch, recipe, extra_requests=()):
     requests = [RecipeRequest(key="new", kind="dish", title="New"), *extra_requests]
     use_manifest(
         monkeypatch,
-        lambda ctx: _manifest(
-            ctx, [MealPick(day=0, slot="dinner", new_recipe="new")], new_recipes=requests
-        ),
+        lambda ctx: _manifest(ctx, every_dinner(new_recipe="new"), new_recipes=requests),
     )
     use_recipes(monkeypatch, lambda ctx, req: recipe if req.key == "new" else new_dish(req.key))
 
@@ -508,7 +509,7 @@ def test_calculation_errors_roll_everything_back(home, eaters, library, monkeypa
         monkeypatch,
         lambda ctx: PlanManifest(
             cook_days=[1],
-            meals=[MealPick(day=0, slot="dinner", recipe_id=soup)],
+            meals=every_dinner(recipe_id=soup),
             new_recipes=[RecipeRequest(key="new", kind="dish", title="New")],
         ),
     )

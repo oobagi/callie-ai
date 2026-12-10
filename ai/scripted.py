@@ -5,7 +5,12 @@ turn, plus one new dish that nests a new component (and a shortlisted one, when 
 every run exercises new recipes and household-only ingredients. `recipes_model` writes whatever
 recipes were requested. Both see the run's context directly instead of parsing the prompt.
 
-The prompt "fail-test" makes the manifest call raise, so the run ends failed.
+Prompts that script a path:
+
+- "fail-test": the manifest call raises, so the run ends failed.
+- "repair-test": the first manifest drops a meal, so validation fails; the repair call returns
+  the full manifest, and the run ends ready.
+- "repair-fail-test": the repair call drops the meal again, so the run ends failed.
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ from planning.models import MealSlot
 from .agents import TEST
 from .manifest import (
     ComponentUse,
+    DraftRepair,
     IngredientUse,
     MealPick,
     NewRecipe,
@@ -34,6 +40,8 @@ if TYPE_CHECKING:
     from .generation import Context
 
 FAIL_PROMPT = "fail-test"
+REPAIR_PROMPT = "repair-test"
+REPAIR_FAIL_PROMPT = "repair-fail-test"
 TEST_COMPONENT = "callie-sauce"
 TEST_DISH = "callie-bowl"
 TEST_SNACK = "callie-snack"
@@ -98,13 +106,42 @@ def build_manifest(context: Context) -> PlanManifest:
     )
 
 
+def _prompt(context: Context) -> str:
+    return context.snapshot.prompt.strip().casefold()
+
+
+def drop_a_meal(manifest: PlanManifest) -> PlanManifest:
+    """The manifest without its last meal, so validation reports a missing meal. A manifest with
+    one meal is left as it is."""
+    if len(manifest.meals) < 2:
+        return manifest
+    return manifest.model_copy(update={"meals": manifest.meals[:-1]})
+
+
 def manifest_model(context: Context) -> FunctionModel:
     def plan(messages, info: AgentInfo) -> ModelResponse:
-        if context.snapshot.prompt.strip().casefold() == FAIL_PROMPT:
+        prompt = _prompt(context)
+        if prompt == FAIL_PROMPT:
             raise ScriptedFailure("The scripted plan model was asked to fail.")
-        return _respond(info, build_manifest(context))
+        manifest = build_manifest(context)
+        if prompt in (REPAIR_PROMPT, REPAIR_FAIL_PROMPT):
+            manifest = drop_a_meal(manifest)
+        return _respond(info, manifest)
 
     return FunctionModel(plan, model_name=TEST)
+
+
+def repair_model(context: Context) -> FunctionModel:
+    """Returns the full scripted manifest, reusing every new recipe already written. With
+    "repair-fail-test" it drops the meal again."""
+
+    def repair(messages, info: AgentInfo) -> ModelResponse:
+        fixed = build_manifest(context)
+        if _prompt(context) == REPAIR_FAIL_PROMPT:
+            fixed = drop_a_meal(fixed)
+        return _respond(info, DraftRepair(manifest=fixed))
+
+    return FunctionModel(repair, model_name=TEST)
 
 
 def _storage(context: Context) -> str:
