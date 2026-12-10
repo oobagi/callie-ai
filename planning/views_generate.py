@@ -46,8 +46,9 @@ from planning.prep_page import _batch_amount
 from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor
 from planning.services.prep import PrepDay, PrepItem
-from planning.views import MealItem, MealRow, _eaters_note, _groceries
+from planning.views import MealItem
 from planning.views_place import WARNING_TITLES
+from planning.views_plan import MealRow, _eaters_note, _groceries
 from rotation.services.weeks import household_today
 
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
