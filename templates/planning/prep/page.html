@@ -4,7 +4,7 @@
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{{ planner_url }}" />{% endblock %}
 {% block topbar_title %}Prep{% endblock %}
 {% block topbar_subtitle %}{{ date_label }}{% endblock %}
-{% block dock %}{% if page.rows and not page.done %}<c-ask-dock placeholder="Ask Callie about a step..." />{% else %}<c-ask-dock placeholder="Ask Callie..." />{% endif %}{% endblock %}
+{% block dock %}{% if page.rows and not page.done or reviewing %}<c-ask-dock placeholder="Ask Callie about a step..." />{% else %}<c-ask-dock placeholder="Ask Callie..." />{% endif %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/prep.css' %}">{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -19,10 +19,10 @@
       {% if date %}No cooking or thawing on {{ date_label }}.{% else %}No cook day coming up.{% endif %}
       <c-slot name="actions"><c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button></c-slot>
     </c-empty-state>
-  {% elif page.done %}
+  {% elif page.done and not reviewing %}
     <c-empty-state icon="check" class="prep-done" title="Cook day done">
       {{ page.done_note }}
-      <c-slot name="actions"><c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button></c-slot>
+      <c-slot name="actions"><c-button variant="secondary" size="xs" href="{{ review_url }}">Review steps</c-button><c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button></c-slot>
     </c-empty-state>
   {% else %}
     <header class="prep-header">

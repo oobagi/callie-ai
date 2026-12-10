@@ -404,6 +404,7 @@
           main.innerHTML = newMain.innerHTML;
           htmx.process(main);
           tint(main, whole);
+          document.dispatchEvent(new CustomEvent("callie:refreshed"));
           return;
         }
         Array.prototype.forEach.call(mine, function (region, index) {
@@ -415,6 +416,8 @@
           htmx.process(copy);
           tint(copy, before);
         });
+        // Page scripts that set up on load or an htmx settle set up the new parts again.
+        document.dispatchEvent(new CustomEvent("callie:refreshed"));
       })
       .catch(function () {
         // Leave the page as it is; the user can reload.
@@ -432,15 +435,32 @@
 
   // ---------- Thread and composer ----------
 
-  thread.addEventListener("htmx:afterSwap", function (event) {
-    if (event.detail.target !== thread) return;
+  // Send what was queued while the thread loaded.
+  function sendQueued() {
     ready = true;
-    scrollToEnd();
-    trackTurn();
     if (queued) {
       queued = null;
       composer.requestSubmit();
     }
+  }
+
+  thread.addEventListener("htmx:afterSwap", function (event) {
+    if (event.detail.target !== thread) return;
+    scrollToEnd();
+    sendQueued();
+    trackTurn();
+  });
+  // If the thread can't load, still send rather than hold the message forever.
+  thread.addEventListener("htmx:afterRequest", function (event) {
+    if (event.detail.elt === thread && !event.detail.successful) sendQueued();
+  });
+
+  // A message sent before the thread loads waits for it, kept in the box, so the thread landing
+  // doesn't replace it.
+  composer.addEventListener("htmx:confirm", function (event) {
+    if (ready) return;
+    event.preventDefault();
+    queued = input.value;
   });
 
   // htmx has read the form by now, so set the context on the request itself.

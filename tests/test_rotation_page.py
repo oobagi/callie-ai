@@ -96,6 +96,22 @@ def test_rows_show_their_weeks_and_results_in_order(sp, owner):
     assert reverse("rotation:move", args=[rotation.entries.first().pk]) in page
 
 
+def test_the_rows_refresh_when_callie_changes_the_rotation(sp, owner):
+    entry = rotate(sp, sp.template).entries.first()
+
+    page = get(owner)
+
+    assert page.count('data-callie-refresh="rotation"') == 1
+    assert f'data-callie-item="{entry.pk}"' in page
+
+
+def test_an_empty_rotation_still_refreshes_when_callie_adds_a_plan(owner):
+    page = get(owner)
+
+    assert "No rotation yet" in page
+    assert page.count('data-callie-refresh="rotation"') == 1
+
+
 def test_off_dims_the_list_and_the_switch_turns_it_on(sp, owner):
     rotation = rotate(sp, sp.template, is_on=False)
 

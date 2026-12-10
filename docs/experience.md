@@ -6,8 +6,8 @@ highlighted green. Signed-out pages keep a top bar. Planner has three views: Tod
 Saved plans. Visual rules are in the [Design system](design.md).
 
 On phones, the five sections are top-level pages. Each has a menu button at the top left that opens
-the Menu: the same five sections, then an account row to Settings and Log out. Planner and
-Nutrition put previous and next week buttons at the top right. Prep opens from a cook day, and
+the Menu: the same five sections, then an account row to Settings and Log out. Planner,
+Shopping, and Nutrition put previous and next week buttons at the top right. Prep opens from a cook day, and
 pages inside a section have a back link on phones and a breadcrumb on desktop.
 
 ## Callie on every page
@@ -52,7 +52,7 @@ Callie is part of every app page, not a separate screen
 | Generation / preview | Plan request, progress/cancel, preview, Save, Save and add to rotation, Edit, Discard. | [Library](library.md#generate-and-preview) |
 | Prep | Cook-day walkthrough: equipment, ordered steps to check off, saved progress. | [Prep](prep.md) |
 | Recipes | Seed and private recipes; search, favorites, detail, edit (private version), Place, Add to rotation. | [Recipes](recipes.md) |
-| Shopping List | One household list with a tab per upcoming cook day (next one by default), merged across plans: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
+| Shopping List | One household list, one calendar week at a time with the Planner's week picker (the next cook day's week by default). Each cook date in the week is a section, merged across plans: categories, editable quantities, own items, checkboxes. | [Shopping](shopping.md) |
 | Rotation | One list of plans that repeats weekly: on/off switch, rows with dates and results, Add a plan, reorder, Skip, Remove, Past weeks. | [Rotation](schedules.md) |
 | Nutrition | A week picker; for each eater, daily average, macro split, and calories by day; an Everyone view comparing eaters; and the week's highest-calorie meals, from USDA ingredient data. | [Nutrition](nutrition.md) |
 | Settings | Household and eater preferences, portion sizes, units, theme, timezone, email, password, plan and usage, connected agents, deletion. | [Accounts](accounts.md#settings) |

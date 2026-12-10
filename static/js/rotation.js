@@ -63,6 +63,10 @@
   document.addEventListener("htmx:afterSettle", function () {
     sortable(document);
   });
+  // Callie's live refresh swaps the list without an htmx settle.
+  document.addEventListener("callie:refreshed", function () {
+    sortable(document);
+  });
 
   // "A new plan from Callie" swaps the picker for the prompt dialog.
   document.addEventListener("click", function (event) {
