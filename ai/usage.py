@@ -56,11 +56,29 @@ def record_usage(run: GenerationRun, usage: RunUsage, *, model_names: Iterable[s
 
 
 def log_tool_call(
-    run: GenerationRun, *, tool: str, arguments: Any, result: Any, caller: str
+    run: GenerationRun,
+    *,
+    tool: str,
+    arguments: Any,
+    result: Any,
+    caller: str,
+    summary: str = "",
+    changed: Iterable[str] = (),
 ) -> None:
     """Append one tool call to the run's log. `caller` says who called it (Callie, or a
-    connected agent's name). Arguments and results must be JSON values."""
-    entry = {"tool": tool, "arguments": arguments, "result": result, "caller": caller}
+    connected agent's name). Arguments and results must be JSON values.
+
+    `summary` is the step in plain words the chat shows ("Changed Tuesday dinner to tofu
+    stir-fry"); empty for calls the chat doesn't list (a failed call). `changed` names what a
+    write touched ("plan", "shopping", "rotation"), so a call with it is a write that landed."""
+    entry = {
+        "tool": tool,
+        "arguments": arguments,
+        "result": result,
+        "caller": caller,
+        "summary": summary,
+        "changed": list(changed),
+    }
     with transaction.atomic():
         locked = GenerationRun.objects.select_for_update().filter(pk=run.pk).first()
         if locked is None:

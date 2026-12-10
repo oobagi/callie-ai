@@ -5,6 +5,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.conf import settings
+from django.db.models import Sum
 from django.utils import timezone
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import UsageLimits
@@ -15,6 +16,7 @@ from .models import PLAN_KINDS, UNCOUNTED_STATES, RunKind
 
 ONE_JOB = "one_job"
 WEEKLY_PLANS = "weekly_plans"
+WEEKLY_BUDGET = "weekly_budget"
 
 
 class LimitReached(Exception):
@@ -35,6 +37,12 @@ def one_job_limit() -> LimitReached:
 def weekly_plans_limit() -> LimitReached:
     plans = settings.AI_PLANS_PER_WEEK
     return LimitReached(WEEKLY_PLANS, f"You've used all {plans} plans this week. More on Monday.")
+
+
+def weekly_budget_limit() -> LimitReached:
+    return LimitReached(
+        WEEKLY_BUDGET, "You've used this week's Callie budget. It resets on Monday."
+    )
 
 
 def week_start(household: Household, now: datetime.datetime | None = None) -> datetime.date:
@@ -58,8 +66,18 @@ def plans_used_this_week(household: Household, now: datetime.datetime | None = N
 
 
 def weekly_budget() -> Decimal:
-    """The weekly Callie budget in USD for chat turns and reworks (enforced by #64)."""
+    """The weekly Callie budget in USD for chat turns and reworks."""
     return Decimal(settings.AI_WEEKLY_BUDGET_USD)
+
+
+def callie_budget_left(household: Household, now: datetime.datetime | None = None) -> Decimal:
+    """USD left in this week's Callie budget, never below zero. Agent turns spend it (a rework
+    runs inside a turn, so its cost lands on the turn). `start_run` refuses a turn at zero, and
+    Settings shows `left / weekly_budget()` as its meter, so both read this one function."""
+    spent = household.ai_runs.filter(
+        kind=RunKind.AGENT_TURN, week_start=week_start(household, now)
+    ).aggregate(spent=Sum("cost"))["spent"] or Decimal(0)
+    return max(Decimal(0), weekly_budget() - spent)
 
 
 def usage_limits(kind: str) -> UsageLimits:

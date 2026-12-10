@@ -41,6 +41,13 @@ TOO_LONG = "Callie took too long and stopped. Nothing was saved."
 OVER_LIMIT = "Callie hit this run's usage limit and stopped. Nothing was saved."
 WENT_WRONG = "Something went wrong. Nothing was saved."
 NOT_OWNER = "The account that started this no longer owns the household."
+# A turn's writes land as it goes, so its errors don't say "Nothing was saved"; the chat lists
+# what did land instead.
+TURN_ERRORS = {
+    TOO_LONG: "Callie took too long and stopped.",
+    OVER_LIMIT: "Callie hit this turn's usage limit and stopped.",
+    WENT_WRONG: "Something went wrong.",
+}
 
 
 class RunCancelled(Exception):
@@ -50,8 +57,9 @@ class RunCancelled(Exception):
 @dataclass
 class Outcome:
     """What a runner made. `save` runs inside the final transaction, after the cancel and
-    ownership checks; it writes the draft and sets `run.draft` and `run.draft_meta`. `state`
-    defaults to ready for a generation and done for an agent turn."""
+    ownership checks; it writes the draft and sets `run.draft` and `run.draft_meta` (a turn sets
+    `run.reply` or `run.pending_confirmation`). `state` defaults to ready for a generation and
+    done for an agent turn; a turn that needs a yes ends at waiting."""
 
     save: Callable[[GenerationRun], None] | None = None
     state: str | None = None
@@ -112,14 +120,30 @@ def _owner_problem(run: GenerationRun) -> str:
     return ""
 
 
+END_FIELDS = [
+    "state",
+    "error",
+    "finished_at",
+    "latency_ms",
+    "draft",
+    "draft_meta",
+    "reply",
+    "pending_confirmation",
+]
+
+
 def _end(run: GenerationRun, state: str, error: str = "") -> None:
-    """Set a final state. Call inside a transaction that holds the run's row lock."""
+    """Set a final state, or pause a turn at waiting for confirmation. Call inside a transaction
+    that holds the run's row lock. A turn resumed after a confirmation adds its second leg's
+    latency to the first."""
+    now = timezone.now()
     run.state = state
     run.error = error
-    run.finished_at = timezone.now()
+    run.finished_at = None if state == RunState.WAITING else now
     if run.started_at:
-        run.latency_ms = int((run.finished_at - run.started_at).total_seconds() * 1000)
-    run.save(update_fields=["state", "error", "finished_at", "latency_ms", "draft", "draft_meta"])
+        leg = int((now - run.started_at).total_seconds() * 1000)
+        run.latency_ms = (run.latency_ms or 0) + leg
+    run.save(update_fields=END_FIELDS)
 
 
 def _locked(run_id: int) -> GenerationRun | None:
@@ -208,10 +232,14 @@ def execute_run(run_id: int) -> None:
         ending = None
     record_usage(run, work.usage, model_names=work.model_names)
     if ending is not None:
-        _fail(run_id, *ending)
+        state, error = ending
+        if run.kind == RunKind.AGENT_TURN:
+            error = TURN_ERRORS.get(error, error)
+        _fail(run_id, state, error)
         return
     try:
         _finish(run_id, outcome)
     except Exception:
         logger.exception("Run %s failed while saving", run_id)
-        _fail(run_id, RunState.FAILED, WENT_WRONG)
+        error = TURN_ERRORS[WENT_WRONG] if run.kind == RunKind.AGENT_TURN else WENT_WRONG
+        _fail(run_id, RunState.FAILED, error)

@@ -1,0 +1,157 @@
+"""Callie's tool plumbing for agent turns (docs/ai.md#tools).
+
+- `CallieDeps` carries the household from the signed-in session (the model never supplies it),
+  the actor, and the running turn. Tools read the household only from here.
+- `callie_tools` is Callie's tool set. #31 adds the shared tools to it; the MCP server (#65)
+  reuses them.
+- A tool returns a `Step`: the plain words the chat shows, what a write `changed`, and data for
+  the model.
+- An asks-first tool is registered with `asks_first` and calls `ask(ctx, question)` after its
+  checks pass. The first call pauses the turn with that question; the call runs for real only
+  when the user confirms, and checks everything again then.
+- `owned` looks an ID up inside the household; a miss is a retry for the model, never a leak.
+- `StepToolset` wraps the tool sets for a turn: it checks the cancel flag before each call and
+  logs every call on the run.
+"""
+
+from dataclasses import dataclass
+from typing import Any
+
+from asgiref.sync import sync_to_async
+from django.conf import settings
+from django.http import Http404
+from pydantic import BaseModel
+from pydantic_ai import ApprovalRequired, ModelRetry, RunContext
+from pydantic_ai.toolsets import AbstractToolset, FunctionToolset, WrapperToolset
+from pydantic_core import to_jsonable_python
+
+from accounts.models import Household
+from accounts.scoping import get_for_household_or_404
+
+from .limits import callie_budget_left, plans_used_this_week, weekly_budget
+from .usage import log_tool_call
+from .work import RunWork
+
+ASKS_FIRST = {"asks_first": True}
+
+
+@dataclass
+class CallieDeps:
+    household: Household
+    actor: Any = None
+    work: RunWork | None = None
+    caller: str = "Callie"
+
+
+class Step(BaseModel):
+    """A tool's result. `summary` is the step in plain words ("Changed Tuesday dinner to tofu
+    stir-fry"); `changed` names what a write touched ("plan", "shopping", "rotation"); `data` is
+    what the model reads."""
+
+    summary: str
+    changed: list[str] = []
+    data: dict[str, Any] = {}
+
+
+callie_tools: FunctionToolset[CallieDeps] = FunctionToolset()
+# Only with AI_MODEL=test, so the scripted test turn can pause without keys.
+test_tools: FunctionToolset[CallieDeps] = FunctionToolset()
+
+
+def asks_first(toolset: FunctionToolset[CallieDeps]):
+    """Register an asks-first tool. Its metadata marks it destructive for MCP (#65)."""
+    return toolset.tool(metadata=ASKS_FIRST)
+
+
+def ask(ctx: RunContext[CallieDeps], question: str) -> None:
+    """Pause the turn for the user's yes, unless they already gave it for this call."""
+    if not ctx.tool_call_approved:
+        raise ApprovalRequired(metadata={"question": question})
+
+
+async def owned(ctx: RunContext[CallieDeps], model_or_queryset, *, via="household", **lookup):
+    """The household's object, or a retry telling the model the ID is unknown."""
+    try:
+        return await sync_to_async(get_for_household_or_404)(
+            model_or_queryset, ctx.deps.household, via=via, **lookup
+        )
+    except Http404:
+        raise ModelRetry("Nothing with that ID in this household.") from None
+
+
+class AskSkipped(Exception):
+    """An asks-first tool returned without calling `ask`. The turn fails."""
+
+
+class StepToolset(WrapperToolset[CallieDeps]):
+    """Checks the cancel flag before every call and logs every call on the run."""
+
+    async def call_tool(self, name, tool_args, ctx, tool):
+        work = ctx.deps.work
+        if work is not None:
+            await work.check_cancelled()
+        try:
+            result = await super().call_tool(name, tool_args, ctx, tool)
+        except ApprovalRequired as asked:
+            await self._log(ctx, name, tool_args, {"asked": (asked.metadata or {}).get("question")})
+            raise
+        except ModelRetry as retry:
+            await self._log(ctx, name, tool_args, {"error": retry.message})
+            raise
+        if isinstance(result, Step):
+            await self._log(ctx, name, tool_args, result.data, result.summary, result.changed)
+        else:
+            await self._log(ctx, name, tool_args, result, _words(name))
+        if (tool.tool_def.metadata or {}).get("asks_first") and not ctx.tool_call_approved:
+            # A bug in the tool: it must call `ask` before it changes anything.
+            raise AskSkipped(f"{name} asks first but ran without asking.")
+        return result
+
+    async def _log(self, ctx, name, arguments, result, summary="", changed=()):
+        work = ctx.deps.work
+        if work is None:
+            return
+        await sync_to_async(log_tool_call)(
+            work.run,
+            tool=name,
+            arguments=to_jsonable_python(arguments),
+            result=to_jsonable_python(result),
+            caller=ctx.deps.caller,
+            summary=summary,
+            changed=changed,
+        )
+
+
+def _words(name: str) -> str:
+    return name.replace("_", " ").capitalize()
+
+
+def turn_toolsets(test_mode: bool) -> list[AbstractToolset[CallieDeps]]:
+    toolsets = [callie_tools, test_tools] if test_mode else [callie_tools]
+    return [StepToolset(toolset) for toolset in toolsets]
+
+
+# Tools
+
+
+@callie_tools.tool
+async def read_usage_left(ctx: RunContext[CallieDeps]) -> Step:
+    """How much of this week's Callie use is left: plans, and the chat budget as a percent."""
+
+    def usage():
+        household = ctx.deps.household
+        budget = weekly_budget()
+        left = callie_budget_left(household)
+        return {
+            "plans_left": max(0, settings.AI_PLANS_PER_WEEK - plans_used_this_week(household)),
+            "chat_budget_left_percent": int(left * 100 / budget) if budget else 0,
+        }
+
+    return Step(summary="Checked this week's usage", data=await sync_to_async(usage)())
+
+
+@asks_first(test_tools)
+async def confirm_test(ctx: RunContext[CallieDeps]) -> Step:
+    """Test only: a step that asks first and changes nothing."""
+    ask(ctx, "Run the confirm test step?")
+    return Step(summary="Ran the confirm test step")

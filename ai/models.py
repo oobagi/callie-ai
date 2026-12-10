@@ -56,6 +56,21 @@ PLAN_KINDS = [RunKind.NEW_PLAN, RunKind.ROTATION]
 UNCOUNTED_STATES = [RunState.FAILED, RunState.CANCELLED]
 
 
+class Conversation(models.Model):
+    """The household's Callie chat. `messages` is the model's message history (PydanticAI's
+    `ModelMessagesTypeAdapter` JSON), trimmed to a bounded window after each finished turn. What
+    the chat shows comes from the turns themselves (`GenerationRun.conversation`)."""
+
+    household = models.OneToOneField(
+        Household, on_delete=models.CASCADE, related_name="conversation"
+    )
+    messages = models.JSONField(default=list, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Conversation {self.pk} ({self.household})"
+
+
 class GenerationRun(models.Model):
     """A generation run (new plan or rotation week) or an agent turn.
 
@@ -66,7 +81,10 @@ class GenerationRun(models.Model):
       created (`{"recipes": [...], "ingredients": [...]}`), so saving or discarding it can find
       them.
     - `tool_calls` is the log of every tool call: `{"tool", "arguments", "result", "caller"}`.
-    - `pending_confirmation` is the tool call waiting for the user's yes, if any.
+    - `pending_confirmation` holds the tool calls waiting for the user's yes and the paused
+      message history (`ai.turns`). The client never supplies it; Confirm only says yes or no.
+    - Agent turns link their `conversation`; `request` holds the message text and the checked
+      page context, and `reply` the final answer.
     - Usage (`requests`, `tool_call_count`, tokens, `cost` in USD, `latency_ms`, `model_names`)
       is recorded on every run, finished or not.
     - `job_id` is procrastinate's job. It is internal: pages find a run through its household.
@@ -99,6 +117,14 @@ class GenerationRun(models.Model):
     draft_meta = models.JSONField(default=dict, blank=True)
     tool_calls = models.JSONField(default=list, blank=True)
     pending_confirmation = models.JSONField(null=True, blank=True)
+    conversation = models.ForeignKey(
+        Conversation,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="turns",
+    )
+    reply = models.TextField(blank=True)
 
     cancel_requested = models.BooleanField(default=False)
     error = models.CharField(max_length=255, blank=True)
@@ -130,6 +156,10 @@ class GenerationRun(models.Model):
                 condition=Q(state__in=RunState.values), name="ai_run_state_valid"
             ),
             models.CheckConstraint(condition=Q(cost__gte=0), name="ai_run_cost_not_negative"),
+            models.CheckConstraint(
+                condition=Q(conversation__isnull=True) | Q(kind=RunKind.AGENT_TURN),
+                name="ai_run_conversation_only_on_turns",
+            ),
         ]
         indexes = [
             models.Index(fields=["household", "state"], name="ai_run_household_state_idx"),
@@ -143,7 +173,15 @@ class GenerationRun(models.Model):
 
     def save(self, *args, **kwargs):
         named = kwargs.get("update_fields")
-        if named is None or {"draft", "draft_id", "household", "household_id"} & set(named):
+        watched = {
+            "draft",
+            "draft_id",
+            "household",
+            "household_id",
+            "conversation",
+            "conversation_id",
+        }
+        if named is None or watched & set(named):
             self.check_household()
         super().save(*args, **kwargs)
 
@@ -158,6 +196,8 @@ class GenerationRun(models.Model):
     def check_household(self):
         if self.draft_id and self.draft.household_id != self.household_id:
             raise ValidationError({"draft": "That plan belongs to another household."})
+        if self.conversation_id and self.conversation.household_id != self.household_id:
+            raise ValidationError({"conversation": "That chat belongs to another household."})
 
     def clean(self):
         self.check_household()
