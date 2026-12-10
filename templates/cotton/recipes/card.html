@@ -5,9 +5,7 @@ One recipe in the grid: title, time and yield, private badge, and the favorite t
 {% load quantities recipes %}
 <c-vars card />
 <article class="recipe-card">
-  <span class="recipe-card__art recipe-card__art--{{ card.recipe.kind }}" aria-hidden="true">
-    <c-icon name="{% if card.recipe.kind == 'component' %}layers{% elif card.recipe.kind == 'snack' %}coffee{% else %}egg-fried{% endif %}" />
-  </span>
+  <c-recipe-thumb size="tile" kind="{{ card.recipe.kind }}" class="recipe-card__art" />
   <div class="recipe-card__text">
     <h2 class="recipe-card__title"><a class="recipe-card__link" href="{% url 'catalog:recipe' card.recipe.pk %}">{{ card.version.title }}</a></h2>
     <p class="recipe-card__meta">
@@ -15,8 +13,8 @@ One recipe in the grid: title, time and yield, private badge, and the favorite t
     </p>
     {% if card.is_private or card.missing_equipment %}
       <p class="recipe-card__tags">
-        {% if card.is_private %}<span class="tag">Your copy</span>{% endif %}
-        {% if card.missing_equipment %}<span class="tag tag--warning">Needs {{ card.missing_equipment.0.name|lower }}</span>{% endif %}
+        {% if card.is_private %}<c-status-pill tone="green" icon="user">Your copy</c-status-pill>{% endif %}
+        {% if card.missing_equipment %}<c-status-pill tone="yellow">Needs {{ card.missing_equipment.0.name|lower }}</c-status-pill>{% endif %}
       </p>
     {% endif %}
   </div>
