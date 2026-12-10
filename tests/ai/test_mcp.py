@@ -248,6 +248,37 @@ def test_edits_show_in_history_under_the_agent_and_undo(client, sp, fake_tools):
     assert snapshot(sp.plan) == before
 
 
+def test_history_names_the_agent_after_revoke_and_escapes_it(client, sp, fake_tools):
+    """Scenario 11: the saved plan's History shows the client name the user approved."""
+
+    @fake_tools.tool
+    async def change_saved_servings(ctx: RunContext[CallieDeps], servings: int) -> Step:
+        """Change servings on the saved plan."""
+
+        def edit():
+            template = sp.template.__class__.objects.get(pk=sp.template.pk)
+            meal = template.meals.first()
+            apply_edit(
+                template, ChangeServings(meal, servings), template.revision, ctx.deps.edit_actor()
+            )
+
+        await sync_to_async(edit)()
+        return Step(summary=f"Changed servings to {servings}", changed=["plan"])
+
+    owner = sp.household.owner
+    token = give_token(owner, name="<b>Claude</b> Desktop")
+    assert call(client, token, "change_saved_servings", {"servings": 5})["isError"] is False
+    client.force_login(owner)
+    page = client.get(f"/plans/{sp.template.pk}/").content.decode()
+    assert "&lt;b&gt;Claude&lt;/b&gt; Desktop (connected agent): set Day 1" in page
+    assert "<b>Claude</b>" not in page and "Connected agent:" not in page
+    agent = ConnectedAgent.objects.get(household=sp.household)
+    revoke_connected_agent(owner, agent.pk)
+    agent.application.delete()
+    page = client.get(f"/plans/{sp.template.pk}/").content.decode()
+    assert "&lt;b&gt;Claude&lt;/b&gt; Desktop (connected agent): set Day 1" in page
+
+
 def test_bad_arguments_and_unknown_tools_are_errors(client, sp, fake_tools):
     token = give_token(sp.household.owner)
     assert call(client, token, "change_servings", {"servings": "lots"})["isError"] is True
