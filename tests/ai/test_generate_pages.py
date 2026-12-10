@@ -294,6 +294,30 @@ def test_preview_shows_the_draft(owner, ready):
     assert "Save and add to rotation" in page  # #45
 
 
+def test_preview_names_shared_components_on_their_cook_day(owner, ready, monkeypatch):
+    """Scenario 3: "Shared: <component> for <meal> and <meal>." on the cook day card. The test
+    model doesn't always share a batch, so one batch is marked shared here."""
+    import dataclasses
+
+    from ai.drafts import SharedComponent
+    from planning import views_generate
+
+    real = views_generate.draft_preview
+
+    def with_shared(run):
+        preview = real(run)
+        batch = next(batch for cook in preview.cook_days for batch in cook.batches)
+        shared = SharedComponent(batch, ("Taco night", "Burrito bowls"))
+        return dataclasses.replace(preview, shared_components=(shared,))
+
+    monkeypatch.setattr(views_generate, "draft_preview", with_shared)
+    page = owner.get(reverse("planning:generate_run", args=[ready.pk])).content.decode()
+
+    batch = next(batch for cook in real(ready).cook_days for batch in cook.batches)
+    title = escape(batch.recipe_version.title)
+    assert f"Shared: {title} for Taco night and Burrito bowls." in page
+
+
 def test_preview_prep_shows_each_dish_servings(owner, ready):
     """#175: each dish batch's first prep step names its servings, as the Prep page does."""
     page = owner.get(reverse("planning:generate_run", args=[ready.pk])).content.decode()
