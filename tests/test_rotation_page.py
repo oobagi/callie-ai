@@ -96,6 +96,15 @@ def test_rows_show_their_weeks_and_results_in_order(sp, owner):
     assert reverse("rotation:move", args=[rotation.entries.first().pk]) in page
 
 
+def test_the_rows_refresh_when_callie_changes_the_rotation(sp, owner):
+    rotate(sp, sp.template)
+
+    page = get(owner)
+
+    assert 'id="rotation-list"' in page
+    assert page.count('data-callie-refresh="rotation"') == 1
+
+
 def test_off_dims_the_list_and_the_switch_turns_it_on(sp, owner):
     rotation = rotate(sp, sp.template, is_on=False)
 
