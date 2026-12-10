@@ -28,7 +28,7 @@ from ai.manifest import (
 from ai.models import RunState
 from ai.validation import validate_draft
 from ai.work import OVER_LIMIT
-from catalog.models import Equipment, Ingredient, OwnedEquipment, Recipe, StorageRule
+from catalog.models import Equipment, ExclusionTag, Ingredient, OwnedEquipment, Recipe, StorageRule
 from planning.models import PlanTemplate, TemplateMeal
 
 from .test_generation import counts, every_dinner, generate, use_manifest, use_recipes
@@ -405,3 +405,18 @@ def test_save_validates_again(home, eaters, soup, monkeypatch):
     assert "Something changed." in run.error
     assert len(calls) == 2 and run.requests == 2
     assert counts() == before
+
+
+@pytest.mark.parametrize(
+    ("name", "tag"),
+    [
+        ("Buttermilk", ExclusionTag.MILK),
+        ("Parmesan", ExclusionTag.MILK),
+        ("Soy sauce", ExclusionTag.WHEAT),
+        ("Soy sauce", ExclusionTag.GLUTEN),
+        ("Panko breadcrumbs", ExclusionTag.WHEAT),
+    ],
+)
+def test_common_names_count_for_their_tag(name, tag):
+    words = validation.TAG_WORDS[tag]
+    assert any(validation._has_word(validation._words(name), word) for word in words)

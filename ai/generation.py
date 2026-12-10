@@ -134,7 +134,7 @@ Your meal-prep plan failed checks. Fix every listed error and return the whole c
 - recipes: write out only the new recipes you add or change, in full. New recipes you keep
   unchanged are reused as they are.
 - If the request can't be met (for example, every option breaks a firm exclusion), say which
-  requirement in impossible, in one short sentence, instead of guessing.
+  requirement is impossible, in one short sentence, instead of guessing.
 """
 
 
