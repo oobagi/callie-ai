@@ -1,0 +1,33 @@
+{% comment %}
+Connected agents: each one's name, scope, and last use, with Revoke (#67). `agents` comes from
+accounts.agent_views.connected_agents; `back` is where Revoke returns. The confirm dialogs are
+in settings/_revoke_agents.html, in the page's overlays block.
+{% endcomment %}
+<section class="settings-group" aria-labelledby="group-agents">
+  <c-section-header title="Connected agents" id="group-agents" />
+  {% if agents %}
+    <ul class="list-card agent-list">
+      {% for agent in agents %}
+        <li>
+          <c-settings.icon-row icon="plug">
+            <c-slot name="title">{{ agent.name }}</c-slot>
+            {{ agent.status }}
+            <c-slot name="action">
+              <button type="button" class="btn btn-secondary btn-xs" data-bs-toggle="modal" data-bs-target="#revoke-agent-{{ agent.pk }}">Revoke<span class="visually-hidden"> {{ agent.name }}</span></button>
+            </c-slot>
+          </c-settings.icon-row>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="list-card agent-list agent-list--empty">
+      <c-empty-state icon="plug">
+        <c-slot name="title">No connected agents</c-slot>
+        Add Callie to Claude or ChatGPT with the server URL, then log in here and pick what it can do.
+        {% if empty_link %}
+          <c-slot name="actions"><c-button variant="secondary" size="sm" href="{% url 'accounts:settings_agents' %}">How to connect</c-button></c-slot>
+        {% endif %}
+      </c-empty-state>
+    </div>
+  {% endif %}
+</section>

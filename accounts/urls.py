@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import settings_views, views
+from . import account_views, agent_views, settings_views, views
 
 app_name = "accounts"
 
@@ -31,6 +31,14 @@ urlpatterns = [
         name="settings_email_confirm",
     ),
     path("settings/password/", settings_views.settings_password, name="settings_password"),
+    path("settings/plan/", account_views.settings_plan, name="settings_plan"),
+    path("settings/delete/", account_views.settings_delete, name="settings_delete"),
+    path("settings/agents/", agent_views.settings_agents, name="settings_agents"),
+    path(
+        "settings/agents/<int:agent_id>/revoke/",
+        agent_views.settings_agent_revoke,
+        name="settings_agent_revoke",
+    ),
     path("settings/<slug:section>/", settings_views.settings_section, name="settings_section"),
     path("dev/components/", views.ComponentsView.as_view(), name="components"),
 ]

@@ -3,11 +3,18 @@ turn is found through its household, so another household's is a 404.
 
 The JSON chat endpoints are the turn API (#64). The `chat_*` views render the same turns as HTML
 for the Callie panel (#66): the thread, a sent message, one turn while the panel polls it, and a
-Confirm or Cancel answer."""
+Confirm or Cancel answer.
+
+Deleting the account confirms with the user's password (docs/accounts.md#account-deletion). The
+confirm views check it with allauth's ReauthenticateForm, record the reauthentication, and only
+then pass the yes on; the password never reaches the turn or the model."""
 
 import json
 from functools import wraps
 
+from allauth.account.forms import ReauthenticateForm
+from allauth.account.internal.flows.reauthentication import reauthenticate_by_password
+from allauth.core import ratelimit
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
@@ -24,11 +31,14 @@ from .limits import LimitReached
 from .models import GenerationRun
 from .runs import cancel_run, get_run
 from .turns import (
+    PasswordNeeded,
     TurnNotWaiting,
     confirm_turn,
     conversation_for,
     get_turn,
+    needs_password,
     recent_turns,
+    settings_url,
     start_turn,
     turn_status,
     undo_turn,
@@ -77,6 +87,29 @@ def _payload(request: HttpRequest) -> dict:
     return data
 
 
+ENTER_PASSWORD = "Enter your password to confirm."
+# Until the chat card has a password field (#66b), the panel points to the Settings page.
+USE_SETTINGS = "This needs your password. Do it in Settings instead:"
+WRONG_PASSWORD = "That isn't your password."
+TOO_MANY_TRIES = "Too many tries. Wait a minute and try again."
+
+
+def _password_problem(request: HttpRequest, run: GenerationRun, approve: bool, password) -> str:
+    """Why a yes can't go on yet, or "" when no password is needed or it checks out. A good
+    password is recorded as a reauthentication, as on the Delete account page."""
+    if not approve or not needs_password(run):
+        return ""
+    if not password:
+        return ENTER_PASSWORD
+    if not ratelimit.consume(request, action="reauthenticate", user=request.user):
+        return TOO_MANY_TRIES
+    form = ReauthenticateForm(user=request.user, data={"password": str(password)})
+    if not form.is_valid():
+        return WRONG_PASSWORD
+    reauthenticate_by_password(request)
+    return ""
+
+
 def _refused(limit: LimitReached) -> JsonResponse:
     return JsonResponse({"limit": limit.limit, "error": limit.message}, status=429)
 
@@ -115,11 +148,16 @@ def turn_detail(request: HttpRequest, run_id: int) -> JsonResponse:
 def turn_confirm(request: HttpRequest, run_id: int) -> JsonResponse:
     """Confirm (`approve` true) or Cancel (`approve` false) the turn's waiting ask."""
     run = get_turn(get_household(request), run_id)
-    approve = _payload(request).get("approve") in (True, "true", "yes", "1", 1)
+    data = _payload(request)
+    approve = data.get("approve") in (True, "true", "yes", "1", 1)
+    if problem := _password_problem(request, run, approve, data.get("password")):
+        return JsonResponse({"error": problem}, status=429 if problem == TOO_MANY_TRIES else 400)
     try:
-        run = confirm_turn(run, approve)
+        run = confirm_turn(run, approve, reauthenticated=needs_password(run))
     except TurnNotWaiting:
         return JsonResponse({"error": "Callie isn't waiting for an answer."}, status=409)
+    except PasswordNeeded:
+        return JsonResponse({"error": ENTER_PASSWORD}, status=400)
     except LimitReached as limit:
         return _refused(limit)
     return JsonResponse(turn_status(run))
@@ -166,10 +204,16 @@ def _chat_login_required(view):
 
 
 def _turn_response(
-    request: HttpRequest, run, *, sent: bool = False, notice: str = ""
+    request: HttpRequest, run, *, sent: bool = False, notice: str = "", notice_url: str = ""
 ) -> HttpResponse:
     turn = _turn_view(run)
-    context = {"turn": turn, "tz": run.household.timezone, "sent": sent, "notice": notice}
+    context = {
+        "turn": turn,
+        "tz": run.household.timezone,
+        "sent": sent,
+        "notice": notice,
+        "notice_url": notice_url,
+    }
     response = render(request, "ai/chat/_turn.html", context)
     if turn["done"] and turn["changed"]:
         # Pages refresh the parts a turn changed (docs/ai.md#the-agent, "Live page updates").
@@ -217,10 +261,17 @@ def chat_answer(request: HttpRequest, run_id: int) -> HttpResponse:
     """Confirm or Cancel from the confirm card; the turn re-renders and polls again."""
     run = get_turn(get_household(request), run_id)
     approve = request.POST.get("approve") == "yes"
+    password = request.POST.get("password")
+    if approve and password is None and needs_password(run):
+        return _turn_response(request, run, notice=USE_SETTINGS, notice_url=settings_url(run))
+    if problem := _password_problem(request, run, approve, password):
+        return _turn_response(request, run, notice=problem)
     try:
-        run = confirm_turn(run, approve)
+        run = confirm_turn(run, approve, reauthenticated=needs_password(run))
     except TurnNotWaiting:
         run.refresh_from_db()
+    except PasswordNeeded:
+        return _turn_response(request, run, notice=ENTER_PASSWORD)
     except LimitReached as limit:
         # Still waiting: keep the turn and its card, say why, and let them Confirm again.
         return _turn_response(request, run, notice=limit.message)

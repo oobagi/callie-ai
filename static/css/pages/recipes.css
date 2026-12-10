@@ -691,3 +691,20 @@
   padding: 0;
   border: 0;
 }
+
+/* Add to rotation (#45): full width under Place on phones; on desktop a plain label. */
+@media (max-width: 991.98px) {
+  .recipe-actions__rotation {
+    flex: 1 0 100%;
+  }
+
+  .recipe-actions__rotation .btn {
+    width: 100%;
+  }
+}
+
+@media (min-width: 992px) {
+  .recipe-actions__rotation .icon {
+    display: none;
+  }
+}

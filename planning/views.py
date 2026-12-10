@@ -16,14 +16,12 @@ import datetime
 from collections import defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
-from functools import lru_cache
 from itertools import pairwise
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.staticfiles import finders
 from django.db.models import Prefetch
 from django.http import Http404
 from django.shortcuts import redirect, render
@@ -35,7 +33,7 @@ from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
 from accounts.scoping import StaleRevision, get_for_household_or_404, get_household
-from catalog.models import Category, OwnedEquipment
+from catalog.models import Category
 from planning.forms import AddItemForm, AmountForm
 from planning.models import (
     ChangeSource,
@@ -47,10 +45,13 @@ from planning.models import (
     PlanTemplate,
     ShoppingItem,
 )
+from planning.nutrition_views import today_rows
+from planning.prep_page import equipment_tiles
 from planning.services import library
 from planning.services.batches import PlanView, compute_batches
 from planning.services.buy_units import buy_amount, buy_quantity
 from planning.services.edits import Actor, EditError, NothingToUndo, undo
+from planning.services.nutrition import recipe_nutrition
 from planning.services.prep import compute_prep
 from planning.services.quantities import COUNT, format_quantity, split_quantity
 from planning.services.shopping import (
@@ -64,7 +65,8 @@ from planning.services.shopping import (
 )
 from planning.services.warnings import DIET, EQUIPMENT, FRIDGE_LIFE, plan_warnings
 from planning.views_place import PLACED, PLACED_VIEW, clash_partners, warning_popup
-from rotation.models import RotationEntry, RotationRun, RunResult
+from rotation.models import Rotation, RotationEntry, RotationRun, RunResult
+from rotation.services.callie import sync_callie_weeks
 from rotation.services.weeks import household_today, week_start
 
 SLOT_RANK = {slot: rank for rank, slot in enumerate(MealSlot.values)}
@@ -79,10 +81,6 @@ class PlaceholderView(LoginRequiredMixin, TemplateView):
     """Stand-in for a page that isn't built yet. Replace the view body; keep the route name."""
 
     template_name = "pages/placeholder.html"
-
-
-class NutritionView(PlaceholderView):
-    extra_context = {"page_title": "Nutrition", "nav_section": "nutrition"}
 
 
 class PlanDetailView(PlaceholderView):
@@ -109,6 +107,8 @@ HISTORY_SHOWN = 3
 # Toast actions ride on a message's extra tags: "action-<kind>-<plan id>".
 UNDO_ARCHIVE = "unarchive"
 OPEN_PLAN = "open"
+ROTATION_ADDED = "rotation"  # "Added to your rotation · Dec 14–20 · View · Undo" (#45)
+ROTATION_UNDO = "rotationundo"  # "Added for Dec 14–20 · Undo" on the Rotation page
 
 
 def _page(title, **context):
@@ -146,6 +146,11 @@ def _toasts(request):
                 action, url = "Undo", reverse("planning:plan_unarchive", args=[pk])
             elif kind == OPEN_PLAN:
                 action, url = "Open", reverse("planning:plan", args=[pk])
+            elif kind == ROTATION_UNDO:
+                action, url = "Undo", reverse("rotation:remove", args=[pk])
+            elif kind == ROTATION_ADDED:
+                action, url = "View", reverse("rotation:rotation")
+                undo_url = reverse("rotation:remove", args=[pk])
             elif kind in (PLACED, PLACED_VIEW):  # calendar placement (#60)
                 action, url = "View", reverse("planning:dated_plan", args=[pk])
                 if kind == PLACED:
@@ -215,13 +220,6 @@ class GlanceCookDay:
 
 
 @dataclass(frozen=True)
-class EquipmentTile:
-    equipment: object
-    image: str
-    owned: bool
-
-
-@dataclass(frozen=True)
 class GroceryGroup:
     label: str
     lines: list
@@ -278,30 +276,6 @@ def _cook_days(prep, template):
             minutes=prep[day].active_min + prep[day].hands_off_min if day in prep else 0,
         )
         for day in sorted(template.cook_days)
-    ]
-
-
-@lru_cache(maxsize=64)
-def _equipment_image(slug):
-    path = f"img/equipment/{slug}.png"
-    return path if finders.find(path) else ""
-
-
-def _equipment(batches, household):
-    """Every piece of equipment the plan's batches use (components included), with whether the
-    household has it. Sorted by name."""
-    seen = {}
-    for batch in batches:
-        for item in batch.recipe_version.equipment.all():
-            seen[item.pk] = item
-    owned = set(
-        OwnedEquipment.objects.filter(household=household, equipment_id__in=seen).values_list(
-            "equipment_id", flat=True
-        )
-    )
-    return [
-        EquipmentTile(item, _equipment_image(item.slug), item.pk in owned)
-        for item in sorted(seen.values(), key=lambda item: item.name)
     ]
 
 
@@ -374,7 +348,7 @@ def plan_detail(request, pk):
         days=_days(template, view, members),
         people=len({eater.pk for meal in view.meals for eater in meal.eaters}),
         cook_days=_cook_days(prep, template),
-        equipment=_equipment(batches, household),
+        equipment=equipment_tiles(batches, household),
         prep_days=[(day + 1, prep[day]) for day in sorted(prep)],
         groceries=_groceries(template),
         history=history[:HISTORY_SHOWN],
@@ -557,6 +531,7 @@ class MealItem:
     batch_date: datetime.date | None = None
     clash: bool = False
     up_next: bool = False
+    macros: object = None  # Macro Mini on the Up next card (#68)
     # Keep both left two plans in this slot: the first-placed plan's meals and the rest (#60).
     clash_existing: list = field(default_factory=list)
     clash_new: list = field(default_factory=list)
@@ -785,6 +760,9 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             context["up_next"] = _up_next(selected_day, household)
             if context["up_next"]:
                 context["up_next"].up_next = True
+                context["up_next"].macros = recipe_nutrition(context["up_next"].meal.recipe_version)
+        if selected == today and selected_day.meals:
+            context["today_nutrition"] = today_rows(household, today)
         if context["day_is_empty"]:
             context["next_up"] = _next_up(household, selected)
         return context
@@ -838,6 +816,9 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             context["shopping_url"] = reverse("planning:shopping")
             context["next_cook_url"] = self.day_url(next_date)
         this_week = week_start(today)
+        rotation = Rotation.objects.filter(household=household).first()
+        if rotation is not None:
+            sync_callie_weeks(rotation, today)  # a failed or ended draft shows right away
         run = (
             RotationRun.objects.filter(
                 rotation__household=household,
@@ -852,7 +833,14 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             context["rotation_week"] = (
                 "This week's" if run.week_start == this_week else ("Next week's")
             )
-            context["rotation_url"] = reverse("rotation:rotation")
+            context["rotation_week_lower"] = context["rotation_week"].lower()
+            context["rotation_reason"] = run.reason.rstrip(".")
+            waiting = run.result == RunResult.DRAFT_WAITING and run.generation_run_id
+            context["rotation_url"] = (
+                reverse("rotation:review", args=[run.pk])
+                if waiting
+                else reverse("rotation:rotation")
+            )
         return context
 
     def callie_context(self, selected, monday, plans, meals):

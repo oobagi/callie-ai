@@ -101,8 +101,9 @@ any AI-estimated or user-entered values. Callie can quote these numbers only thr
 - **Single ingredient:** cooked white rice (FDC values per 100 g: 130 kcal, 28.2 g carbs, 2.7 g
   protein, 0.3 g fat), 150 g per serving: 195 kcal shown as "200 kcal", 42 g carbs, 4 g protein,
   0 g fat.
-- **Eater scaling:** that rice in a meal for Jaden (1.0) and Anwaar (0.5). Jaden's tab counts
-  200 kcal, Anwaar's 100 kcal; Everyone counts 300 kcal.
+- **Eater scaling:** that rice in a meal for Jaden (1.0) and Anwaar (0.5). Jaden's tab shows
+  200 kcal (195), Anwaar's 100 kcal (97.5). Everyone adds the unrounded values, 292.5, and
+  shows "290 kcal".
 - **Component counted once per serving:** a bowl using 150 g of a rice component that yields
   1,000 g from 330 g raw rice counts 49.5 g raw rice per serving, not the full batch.
 - **Missing data:** a plan with 10 meals where one snack uses a household-only ingredient shows
