@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if confirmation %}Confirm email{% else %}Email link expired{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto text-center" style="max-width: 28rem">
+  {% if confirmation and can_confirm %}
+    <h1 class="h3 mb-3">Confirm your email</h1>
+    <p class="text-body-secondary">Confirm that {{ confirmation.email_address.email }} is your email.</p>
+    <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+      {% csrf_token %}
+      {{ redirect_field }}
+      <button type="submit" class="btn btn-primary w-100">Confirm email</button>
+    </form>
+  {% elif confirmation %}
+    <h1 class="h3 mb-3">Email already in use</h1>
+    <p class="text-body-secondary">Another account already confirmed this email.</p>
+  {% else %}
+    <h1 class="h3 mb-3">Email link expired</h1>
+    <p class="text-body-secondary">This link was already used or is too old. Log in to send a new one.</p>
+    <a class="btn btn-primary w-100" href="{% url 'account_login' %}">Log in</a>
+  {% endif %}
+</div>
+{% endblock %}
