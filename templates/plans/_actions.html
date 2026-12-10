@@ -44,5 +44,6 @@ round icon buttons; Place shows full width under the header instead).
 <form id="plan-archive-{{ place }}" method="post" action="{% url 'planning:plan_archive' template.pk %}" hidden>{% csrf_token %}</form>
 <form id="plan-unarchive-{{ place }}" method="post" action="{% url 'planning:plan_unarchive' template.pk %}" hidden>{% csrf_token %}<input type="hidden" name="next" value="plan"></form>
 {% if place == "header" and not template.is_draft and not template.is_archived %}
-  <c-button variant="primary" size="md" icon="calendar-plus" href="{% url 'planning:plan_place' template.pk %}">Place</c-button>
+  {% url 'planning:plan_place' template.pk as place_url %}
+  <c-button variant="primary" size="md" icon="calendar-plus" href="{{ place_url }}?next={{ request.path|urlencode }}" hx-get="{{ place_url }}?next={{ request.path|urlencode }}" hx-target="#place-dialog-body" hx-push-url="false">Place</c-button>
 {% endif %}

@@ -165,7 +165,7 @@ def test_no_meals_today_offers_navigation_and_placement(sp, owner):
     assert "Next up: dinner on Wed, Dec 16." in html
     place = reverse("planning:place")
     assert place == "/planner/place/"
-    assert f'href="{place}?date=2026-12-15"' in html
+    assert f'href="{place}?date=2026-12-15&amp;next=' in html
     # Date navigation: every day of the week and the week buttons stay on the page.
     assert html.count('class="week-strip__day') == 7
     assert response.context["prev_day_url"].endswith("date=2026-12-08")
@@ -177,7 +177,7 @@ def test_empty_week_keeps_the_strip_and_offers_a_plan(sp, owner):
     assert response.context["week_is_empty"]
     assert "Nothing planned this week" in html
     assert html.count('class="week-strip__bars"') == 1  # the bar row keeps its space
-    assert f'href="{reverse("planning:place")}?date=2026-12-23"' in html
+    assert f'href="{reverse("planning:place")}?date=2026-12-23&amp;next=' in html
 
 
 def test_cook_day_shows_on_its_column(sp, owner):
