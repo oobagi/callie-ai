@@ -84,6 +84,13 @@ def needs(parent, child, amount, unit=None):
     )
 
 
+def seal_all(*unsealed):
+    """Seal every built version, as a real saved recipe is, except the ones still being drafted."""
+    skip = [v.pk for v in unsealed]
+    for v in RecipeVersion.objects.filter(sealed=False).exclude(pk__in=skip):
+        v.seal()
+
+
 def codes(errors):
     return [error.code for error in errors]
 
@@ -124,6 +131,7 @@ def test_flatten_scales_components_by_amount_over_child_yield():
     uses(bowl, egg, "2")
     needs(bowl, rice, "300")
 
+    seal_all()
     assert validate_graph(bowl) == []
     assert flatten(bowl) == {
         raw_rice: Quantity(Decimal("99"), "mass"),
@@ -145,6 +153,7 @@ def test_flatten_finds_nested_sauce_ingredients_and_their_exclusions():
     uses(bowl, tofu, "300")
     needs(bowl, sauce, "100")
 
+    seal_all()
     flat = flatten(bowl)
     assert flat[peanut] == Quantity(Decimal("50"), "mass")
     assert flat[sesame] == Quantity(Decimal("10"), "volume")  # 100/400 of 40/200 of 200 mL
@@ -163,17 +172,21 @@ def test_flatten_adds_an_ingredient_reached_by_two_paths():
     needs(bowl, rice, "1000")  # 10 g
     needs(bowl, sauce, "50")  # half the sauce: 10 g + 2.5 g
 
+    seal_all()
     assert flatten(bowl) == {garlic: Quantity(Decimal("23.5"), "mass")}
 
 
 def test_flatten_of_a_recipe_with_no_lines_is_empty():
-    assert flatten(dish("plain")) == {}
+    plain = dish("plain")
+    seal_all()
+    assert flatten(plain) == {}
 
 
 def test_flatten_refuses_an_invalid_graph():
     a, b = version("a"), version("b")
     needs(a, b, "10")
     needs(b, a, "10")
+    seal_all()
     with pytest.raises(GraphValidationError) as caught:
         flatten(a)
     assert codes(caught.value.errors) == [CYCLE]
@@ -190,6 +203,7 @@ def test_cycles_are_rejected():
     bowl = dish("bowl")
     needs(bowl, a, "10")
 
+    seal_all()
     errors = validate_graph(bowl)
     assert codes(errors) == [CYCLE]
     assert "Components loop" in errors[0].message
@@ -206,11 +220,15 @@ def _chain(levels):
 
 
 def test_depth_of_four_is_allowed():
-    assert validate_graph(_chain(MAX_DEPTH)) == []
+    top = _chain(MAX_DEPTH)
+    seal_all()
+    assert validate_graph(top) == []
 
 
 def test_depth_over_four_is_rejected():
-    errors = validate_graph(_chain(MAX_DEPTH + 1))
+    top = _chain(MAX_DEPTH + 1)
+    seal_all()
+    errors = validate_graph(top)
     assert codes(errors) == [TOO_DEEP]
     assert "5 levels" in errors[0].message
 
@@ -218,6 +236,7 @@ def test_depth_over_four_is_rejected():
 def test_unknown_component_ids_are_rejected():
     rice = version("rice")
     bowl = dish("bowl")
+    seal_all(bowl)
     errors = validate_graph(
         bowl,
         [
@@ -233,6 +252,7 @@ def test_another_households_component_counts_as_unknown():
     theirs = version("their-rice", owner=household("them"))
     mine = household("us")
     bowl = RecipeVersion(recipe=Recipe(slug="bowl", kind="dish"), household=mine, title="bowl")
+    seal_all()
     errors = validate_graph(bowl, [ComponentLine(theirs.pk, Decimal("10"), "g")])
     assert codes(errors) == [UNKNOWN_COMPONENT]
 
@@ -240,6 +260,7 @@ def test_another_households_component_counts_as_unknown():
 def test_unsaved_lines_that_close_a_loop_are_rejected():
     rice, sauce = version("rice"), version("sauce", yield_unit="mL")
     needs(rice, sauce, "10")
+    seal_all(sauce)
     errors = validate_graph(sauce, [ComponentLine(rice.pk, Decimal("10"), "g")])
     assert codes(errors) == [CYCLE]
 
@@ -248,6 +269,7 @@ def test_child_amount_must_use_the_childs_yield_dimension():
     sauce = version("sauce", yield_amount="400", yield_unit="mL")
     bowl = dish("bowl")
     needs(bowl, sauce, "100", unit="g")
+    seal_all()
     errors = validate_graph(bowl)
     assert codes(errors) == [DIMENSION]
     assert errors[0].version_id == bowl.pk
@@ -260,6 +282,7 @@ def test_nested_dimension_mismatches_are_found():
     uses(sauce, oil, "50", unit="g")
     bowl = dish("bowl")
     needs(bowl, sauce, "100")
+    seal_all()
     errors = validate_graph(bowl)
     assert codes(errors) == [DIMENSION]
     assert errors[0].version_id == sauce.pk
@@ -268,11 +291,13 @@ def test_nested_dimension_mismatches_are_found():
 def test_only_components_can_be_children():
     soup = dish("soup")
     bowl = dish("bowl")
+    seal_all(bowl)
     errors = validate_graph(bowl, [ComponentLine(soup.pk, Decimal("1"), "count")])
     assert codes(errors) == [NOT_COMPONENT]
 
 
 def test_unsaved_amounts_must_be_positive():
     rice = version("rice")
+    seal_all()
     errors = validate_graph(dish("bowl"), [ComponentLine(rice.pk, Decimal("0"), "g")])
     assert codes(errors) == [AMOUNT]
