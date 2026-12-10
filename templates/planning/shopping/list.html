@@ -1,0 +1,43 @@
+{% comment %}
+The list for one cook-day tab: Add an item, category groups, and Bought. htmx swaps this whole
+block after each change.
+{% endcomment %}
+<div id="shopping-list" class="shop-list">
+  {% if empty %}
+    <c-empty-state icon="shopping-basket" title="Nothing to buy yet" class="shop-empty">
+      Put a plan on the calendar and its groceries show up here.
+      <c-slot name="actions">
+        <c-button variant="primary" size="xs" href="{% url 'planning:planner' %}">Plan a new week</c-button>
+        <c-button variant="secondary" size="xs" href="{% url 'planning:planner' %}">Place a saved plan</c-button>
+      </c-slot>
+    </c-empty-state>
+  {% else %}
+    {% include "planning/shopping/add_form.html" with sheet=False %}
+
+    {% for group in groups %}
+      <section class="shop-group" aria-labelledby="shop-group-{{ group.key }}">
+        <c-section-header title="{{ group.label }}" id="shop-group-{{ group.key }}" />
+        <ul class="shop-items" role="list">
+          {% for row in group.rows %}<c-shopping.item :row="row" day="{{ day }}" />{% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+
+    {% if bought %}
+      <section class="shop-group shop-group--bought" aria-labelledby="shop-group-bought">
+        <c-section-header title="Bought" id="shop-group-bought">
+          {% if can_clear %}
+            <form method="post" action="{% url 'planning:shopping_clear' %}" hx-post="{% url 'planning:shopping_clear' %}" hx-target="#shopping-list" hx-swap="outerHTML">
+              {% csrf_token %}
+              <input type="hidden" name="day" value="{{ day }}">
+              <button type="submit" class="shop-clear">Clear bought</button>
+            </form>
+          {% endif %}
+        </c-section-header>
+        <ul class="shop-items" role="list">
+          {% for row in bought %}<c-shopping.item :row="row" day="{{ day }}" />{% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  {% endif %}
+</div>

@@ -73,7 +73,9 @@
     } catch (error) {
       from = null;
     }
-    var back = from && from.origin === location.origin && from.pathname !== location.pathname;
+    // Sign-in and onboarding pages aren't a place to go back to (login would bounce here again).
+    var auth = from && /^\/(login|logout|join|accounts|onboarding|authorize)\//.test(from.pathname);
+    var back = from && !auth && from.origin === location.origin && from.pathname !== location.pathname;
     location.assign(back ? from.href : leave);
   }
 
@@ -186,6 +188,12 @@
   if (panel.classList.contains("is-open")) {
     document.documentElement.classList.add("callie-open");
     open(false);
-    if (panel.dataset.ask) send(panel.dataset.ask);
+    if (panel.dataset.ask) {
+      send(panel.dataset.ask);
+      // Drop ?q= so a reload or a sign-in redirect doesn't send the message again.
+      var url = new URL(location.href);
+      url.searchParams.delete("q");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
   }
 })();

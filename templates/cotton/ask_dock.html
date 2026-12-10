@@ -9,6 +9,7 @@ pill is the composer inside the Callie panel.
   composer             the panel's message box: posts the message with htmx, no ⌘K hint
 Without JS, sending opens the Callie page with the message in `q`. With JS (callie.js), the dock
 opens the Callie panel and sends from there; Cmd+K or Ctrl+K opens it too.
+Both key hints are in the HTML; theme.js marks Macs before first paint and CSS shows one.
 {% endcomment %}
 <c-vars section="" placeholder="" desktop_placeholder="" :composer="False" />
 {% if composer %}
@@ -26,7 +27,7 @@ opens the Callie panel and sends from there; Cmd+K or Ctrl+K opens it too.
     <input class="ask-dock__input" type="text" name="q" autocomplete="off" aria-label="Message Callie" data-ask-dock
            placeholder="{% if placeholder %}{{ placeholder }}{% elif section == 'planner' %}Ask Callie to swap a meal...{% elif section == 'shopping' %}Ask Callie about your list...{% elif section == 'recipes' %}Ask Callie for a recipe...{% elif section == 'rotation' %}Ask Callie to skip a week...{% elif section == 'nutrition' %}Ask Callie about nutrition...{% elif section == 'settings' %}Ask Callie about settings...{% else %}Message Callie...{% endif %}"
            data-desktop-placeholder="{% if desktop_placeholder %}{{ desktop_placeholder }}{% elif placeholder %}{{ placeholder }}{% elif section == 'planner' %}Ask Callie to change this week...{% elif section == 'shopping' %}Ask Callie to add or swap items...{% elif section == 'recipes' %}Ask Callie for a recipe idea...{% elif section == 'rotation' %}Ask Callie about your rotation...{% elif section == 'nutrition' %}Ask Callie about your nutrition...{% elif section == 'settings' %}Ask Callie about settings...{% else %}Message Callie...{% endif %}">
-    <kbd class="ask-dock__shortcut" aria-hidden="true">⌘K</kbd>
+    <kbd class="ask-dock__shortcut" aria-hidden="true"><span class="ask-dock__key-mac">⌘K</span><span class="ask-dock__key-other">Ctrl K</span></kbd>
     <c-button type="submit" variant="primary" size="md" icon="arrow-up" label="Send" class="ask-dock__send" />
   </form>
 </div>

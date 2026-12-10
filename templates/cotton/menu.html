@@ -13,7 +13,7 @@ Never pass user text through a `:` attribute: extra attributes print in {{ attrs
 <div class="menu {% if up %}dropup{% else %}dropdown{% endif %} {{ class }}" {{ attrs }}>
   {{ trigger }}
   <ul class="dropdown-menu{% if align == 'end' %} dropdown-menu-end{% endif %}"{% if label %} aria-label="{{ label }}"{% endif %}>
-    {% if title %}<li class="menu__sheet-head"><span class="menu__sheet-grabber" aria-hidden="true"></span><span class="menu__sheet-title">{{ title }}</span><button type="button" class="menu__sheet-close" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button></li>{% endif %}
+    {% if title %}<li class="menu__sheet-head"><span class="menu__sheet-grabber" aria-hidden="true"></span><span class="menu__sheet-title">{{ title }}</span><button type="button" class="menu__sheet-close" aria-label="Close"><c-icon name="x" /></button></li>{% endif %}
     {{ slot }}
   </ul>
 </div>

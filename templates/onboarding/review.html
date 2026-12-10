@@ -13,10 +13,10 @@
                 <span class="review-row__label">{{ label }}</span>
                 <span class="review-row__value">{{ value }}</span>
                 {% for warning in warnings %}
-                  <span class="review-row__warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ warning }}</span>
+                  <span class="review-row__warning"><c-icon name="triangle-exclamation-point" /> {{ warning }}</span>
                 {% endfor %}
               </span>
-              <i class="bi bi-chevron-right review-row__chevron" aria-hidden="true"></i>
+              <c-icon name="chevron-right" class="review-row__chevron" />
               <span class="visually-hidden">Edit {{ label|lower }}</span>
             </a>
           </li>

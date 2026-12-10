@@ -6,5 +6,5 @@ fallback tile for the recipe's kind; swap in the photo here once recipes carry o
 {% endcomment %}
 <c-vars version size="row" class="" />
 <span class="recipe-thumb recipe-thumb--{{ size }} recipe-thumb--{{ version.recipe.kind }} {{ class }}" aria-hidden="true">
-  <i class="bi bi-{% if version.recipe.kind == 'component' %}layers{% elif version.recipe.kind == 'snack' %}cup-hot{% else %}egg-fried{% endif %}"></i>
+  {% if version.recipe.kind == 'component' %}<c-icon name="layers" />{% elif version.recipe.kind == 'snack' %}<c-icon name="coffee" />{% else %}<c-icon name="egg-fried" />{% endif %}
 </span>

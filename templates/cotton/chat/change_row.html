@@ -5,7 +5,7 @@ Burrito bowl"); `detail` is an optional second line ("Was Sesame soba").
 {% endcomment %}
 <c-vars icon="arrow-left-right" detail="" class="" />
 <li class="chat-change {{ class }}" {{ attrs }}>
-  <span class="chat-change__icon" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></span>
+  <span class="chat-change__icon" aria-hidden="true"><c-icon name="{{ icon }}" /></span>
   <span class="chat-change__text">
     <span class="chat-change__title">{{ slot }}</span>
     {% if detail %}<span class="chat-change__detail">{{ detail }}</span>{% endif %}

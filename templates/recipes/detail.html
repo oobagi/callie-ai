@@ -17,10 +17,10 @@
     <h1 class="recipe-header__title">{{ version.title }}</h1>
     {% if version.summary %}<p class="recipe-header__summary">{{ version.summary }}</p>{% endif %}
     <ul class="recipe-facts" role="list">
-      {% if total_minutes %}<li class="tag"><i class="bi bi-stopwatch" aria-hidden="true"></i>{{ total_minutes }} min</li>{% endif %}
-      {% if hands_off_minutes %}<li class="tag"><i class="bi bi-hourglass-split" aria-hidden="true"></i>{{ hands_off_minutes }} min hands-off</li>{% endif %}
-      {% if rule.can_freeze %}<li class="tag"><i class="bi bi-snow" aria-hidden="true"></i>Freezes</li>{% endif %}
-      {% if version.household_id %}<li class="tag tag--accent"><i class="bi bi-person" aria-hidden="true"></i>Your copy</li>{% endif %}
+      {% if total_minutes %}<li class="tag"><c-icon name="timer" />{{ total_minutes }} min</li>{% endif %}
+      {% if hands_off_minutes %}<li class="tag"><c-icon name="hourglass" />{{ hands_off_minutes }} min hands-off</li>{% endif %}
+      {% if rule.can_freeze %}<li class="tag"><c-icon name="snowflake" />Freezes</li>{% endif %}
+      {% if version.household_id %}<li class="tag tag--accent"><c-icon name="user" />Your copy</li>{% endif %}
     </ul>
   </header>
 
@@ -44,7 +44,7 @@
                 {{ row.name }}
                 {% if row.ingredient.owner_id %}
                   <button type="button" class="link-button" data-bs-toggle="modal" data-bs-target="#ingredient-{{ row.ingredient.pk }}">
-                    <i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit {{ row.name }}</span>
+                    <c-icon name="pencil" /><span class="visually-hidden">Edit {{ row.name }}</span>
                   </button>
                 {% endif %}
               </th>
@@ -91,7 +91,7 @@
       <ul class="recipe-panel equipment-list" role="list">
         {% for item, missing in equipment %}
           <li class="equipment-item{% if missing %} is-missing{% endif %}">
-            <span class="equipment-item__icon" aria-hidden="true"><i class="bi bi-{% if missing %}exclamation-circle{% else %}check-circle{% endif %}"></i></span>
+            <span class="equipment-item__icon" aria-hidden="true"><c-icon name="{% if missing %}circle-exclamation-point{% else %}circle-check{% endif %}" /></span>
             <span>{{ item.name }}</span>
             {% if missing %}<span class="equipment-item__note">You don't have this</span>{% endif %}
           </li>
@@ -123,9 +123,9 @@
     <h2 class="recipe-section__title" id="storage-title">Storage</h2>
     <div class="recipe-panel">
       <dl class="storage-list">
-        <div class="storage-row"><dt><i class="bi bi-box" aria-hidden="true"></i>Fridge</dt><dd>{{ rule.fridge_days|keeps_for }}</dd></div>
-        <div class="storage-row"><dt><i class="bi bi-snow" aria-hidden="true"></i>Freezer</dt><dd>{% if rule.can_freeze %}{{ rule.freezer_days|keeps_for }}{% else %}Don't freeze{% endif %}</dd></div>
-        {% if rule.reheat_note %}<div class="storage-row"><dt><i class="bi bi-fire" aria-hidden="true"></i>Reheat</dt><dd>{{ rule.reheat_note }}</dd></div>{% endif %}
+        <div class="storage-row"><dt><c-icon name="refrigerator" />Fridge</dt><dd>{{ rule.fridge_days|keeps_for }}</dd></div>
+        <div class="storage-row"><dt><c-icon name="snowflake" />Freezer</dt><dd>{% if rule.can_freeze %}{{ rule.freezer_days|keeps_for }}{% else %}Don't freeze{% endif %}</dd></div>
+        {% if rule.reheat_note %}<div class="storage-row"><dt><c-icon name="flame" />Reheat</dt><dd>{{ rule.reheat_note }}</dd></div>{% endif %}
       </dl>
       {% if sources %}
         <p class="storage-source">Source: {% for source in sources %}<a href="{{ source.url }}" rel="noopener noreferrer" target="_blank">{{ source.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>

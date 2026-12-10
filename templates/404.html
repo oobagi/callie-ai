@@ -10,7 +10,7 @@
     <h1 class="visually-hidden page-header--desktop">Not found</h1>
   {% endif %}
   <div class="state">
-    <span class="state__icon" aria-hidden="true"><i class="bi bi-file-earmark-x"></i></span>
+    <span class="state__icon" aria-hidden="true"><c-icon name="file-x" /></span>
     <div class="state__text">
       <{% if user.is_authenticated %}h2{% else %}h1{% endif %} class="state__title">We couldn't find that page</{% if user.is_authenticated %}h2{% else %}h1{% endif %}>
       <p class="state__body">The link may be old or wrong.</p>

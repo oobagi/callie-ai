@@ -53,7 +53,7 @@
   background: var(--warning-muted);
 }
 
-.pill--warning .bi {
+.pill--warning .icon {
   color: var(--macro-fats);
 }
 
@@ -785,7 +785,7 @@
     line-height: var(--leading-caption);
   }
 
-  .meal-chip__warning .bi {
+  .meal-chip__warning .icon {
     color: var(--macro-fats);
   }
 

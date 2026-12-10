@@ -7,9 +7,9 @@
   function syncThemeToggles() {
     var dark = root.getAttribute("data-bs-theme") === "dark";
     document.querySelectorAll("[data-theme-toggle]").forEach(function (toggle) {
-      var icon = toggle.querySelector(".bi");
+      var icon = toggle.querySelector(".icon use");
       var label = toggle.querySelector("span:not([aria-hidden])");
-      if (icon) icon.className = dark ? "bi bi-sun" : "bi bi-moon";
+      if (icon) icon.setAttribute("href", icon.getAttribute("href").replace(/#.*$/, dark ? "#sun" : "#moon"));
       if (label) label.textContent = dark ? "Light mode" : "Dark mode";
     });
   }
@@ -73,7 +73,6 @@
     var step = Number(stepper.dataset.step);
     var fraction = stepper.hasAttribute("data-fraction");
     var label = stepper.dataset.describes && document.getElementById(stepper.dataset.describes);
-    stepper.classList.add("is-enhanced");
 
     function sync() {
       var value = parseAmount(input.value);
@@ -107,12 +106,7 @@
   });
 
   // Cmd+K (Ctrl+K elsewhere) puts the cursor in the Ask Callie dock (docs/experience.md).
-  var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  if (!isMac) {
-    document.querySelectorAll(".ask-dock__shortcut").forEach(function (hint) {
-      hint.textContent = "Ctrl K";
-    });
-  }
+  var isMac = root.classList.contains("is-mac");
   // Penpot words the dock's placeholder differently on desktop.
   var wide = window.matchMedia("(min-width: 992px)");
   function syncDockPlaceholder() {

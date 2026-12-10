@@ -33,7 +33,6 @@ highlight the current section.
     <link rel="icon" href="{% static 'img/callie-64.png' %}">
     <script src="{% static 'js/theme.js' %}"></script>
     {% bootstrap_css %}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" integrity="sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk" crossorigin="anonymous">
     <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     {% if user.is_authenticated %}<link rel="stylesheet" href="{% static 'css/chat.css' %}">{% endif %}
@@ -46,7 +45,7 @@ highlight the current section.
       {% if user.is_authenticated %}
         <c-sidebar :user="user" :current="nav_section" />
         <c-top-bar>
-          <c-slot name="start">{% block topbar_start %}<c-button variant="secondary" size="sm" icon="list" label="Menu" data-bs-toggle="offcanvas" data-bs-target="#nav-menu" aria-controls="nav-menu" />{% endblock %}</c-slot>
+          <c-slot name="start">{% block topbar_start %}<c-button variant="secondary" size="sm" icon="menu" label="Menu" data-bs-toggle="offcanvas" data-bs-target="#nav-menu" aria-controls="nav-menu" />{% endblock %}</c-slot>
           <c-slot name="title">{% block topbar_title %}{% endblock %}</c-slot>
           <c-slot name="subtitle">{% block topbar_subtitle %}{% endblock %}</c-slot>
           <c-slot name="actions">{% block topbar_actions %}{% endblock %}</c-slot>

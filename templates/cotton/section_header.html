@@ -1,0 +1,12 @@
+{% comment %}
+Section Header: a section's title, with an optional action at the right ("Clear bought").
+  title   required
+  id      the heading's id, for aria-labelledby on the section
+The slot holds the action.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars title id="" class="" />
+<div class="section-header {{ class }}" {{ attrs }}>
+  <h2 class="section-header__title"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h2>
+  {% if slot.strip %}<div class="section-header__action">{{ slot }}</div>{% endif %}
+</div>

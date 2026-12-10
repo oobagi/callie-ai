@@ -6,7 +6,7 @@ optional line under it. Cancel and Confirm post `approve` (no or yes) to `action
 <c-vars action target detail="" class="" />
 <form class="chat-confirm {{ class }}" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="{{ target }}" hx-swap="outerHTML" {{ attrs }}>
   {% csrf_token %}
-  <span class="chat-confirm__badge"><i class="bi bi-hand-index-thumb" aria-hidden="true"></i>Needs your OK</span>
+  <span class="chat-confirm__badge"><c-icon name="hand" />Needs your OK</span>
   <div class="chat-confirm__text">
     <p class="chat-confirm__question">{{ slot }}</p>
     {% if detail %}<p class="chat-confirm__detail">{{ detail }}</p>{% endif %}
