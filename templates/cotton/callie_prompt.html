@@ -2,13 +2,15 @@
 {% comment %}
 Callie Prompt: the mascot with a speech bubble. The slot is the line under the title.
 Put user text (a name) in the `heading` slot instead of `title`.
-  size   "sm" (beside the bubble, steps) or "lg" (below the bubble, intro and done)
+  size   "sm" (Callie beside the bubble: onboarding steps, log in) or "lg" (the Stacked variant,
+         bubble above a large Callie: intro and done)
+  level  heading level of the title, 1 (default) or 2
 {% endcomment %}
-<c-vars title="" size="sm" />
-<div class="callie-prompt callie-prompt--{{ size }}">
+<c-vars title="" size="sm" level="1" class="" />
+<div class="callie-prompt callie-prompt--{{ size }} {{ class }}">
   <img class="callie-prompt__mascot" src="{% static 'img/callie.png' %}" alt="" width="{% if size == 'lg' %}160{% else %}64{% endif %}" height="{% if size == 'lg' %}139{% else %}64{% endif %}">
   <div class="callie-prompt__bubble">
-    <h1 class="callie-prompt__title">{% if heading %}{{ heading }}{% else %}{{ title }}{% endif %}</h1>
+    <h{{ level }} class="callie-prompt__title">{% if heading %}{{ heading }}{% else %}{{ title }}{% endif %}</h{{ level }}>
     {% if slot.strip %}<p class="callie-prompt__body">{{ slot }}</p>{% endif %}
   </div>
 </div>
