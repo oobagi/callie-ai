@@ -888,6 +888,52 @@ def test_emptying_and_rebuilding_a_started_rotation_starts_from_row_1(sp):
     ]
 
 
+def test_dont_skip_a_landed_week_whose_row_was_removed(sp):
+    # The review's case: A, B, C; Dec 28 landed B. On Dec 22 remove B (the anchor goes to C on
+    # Jan 4), skip Dec 28 with confirm, then Don't skip: C lands Dec 28, A Jan 4, no repeat.
+    a, b, c = one_day(sp, "A"), one_day(sp, "B"), one_day(sp, "C")
+    rotation = rotate(sp, a, b, c)
+    place_due_weeks(rotation, DUE)
+    place_due_weeks(rotation, STARTED)
+    assert week_rows(rotation) == [(STARTED, "A"), (STARTED + WEEK, "B")]
+    today = STARTED + DAY
+    remove_entry(rotation.entries.get(template=b), today=today)
+    skip_week(rotation, STARTED + WEEK, confirm=True, today=today)
+
+    unskip_week(rotation, STARTED + WEEK, today=today)
+    for day in mondays(STARTED + WEEK, 3):
+        place_due_weeks(rotation, day)
+
+    assert week_rows(rotation, after=STARTED) == [
+        (STARTED + WEEK, "C"),
+        (STARTED + 2 * WEEK, "A"),
+        (STARTED + 3 * WEEK, "C"),
+        (STARTED + 4 * WEEK, "A"),
+    ]
+
+
+def test_rebuilding_after_time_off_counts_the_weeks_it_was_off(sp):
+    # docs/schedules.md: rows restart at the week after the latest landed one, and weeks while
+    # off count as skipped. One row A, Dec 21 and Dec 28 landed; emptied Dec 22, rebuilt Jan 20.
+    a, b = one_day(sp, "A"), one_day(sp, "B")
+    rotation = rotate(sp, a)
+    place_due_weeks(rotation, DUE)
+    place_due_weeks(rotation, STARTED)
+    remove_entry(rotation.entries.get(), today=STARTED + DAY)
+    today = D(2027, 1, 20)
+    for template in (a, b):
+        add_to_rotation(sp.household, template=template, today=today)
+
+    turn_on(rotation, today=today)
+
+    assert runs(rotation)[2:] == [
+        (D(2027, 1, 4), RunResult.SKIPPED, False, "A"),
+        (D(2027, 1, 11), RunResult.SKIPPED, False, "B"),
+        (D(2027, 1, 18), RunResult.SKIPPED, False, "A"),
+        (D(2027, 1, 25), RunResult.PLACED, False, "B"),
+    ]
+
+
 # Races
 
 

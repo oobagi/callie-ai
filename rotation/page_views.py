@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, prefetch_related_objects
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -35,6 +35,7 @@ from rotation.services.callie import approve_rotation_draft, sync_callie_weeks
 from rotation.services.weeks import household_today, row_weeks, week_end, week_start
 
 CALLIE_NAME = "New plan from Callie"
+MOVE_FAILED = "Couldn't move that plan. Try again."
 
 
 def _actor(request):
@@ -279,14 +280,19 @@ def _entry(household, pk):
 @login_required
 @require_POST
 def remove(request, pk):
-    """Remove from rotation, and Undo on an Add toast."""
+    """Remove from rotation, and Undo on an Add toast. Undo on a row that's already gone (a
+    second tap) does nothing and says so."""
     household = get_household(request)
+    undo = request.POST.get("undo") == "1"
     try:
         edits.remove_entry(_entry(household, pk))
-    except RotationEntry.DoesNotExist:
-        pass  # already gone: a double tap
-    if request.POST.get("undo") == "1":
-        messages.success(request, "Removed from your rotation")
+    except Http404, RotationEntry.DoesNotExist:
+        if not undo:
+            raise Http404 from None
+        messages.info(request, "Already removed from your rotation")
+    else:
+        if undo:
+            messages.success(request, "Removed from your rotation")
     return redirect(_next(request, reverse("rotation:rotation")))
 
 
@@ -294,15 +300,17 @@ def remove(request, pk):
 @login_required
 @require_POST
 def move(request, pk):
-    """Drag a row to `position` (0 is first). htmx gets the list back, so the weeks update."""
+    """Drag a row to `position` (0 is first). htmx gets the list back, so the weeks update. A
+    move that fails answers 400 to htmx; rotation.js puts the row back and shows the error."""
     household = get_household(request)
     entry = _entry(household, pk)
     try:
         edits.move_entry(entry, int(request.POST.get("position", "")))
-    except ValueError, EditError:
-        messages.error(request, "Pick a spot in the list.")
-    except RotationEntry.DoesNotExist:
-        raise Http404 from None
+    except ValueError, RotationEntry.DoesNotExist:  # EditError is a ValueError
+        if request.htmx:
+            return HttpResponse(MOVE_FAILED, status=400)
+        messages.error(request, MOVE_FAILED)
+        return redirect("rotation:rotation")
     if request.htmx:
         return render(request, "rotation/_list.html", _list_context(household))
     return redirect("rotation:rotation")

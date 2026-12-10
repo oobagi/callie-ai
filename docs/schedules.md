@@ -33,8 +33,8 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
   Callie". Each time that row comes up, Callie drafts a fresh plan from the saved prompt a week
   ahead ([AI generation](ai.md#generation-pipeline)); it counts toward the weekly
   [AI limits](ai.md#limits). The draft needs approval; until it's approved, the row reads "Draft waiting" with a Review
-  button and Today links to it. If the week ends before it's approved, nothing lands and the week
-  reads "Not approved".
+  button and Today links to it. If the week ends (or a shorter plan's last day passes) before it's
+  approved, nothing lands and the week reads "Not approved".
 - Drafts and archived plans can't join the rotation.
 
 ## Row menu
@@ -42,10 +42,12 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
 - **Open plan:** opens the saved plan (or the draft, for a Callie row).
 - **Skip `<week>`:** nothing lands that week; the row dims and reads Skipped. On a skipped row
   this is "Don't skip". Skipping a week that's already on the planner asks first ("Skip Nov 23–29?
-  Batch Sunday comes off your planner for that week.") and removes its dated plan. Skip needs the
-  rotation turned on at least once, so the week has a row.
+  Batch Sunday comes off your planner for that week.") and removes its dated plan. Skipping a
+  Callie week while its draft is still being made stops it. Skip needs the rotation turned on at
+  least once, so the week has a row.
 - **Don't skip** only shows before the week starts. Once it starts, the week stays skipped, since
-  it would land with days already gone.
+  it would land with days already gone. On a Callie week, a draft still waiting comes back as
+  "Draft waiting", and a plan approved before the skip lands again; neither drafts a new plan.
 - **Remove from rotation:** removes the row; later weeks move up.
 
 ## How weeks are assigned
@@ -60,7 +62,9 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
   order, and later weeks follow in order. So later weeks move up at any point in the cycle, and a
   row added at the end lands after the rows ahead of it. A skipped or failed week that hasn't
   started keeps its date and moves to the row that now has that week, so it still shows and can
-  be undone. Emptying the list and adding rows again starts from the first row.
+  be undone. Emptying the list and adding rows again starts from the first row, at the week after
+  the latest one that started or landed. Weeks while the rotation was off still count as
+  skipped, so after time off the first row to land may not be row 1.
 - Turning it on for the first time starts with next Monday's week (row 1 lands then). Turning it
   off and on again keeps the original start: weeks fill from today on, and weeks while it was off
   count as skipped, so rows stay tied to dates.
