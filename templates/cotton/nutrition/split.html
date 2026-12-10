@@ -1,0 +1,21 @@
+{% comment %}
+A carbs, protein, and fat split bar with its legend, in the macroDefaults colors.
+  split    Macros.legend rows: key, label, grams, percent, width
+  percent  also show each macro's percent of macro calories
+  compact  one inline legend line (Everyone rows, Macro Bar)
+{% endcomment %}
+<c-vars :split :percent="False" :compact="False" />
+<div class="macro-split{% if compact %} macro-split--compact{% endif %}">
+  <div class="macro-split__bar" aria-hidden="true">
+    {% for row in split %}<span class="macro-split__part macro--{{ row.key }}" style="flex-grow: {{ row.width }}"></span>{% endfor %}
+  </div>
+  <ul class="macro-legend" role="list">
+    {% for row in split %}
+      <li class="macro-legend__item">
+        <span class="macro-dot macro--{{ row.key }}" aria-hidden="true"></span>
+        {% if compact %}{{ row.label }} {{ row.grams }} g{% else %}<span class="macro-legend__label">{{ row.label }}</span>
+        <span class="macro-legend__value">{{ row.grams }} g{% if percent %} · {{ row.percent }}%{% endif %}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>

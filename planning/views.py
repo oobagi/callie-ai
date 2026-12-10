@@ -81,10 +81,6 @@ class PlaceholderView(LoginRequiredMixin, TemplateView):
     template_name = "pages/placeholder.html"
 
 
-class NutritionView(PlaceholderView):
-    extra_context = {"page_title": "Nutrition", "nav_section": "nutrition"}
-
-
 class PlanDetailView(PlaceholderView):
     """A dated plan's page (#37). Another household's plan is a 404."""
 

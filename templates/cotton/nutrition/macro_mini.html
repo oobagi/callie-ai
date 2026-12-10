@@ -1,0 +1,7 @@
+{% comment %}
+Macro Mini: kcal and C/P/F grams for one standard serving, for phone meal rows. Renders
+nothing when the recipe has no data.
+  macros   a planning.services.nutrition.Macros, or None
+{% endcomment %}
+<c-vars :macros />
+{% if macros %}{% with grams=macros.grams_shown %}<span class="macro-mini">{{ macros.kcal_shown|floatformat:"0g" }} kcal · <span class="macro-mini__c">C</span> {{ grams.carbs }} · <span class="macro-mini__p">P</span> {{ grams.protein }} · <span class="macro-mini__f">F</span> {{ grams.fat }}</span>{% endwith %}{% endif %}
