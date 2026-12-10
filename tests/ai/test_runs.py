@@ -28,7 +28,15 @@ from ai.models import GenerationRun, RunKind, RunState
 from ai.requests import PlanRequest
 from ai.runs import cancel_run, start_run
 from ai.usage import log_tool_call, record_usage
-from ai.work import NOT_OWNER, OVER_LIMIT, TOO_LONG, WENT_WRONG, Outcome, execute_run
+from ai.work import (
+    NOT_OWNER,
+    OVER_LIMIT,
+    TOO_LONG,
+    TURN_ERRORS,
+    WENT_WRONG,
+    Outcome,
+    execute_run,
+)
 from planning.models import PlanTemplate
 
 from .conftest import make_household
@@ -399,7 +407,7 @@ def test_agent_turn_limits_tool_calls(home, runner):
     with override_settings(AI_TURN_REQUEST_LIMIT=50, AI_TURN_TOOL_CALLS_LIMIT=3):
         execute_run(run.pk)
     run = refresh(run)
-    assert (run.state, run.error) == (RunState.FAILED, OVER_LIMIT)
+    assert (run.state, run.error) == (RunState.FAILED, TURN_ERRORS[OVER_LIMIT])
     assert run.tool_call_count == 3
 
 
@@ -611,6 +619,8 @@ def test_log_tool_call_appends_to_the_run(home):
         "arguments": {},
         "result": {"error": "stale"},
         "caller": "Claude",
+        "summary": "",
+        "changed": [],
     }
 
 

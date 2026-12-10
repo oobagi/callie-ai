@@ -4,7 +4,8 @@
 one household check the limits one at a time and can't both pass:
 
 - one AI job at a time: a second request is refused while one is queued or running;
-- AI_PLANS_PER_WEEK plan runs per household-local week.
+- AI_PLANS_PER_WEEK plan runs per household-local week;
+- the weekly Callie budget for agent turns (`callie_budget_left`).
 
 `wait=True` (rotation weeks) skips the first check and queues behind the running job instead;
 the weekly plan limit still applies. The job is deferred in the same transaction, with
@@ -24,16 +25,18 @@ from accounts.scoping import get_for_household_or_404
 
 from .limits import (
     LimitReached,
+    callie_budget_left,
     one_job_limit,
     plans_used_this_week,
     week_start,
+    weekly_budget_limit,
     weekly_plans_limit,
 )
-from .models import ACTIVE_STATES, PLAN_KINDS, GenerationRun, RunKind, RunState
+from .models import ACTIVE_STATES, PLAN_KINDS, Conversation, GenerationRun, RunKind, RunState
 from .requests import PlanRequest
 from .tasks import household_lock, run_ai_job
 
-__all__ = ["LimitReached", "cancel_run", "get_run", "start_run"]
+__all__ = ["LimitReached", "cancel_run", "get_run", "queue_job", "start_run"]
 
 
 def start_run(
@@ -43,11 +46,12 @@ def start_run(
     *,
     actor=None,
     wait: bool = False,
+    conversation: Conversation | None = None,
 ) -> GenerationRun:
     """Queue a run and return it. Raises `LimitReached` naming the limit that refused it.
 
     Plan kinds take a `PlanRequest` (or its dict). `actor` is the signed-in owner; scheduled
-    runs pass none.
+    runs pass none. Agent turns name their `conversation` (`ai.turns.start_turn`).
     """
     kind = RunKind(kind)
     if kind in PLAN_KINDS:
@@ -56,6 +60,10 @@ def start_run(
         request = request.model_dump(mode="json")
     if actor is not None and actor.pk != household.owner_id:
         raise PermissionDenied("Only the household's owner can start a run.")
+    if conversation is not None and (
+        kind != RunKind.AGENT_TURN or conversation.household_id != household.pk
+    ):
+        raise PermissionDenied("That chat belongs to another household.")
     try:
         with transaction.atomic():
             Household.objects.select_for_update().filter(pk=household.pk).first()
@@ -63,6 +71,8 @@ def start_run(
                 raise one_job_limit()
             if kind in PLAN_KINDS and plans_used_this_week(household) >= settings.AI_PLANS_PER_WEEK:
                 raise weekly_plans_limit()
+            if kind == RunKind.AGENT_TURN and callie_budget_left(household) <= 0:
+                raise weekly_budget_limit()
             run = GenerationRun.objects.create(
                 household=household,
                 actor=actor,
@@ -70,15 +80,22 @@ def start_run(
                 request=request or {},
                 waits_for_slot=wait,
                 week_start=week_start(household),
+                conversation=conversation,
             )
-            lock = household_lock(household.pk)
-            run.job_id = run_ai_job.configure(
-                lock=lock, queueing_lock=None if wait else lock
-            ).defer(run_id=run.pk)
-            run.save(update_fields=["job_id"])
+            queue_job(run)
     except AlreadyEnqueued:
         raise one_job_limit() from None
     return run
+
+
+def queue_job(run: GenerationRun) -> None:
+    """Defer the run's job under the household lock. Call inside the transaction that queued
+    the run. Raises procrastinate's `AlreadyEnqueued` if the household's slot is taken."""
+    lock = household_lock(run.household_id)
+    run.job_id = run_ai_job.configure(
+        lock=lock, queueing_lock=None if run.waits_for_slot else lock
+    ).defer(run_id=run.pk)
+    run.save(update_fields=["job_id"])
 
 
 def get_run(household: Household, run_id) -> GenerationRun:

@@ -14,8 +14,10 @@ cancelled. Nothing is written until the end: the final save locks the run, check
 flag, rechecks the actor and household, and calls `Outcome.save` in the same transaction.
 
 So a run is safe to retry. If a worker is killed mid-run, `retry_stalled_jobs` requeues the job
-and the run starts over from running. A worker that gets SIGTERM lets the run finish, and every
-run ends within its timeout (120 s at most); the deploy's stop timeout must be longer.
+and the run starts over from running. Agent turns are the exception: their tool writes land as
+they go, so a turn that already logged a write ends failed instead of starting over. A worker
+that gets SIGTERM lets the run finish, and every run ends within its timeout (120 s at most);
+the deploy's stop timeout must be longer.
 """
 
 import asyncio
@@ -41,6 +43,13 @@ TOO_LONG = "Callie took too long and stopped. Nothing was saved."
 OVER_LIMIT = "Callie hit this run's usage limit and stopped. Nothing was saved."
 WENT_WRONG = "Something went wrong. Nothing was saved."
 NOT_OWNER = "The account that started this no longer owns the household."
+# A turn's writes land as it goes, so its errors don't say "Nothing was saved"; the chat lists
+# what did land instead.
+TURN_ERRORS = {
+    TOO_LONG: "Callie took too long and stopped.",
+    OVER_LIMIT: "Callie hit this turn's usage limit and stopped.",
+    WENT_WRONG: "Something went wrong.",
+}
 
 
 class RunCancelled(Exception):
@@ -50,8 +59,9 @@ class RunCancelled(Exception):
 @dataclass
 class Outcome:
     """What a runner made. `save` runs inside the final transaction, after the cancel and
-    ownership checks; it writes the draft and sets `run.draft` and `run.draft_meta`. `state`
-    defaults to ready for a generation and done for an agent turn."""
+    ownership checks; it writes the draft and sets `run.draft` and `run.draft_meta` (a turn sets
+    `run.reply` or `run.pending_confirmation`). `state` defaults to ready for a generation and
+    done for an agent turn; a turn that needs a yes ends at waiting."""
 
     save: Callable[[GenerationRun], None] | None = None
     state: str | None = None
@@ -81,9 +91,8 @@ class RunWork:
         if name and name not in self.model_names:
             self.model_names.append(str(name))
         options.setdefault("model_settings", model_settings(self.run.kind))
-        return await agent.run(
-            prompt, usage=self.usage, usage_limits=usage_limits(self.run.kind), **options
-        )
+        limits = usage_limits(self.run.kind, used=self.run)
+        return await agent.run(prompt, usage=self.usage, usage_limits=limits, **options)
 
 
 Runner = Callable[[RunWork], Awaitable[Outcome | None]]
@@ -112,22 +121,43 @@ def _owner_problem(run: GenerationRun) -> str:
     return ""
 
 
+END_FIELDS = [
+    "state",
+    "error",
+    "finished_at",
+    "latency_ms",
+    "draft",
+    "draft_meta",
+    "reply",
+    "pending_confirmation",
+]
+
+
 def _end(run: GenerationRun, state: str, error: str = "") -> None:
-    """Set a final state. Call inside a transaction that holds the run's row lock."""
+    """Set a final state, or pause a turn at waiting for confirmation. Call inside a transaction
+    that holds the run's row lock. A turn resumed after a confirmation adds its second leg's
+    latency to the first."""
+    now = timezone.now()
     run.state = state
     run.error = error
-    run.finished_at = timezone.now()
+    run.finished_at = None if state == RunState.WAITING else now
     if run.started_at:
-        run.latency_ms = int((run.finished_at - run.started_at).total_seconds() * 1000)
-    run.save(update_fields=["state", "error", "finished_at", "latency_ms", "draft", "draft_meta"])
+        leg = int((now - run.started_at).total_seconds() * 1000)
+        run.latency_ms = (run.latency_ms or 0) + leg
+    run.save(update_fields=END_FIELDS)
 
 
 def _locked(run_id: int) -> GenerationRun | None:
     return GenerationRun.objects.select_for_update().filter(pk=run_id).first()
 
 
+def _turn_wrote(run: GenerationRun) -> bool:
+    return run.kind == RunKind.AGENT_TURN and any(call.get("changed") for call in run.tool_calls)
+
+
 def _claim(run_id: int) -> GenerationRun | None:
-    """Move a queued run (or a running one a dead worker left) to running."""
+    """Move a queued run (or a running one a dead worker left) to running. A turn a dead worker
+    left after one of its writes landed ends failed instead of starting over."""
     with transaction.atomic():
         run = _locked(run_id)
         if run is None or run.state not in ACTIVE_STATES:
@@ -137,6 +167,11 @@ def _claim(run_id: int) -> GenerationRun | None:
             return None
         if problem := _owner_problem(run):
             _end(run, RunState.FAILED, problem)
+            return None
+        if run.state == RunState.RUNNING and _turn_wrote(run):
+            # A dead worker left this turn after a write landed. Running the message again
+            # would repeat that write, so the turn ends here and lists what landed.
+            _end(run, RunState.FAILED, TURN_ERRORS[WENT_WRONG])
             return None
         run.state = RunState.RUNNING
         run.started_at = timezone.now()
@@ -157,7 +192,8 @@ def fail_if_active(run_id: int) -> None:
     with transaction.atomic():
         run = _locked(run_id)
         if run is not None and run.state in ACTIVE_STATES:
-            _end(run, RunState.FAILED, WENT_WRONG)
+            turn = run.kind == RunKind.AGENT_TURN
+            _end(run, RunState.FAILED, TURN_ERRORS[WENT_WRONG] if turn else WENT_WRONG)
 
 
 def _finish(run_id: int, outcome: Outcome | None) -> None:
@@ -208,10 +244,14 @@ def execute_run(run_id: int) -> None:
         ending = None
     record_usage(run, work.usage, model_names=work.model_names)
     if ending is not None:
-        _fail(run_id, *ending)
+        state, error = ending
+        if run.kind == RunKind.AGENT_TURN:
+            error = TURN_ERRORS.get(error, error)
+        _fail(run_id, state, error)
         return
     try:
         _finish(run_id, outcome)
     except Exception:
         logger.exception("Run %s failed while saving", run_id)
-        _fail(run_id, RunState.FAILED, WENT_WRONG)
+        error = TURN_ERRORS[WENT_WRONG] if run.kind == RunKind.AGENT_TURN else WENT_WRONG
+        _fail(run_id, RunState.FAILED, error)

@@ -146,6 +146,9 @@ AI_RUN_TIMEOUT_SECONDS = env.int("AI_RUN_TIMEOUT_SECONDS", default=120)
 AI_TURN_REQUEST_LIMIT = env.int("AI_TURN_REQUEST_LIMIT", default=8)
 AI_TURN_TOOL_CALLS_LIMIT = env.int("AI_TURN_TOOL_CALLS_LIMIT", default=12)
 AI_TURN_TIMEOUT_SECONDS = env.int("AI_TURN_TIMEOUT_SECONDS", default=60)
+# Tokens for a whole turn (input and output, every request), and per response.
+AI_TURN_TOKEN_LIMIT = env.int("AI_TURN_TOKEN_LIMIT", default=40000)
+AI_TURN_MAX_OUTPUT_TOKENS = env.int("AI_TURN_MAX_OUTPUT_TOKENS", default=1000)
 
 # Password reset email (#61). Resend's HTTP API when RESEND_API_KEY is set (from Secret Manager
 # when deployed); otherwise EMAIL_BACKEND, the console locally. Tests swap in locmem.
