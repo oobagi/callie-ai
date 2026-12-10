@@ -30,7 +30,7 @@ steps:
     hands_off_minutes: 0
     after: []
   - id: cook
-    text: Add the beans, water, onion, garlic, and cumin to the slow cooker and cook on low until tender.
+    text: Add the beans, water, onion, garlic, and cumin to the slow cooker and cook on high until tender.
     active_minutes: 2
     hands_off_minutes: 420
     after: [rinse, chop]
@@ -39,6 +39,11 @@ steps:
     active_minutes: 1
     hands_off_minutes: 15
     after: [cook]
+  - id: cool
+    text: Divide into shallow containers and refrigerate within 2 hours.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [season]
 provenance:
   source: original
   author: Callie team

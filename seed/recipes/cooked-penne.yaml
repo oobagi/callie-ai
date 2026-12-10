@@ -19,7 +19,7 @@ steps:
   - id: boil-water
     text: Bring the water and salt to a rolling boil.
     active_minutes: 2
-    hands_off_minutes: 12
+    hands_off_minutes: 15
     after: []
   - id: cook
     text: Add the penne and cook, stirring now and then, until just al dente.

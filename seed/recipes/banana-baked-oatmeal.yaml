@@ -38,7 +38,7 @@ steps:
     hands_off_minutes: 0
     after: [mix]
   - id: bake
-    text: Bake until set and golden.
+    text: Bake until set and golden and the center reaches 160°F (71°C).
     active_minutes: 1
     hands_off_minutes: 40
     after: [preheat, pour]

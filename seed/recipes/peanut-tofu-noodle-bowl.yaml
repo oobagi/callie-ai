@@ -26,7 +26,7 @@ steps:
   - id: boil-water
     text: Bring 3 liters of the water to a boil.
     active_minutes: 1
-    hands_off_minutes: 10
+    hands_off_minutes: 12
     after: []
   - id: noodles
     text: Cook the noodles until tender, then drain and rinse with cold water.

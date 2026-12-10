@@ -53,6 +53,11 @@ steps:
     active_minutes: 2
     hands_off_minutes: 0
     after: [blend]
+  - id: cool
+    text: Divide into shallow containers and refrigerate within 2 hours.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [finish]
 provenance:
   source: original
   author: Callie team

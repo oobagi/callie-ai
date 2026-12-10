@@ -33,7 +33,7 @@ steps:
     hands_off_minutes: 0
     after: [peppers]
   - id: bake
-    text: Cover with foil and bake until the peppers are tender.
+    text: Cover with foil and bake until the peppers are tender and the filling reaches 165°F (74°C).
     active_minutes: 1
     hands_off_minutes: 25
     after: [preheat, fill]

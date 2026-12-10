@@ -19,6 +19,7 @@ ingredients:
   - {ingredient: ground-cumin, amount: 5, unit: g}
   - {ingredient: paprika, amount: 3, unit: g}
   - {ingredient: salt, amount: 6, unit: g}
+  - {ingredient: water, amount: 60, unit: mL}
 components: []
 steps:
   - id: chop

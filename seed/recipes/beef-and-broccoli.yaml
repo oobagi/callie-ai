@@ -38,7 +38,7 @@ steps:
     hands_off_minutes: 3
     after: [slice]
   - id: sear
-    text: Sear the beef in the rest of the oil in two batches.
+    text: Sear the beef in the rest of the oil in two batches until browned and cooked through.
     active_minutes: 6
     hands_off_minutes: 0
     after: [broccoli]
