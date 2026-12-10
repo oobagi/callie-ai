@@ -9,6 +9,7 @@ from django.http import HttpRequest, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.scoping import get_household
+from planning.services.edits import EditError
 
 from .limits import LimitReached
 from .models import GenerationRun
@@ -21,6 +22,7 @@ from .turns import (
     recent_turns,
     start_turn,
     turn_status,
+    undo_turn,
 )
 
 
@@ -112,3 +114,15 @@ def turn_confirm(request: HttpRequest, run_id: int) -> JsonResponse:
     except LimitReached as limit:
         return _refused(limit)
     return JsonResponse(turn_status(run))
+
+
+@login_required
+@require_POST
+def turn_undo(request: HttpRequest, run_id: int) -> JsonResponse:
+    """The reply's Undo: revert every plan change the turn made."""
+    run = get_turn(get_household(request), run_id)
+    try:
+        undone = undo_turn(run, request.user)
+    except EditError as error:
+        return JsonResponse({"error": str(error)}, status=409)
+    return JsonResponse({**turn_status(run), "undone": undone})

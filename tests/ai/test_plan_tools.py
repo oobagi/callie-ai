@@ -1,0 +1,532 @@
+"""Callie's read and plan-edit tools and turn Undo (#31a) on the sample plan.
+
+Tools are called directly with a tool context, as MCP does, and through whole turns on a
+scripted FunctionModel. Nothing reaches a provider."""
+
+import datetime
+import json
+
+import pytest
+from asgiref.sync import async_to_sync
+from django.core.exceptions import ObjectDoesNotExist
+from django.urls import reverse
+from pydantic_ai import RunContext
+from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
+from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.models.test import TestModel
+from pydantic_ai.usage import RunUsage
+
+from ai import plan_tools, turns
+from ai.models import RunState
+from ai.tools import CallieDeps, Refusal, callie_tools, chat_tools
+from ai.turns import confirm_turn, conversation_for, start_turn, turn_status, undo_turn
+from catalog.models import RecipeVersion
+from planning.models import ChangeSource, Meal, MealPlan, PlanChange, PlanState
+from planning.services.edits import Actor, ChangeServings, EditError, NothingToUndo, apply_edit
+from tests.helpers import SAMPLE_SUNDAY, sample_plan
+
+from .conftest import make_household
+from .test_turns import finish
+
+DAY = datetime.timedelta(days=1)
+TOFU, CHICKEN, BLACK_BEANS, OLIVE_OIL = 7010, 7002, 7013, 7005
+LILY = 7003
+TOFU_BOWL, QUESADILLAS, LENTIL_SOUP = 7005, 7007, 7008
+
+
+def call(tool, deps, approved=True, **args):
+    ctx = RunContext(deps=deps, model=TestModel(), usage=RunUsage(), tool_call_approved=approved)
+    return async_to_sync(tool)(ctx, **args)
+
+
+def refused(tool, deps, **args) -> dict:
+    with pytest.raises(Refusal) as caught:
+        call(tool, deps, **args)
+    assert json.loads(caught.value.message) == caught.value.error
+    return caught.value.error
+
+
+@pytest.fixture
+def sp():
+    return sample_plan()
+
+
+@pytest.fixture
+def deps(sp):
+    return CallieDeps(household=sp.household, actor=sp.household.owner)
+
+
+def meal(pk):
+    return Meal.objects.select_related("recipe_version").get(pk=pk)
+
+
+# Reads
+
+
+@pytest.mark.django_db
+def test_read_tools_return_bounded_household_data(sp, deps):
+    household = call(plan_tools.read_household, deps).data
+    assert [m["name"] for m in household["members"]] == ["Jo", "Max", "Lily"]
+    assert household["members"][2]["allergens"] == [{"name": "Sesame", "custom": False}]
+
+    plans = call(plan_tools.list_plans, deps).data
+    assert [p["plan_id"] for p in plans["dated_plans"]] == [sp.plan.pk]
+    assert [p["plan_id"] for p in plans["saved_plans"]] == [sp.template.pk]
+
+    plan = call(plan_tools.read_plan, deps, plan_id=sp.plan.pk).data
+    assert plan["revision"] == 1 and plan["cook_days"] == ["2026-12-13", "2026-12-18"]
+    first = plan["meals"][0]
+    assert first == {
+        "meal_id": 7001,
+        "day": "2026-12-13",
+        "slot": "dinner",
+        "recipe_id": 7004,
+        "title": "Chicken and vegetable rice bowl",
+        "eater_ids": [7001, 7002, 7003],
+        "servings": None,
+    }
+    saved = call(plan_tools.read_plan, deps, plan_id=sp.template.pk, saved=True).data
+    assert saved["saved"] is True and saved["meals"][0]["day"] == 0
+
+    found = call(plan_tools.search_recipes, deps, query="lentil").data["recipes"]
+    assert [r["recipe_id"] for r in found] == [LENTIL_SOUP]
+    recipe = call(plan_tools.read_recipe, deps, recipe_id=TOFU_BOWL).data
+    assert recipe["ingredients"][0]["ingredient_id"] == TOFU
+    assert {c["title"] for c in recipe["components"]} >= {"Sesame ginger sauce"}
+    tofu = call(plan_tools.search_ingredients, deps, query="tofu").data["ingredients"]
+    assert tofu == [
+        {"ingredient_id": TOFU, "name": "Firm tofu", "unit": "g", "exclusion_tags": ["soy"]}
+    ]
+    rules = call(plan_tools.list_storage_rules, deps).data["storage_rules"]
+    assert "sample-leftovers" in {rule["slug"] for rule in rules}
+
+
+@pytest.mark.django_db
+def test_reads_never_reach_another_household(sp):
+    other = make_household("other")
+    deps = CallieDeps(household=other, actor=other.owner)
+    assert refused(plan_tools.read_plan, deps, plan_id=sp.plan.pk)["error"] == "not_found"
+    assert call(plan_tools.list_plans, deps).data == {"dated_plans": [], "saved_plans": []}
+
+
+# Plan edits
+
+
+@pytest.mark.django_db
+def test_an_edit_applies_now_and_records_one_change(sp, deps):
+    step = call(
+        plan_tools.change_meal_recipe,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=1,
+        meal_id=7006,
+        recipe_id=LENTIL_SOUP,
+    )
+    assert (
+        step.summary == "Changed Tue Dec 15 dinner from Roasted vegetable pasta to Red lentil soup"
+    )
+    assert step.changed == ["plan", "shopping"]
+    assert step.data == {"plan_id": sp.plan.pk, "saved": False, "revision": 2}
+    assert meal(7006).recipe_version.recipe_id == LENTIL_SOUP
+    change = PlanChange.objects.get()
+    assert (change.source, change.actor, change.run) == (
+        ChangeSource.CALLIE,
+        sp.household.owner,
+        None,
+    )
+
+
+@pytest.mark.django_db
+def test_every_manual_edit_is_a_tool(sp, deps):
+    plan = sp.plan.pk
+
+    def edit(tool, **args):
+        revision = MealPlan.objects.get(pk=plan).revision
+        return call(tool, deps, plan_id=plan, revision=revision, **args).summary
+
+    assert edit(plan_tools.change_meal_servings, meal_id=7006, servings=5) == (
+        "Set Tue Dec 15 dinner to 5 servings"
+    )
+    assert edit(plan_tools.change_meal_eaters, meal_id=7006, eater_ids=[7001]).startswith(
+        "Changed who eats Tue Dec 15 dinner: Jo"
+    )
+    assert edit(plan_tools.move_meal, meal_id=7006, day="2026-12-16", slot="lunch") == (
+        "Moved Roasted vegetable pasta from Tue Dec 15 dinner to Wed Dec 16 lunch"
+    )
+    assert edit(
+        plan_tools.add_meal, recipe_id=QUESADILLAS, day="2026-12-19", slot="lunch", eater_ids=[7001]
+    ) == ("Added Black bean quesadillas to Sat Dec 19 lunch")
+    assert edit(plan_tools.delete_meal, meal_id=7004) == (
+        "Deleted Hummus and carrot sticks from Mon Dec 14 snack"
+    )
+    assert edit(plan_tools.add_cook_day, day="2026-12-16") == "Added a cook day on Wed Dec 16"
+    assert PlanChange.objects.count() == 6
+    assert MealPlan.objects.get(pk=plan).revision == 7
+
+    # A saved plan uses day numbers.
+    step = call(
+        plan_tools.add_cook_day, deps, plan_id=sp.template.pk, revision=1, day="2", saved=True
+    )
+    assert step.summary == "Added a cook day on Day 3" and step.changed == ["plan"]
+
+
+@pytest.mark.django_db
+def test_bad_calls_return_machine_readable_errors(sp, deps):
+    stale = refused(plan_tools.delete_meal, deps, plan_id=sp.plan.pk, revision=0, meal_id=7004)
+    assert stale["error"] == "stale_revision" and stale["current_revision"] == 1
+
+    theirs = make_household("other")
+    their_plan = MealPlan.objects.create(
+        household=theirs, name="Theirs", start_date=SAMPLE_SUNDAY, days=3
+    )
+    for args in (
+        {"plan_id": their_plan.pk, "meal_id": 7004},  # another household's plan
+        {"plan_id": sp.plan.pk, "meal_id": 999999},  # unknown meal
+    ):
+        error = refused(plan_tools.delete_meal, deps, revision=1, **args)
+        assert error == {"error": "not_found", "message": "Nothing with that ID in this household."}
+
+    bad_day = refused(
+        plan_tools.move_meal,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=1,
+        meal_id=7004,
+        day="2027-01-30",
+        slot="lunch",
+    )
+    assert bad_day == {"error": "invalid", "message": "Pick a day inside the plan."}
+    no_servings = refused(
+        plan_tools.add_meal,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=1,
+        recipe_id=LENTIL_SOUP,
+        day="2026-12-19",
+        slot="lunch",
+        eater_ids=[],
+    )
+    assert no_servings["error"] == "plan_error" and no_servings["problems"]
+    assert not PlanChange.objects.exists()
+    assert MealPlan.objects.get(pk=sp.plan.pk).revision == 1
+
+
+@pytest.mark.django_db
+def test_an_edit_that_breaks_a_firm_exclusion_is_refused(sp, deps):
+    # Lily is allergic to sesame; the tofu bowl's sauce has sesame oil.
+    for tool, args in (
+        (plan_tools.change_meal_eaters, {"meal_id": 7002, "eater_ids": [7001, 7002, LILY]}),
+        (plan_tools.change_meal_recipe, {"meal_id": 7003, "recipe_id": TOFU_BOWL}),
+        (
+            plan_tools.add_meal,
+            {"recipe_id": TOFU_BOWL, "day": "2026-12-19", "slot": "lunch", "eater_ids": [LILY]},
+        ),
+    ):
+        error = refused(tool, deps, plan_id=sp.plan.pk, revision=1, **args)
+        assert error["error"] == "firm_exclusion"
+        assert "sesame, which Lily can't have" in error["problems"][0]
+    assert not PlanChange.objects.exists()
+    assert sorted(e.pk for e in meal(7002).eaters.all()) == [7001, 7002]
+
+    # Without Lily the same recipe is fine.
+    call(
+        plan_tools.change_meal_eaters,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=1,
+        meal_id=7002,
+        eater_ids=[7001],
+    )
+
+
+@pytest.mark.django_db
+def test_substitute_an_ingredient_makes_a_private_version(sp, deps):
+    step = call(
+        plan_tools.substitute_ingredient,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=1,
+        meal_id=7002,
+        replace_ingredient_id=TOFU,
+        with_ingredient_id=CHICKEN,
+    )
+    assert step.summary == "Used Chicken thigh instead of Firm tofu in Mon Dec 14 lunch"
+    assert step.changed == ["plan", "shopping", "recipes"]
+    version = meal(7002).recipe_version
+    assert version.household == sp.household and version.sealed
+    assert version.recipe_id == TOFU_BOWL and version.title == "Sesame tofu rice bowl"
+    assert [line.ingredient_id for line in version.ingredients.all()] == [CHICKEN]
+    assert version.ingredients.get().amount == 400
+    assert version.components.count() == 3
+    # The shared version is untouched.
+    assert RecipeVersion.objects.get(pk=7005).ingredients.get().ingredient_id == TOFU
+    assert PlanChange.objects.count() == 1
+
+    # Different units need an amount; nothing is saved without one.
+    error = refused(
+        plan_tools.substitute_ingredient,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=2,
+        meal_id=7001,
+        replace_ingredient_id=CHICKEN,
+        with_ingredient_id=OLIVE_OIL,
+    )
+    assert error["error"] == "invalid"
+    missing = refused(
+        plan_tools.substitute_ingredient,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=2,
+        meal_id=7001,
+        replace_ingredient_id=TOFU,
+        with_ingredient_id=BLACK_BEANS,
+    )
+    assert missing["error"] == "invalid" and "component" in missing["message"]
+    assert RecipeVersion.objects.filter(household=sp.household).count() == 1
+
+
+@pytest.mark.django_db
+def test_create_a_recipe_then_plan_it(sp, deps):
+    step = call(
+        plan_tools.create_recipe,
+        deps,
+        title="Bean and rice bowl",
+        servings=4,
+        storage_rule="sample-leftovers",
+        ingredients=[
+            plan_tools.IngredientAmount(ingredient_id=BLACK_BEANS, amount=400),
+            plan_tools.IngredientAmount(ingredient_id=7001, amount=300),
+        ],
+        steps=["Cook the rice.", "Warm the beans and serve."],
+    )
+    assert step.summary == "Wrote a new recipe: Bean and rice bowl"
+    recipe_id = step.data["recipe_id"]
+    call(
+        plan_tools.add_meal,
+        deps,
+        plan_id=sp.plan.pk,
+        revision=1,
+        recipe_id=recipe_id,
+        day="2026-12-19",
+        slot="lunch",
+        eater_ids=[7001, LILY],
+    )
+    assert (
+        MealPlan.objects.get(pk=sp.plan.pk)
+        .meals.filter(recipe_version__recipe_id=recipe_id)
+        .exists()
+    )
+
+    error = refused(
+        plan_tools.create_recipe,
+        deps,
+        title="Nope",
+        servings=2,
+        storage_rule="not-a-rule",
+        ingredients=[plan_tools.IngredientAmount(ingredient_id=7001, amount=1)],
+        steps=["Cook."],
+    )
+    assert error["error"] == "invalid"
+
+
+@pytest.mark.django_db
+def test_undo_plan_change_is_the_plan_page_undo(sp, deps):
+    call(plan_tools.delete_meal, deps, plan_id=sp.plan.pk, revision=1, meal_id=7004)
+    step = call(plan_tools.undo_plan_change, deps, plan_id=sp.plan.pk, revision=2)
+    assert step.summary == "Undid: Deleted Hummus and carrot sticks from Mon Dec 14 snack"
+    assert Meal.objects.filter(pk=7004).exists()
+    nothing = refused(plan_tools.undo_plan_change, deps, plan_id=sp.plan.pk, revision=3)
+    assert nothing == {"error": "nothing_to_undo", "message": "Nothing to undo."}
+
+
+@pytest.mark.django_db
+def test_a_connected_agents_edits_name_the_agent(sp):
+    deps = CallieDeps(household=sp.household, actor=sp.household.owner, agent="Claude")
+    call(plan_tools.delete_meal, deps, plan_id=sp.plan.pk, revision=1, meal_id=7004)
+    change = PlanChange.objects.get()
+    assert (change.source, change.agent) == (ChangeSource.CONNECTED_AGENT, "Claude")
+
+
+def test_mcp_sees_the_shared_tools_and_not_turn_undo():
+    names = set(callie_tools.tools)
+    assert {"read_plan", "change_meal_recipe", "substitute_ingredient", "remove_plan"} <= names
+    assert "undo_turn" not in names and set(chat_tools.tools) == {"undo_turn"}
+    kinds = {name: tool.metadata or {} for name, tool in callie_tools.tools.items()}
+    assert kinds["read_plan"] == {"read_only": True}
+    assert kinds["remove_plan"] == {"asks_first": True}
+    assert kinds["change_meal_recipe"] == {}
+
+
+# Whole turns
+
+
+def scripted(monkeypatch, plan):
+    """A model that runs the tool calls `plan(messages)` returns, then replies."""
+
+    def model(messages, info):
+        parts = plan(messages)
+        return ModelResponse(parts=parts or [TextPart("Done.")])
+
+    monkeypatch.setattr(turns, "scripted_model", lambda: FunctionModel(model))
+
+
+def last_returns(messages):
+    return [p for p in messages[-1].parts if isinstance(p, ToolReturnPart)]
+
+
+def retry_contents(messages):
+    """The refusals the model saw, parsed from their JSON."""
+    return [
+        json.loads(p.content)
+        for m in messages
+        for p in m.parts
+        if isinstance(p, ToolReturnPart) and p.outcome == "retried"
+    ]
+
+
+def start(household, text):
+    return start_turn(conversation_for(household), text)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_stale_revision_comes_back_and_the_model_retries(monkeypatch):
+    sp = sample_plan()
+    calls = []
+
+    def plan(messages):
+        calls.append(len(calls))
+        if len(calls) == 1:
+            return [
+                ToolCallPart("delete_meal", {"plan_id": sp.plan.pk, "revision": 9, "meal_id": 7004})
+            ]
+        errors = retry_contents(messages)
+        if len(calls) == 2:
+            assert errors[-1]["error"] == "stale_revision"
+            revision = errors[-1]["current_revision"]
+            return [
+                ToolCallPart(
+                    "delete_meal", {"plan_id": sp.plan.pk, "revision": revision, "meal_id": 7004}
+                )
+            ]
+        return None
+
+    scripted(monkeypatch, plan)
+    run = finish(start(sp.household, "Drop Monday's snack"))
+
+    assert run.state == RunState.DONE and run.reply == "Done."
+    assert not Meal.objects.filter(pk=7004).exists()
+    logged = [(c["tool"], c["result"].get("error")) for c in run.tool_calls]
+    assert logged == [("delete_meal", "stale_revision"), ("delete_meal", None)]
+    assert all(c["caller"] == "Callie" for c in run.tool_calls)
+    status = turn_status(run)
+    assert status["changes"] == ["Deleted Hummus and carrot sticks from Mon Dec 14 snack"]
+    assert status["changed"] == ["plan", "shopping"] and status["can_undo"] is True
+    assert PlanChange.objects.get().run == run
+
+
+@pytest.mark.django_db(transaction=True)
+def test_removing_a_dated_plan_asks_first(monkeypatch):
+    sp = sample_plan()
+
+    def plan(messages):
+        if last_returns(messages):
+            return None
+        return [ToolCallPart("remove_plan", {"plan_id": sp.plan.pk})]
+
+    scripted(monkeypatch, plan)
+    run = finish(start(sp.household, "Remove this week"))
+    assert run.state == RunState.WAITING
+    assert turn_status(run)["confirmation"]["questions"] == [
+        "Remove Sample week (Sun Dec 13 to Sat Dec 19) from the calendar? Its shopping checks "
+        "and prep progress go with it."
+    ]
+    assert MealPlan.objects.get(pk=sp.plan.pk).state == PlanState.UPCOMING
+
+    run = finish(confirm_turn(run, approve=True))
+    assert run.state == RunState.DONE
+    assert MealPlan.objects.get(pk=sp.plan.pk).state == PlanState.REMOVED
+    assert turn_status(run)["changes"] == ["Removed Sample week from the calendar"]
+
+
+def two_edits(sp):
+    def plan(messages):
+        if last_returns(messages):
+            return None
+        return [
+            ToolCallPart("delete_meal", {"plan_id": sp.plan.pk, "revision": 1, "meal_id": 7004}),
+            ToolCallPart(
+                "change_meal_servings",
+                {
+                    "plan_id": sp.template.pk,
+                    "revision": 1,
+                    "meal_id": 7001,
+                    "servings": 3,
+                    "saved": True,
+                },
+            ),
+        ]
+
+    return plan
+
+
+@pytest.mark.django_db(transaction=True)
+def test_undo_reverts_every_plan_change_of_a_turn(monkeypatch, client):
+    sp = sample_plan()
+    scripted(monkeypatch, two_edits(sp))
+    run = finish(start(sp.household, "Drop the snack and set servings"))
+    assert PlanChange.objects.filter(run=run).count() == 2
+
+    client.force_login(sp.household.owner)
+    response = client.post(reverse("ai:turn_undo", args=[run.pk]))
+    assert response.status_code == 200
+    body = response.json()
+    assert body["can_undo"] is False
+    assert len(body["undone"]) == 2
+    assert Meal.objects.filter(pk=7004).exists()
+    assert sp.template.meals.get(pk=7001).servings_override is None
+    assert not PlanChange.objects.exists()
+
+    again = client.post(reverse("ai:turn_undo", args=[run.pk]))
+    assert again.status_code == 409 and again.json() == {"error": "Nothing to undo."}
+
+
+@pytest.mark.django_db(transaction=True)
+def test_turn_undo_refuses_when_the_plan_changed_since(monkeypatch):
+    sp = sample_plan()
+    scripted(monkeypatch, two_edits(sp))
+    run = finish(start(sp.household, "Two edits"))
+    owner = sp.household.owner
+    plan = MealPlan.objects.get(pk=sp.plan.pk)
+    apply_edit(plan, ChangeServings(7006, 2), plan.revision, Actor(owner, ChangeSource.MANUAL))
+
+    with pytest.raises(EditError, match="changed after that reply"):
+        undo_turn(run, owner)
+    assert PlanChange.objects.filter(run=run).count() == 2  # Nothing was undone.
+
+    other = make_household("other")
+    with pytest.raises(ObjectDoesNotExist):
+        undo_turn(run, other.owner)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_undo_that_calls_the_undo_tool_for_the_last_reply(monkeypatch):
+    sp = sample_plan()
+    scripted(monkeypatch, two_edits(sp))
+    first = finish(start(sp.household, "Two edits"))
+
+    def plan(messages):
+        if last_returns(messages):
+            return None
+        return [ToolCallPart("undo_turn", {})]
+
+    scripted(monkeypatch, plan)
+    second = finish(start(sp.household, "undo that"))
+    assert turn_status(second)["changes"] == ["Undid 2 changes"]
+    assert turn_status(first)["can_undo"] is False
+    assert Meal.objects.filter(pk=7004).exists()
+
+    third = finish(start(sp.household, "undo that"))
+    assert third.tool_calls[0]["result"]["error"] == "nothing_to_undo"
+    with pytest.raises(NothingToUndo):
+        undo_turn(first, sp.household.owner)
