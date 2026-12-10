@@ -7,6 +7,7 @@ Field vocabulary follows the seed format (docs/recipes.md#seed-format).
 
 import hashlib
 import json
+from decimal import Decimal
 
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
@@ -363,9 +364,22 @@ class Recipe(models.Model):
     def __str__(self):
         return self.slug
 
-    def latest_version(self, household=None):
-        """Newest version this household can use: shared versions plus its own edits."""
-        return self.versions.visible_to(household).order_by("-number").first()
+    def latest_version(self):
+        """Newest shared (seed) version. For `load_seed`; pages and placement use
+        `current_version_for` instead."""
+        return self.versions.visible_to(None).order_by("-number").first()
+
+    def current_version_for(self, household):
+        """The version a household uses now: its own newest edit if it has one, else the newest
+        shared version. A seed update never hides a household's own edit. Unsealed drafts
+        are skipped, since plans accept only sealed versions."""
+        if household is not None:
+            mine = (
+                self.versions.filter(household=household, sealed=True).order_by("-number").first()
+            )
+            if mine is not None:
+                return mine
+        return self.latest_version()
 
 
 class ImmutableVersionError(Exception):
@@ -441,12 +455,31 @@ class VersionLine(ImmutableModel):
             raise ImmutableVersionError(f"Version {self._version().pk} is saved; make a new one.")
 
 
+def _normalize_numbers(value):
+    """Same number, same form: `2`, `2.0`, and `Decimal("2.00")` all become 2."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int | float | Decimal):
+        number = Decimal(str(value))
+        if not number.is_finite():
+            return str(value)
+        number = number.normalize()
+        return int(number) if number == number.to_integral_value() else float(number)
+    if isinstance(value, dict):
+        return {key: _normalize_numbers(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [_normalize_numbers(item) for item in value]
+    return value
+
+
 def hash_content(content):
     """Stable SHA-256 of a recipe's content, so `load_seed` can tell when a recipe changed.
 
-    `content` is any JSON-serializable structure; Decimals hash by their string form.
+    `content` is any JSON-serializable structure. Numbers hash by value, so `2` and `2.0` match.
     """
-    payload = json.dumps(content, sort_keys=True, separators=(",", ":"), default=str)
+    payload = json.dumps(
+        _normalize_numbers(content), sort_keys=True, separators=(",", ":"), default=str
+    )
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
