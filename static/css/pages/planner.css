@@ -1,6 +1,6 @@
 /*
  * Planner: Today and Calendar (#35). Sizes follow the Penpot "Planner" boards.
- * Phone: week strip, Callie Summary, Up next, the day's meals. Desktop (992+): week grid, then
+ * Phone: week strip, Callie Summary, cook day, Up next, the day's meals, the day's plans. Desktop (992+): week grid, then
  * the day's meals beside the summary and the next cook day.
  */
 
@@ -115,8 +115,7 @@
 }
 
 /* A bar running into next week puts its chevron at the far end. */
-.plan-bar--into-next .plan-bar__chevron,
-.plan-bar--sm .plan-bar__chevron {
+.plan-bar--into-next .plan-bar__chevron {
   margin-left: auto;
 }
 
@@ -128,21 +127,6 @@
 
 .plan-bar--md .plan-bar__icon {
   font-size: 0.875rem;
-}
-
-.plan-bar--sm {
-  height: 1.25rem;
-  margin-inline: var(--space-xs);
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-}
-
-.plan-bar--sm .plan-bar__link {
-  padding: 0 var(--space-sm);
-}
-
-.plan-bar--sm .plan-bar__icon {
-  font-size: 0.6875rem;
 }
 
 .plan-bar__more {
@@ -210,101 +194,91 @@
 
 /* ---------- Phone week strip ---------- */
 
+/* Seven equal day links. Each is at least 44px wide at 360 and 66px tall. */
 .week-strip {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  display: flex;
   padding-top: var(--space-xs);
   margin-inline: calc(-1 * var(--space-xs));
 }
 
+.week-strip__day {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.week-strip__pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 2.75rem;
+  padding: var(--space-sm) 0;
+  border-radius: var(--radius-lg);
+}
+
 .week-strip__weekday {
-  grid-row: 1;
-  text-align: center;
   color: var(--text-secondary);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   font-weight: 600;
   letter-spacing: 0.02em;
-}
-
-.week-strip__weekday.is-past {
-  opacity: 0.5;
-}
-
-.week-strip__weekday.is-selected {
-  color: var(--accent-text);
-  font-weight: 700;
-}
-
-/* The bar row keeps its height with no plan, so the strip never jumps. */
-.week-strip__bars {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  height: 1.25rem;
-  margin: var(--space-xs) 0 var(--space-md);
-}
-
-.week-strip__day {
-  grid-row: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xs);
-  color: var(--text-primary);
-  text-decoration: none;
+  text-transform: uppercase;
 }
 
 .week-strip__date {
-  position: relative;
-  padding-bottom: var(--space-xs);
   font-size: var(--text-title-3);
   line-height: var(--leading-title-3);
   font-weight: 600;
 }
 
 .week-strip__day.is-past .week-strip__date {
-  color: var(--text-secondary);
-  opacity: 0.5;
+  color: var(--text-tertiary);
 }
 
-.week-strip__day.is-selected .week-strip__date {
+.week-strip__day.is-today .week-strip__weekday,
+.week-strip__day.is-today .week-strip__date {
   color: var(--accent-text);
+}
+
+.week-strip__day:hover .week-strip__pill {
+  background: var(--surface-pressed);
+}
+
+.week-strip__day.is-selected .week-strip__pill {
+  background: var(--primary);
+}
+
+.week-strip__day.is-selected .week-strip__weekday,
+.week-strip__day.is-selected .week-strip__date {
+  color: var(--on-primary);
   font-weight: 700;
-  opacity: 1;
 }
 
-.week-strip__day.is-selected .week-strip__date::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -0.125rem;
-  width: 2rem;
-  height: 0.125rem;
-  border-radius: var(--radius-full);
-  background: var(--primary);
-  transform: translateX(-50%);
-}
-
+/* The mark keeps its row on days with nothing, so the strip never changes height. */
 .week-strip__mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 0.875rem;
-  font-size: 0.8125rem;
-  color: var(--macro-fats);
-}
-
-.week-strip__dot {
-  width: 0.3125rem;
-  height: 0.3125rem;
+  height: 0.375rem;
   border-radius: var(--radius-full);
-  background: var(--primary);
 }
 
-.week-strip__day.is-past .week-strip__dot {
-  background: var(--border);
+.week-strip__mark--meals {
+  width: 0.375rem;
+  background: var(--accent-text);
+}
+
+.week-strip__mark--cook {
+  width: 1rem;
+  background: var(--macro-fats);
+}
+
+.week-strip__day.is-past .week-strip__mark {
+  opacity: 0.5;
 }
 
 /* ---------- Desktop week grid ---------- */
@@ -487,6 +461,107 @@
   line-height: var(--leading-caption);
 }
 
+/* The selected day's cook day and plans (phone). Desktop shows them in the week grid. */
+.day-cook,
+.day-plans__plan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  min-height: 2.75rem;
+  padding: var(--space-lg);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.day-cook:hover,
+.day-plans__plan:hover {
+  color: var(--text-primary);
+}
+
+.day-cook {
+  margin-top: var(--space-xl);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.day-cook__icon,
+.day-plans__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--icon-standard);
+}
+
+.day-cook__icon {
+  background: var(--warning-muted);
+  color: var(--macro-fats);
+}
+
+.day-plans__icon {
+  background: var(--primary-muted);
+  color: var(--accent-text);
+}
+
+.day-cook__text,
+.day-plans__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.day-cook__title,
+.day-plans__name {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.day-cook__meta,
+.day-plans__range {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.day-cook__chevron,
+.day-plans__chevron {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--icon-small);
+}
+
+.day-plans {
+  margin-top: var(--space-xl);
+}
+
+.day-plans__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.day-plans__list {
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.day-plans__list li + li {
+  border-top: 1px solid var(--divider);
+}
+
 .planner-day__heading {
   margin-top: var(--space-xl);
 }
@@ -620,6 +695,8 @@
   }
 
   .week-strip,
+  .day-cook,
+  .day-plans,
   .callie-summary--phone,
   .planner-day__next,
   .planner-empty {

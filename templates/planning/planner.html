@@ -3,7 +3,7 @@
 {% comment %}
 Planner: Today and Calendar (#35). One template for both; see planning/views.py.
 Phone: the top bar names the selected day, the week strip picks a day, and the day's Callie
-Summary and meals follow. Desktop: the week grid, then the day's meals with the summary and the
+Summary, cook day, meals, and plans follow. Desktop: the week grid, then the day's meals with the summary and the
 next cook day on the right.
 {% endcomment %}
 {% block title %}Planner{% endblock %}
@@ -39,7 +39,7 @@ next cook day on the right.
   </header>
 
   <div class="planner-week" data-callie-refresh="plan">
-    <c-planner.week-strip :days="days" :bars="bars" />
+    <c-planner.week-strip :days="days" />
 
     <div class="week-grid{% if week_is_empty %} week-grid--empty{% endif %}">
       {% for day in days %}<div class="week-grid__col{% if day.cook %} is-cook{% endif %}" style="grid-column: {{ forloop.counter }};"></div>{% endfor %}
@@ -85,6 +85,7 @@ next cook day on the right.
           </c-empty-state>
         {% else %}
           {% if is_today %}{% include "planning/_summary.html" with class="callie-summary--phone" %}{% endif %}
+          {% if selected_day.cook and not is_today %}<c-planner.day-cook :cook="selected_day.cook" href="{{ prep_url }}" />{% endif %}
           {% if up_next %}<div class="planner-day__next"><c-planner.meal-card :item="up_next" kicker="Up next" /></div>{% endif %}
           <div class="planner-day__heading">
             <h2 class="planner-day__title"><span class="planner-day__title-desktop">{{ selected_word }}</span><span class="planner-day__title-phone">Meals {% if is_today or selected_word == "Tomorrow" %}{{ selected_word|lower }}{% else %}on {{ selected_word }}{% endif %}</span></h2>
@@ -95,6 +96,7 @@ next cook day on the right.
             <li class="meal-list__add"><a href="{{ add_meal_url }}" hx-get="{{ add_meal_url }}" hx-target="#place-dialog-body" hx-push-url="false"><c-icon name="plus" />Add a meal</a></li>
           </ul>
         {% endif %}
+        {% if selected_day.plans %}<c-planner.day-plans :plans="selected_day.plans" />{% endif %}
       </div>
       <aside class="planner-day__side">
         {% if is_today and not day_is_empty %}{% include "planning/_summary.html" with class="callie-summary--desktop" %}{% endif %}

@@ -577,6 +577,16 @@ class Day:
     is_past: bool
     meals: list = field(default_factory=list)
     cook: CookDay | None = None
+    plans: list = field(default_factory=list)  # DayPlan: the plans that cover this day
+
+
+@dataclass(frozen=True)
+class DayPlan:
+    """A plan in the selected day's agenda on the phone: its full name and dates, linked."""
+
+    name: str
+    url: str
+    range_label: str
 
 
 @dataclass
@@ -723,6 +733,19 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                 )
                 for meal in meals
                 if meal.date == date
+            ]
+            day.plans = [
+                DayPlan(
+                    name=plan.name or "Plan",
+                    url=reverse("planning:dated_plan", args=[plan.pk]),
+                    range_label=(
+                        _day_label(plan.start_date)
+                        if plan.days == 1
+                        else _range_label(plan.start_date, plan.end_date)
+                    ),
+                )
+                for plan in sorted(plans, key=lambda p: (p.start_date, p.pk))
+                if plan.start_date <= date <= plan.end_date
             ]
             plan_cook = any(date in plan.cook_dates for plan in plans)
             if plan_cook:

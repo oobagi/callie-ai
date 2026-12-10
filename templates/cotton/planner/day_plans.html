@@ -1,0 +1,23 @@
+{% comment %}
+Day plans: the plans that cover the selected day, in the phone agenda under the meals. Each row
+shows the full plan name and its dates, and opens the plan. Desktop shows plan bars instead.
+  plans   planning.views.DayPlan list
+{% endcomment %}
+<c-vars plans />
+<section class="day-plans" aria-labelledby="day-plans-title">
+  <h2 class="day-plans__title" id="day-plans-title">Plan{{ plans|length|pluralize }}</h2>
+  <ul class="day-plans__list">
+    {% for plan in plans %}
+      <li>
+        <a class="day-plans__plan" href="{{ plan.url }}">
+          <span class="day-plans__icon" aria-hidden="true"><c-icon name="notebook-text" /></span>
+          <span class="day-plans__text">
+            <span class="day-plans__name">{{ plan.name }}</span>
+            <span class="day-plans__range">{{ plan.range_label }}</span>
+          </span>
+          <c-icon name="chevron-right" class="day-plans__chevron" />
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
