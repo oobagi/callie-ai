@@ -1,0 +1,7 @@
+{% comment %}
+Macro Mini: kcal and C/P/F grams for one standard serving, on Planner's Up next card. Renders
+nothing when the recipe has no data.
+  macros   a planning.services.nutrition.Macros, or None
+{% endcomment %}
+<c-vars :macros />
+{% if macros %}{% with grams=macros.grams_shown %}<span class="macro-mini"><span class="macro-mini__kcal">{{ macros.kcal_shown|floatformat:"0g" }} kcal</span> <span class="macro-mini__item"><span class="macro-dot macro--carbs" aria-hidden="true"></span>C {{ grams.carbs }} g</span> <span class="macro-mini__item"><span class="macro-dot macro--protein" aria-hidden="true"></span>P {{ grams.protein }} g</span> <span class="macro-mini__item"><span class="macro-dot macro--fat" aria-hidden="true"></span>F {{ grams.fat }} g</span></span>{% endwith %}{% endif %}
