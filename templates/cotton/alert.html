@@ -1,0 +1,15 @@
+{% comment %}
+A banner inside the page.
+  tone     info (default) | success | warning | error
+  title    bold first line; the slot is the sentence under it
+  action   named slot for one button on the right
+{% endcomment %}
+<c-vars tone="info" title="" icon="" class="" />
+<div class="banner banner--{{ tone }} {{ class }}" role="{% if tone == 'error' %}alert{% else %}status{% endif %}" {{ attrs }}>
+  <i class="banner__icon bi bi-{% if icon %}{{ icon }}{% elif tone == 'success' %}check-circle{% elif tone == 'warning' %}hourglass-split{% elif tone == 'error' %}exclamation-circle{% else %}info-circle{% endif %}" aria-hidden="true"></i>
+  <div class="banner__text">
+    {% if title %}<p class="banner__title">{{ title }}</p>{% endif %}
+    {% if slot %}<p class="banner__body">{{ slot }}</p>{% endif %}
+  </div>
+  {% if action %}<div class="banner__action">{{ action }}</div>{% endif %}
+</div>

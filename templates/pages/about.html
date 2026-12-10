@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block meta %}<meta name="description" content="What Callie does and how meal prep works.">{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <div>
+      <h1>About Callie</h1>
+      <p class="page-header__summary">A meal-prep planner for one person or a whole household.</p>
+    </div>
+  </header>
+  <div class="stack stack--xl prose">
+    <section class="stack">
+      <h2 class="t-title-2 t-bold">What Callie does</h2>
+      <p>Callie turns your preferences into a plan for 1 to 7 days: what you're eating, what to cook and when, how much to make, and what to buy.</p>
+      <p>You can edit a plan by hand or ask Callie to change it. Save the plans you like, put them on your calendar, and set a weekly rotation so next week plans itself.</p>
+    </section>
+    <section class="stack">
+      <h2 class="t-title-2 t-bold">How meal prep works</h2>
+      <p>Instead of cooking every night, you cook a few big batches on one day, like rice, roasted vegetables, a sauce, and a protein. Each batch feeds several meals during the week.</p>
+      <p>Callie sizes each batch for the people eating, walks you through the cook day step by step, and tells you what to keep in the fridge and what to freeze.</p>
+    </section>
+    <section class="stack">
+      <h2 class="t-title-2 t-bold">Start with your household</h2>
+      <p>Setup takes a few minutes and you don't need an account until the end.</p>
+      <div class="cluster">
+        <c-button variant="primary" size="md" href="{% url 'account_signup' %}">Get started</c-button>
+        <c-button variant="secondary" size="md" href="{% url 'account_login' %}">Log in</c-button>
+      </div>
+    </section>
+  </div>
+{% endblock %}

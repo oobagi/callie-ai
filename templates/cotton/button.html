@@ -1,0 +1,11 @@
+{% comment %}
+Primary, secondary, and ghost share geometry; pass an icon with no label text for the square
+icon button (then `label` is required as its accessible name).
+  variant  primary | secondary | ghost
+  size     lg (default) | md | sm | xs
+  icon     a Bootstrap Icons name, shown before the label
+  href     renders a link instead of a button
+  loading  blocks presses and shows a spinner
+{% endcomment %}
+<c-vars variant="primary" size="lg" icon="" label="" href="" type="button" :loading="False" :disabled="False" class="" />
+<{% if href %}a href="{{ href }}"{% if disabled %} aria-disabled="true" tabindex="-1"{% endif %}{% else %}button type="{{ type }}"{% if disabled or loading %} disabled{% endif %}{% endif %} class="btn btn-{{ variant }} btn-{{ size }}{% if icon and not slot %} btn-icon{% elif icon %} btn-with-icon{% endif %}{% if loading %} is-loading{% endif %}{% if disabled %} disabled{% endif %} {{ class }}"{% if label %} aria-label="{{ label }}"{% endif %}{% if loading %} aria-busy="true"{% endif %} {{ attrs }}>{% if icon %}<i class="bi bi-{{ icon }}" aria-hidden="true"></i>{% endif %}{% if slot %}<span class="btn__label">{{ slot }}</span>{% endif %}<span class="btn__spinner" aria-hidden="true"></span></{% if href %}a{% else %}button{% endif %}>

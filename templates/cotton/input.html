@@ -1,0 +1,21 @@
+{% comment %}
+A text field with a visible label, an optional hint, and an error slot.
+  name, label   required
+  id            defaults to "id_<name>"
+  error         message under the field; also marks the field invalid
+  hint          helper text under the field
+  multiline     renders a textarea
+Other attributes (type, value, placeholder, autocomplete, required) go to the field.
+{% endcomment %}
+<c-vars name label="" id="" error="" hint="" value="" type="text" :multiline="False" class="" />
+{% firstof id "id_"|add:name as field_id %}
+<div class="field {{ class }}">
+  <label class="form-label" for="{{ field_id }}">{{ label }}</label>
+  {% if multiline %}
+    <textarea class="form-control{% if error %} is-invalid{% endif %}" id="{{ field_id }}" name="{{ name }}" aria-describedby="{{ field_id }}_error{% if hint %} {{ field_id }}_hint{% endif %}"{% if error %} aria-invalid="true"{% endif %} {{ attrs }}>{{ value }}</textarea>
+  {% else %}
+    <input class="form-control{% if error %} is-invalid{% endif %}" type="{{ type }}" id="{{ field_id }}" name="{{ name }}"{% if value != "" %} value="{{ value }}"{% endif %} aria-describedby="{{ field_id }}_error{% if hint %} {{ field_id }}_hint{% endif %}"{% if error %} aria-invalid="true"{% endif %} {{ attrs }}>
+  {% endif %}
+  {% if hint %}<div class="form-text" id="{{ field_id }}_hint">{{ hint }}</div>{% endif %}
+  <div class="invalid-feedback" id="{{ field_id }}_error" role="alert">{{ error }}</div>
+</div>

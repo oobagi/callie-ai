@@ -1,0 +1,13 @@
+{% comment %}
+A select with the same label, hint, and error slot as the input. Put <option> tags inside.
+{% endcomment %}
+<c-vars name label="" id="" error="" hint="" class="" />
+{% firstof id "id_"|add:name as field_id %}
+<div class="field {{ class }}">
+  <label class="form-label" for="{{ field_id }}">{{ label }}</label>
+  <select class="form-select{% if error %} is-invalid{% endif %}" id="{{ field_id }}" name="{{ name }}" aria-describedby="{{ field_id }}_error{% if hint %} {{ field_id }}_hint{% endif %}"{% if error %} aria-invalid="true"{% endif %} {{ attrs }}>
+    {{ slot }}
+  </select>
+  {% if hint %}<div class="form-text" id="{{ field_id }}_hint">{{ hint }}</div>{% endif %}
+  <div class="invalid-feedback" id="{{ field_id }}_error" role="alert">{{ error }}</div>
+</div>
