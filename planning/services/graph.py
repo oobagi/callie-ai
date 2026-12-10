@@ -1,0 +1,304 @@
+"""The component graph: validation, flattening, and a shared topological order.
+
+A recipe version can need component versions, which can need their own (docs/data.md#components).
+The graph must be acyclic, nest at most `MAX_DEPTH` component levels below the recipe, and be
+dimensionally consistent: a component line uses its child's yield unit, and an ingredient line
+uses its ingredient's unit.
+
+Scaling (docs/recipes.md#seed-format): every line is for one batch of its recipe's stated yield.
+A component line's amount is in the child's yield unit, so the child's lines scale by
+amount / child yield.
+"""
+
+from __future__ import annotations
+
+import graphlib
+from collections import defaultdict
+from collections.abc import Hashable, Iterable, Mapping
+from dataclasses import dataclass, field
+from decimal import Decimal
+
+from catalog.models import (
+    UNIT_FOR_DIMENSION,
+    Ingredient,
+    RecipeComponent,
+    RecipeIngredient,
+    RecipeKind,
+    RecipeVersion,
+)
+from planning.services.quantities import Quantity
+
+MAX_DEPTH = 4
+
+# GraphError codes.
+CYCLE = "cycle"
+TOO_DEEP = "too_deep"
+UNKNOWN_COMPONENT = "unknown_component"
+NOT_COMPONENT = "not_component"
+DIMENSION = "dimension"
+AMOUNT = "amount"
+
+
+@dataclass(frozen=True)
+class GraphError:
+    """One problem in a component graph.
+
+    `version_id` is the recipe version whose line is wrong (None for an unsaved version), and
+    `target_id` the component version or ingredient that line points at, when there is one.
+    """
+
+    code: str
+    message: str
+    version_id: int | None = None
+    target_id: int | None = None
+
+
+class CycleError(ValueError):
+    """The dependencies loop. `cycle` lists the nodes, starting and ending on the same one."""
+
+    def __init__(self, cycle: list):
+        self.cycle = cycle
+        super().__init__(f"Dependency cycle: {' -> '.join(map(str, cycle))}")
+
+
+class GraphValidationError(ValueError):
+    """Raised by `flatten` when the graph has errors. `errors` lists them."""
+
+    def __init__(self, errors: list[GraphError]):
+        self.errors = errors
+        super().__init__("; ".join(error.message for error in errors))
+
+
+def topological_order[K: Hashable](dependencies: Mapping[K, Iterable[K]]) -> list[K]:
+    """Order nodes so each comes after everything it depends on.
+
+    `dependencies` maps each node to the nodes it needs. Nodes that only appear as dependencies
+    are included. Wraps stdlib `graphlib.TopologicalSorter`; raises `CycleError` on a loop.
+    """
+    sorter = graphlib.TopologicalSorter(dependencies)
+    try:
+        return list(sorter.static_order())
+    except graphlib.CycleError as exc:
+        raise CycleError(list(exc.args[1])) from exc
+
+
+@dataclass(frozen=True)
+class ComponentLine:
+    """An unsaved component line, for checking a recipe before it is written."""
+
+    child_id: int
+    amount: Decimal
+    unit: str
+
+
+class _Root:
+    """Graph key for an unsaved root version."""
+
+    def __repr__(self) -> str:
+        return "new recipe"
+
+
+@dataclass
+class _Graph:
+    root: Hashable
+    household_id: int | None
+    versions: dict[Hashable, RecipeVersion] = field(default_factory=dict)
+    components: dict[Hashable, list[ComponentLine]] = field(
+        default_factory=lambda: defaultdict(list)
+    )
+    ingredients: dict[Hashable, list[RecipeIngredient]] = field(
+        default_factory=lambda: defaultdict(list)
+    )
+
+    def id_of(self, key: Hashable) -> int | None:
+        return None if isinstance(key, _Root) else key
+
+    def title(self, key: Hashable) -> str:
+        version = self.versions.get(key)
+        return version.title if version is not None else repr(key)
+
+
+def _load(version: RecipeVersion, pending: Iterable[ComponentLine] | None = None) -> _Graph:
+    """Read the version's whole graph with one query per level, stopping at loops."""
+    root = version.pk if version.pk is not None else _Root()
+    graph = _Graph(root=root, household_id=version.household_id)
+    graph.versions[root] = version
+    explored = {root}
+
+    if pending is not None:
+        lines = list(pending)
+        graph.components[root] = lines
+        wanted = {line.child_id for line in lines} - {root}
+        found = RecipeVersion.objects.select_related("recipe").in_bulk(wanted)
+        graph.versions.update(found)
+        frontier = set(found)
+    else:
+        frontier = {root}
+
+    while frontier:
+        explored |= frontier
+        found_next = set()
+        rows = RecipeComponent.objects.filter(parent_id__in=frontier).select_related(
+            "child__recipe"
+        )
+        for row in rows:
+            graph.components[row.parent_id].append(
+                ComponentLine(child_id=row.child_id, amount=row.amount, unit=row.unit)
+            )
+            graph.versions.setdefault(row.child_id, row.child)
+            if row.child_id not in explored:
+                found_next.add(row.child_id)
+        frontier = found_next
+
+    saved = [key for key in explored if not isinstance(key, _Root)]
+    for line in RecipeIngredient.objects.filter(version_id__in=saved).select_related("ingredient"):
+        graph.ingredients[line.version_id].append(line)
+    return graph
+
+
+def _visible(child: RecipeVersion, household_id: int | None) -> bool:
+    return child.household_id is None or child.household_id == household_id
+
+
+def _check_lines(graph: _Graph) -> tuple[list[GraphError], dict[Hashable, list[Hashable]]]:
+    """Check each line and return the edges between known versions."""
+    errors: list[GraphError] = []
+    edges: dict[Hashable, list[Hashable]] = {key: [] for key in graph.versions}
+
+    for parent, lines in graph.components.items():
+        parent_id = graph.id_of(parent)
+        for line in lines:
+            child = graph.versions.get(line.child_id)
+            if child is None or not _visible(child, graph.household_id):
+                errors.append(
+                    GraphError(
+                        UNKNOWN_COMPONENT,
+                        f"{graph.title(parent)} uses component {line.child_id}, which doesn't "
+                        "exist or isn't available.",
+                        parent_id,
+                        line.child_id,
+                    )
+                )
+                continue
+            edges[parent].append(line.child_id)
+            if child.recipe.kind != RecipeKind.COMPONENT:
+                errors.append(
+                    GraphError(
+                        NOT_COMPONENT,
+                        f"{graph.title(parent)} uses {child.title}, which isn't a component.",
+                        parent_id,
+                        child.pk,
+                    )
+                )
+            elif line.unit != child.yield_unit:
+                errors.append(
+                    GraphError(
+                        DIMENSION,
+                        f"{graph.title(parent)} needs {child.title} in {line.unit}, but it "
+                        f"yields {child.yield_unit}.",
+                        parent_id,
+                        child.pk,
+                    )
+                )
+            if Decimal(line.amount) <= 0:
+                errors.append(
+                    GraphError(
+                        AMOUNT,
+                        f"{graph.title(parent)} needs a positive amount of {child.title}.",
+                        parent_id,
+                        child.pk,
+                    )
+                )
+
+    for key, lines in graph.ingredients.items():
+        for line in lines:
+            expected = UNIT_FOR_DIMENSION[line.ingredient.unit_dimension]
+            if line.unit != expected:
+                errors.append(
+                    GraphError(
+                        DIMENSION,
+                        f"{graph.title(key)} measures {line.ingredient.name} in {line.unit}, "
+                        f"but it's measured in {expected}.",
+                        key,
+                        line.ingredient_id,
+                    )
+                )
+    return errors, edges
+
+
+def _depth(root: Hashable, edges: Mapping[Hashable, list[Hashable]], order: list) -> int:
+    """Component levels below `root` on its longest path. `order` lists children first."""
+    depth: dict[Hashable, int] = {}
+    for key in order:
+        depth[key] = 1 + max((depth[child] for child in edges.get(key, ())), default=-1)
+    return depth[root]
+
+
+def _validate(graph: _Graph) -> tuple[list[GraphError], list | None]:
+    errors, edges = _check_lines(graph)
+    try:
+        order = topological_order(edges)
+    except CycleError as exc:
+        names = " -> ".join(graph.title(key) for key in exc.cycle)
+        errors.append(GraphError(CYCLE, f"Components loop: {names}.", graph.id_of(exc.cycle[0])))
+        return errors, None
+    levels = _depth(graph.root, edges, order)
+    if levels > MAX_DEPTH:
+        errors.append(
+            GraphError(
+                TOO_DEEP,
+                f"{graph.title(graph.root)} nests components {levels} levels deep; the limit "
+                f"is {MAX_DEPTH}.",
+                graph.id_of(graph.root),
+            )
+        )
+    return errors, order
+
+
+def validate_graph(
+    version: RecipeVersion, components: Iterable[ComponentLine] | None = None
+) -> list[GraphError]:
+    """Check the version's component graph. An empty list means it's valid.
+
+    Catches cycles, nesting deeper than `MAX_DEPTH`, component IDs that don't exist or belong to
+    another household, children that aren't components, and lines in the wrong unit. Pass
+    `components` to check unsaved lines in place of the version's saved ones; the version itself
+    may be unsaved then.
+    """
+    errors, _ = _validate(_load(version, components))
+    return errors
+
+
+def _add(totals: dict[Ingredient, Quantity], ingredient: Ingredient, quantity: Quantity) -> None:
+    current = totals.get(ingredient)
+    totals[ingredient] = quantity if current is None else current + quantity
+
+
+def flatten(version: RecipeVersion) -> dict[Ingredient, Quantity]:
+    """Raw ingredient amounts for one batch of the version's stated yield.
+
+    Includes ingredients from nested components and sauces at every level, scaled by each
+    component line's amount / child yield. Raises `GraphValidationError` if the graph is invalid.
+    """
+    graph = _load(version)
+    errors, order = _validate(graph)
+    if errors:
+        raise GraphValidationError(errors)
+
+    per_batch: dict[Hashable, dict[Ingredient, Quantity]] = {}
+    for key in order:
+        totals: dict[Ingredient, Quantity] = {}
+        for line in graph.ingredients.get(key, ()):
+            _add(totals, line.ingredient, Quantity(line.amount, line.ingredient.unit_dimension))
+        for line in graph.components.get(key, ()):
+            child = graph.versions[line.child_id]
+            factor = Decimal(line.amount) / child.yield_amount
+            for ingredient, quantity in per_batch[line.child_id].items():
+                _add(totals, ingredient, quantity * factor)
+        per_batch[key] = totals
+    return per_batch[graph.root]
+
+
+def exclusion_tags(version: RecipeVersion) -> set[str]:
+    """Every exclusion tag on the version's flattened ingredients, nested ones included."""
+    return {tag for ingredient in flatten(version) for tag in ingredient.exclusion_tags}
