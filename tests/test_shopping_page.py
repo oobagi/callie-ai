@@ -461,6 +461,8 @@ def test_edit_with_htmx_closes_the_dialog_or_shows_the_error_in_it(client, sp):
 def test_reset_returns_to_the_planned_amount(client, sp):
     rebuild(sp.plan)
     ids = ids_for(client.get(URL), "White rice")
+    form = text(client.get(reverse("planning:shopping_edit"), {"item": ids}))
+    assert "Reset to computed" in form
     client.post(reverse("planning:shopping_amount"), {"item": ids, "amount": "250", "unit": "g"})
     form = text(client.get(reverse("planning:shopping_edit"), {"item": ids}))
     assert "Reset to computed" in form

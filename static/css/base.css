@@ -1959,6 +1959,7 @@ a.segmented__option:hover span {
   .dialog--sheet .modal-dialog {
     align-items: flex-end;
     max-width: none;
+    min-height: 100%;
   }
 
   .dialog--sheet.fade .modal-dialog {

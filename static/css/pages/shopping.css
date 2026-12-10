@@ -24,7 +24,7 @@
 }
 
 .shop-header__subtitle {
-  margin: 0;
+  margin: var(--space-xs) 0 0;
   color: var(--text-secondary);
   font-size: var(--text-callout);
   line-height: var(--leading-callout);
@@ -35,7 +35,7 @@
 }
 
 @media (max-width: 991.98px) {
-  .shop-page {
+  .app .shop-page {
     padding-top: var(--space-sm);
   }
 
@@ -62,6 +62,11 @@
   gap: var(--space-xl);
 }
 
+/* Penpot puts a row gap, not a section gap, under the add field. */
+.shop-list > .shop-add {
+  margin-bottom: calc(var(--space-row) - var(--space-xl));
+}
+
 @media (min-width: 992px) {
   .shop-group + .shop-group {
     margin-top: var(--space-sm);
@@ -73,9 +78,10 @@
   padding: 0;
   list-style: none;
   overflow: hidden;
-  border: var(--card-border-width) solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--surface);
+  /* Drawn inside, as in Penpot, so four 58 px rows make a 232 px card. */
+  box-shadow: inset 0 0 0 var(--card-border-width) var(--border);
 }
 
 /* Bought: the whole section dims, and its rows use secondary text. */
@@ -104,7 +110,7 @@
 }
 
 .shop-item + .shop-item {
-  border-top: 1px solid var(--divider);
+  box-shadow: inset 0 1px var(--divider);
 }
 
 .shop-item__form {
@@ -234,9 +240,16 @@
 }
 
 .shop-edit .dialog__actions {
-  margin-top: var(--space-sm);
+  margin-top: var(--space-md);
 }
 
 .shop-edit-page {
   padding: var(--space-xl);
+}
+
+/* Penpot centers the empty state on the page, not on the space under the title. */
+@media (min-width: 992px) {
+  .shop-empty {
+    translate: 0 calc(-0.5 * (var(--leading-large-title) + var(--space-row)));
+  }
 }

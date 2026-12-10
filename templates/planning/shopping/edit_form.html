@@ -12,7 +12,7 @@ or on its own page without JavaScript. With htmx the item name fills the dialog'
     <c-input :field="form.amount" />
     {% if has_unit %}<c-select :field="form.unit" />{% endif %}
   </div>
-  {% if target.edited %}
+  {% if target.edited or not target.custom %}
     <button type="submit" name="reset" value="1" class="shop-edit__reset">{% if target.custom %}Clear amount{% else %}Reset to computed{% endif %}</button>
   {% endif %}
   <div class="dialog__actions">
