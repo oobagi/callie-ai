@@ -35,19 +35,13 @@ def test_each_section_uses_the_shared_page_header(client, user, path, title):
         assert f'<h1 class="top-bar__title">{title}</h1>' in html
 
 
-def test_shopping_keeps_its_tabs_on_phones_only_when_there_are_tabs(client, user):
-    client.force_login(user)
-    html = client.get("/shopping/").content.decode()
-    header = re.search(r'<header class="page-header[^"]*', html).group(0)
-    assert "page-header--desktop" in header  # no cook days, so no tabs to keep
-
-
 def test_every_section_has_a_line_under_its_title(client, user):
     """So the five phone top bars all read title plus line, and the title never jumps."""
     client.force_login(user)
-    shopping = client.get("/shopping/").content.decode()
-    assert '<p class="top-bar__subtitle">No cook day ahead</p>' in shopping
-    assert '<p class="page-header__summary">No cook day ahead</p>' in shopping
+    for path in ("/planner/", "/shopping/", "/rotation/", "/nutrition/"):
+        html = client.get(path).content.decode()
+        assert re.search(r'<p class="top-bar__subtitle">[^<]+</p>', html), path
+        assert re.search(r'<p class="page-header__summary">[^<]+</p>', html), path
     recipes = client.get("/recipes/").content.decode()
     line = re.search(r'<p class="top-bar__subtitle">([^<]+)</p>', recipes).group(1)
     assert re.fullmatch(r"\d+ recipes?|No recipes yet", line)

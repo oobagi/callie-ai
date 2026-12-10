@@ -5,7 +5,7 @@ or on its own page without JavaScript. With htmx the item name fills the dialog'
 {% if request.htmx %}<span id="shopping-edit_title" hx-swap-oob="innerHTML">{{ target.name }}</span>{% endif %}
 <form class="shop-edit" method="post" action="{% url 'planning:shopping_amount' %}" hx-post="{% url 'planning:shopping_amount' %}" hx-target="#shopping-list" hx-swap="outerHTML" hx-sync="this:drop" hx-disabled-elt="find .shop-edit__save" novalidate>
   {% csrf_token %}
-  <input type="hidden" name="day" value="{{ day }}">
+  <input type="hidden" name="week" value="{{ week }}">
   {% for pk in target.ids %}<input type="hidden" name="item" value="{{ pk }}">{% endfor %}
   {% if planned %}<p class="shop-edit__planned">Computed from your plans: {{ planned }}</p>{% endif %}
   <div class="shop-edit__fields{% if has_unit %} has-unit{% endif %}">

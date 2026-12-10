@@ -360,14 +360,6 @@ main:focus {
   .app .page-header--desktop {
     display: none;
   }
-
-  .app .page-header--phone-actions .page-header__text {
-    display: none;
-  }
-
-  .page-header--phone-actions .page-header__actions {
-    flex: 1;
-  }
 }
 
 /* ---------- Breadcrumbs (Recipes, Settings, Saved plans) ---------- */

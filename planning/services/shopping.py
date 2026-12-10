@@ -8,7 +8,8 @@ as raw rice in the rice batch (docs/data.md#components). Ingredients that aren't
 A dated plan's lines are saved as ShoppingItem rows keyed by (plan, cook date, ingredient, unit
 dimension). Rebuilds keep those rows, so checks and edited amounts stay on lines that still exist,
 and Sunday's rice never shares a check with Wednesday's. The household list merges the lines of
-every dated plan cooked in a date range (one cook-day tab) and adds the household's own items.
+every dated plan cooked in a date range (one calendar week on the page, one section per cook
+date) and adds the household's own items.
 """
 
 from __future__ import annotations
@@ -160,7 +161,7 @@ def rebuild_shopping(plan: MealPlan) -> list[ShoppingItem]:
 
 @dataclass(frozen=True)
 class MergedLine:
-    """One ingredient on a cook-day tab: every dated plan's line for it, in one unit dimension.
+    """One ingredient on one cook date: every dated plan's line for it, in one unit dimension.
 
     `items` are the contributing ShoppingItem rows; pass `item_ids` to `set_item_checked` and
     `set_user_amount`.
@@ -174,6 +175,11 @@ class MergedLine:
     @property
     def item_ids(self) -> list[int]:
         return [item.pk for item in self.items]
+
+    @property
+    def cook_date(self) -> datetime.date:
+        """The batch cook date these lines share (lines only merge within one date)."""
+        return self.items[0].cook_date
 
     @property
     def amount(self) -> Decimal:
@@ -206,7 +212,7 @@ def _quantity(item: ShoppingItem) -> Decimal:
 
 @dataclass(frozen=True)
 class ShoppingList:
-    """One cook-day tab: merged lines grouped by category, plus the household's own items."""
+    """Merged lines for a date range grouped by category, plus the household's own items."""
 
     start: datetime.date
     end: datetime.date
@@ -227,11 +233,11 @@ def household_shopping(
 ) -> ShoppingList:
     """The household's list for batches cooked from `start` through `end`, in one query.
 
-    The page calls this once per cook-day tab, from the day after the previous cook day (or
-    today) through that cook day. Lines from every dated plan are merged by cook date,
+    The page calls this once per calendar week, from Monday (or today) through Sunday, and
+    shows each cook date as its own section. Lines from every dated plan are merged by cook date,
     ingredient and unit dimension (docs: only lines with the same cook date merge), then grouped
     by category. Removed plans are left out. Household items are
-    included when `with_custom` is set (the default tab) until "Clear bought" removes them.
+    included when `with_custom` is set (the default week) until "Clear bought" removes them.
     """
     computed = Q(plan__isnull=False, cook_date__gte=start, cook_date__lte=end) & ~Q(
         plan__state=PlanState.REMOVED
@@ -343,7 +349,7 @@ def _split(rows: list[ShoppingItem], total: Decimal) -> None:
 
 
 def add_custom_item(household: Household, name: str, amount: object | None = None) -> ShoppingItem:
-    """Add a household item (no plan). It shows on the default tab until "Clear bought"."""
+    """Add a household item (no plan). It shows on the default week until "Clear bought"."""
     name = (name or "").strip()
     if not name:
         raise ShoppingError("Enter an item name.")
