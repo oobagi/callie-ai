@@ -1,0 +1,40 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: deviled-eggs
+title: Deviled eggs
+kind: snack
+summary: Twelve creamy deviled egg halves, three per snack.
+yield: {amount: 4, unit: count}
+storage_rule: deli-salads
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [american]
+  category: [protein]
+ingredients:
+  - {ingredient: egg-large, amount: 6, unit: count}
+  - {ingredient: water, amount: 1500, unit: mL}
+  - {ingredient: mayonnaise, amount: 45, unit: g}
+  - {ingredient: yellow-mustard, amount: 5, unit: g}
+  - {ingredient: paprika, amount: 1, unit: g}
+  - {ingredient: salt, amount: 1, unit: g}
+components: []
+steps:
+  - id: boil
+    text: Cover the eggs with water, bring to a boil, then simmer for 10 minutes.
+    active_minutes: 3
+    hands_off_minutes: 20
+    after: []
+  - id: cool
+    text: Cool the eggs in cold water, then peel.
+    active_minutes: 5
+    hands_off_minutes: 5
+    after: [boil]
+  - id: fill
+    text: Halve the eggs, mash the yolks with the mayonnaise, mustard, and salt, and spoon back in. Dust with paprika.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: [cool]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

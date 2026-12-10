@@ -4,6 +4,10 @@
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{% url 'planning:planner' %}" />{% endblock %}
 {% block topbar_title %}Not found{% endblock %}
 {% block content %}
+  {% if user.is_authenticated %}
+    {# The phone top bar shows the title; this is the page's heading on desktop. #}
+    <h1 class="visually-hidden page-header--desktop">Not found</h1>
+  {% endif %}
   <div class="state">
     <span class="state__icon" aria-hidden="true"><i class="bi bi-file-earmark-x"></i></span>
     <div class="state__text">

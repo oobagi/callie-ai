@@ -1,0 +1,55 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: turkey-black-bean-chili
+title: Turkey black bean chili
+kind: dish
+summary: Hearty ground turkey chili with black beans and tomatoes.
+yield: {amount: 6, unit: count}
+storage_rule: soups-and-stews
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [american]
+  category: [soup]
+ingredients:
+  - {ingredient: ground-turkey-raw, amount: 700, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: diced-tomatoes-canned, amount: 800, unit: g}
+  - {ingredient: chili-powder, amount: 15, unit: g}
+  - {ingredient: ground-cumin, amount: 6, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 6, unit: g}
+  - {ingredient: water, amount: 360, unit: mL}
+components:
+  - {recipe: slow-cooker-black-beans, amount: 700, unit: g}
+steps:
+  - id: chop
+    text: Dice the onion and pepper and mince the garlic.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: brown
+    text: Cook the onion and pepper in the oil until soft, then add the turkey and garlic and cook until the turkey reaches 165°F (74°C).
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: [chop]
+  - id: spice
+    text: Stir in the chili powder and cumin for a minute.
+    active_minutes: 1
+    hands_off_minutes: 1
+    after: [brown]
+  - id: simmer
+    text: Add the tomatoes, beans, water, and salt and simmer, stirring now and then, until thick.
+    active_minutes: 3
+    hands_off_minutes: 30
+    after: [spice]
+  - id: cool
+    text: Divide into shallow containers and refrigerate within 2 hours.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [simmer]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

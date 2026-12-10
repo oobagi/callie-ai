@@ -1,0 +1,41 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: pressure-cooker-shredded-chicken
+title: Pressure cooker shredded chicken
+kind: component
+summary: Chili-spiced chicken breast cooked tender and shredded for bowls.
+yield: {amount: 900, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: cooked-poultry
+equipment: [electric-pressure-cooker]
+tags:
+  cuisine: [mexican]
+  category: [protein]
+ingredients:
+  - {ingredient: chicken-breast-boneless-raw, amount: 1100, unit: g}
+  - {ingredient: water, amount: 240, unit: mL}
+  - {ingredient: chili-powder, amount: 6, unit: g}
+  - {ingredient: ground-cumin, amount: 4, unit: g}
+  - {ingredient: garlic-powder, amount: 3, unit: g}
+  - {ingredient: salt, amount: 8, unit: g}
+components: []
+steps:
+  - id: season
+    text: Rub the chicken with the spices and salt and set it in the pot with the water.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: cook
+    text: Seal and pressure cook on high for 10 minutes, then let the pressure release naturally for 10 minutes.
+    active_minutes: 1
+    hands_off_minutes: 30
+    after: [season]
+  - id: shred
+    text: Check that the thickest piece reads 165°F (74°C), then shred with two forks and toss with a little of the cooking liquid.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [cook]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

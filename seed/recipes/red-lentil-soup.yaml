@@ -1,0 +1,65 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: red-lentil-soup
+title: Red lentil soup
+kind: dish
+summary: Smooth cumin and lemon red lentil soup.
+yield: {amount: 6, unit: count}
+storage_rule: soups-and-stews
+equipment: [large-pot, stovetop, blender]
+tags:
+  cuisine: [middle eastern]
+  category: [soup]
+ingredients:
+  - {ingredient: red-lentils-dry, amount: 300, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: carrot, amount: 200, unit: g}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: ground-cumin, amount: 6, unit: g}
+  - {ingredient: paprika, amount: 3, unit: g}
+  - {ingredient: vegetable-broth, amount: 1000, unit: mL}
+  - {ingredient: water, amount: 500, unit: mL}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Dice the onion and carrot, mince the garlic, and rinse the lentils.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: saute
+    text: Cook the onion and carrot in the oil until soft, then add the garlic.
+    active_minutes: 3
+    hands_off_minutes: 7
+    after: [chop]
+  - id: spice
+    text: Stir in the cumin and paprika for a minute.
+    active_minutes: 1
+    hands_off_minutes: 1
+    after: [saute]
+  - id: simmer
+    text: Add the lentils, broth, water, and salt and simmer until the lentils fall apart.
+    active_minutes: 3
+    hands_off_minutes: 25
+    after: [spice]
+  - id: blend
+    text: Cool for a few minutes, then blend in batches with the lid vented until smooth.
+    active_minutes: 6
+    hands_off_minutes: 5
+    after: [simmer]
+  - id: finish
+    text: Stir in the lemon juice and adjust the salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [blend]
+  - id: cool
+    text: Divide into shallow containers and refrigerate within 2 hours.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [finish]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

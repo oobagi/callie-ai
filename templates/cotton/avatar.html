@@ -1,3 +1,6 @@
-{% comment %}The account circle with the user's initial.{% endcomment %}
+{% comment %}
+The account circle with the user's initial.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
 <c-vars user class="" />
 <span class="avatar {{ class }}" aria-hidden="true" {{ attrs }}>{% firstof user.first_name user.email user.get_username "?" as avatar_name %}{{ avatar_name|slice:":1"|upper }}</span>

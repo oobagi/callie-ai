@@ -1,0 +1,26 @@
+{% comment %}
+One recipe in the grid: title, time and yield, private badge, and the favorite toggle.
+  card   a RecipeCard from catalog.services.recipes
+{% endcomment %}
+{% load quantities recipes %}
+<c-vars card />
+<article class="recipe-card">
+  <span class="recipe-card__art recipe-card__art--{{ card.recipe.kind }}" aria-hidden="true">
+    <i class="bi bi-{% if card.recipe.kind == 'component' %}layers{% elif card.recipe.kind == 'snack' %}cup-hot{% else %}egg-fried{% endif %}"></i>
+  </span>
+  <div class="recipe-card__text">
+    <h2 class="recipe-card__title"><a class="recipe-card__link" href="{% url 'catalog:recipe' card.recipe.pk %}">{{ card.version.title }}</a></h2>
+    <p class="recipe-card__meta">
+      {% if card.total_minutes %}{{ card.total_minutes }} min · {% endif %}{% if card.recipe.kind == "component" %}Makes {% quantity card.version.yield_amount card.version.yield_unit|unit_dimension %}{% else %}Serves {{ card.version.yield_amount|floatformat:"-2" }}{% endif %}
+    </p>
+    {% if card.is_private or card.missing_equipment %}
+      <p class="recipe-card__tags">
+        {% if card.is_private %}<span class="tag">Your copy</span>{% endif %}
+        {% if card.missing_equipment %}<span class="tag tag--warning">Needs {{ card.missing_equipment.0.name|lower }}</span>{% endif %}
+      </p>
+    {% endif %}
+  </div>
+  <div class="recipe-card__favorite">
+    {% include "recipes/_favorite.html" with recipe=card.recipe title=card.version.title is_favorite=card.is_favorite size="sm" %}
+  </div>
+</article>

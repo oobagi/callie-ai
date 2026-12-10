@@ -1,0 +1,311 @@
+"""Shared controls: escaping, the bound `:field` option, and the error color's contrast."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+from django import forms
+from django.conf import settings
+from django.template import engines
+from django.urls import reverse
+from django_cotton.compiler_regex import CottonCompiler
+
+from accounts.onboarding import OnboardingAnswers
+from accounts.services import create_account
+
+ROOT = Path(settings.BASE_DIR)
+ATTACK = '"x" onfocus="alert(1)"'
+
+
+def render(markup: str, **context) -> str:
+    template = engines["django"].from_string(CottonCompiler().process(markup))
+    return template.render(context)
+
+
+class DemoForm(forms.Form):
+    email = forms.EmailField(label="Email", help_text="We never share it.")
+    note = forms.CharField(label="Note", required=False, widget=forms.Textarea)
+    units = forms.ChoiceField(label="Units", choices=[("us", "US"), ("metric", "Metric")])
+    agree = forms.BooleanField(label="I agree")
+
+
+# Escaping
+
+
+def test_plain_attributes_and_vars_are_escaped():
+    html = render(
+        '<c-input name="q" label="{{ v }}" value="{{ v }}" hint="{{ v }}" placeholder="{{ v }}" />'
+        '<c-button title="{{ v }}">{{ v }}</c-button>',
+        v=ATTACK,
+    )
+    assert "onfocus=" not in html.replace("onfocus=&quot;", "")
+    assert 'placeholder="&quot;x&quot; onfocus=&quot;alert(1)&quot;"' in html
+    assert 'title="&quot;x&quot; onfocus=&quot;alert(1)&quot;"' in html
+
+
+def test_bound_field_values_and_errors_are_escaped():
+    form = DemoForm({"email": ATTACK, "note": "</textarea><script>x</script>"})
+    html = render(
+        '<c-input :field="form.email" /><c-input :field="form.note" multiline />', form=form
+    )
+    assert "<script>" not in html
+    assert 'value="&quot;x&quot; onfocus=&quot;alert(1)&quot;"' in html
+
+
+def test_every_component_with_attrs_warns_against_dynamic_user_text():
+    for path in sorted((ROOT / "templates/cotton").glob("*.html")):
+        text = path.read_text()
+        if "{{ attrs }}" in text.split("{% endcomment %}")[-1]:
+            assert "Never pass user text through a `:` attribute" in text, path.name
+
+
+# Bound fields
+
+
+def test_input_renders_a_bound_field():
+    html = render('<c-input :field="form.email" />', form=DemoForm({"email": "cook@example"}))
+    assert '<label class="form-label" for="id_email">Email</label>' in html
+    assert 'name="email" value="cook@example"' in html
+    assert 'class="form-control is-invalid"' in html
+    assert 'aria-describedby="id_email_error id_email_hint" aria-invalid="true" required' in html
+    assert '<div class="form-text" id="id_email_hint">We never share it.</div>' in html
+    assert 'id="id_email_error" role="alert">Enter a valid email address.</div>' in html
+
+
+def test_input_field_uses_the_form_prefix_and_plain_params_win():
+    form = DemoForm({"demo-email": "a@b.co"}, prefix="demo")
+    form.is_valid()
+    html = render('<c-input :field="form.email" label="Your email" error="Taken." />', form=form)
+    assert '<label class="form-label" for="id_demo-email">Your email</label>' in html
+    assert 'name="demo-email" value="a@b.co"' in html
+    assert 'role="alert">Taken.</div>' in html
+
+
+def test_unbound_field_has_no_value_or_error():
+    html = render('<c-input :field="form.email" />', form=DemoForm())
+    assert "value=" not in html
+    assert "is-invalid" not in html
+    assert 'role="alert"></div>' in html
+
+
+def test_password_input_never_echoes_the_value():
+    html = render('<c-input :field="form.email" type="password" />', form=DemoForm({"email": "x"}))
+    assert "value=" not in html
+
+
+def test_textarea_renders_a_bound_field():
+    html = render('<c-input :field="form.note" multiline />', form=DemoForm({"note": "Hi"}))
+    assert "<textarea" in html
+    assert ">Hi</textarea>" in html
+    assert " required" not in html
+
+
+def test_select_renders_bound_choices_with_the_value_selected():
+    html = render('<c-select :field="form.units" />', form=DemoForm({"units": "metric"}))
+    assert '<label class="form-label" for="id_units">Units</label>' in html
+    assert '<option value="us">US</option>' in html
+    assert '<option value="metric" selected>Metric</option>' in html
+    assert 'aria-describedby="id_units_error"' in html
+
+
+def test_select_keeps_slot_options_and_shows_field_errors():
+    html = render(
+        '<c-select :field="form.units"><option>Only</option></c-select>',
+        form=DemoForm({"units": "nope"}),
+    )
+    assert "<option>Only</option>" in html
+    assert "Metric" not in html
+    assert 'aria-invalid="true"' in html
+    assert "Select a valid choice." in html
+
+
+def test_checkbox_renders_a_bound_field():
+    html = render('<c-checkbox :field="form.agree" />', form=DemoForm({}))
+    assert 'id="id_agree" name="agree"' in html
+    assert " checked" not in html
+    assert '<label class="form-check-label" for="id_agree">I agree</label>' in html
+    assert 'aria-describedby="id_agree_error" aria-invalid="true" required' in html
+    assert 'id="id_agree_error" role="alert">This field is required.</div>' in html
+    checked = render('<c-checkbox :field="form.agree" />', form=DemoForm({"agree": "on"}))
+    assert " checked" in checked
+
+
+def test_checkbox_has_hint_and_error_slots():
+    html = render(
+        '<c-checkbox name="snacks" hint="Two a day." error="Pick one.">Snacks</c-checkbox>'
+    )
+    assert 'aria-describedby="id_snacks_error id_snacks_hint" aria-invalid="true"' in html
+    assert '<div class="form-text" id="id_snacks_hint">Two a day.</div>' in html
+    assert 'id="id_snacks_error" role="alert">Pick one.</div>' in html
+    assert ">Snacks</label>" in html
+
+
+def test_plain_controls_still_render_as_before():
+    html = render(
+        '<c-input name="household" label="Household name" />'
+        '<c-select name="units" label="Units"><option>US</option></c-select>'
+        '<c-checkbox name="freeze" checked>Freeze</c-checkbox>'
+    )
+    assert '<label class="form-label" for="id_household">Household name</label>' in html
+    assert 'name="household" aria-describedby="id_household_error"' in html
+    assert '<select class="form-select" id="id_units" name="units"' in html
+    assert 'type="checkbox" id="id_freeze" name="freeze" value="on" checked' in html
+
+
+# Tokens
+
+
+def contrast(foreground: str, background: str) -> float:
+    def luminance(hex_color: str) -> float:
+        channels = [int(hex_color.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    light, dark = sorted([luminance(foreground), luminance(background)], reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_error_text_meets_aa_on_page_and_surface(theme):
+    colors = json.loads((ROOT / "docs/design-tokens.json").read_text())["colors"][theme]
+    for background in ["background", "surface"]:
+        assert contrast(colors["error"], colors[background]) >= 4.5, background
+
+
+def test_button_tokens_match_design_md():
+    tokens = json.loads((ROOT / "docs/design-tokens.json").read_text())
+    button = tokens["components"]["button"]
+    assert button["heights"]["xs"] == 36
+    assert set(button["textPaddingHorizontal"].values()) == {16}
+    assert tokens["components"]["input"]["paddingHorizontal"] == 16
+    assert tokens["layout"]["labelIndent"]["input"] == 16
+    css = (ROOT / "static/css/tokens.css").read_text()
+    assert "--button-height-xs: 2.25rem;" in css
+
+
+# Shell
+
+
+@pytest.fixture
+def user(db):
+    return create_account(OnboardingAnswers(), "cook@example.com", "plum-kettle-49", name="Jo")
+
+
+def test_signed_in_404_has_a_desktop_h1(client, user):
+    client.force_login(user)
+    html = client.get("/no-such-page/").content.decode()
+    assert '<h1 class="visually-hidden page-header--desktop">Not found</h1>' in html
+    css = (ROOT / "static/css/base.css").read_text()
+    assert ".app .page-header--desktop {\n    display: none;" in css
+
+
+def test_sidebar_padding_only_when_the_sidebar_renders():
+    css = (ROOT / "static/css/base.css").read_text()
+    assert ".app:has(> .sidebar) {\n    padding-left: var(--sidebar-width);" in css
+    assert not re.search(r"\.app \{\s*padding-left", css)
+
+
+def test_toasts_are_announced_once(client, user):
+    client.force_login(user)
+    html = client.get(reverse("planning:planner")).content.decode()
+    assert '<div class="toast-stack">' in html
+    toast = render('<c-toast tone="error">Nope</c-toast>')
+    assert 'role="alert" aria-atomic="true"' in toast
+    assert "aria-live" not in toast
+
+
+def test_account_menu_has_no_theme_toggle(client, user):
+    client.force_login(user)
+    html = client.get(reverse("planning:planner")).content.decode()
+    menu = html.split('class="menu dropup')[1].split("</ul>")[0]
+    assert "data-theme-toggle" not in menu
+    assert "Dark mode" not in menu
+    assert "Settings" in menu
+
+
+# Review round 1 on #116
+
+
+class SignInForm(forms.Form):
+    email = forms.EmailField(
+        label="Email", widget=forms.EmailInput(attrs={"autocomplete": "email"})
+    )
+    password = forms.CharField(label="Password", widget=forms.PasswordInput)
+    pin = forms.CharField(label="PIN", widget=forms.PasswordInput(render_value=True))
+    servings = forms.IntegerField(label="Servings", min_value=0, max_value=12)
+    name = forms.CharField(label="Name", min_length=2, max_length=40)
+    diets = forms.MultipleChoiceField(
+        label="Diets", choices=[("veg", "Vegetarian"), ("vegan", "Vegan"), ("gf", "Gluten-free")]
+    )
+    remember = forms.BooleanField(label="Remember me", required=False)
+
+
+def failed_sign_in() -> SignInForm:
+    form = SignInForm(
+        {
+            "email": "cook@example.com",
+            "password": "hunter2",
+            "pin": "1234",
+            "servings": "0",
+            "name": "J",
+            "diets": ["veg", "gf"],
+            "remember": "on",
+        }
+    )
+    assert not form.is_valid()
+    return form
+
+
+def test_password_widget_sets_the_type_and_never_echoes_after_a_failed_submit():
+    html = render('<c-input :field="form.password" />', form=failed_sign_in())
+    assert 'type="password"' in html
+    assert "hunter2" not in html
+    assert "value=" not in html
+
+
+def test_password_widget_with_render_value_keeps_it():
+    html = render('<c-input :field="form.pin" />', form=failed_sign_in())
+    assert 'type="password"' in html
+    assert 'value="1234"' in html
+
+
+def test_input_type_comes_from_the_widget_unless_passed():
+    form = failed_sign_in()
+    assert 'type="email"' in render('<c-input :field="form.email" />', form=form)
+    assert 'type="number"' in render('<c-input :field="form.servings" />', form=form)
+    assert 'type="text"' in render('<c-input :field="form.email" type="text" />', form=form)
+    assert 'type="text"' in render('<c-input name="q" label="Search" />')
+
+
+def test_widget_attrs_carry_over_and_caller_attrs_win():
+    form = failed_sign_in()
+    email = render('<c-input :field="form.email" />', form=form)
+    assert 'maxlength="320"' in email
+    assert 'autocomplete="email"' in email
+    servings = render('<c-input :field="form.servings" />', form=form)
+    assert 'min="0" max="12"' in servings
+    assert 'value="0"' in servings
+    name = render('<c-input :field="form.name" maxlength="10" required />', form=form)
+    assert name.count("maxlength=") == 1
+    assert 'maxlength="10"' in name
+    assert 'minlength="2"' in name
+    assert name.count("required") == 1
+
+
+def test_multiple_choice_select_selects_every_value():
+    html = render('<c-select :field="form.diets" />', form=failed_sign_in())
+    assert 'name="diets" aria-describedby="id_diets_error" multiple required' in html
+    assert '<option value="veg" selected>Vegetarian</option>' in html
+    assert '<option value="vegan">Vegan</option>' in html
+    assert '<option value="gf" selected>Gluten-free</option>' in html
+
+
+def test_checked_false_overrides_the_bound_value():
+    form = failed_sign_in()
+    assert " checked" in render('<c-checkbox :field="form.remember" />', form=form)
+    assert " checked" not in render(
+        '<c-checkbox :field="form.remember" :checked="False" />', form=form
+    )
+    assert " checked" in render('<c-checkbox name="x" checked>X</c-checkbox>')
+    assert " checked" not in render('<c-checkbox name="x">X</c-checkbox>')
