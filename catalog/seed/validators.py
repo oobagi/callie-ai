@@ -8,12 +8,14 @@ from __future__ import annotations
 import re
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+from catalog.models import AMOUNT, Ingredient
 
 UNITS = ("g", "mL", "count")
 DIMENSION_UNITS = {"mass": "g", "volume": "mL", "count": "count"}
@@ -139,6 +141,17 @@ def to_decimal(value: Any) -> Decimal | None:
         return None
     number = Decimal(str(value))
     return number if number.is_finite() else None
+
+
+def is_positive_when_stored(value: Any, places: int) -> bool:
+    """True if a YAML number is still above zero after rounding to the column's `places`.
+
+    `load_seed` rounds before saving, so `0.0001` in a 3-place column would store as zero.
+    """
+    number = to_decimal(value)
+    if number is None:
+        return False
+    return number.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP) > 0
 
 
 def _is_whole(value: Any) -> bool:
@@ -372,13 +385,19 @@ class _Validator:
             return
         if not _is_text(portion.get("description")):
             report("`nutrients.portion.description` is missing")
-        grams = to_decimal(portion.get("grams"))
-        if grams is None or grams <= 0:
-            report("`nutrients.portion.grams` must be a positive number")
+        grams_places = Ingredient._meta.get_field("portion_grams").decimal_places
+        if not is_positive_when_stored(portion.get("grams"), grams_places):
+            report(
+                "`nutrients.portion.grams` must be a positive number "
+                f"(at least {10**-grams_places:.{grams_places}f} after rounding)"
+            )
         if per == "100 mL":
-            ml = to_decimal(portion.get("ml"))
-            if ml is None or ml <= 0:
-                report("`nutrients.portion.ml` must be a positive number")
+            ml_places = Ingredient._meta.get_field("portion_ml").decimal_places
+            if not is_positive_when_stored(portion.get("ml"), ml_places):
+                report(
+                    "`nutrients.portion.ml` must be a positive number "
+                    f"(at least {10**-ml_places:.{ml_places}f} after rounding)"
+                )
 
     def _check_equipment(self, record: _Record, report: _Reporter) -> None:
         self._check_fields(report, record.data, EQUIPMENT_FIELDS)
@@ -652,9 +671,12 @@ def _check_quantity(report: _Reporter, label: str, value: Any) -> str | None:
     if not isinstance(value, dict):
         report(f"{label} must be an amount and unit")
         return None
-    amount = to_decimal(value.get("amount"))
-    if amount is None or amount <= 0:
-        report(f"{label}: amount must be a positive number")
+    places = AMOUNT["decimal_places"]
+    if not is_positive_when_stored(value.get("amount"), places):
+        report(
+            f"{label}: amount must be a positive number "
+            f"(at least {10**-places:.{places}f} after rounding)"
+        )
     unit = value.get("unit")
     if unit not in UNITS:
         report(f"{label}: unknown unit `{unit}` (use g, mL, or count)")

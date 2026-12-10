@@ -196,10 +196,6 @@ def _storage_rule(row: dict[str, Any]) -> str:
     return outcome
 
 
-def _latest_shared(recipe: Recipe) -> RecipeVersion | None:
-    return recipe.versions.filter(household__isnull=True).order_by("-number").first()
-
-
 def _recipe(row: dict[str, Any]) -> str:
     provenance = row["provenance"]
     values = {
@@ -213,11 +209,11 @@ def _recipe(row: dict[str, Any]) -> str:
     recipe, outcome = _upsert(Recipe, {"owner": None, "slug": row["slug"]}, values)
 
     children = {
-        line["recipe"]: _latest_shared(Recipe.objects.shared().get(slug=line["recipe"]))
+        line["recipe"]: Recipe.objects.shared().get(slug=line["recipe"]).latest_version()
         for line in row["components"]
     }
     content_hash = hash_content(_content(row, children))
-    latest = _latest_shared(recipe)
+    latest = recipe.latest_version()
     if latest is not None and latest.content_hash == content_hash:
         return outcome
     _create_version(recipe, row, children, content_hash)

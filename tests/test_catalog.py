@@ -1,5 +1,7 @@
 """Catalog models (#6): ownership, slugs, immutable versions, and database constraints."""
 
+import hashlib
+import json
 from decimal import Decimal
 from pathlib import Path
 
@@ -233,10 +235,33 @@ def test_edit_makes_a_private_version_and_seed_stays_the_same():
     seed = Recipe.objects.create(slug="soup", kind="dish", provenance_source="original")
     v1 = version(seed)
     v2 = version(seed, number=2, household=home, title="Our soup")
-    assert seed.latest_version(home) == v2
-    assert seed.latest_version(other) == v1
+    assert seed.current_version_for(home) == v2
+    assert seed.current_version_for(other) == v1
+    assert seed.current_version_for(None) == v1
     assert seed.latest_version() == v1
     assert list(RecipeVersion.objects.visible_to(other)) == [v1]
+
+
+def test_household_edit_wins_over_a_newer_seed_version():
+    home, other = household("home"), household("other")
+    seed = Recipe.objects.create(slug="soup", kind="dish", provenance_source="original")
+    version(seed)
+    mine = version(seed, number=2, household=home, title="Our soup")
+    version(seed, number=3, title="Soup, updated")
+    newer = version(seed, number=4, title="Soup, updated again")
+    assert seed.current_version_for(home) == mine
+    assert seed.current_version_for(other) == newer
+    assert seed.current_version_for(None) == newer
+    assert seed.latest_version() == newer
+
+
+def test_household_newest_own_version_wins():
+    home = household("home")
+    seed = Recipe.objects.create(slug="soup", kind="dish", provenance_source="original")
+    version(seed)
+    version(seed, number=2, household=home, title="Our soup")
+    newest = version(seed, number=3, household=home, title="Our soup, again")
+    assert seed.current_version_for(home) == newest
 
 
 def test_content_hash_is_stable_and_detects_changes():
@@ -245,6 +270,22 @@ def test_content_hash_is_stable_and_detects_changes():
     assert hash_content(row) == hash_content(same)
     assert len(hash_content(row)) == 64
     assert hash_content(row) != hash_content({**row, "slug": "stew"})
+
+
+def test_content_hash_ignores_how_a_number_is_written():
+    assert hash_content({"amount": 2}) == hash_content({"amount": 2.0})
+    assert hash_content({"amount": 2}) == hash_content({"amount": Decimal("2.00")})
+    assert hash_content({"amount": 0.5}) == hash_content({"amount": Decimal("0.50")})
+    assert hash_content({"amount": 2}) != hash_content({"amount": 2.5})
+    assert hash_content({"amount": 1}) != hash_content({"amount": True})
+
+
+def test_content_hash_of_whole_and_fractional_numbers_is_unchanged():
+    content = {"b": [1, 0.25, {"n": 120}], "a": "text", "flag": False, "none": None}
+    old = hashlib.sha256(
+        json.dumps(content, sort_keys=True, separators=(",", ":"), default=str).encode()
+    ).hexdigest()
+    assert hash_content(content) == old
 
 
 def test_version_numbers_are_unique_per_recipe():

@@ -272,6 +272,23 @@ def test_provenance_change_updates_recipe_without_a_new_version(tmp_path):
     assert eggs.versions.count() == 1
 
 
+def test_writing_a_number_differently_makes_no_new_version(tmp_path):
+    root = copy_seed(tmp_path)
+    run(root)
+    before = counts()
+
+    def as_float(d):
+        d["ingredients"][0]["amount"] = float(d["ingredients"][0]["amount"])
+        d["yield"]["amount"] = float(d["yield"]["amount"])
+
+    edit_recipe(root, "steamed-white-rice", as_float)
+    assert "amount: 330.0" in (root / "recipes" / "steamed-white-rice.yaml").read_text()
+    out = run(root)
+
+    assert counts() == before
+    assert "0 created, 0 updated" in out.splitlines()[-1]
+
+
 def test_new_version_number_follows_household_edits(tmp_path):
     root = copy_seed(tmp_path)
     run(root)
@@ -357,6 +374,47 @@ def test_check_validates_without_writing(tmp_path):
     total = sum(len(rows) for rows in seed_loader._read(root).values())
     assert f"Seed is valid: {total} reviewed, 0 skipped" in out
     assert all(n == 0 for n in counts().values())
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda d: d["ingredients"][0].update(amount=0.0001), "amount must be a positive number"),
+        (lambda d: d["yield"].update(amount=0.0004), "yield: amount must be a positive number"),
+    ],
+)
+def test_amount_that_rounds_to_zero_fails_check_cleanly(tmp_path, change, message):
+    root = copy_seed(tmp_path)
+    edit_recipe(root, "steamed-white-rice", change)
+    for args in (["--check"], []):
+        err = StringIO()
+        with pytest.raises(CommandError, match="Nothing was loaded"):
+            call_command("load_seed", "--seed-dir", str(root), *args, stderr=err)
+        assert "steamed-white-rice" in err.getvalue()
+        assert message in err.getvalue()
+        assert "Traceback" not in err.getvalue()
+    assert all(n == 0 for n in counts().values())
+
+
+def test_amount_that_rounds_up_to_the_smallest_step_is_valid(tmp_path):
+    root = copy_seed(tmp_path)
+    edit_recipe(root, "steamed-white-rice", lambda d: d["ingredients"][0].update(amount=0.0005))
+    run(root)
+    line = RecipeIngredient.objects.filter(version__recipe__slug="steamed-white-rice").first()
+    assert line.amount == Decimal("0.001")
+
+
+def test_portion_that_rounds_to_zero_fails_check(tmp_path):
+    root = copy_seed(tmp_path)
+
+    def tiny(row):
+        row.setdefault("nutrients", {}).setdefault("portion", {})["grams"] = 0.0001
+
+    edit_list(root, "ingredients", "ingredients", "egg-large", tiny)
+    err = StringIO()
+    with pytest.raises(CommandError):
+        call_command("load_seed", "--seed-dir", str(root), "--check", stderr=err)
+    assert "nutrients.portion.grams" in err.getvalue()
 
 
 def test_check_reports_errors(tmp_path):
