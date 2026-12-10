@@ -52,12 +52,31 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
   needs. This deliberately differs from the approved proposal, and the owner will tell the
   instructor.
 
+## Cloud
+
+Recorded Dec 9 for #46. Details, costs, batches, and fallbacks are in [Deploy](deploy.md).
+Items marked *pending* wait on Jaden's yes. Nothing is created before the batch yes.
+
+| Item | Choice |
+| --- | --- |
+| Project | `csci565-jwatson2-f26` on Jaden's school account, $50 credit; gcloud configuration `csci565` |
+| Region | `us-central1` for everything (cheapest tier, every service we need) |
+| App servers | Regional managed instance group, 2 × `e2-small`, Container-Optimized OS with cloud-init. `e2-micro` (1 GB) is too tight for nginx, Gunicorn, the worker, and the Auth Proxy. The container startup agent is deprecated, so no `create-with-container`. |
+| Worker host | The procrastinate worker runs as a second container on each app server. No extra VM; procrastinate's PostgreSQL locks keep the two workers from running the same job. |
+| Database | Cloud SQL PostgreSQL 18, `--edition=ENTERPRISE` (18 defaults to Enterprise Plus, which has no shared-core tier), `db-f1-micro`, 10 GB SSD, automatic backups, Auth Proxy only |
+| Images and secrets | Artifact Registry repo in `us-central1`, keep 3 images; Secret Manager |
+| Front door | Global external Application Load Balancer, reserved global static IP, Google-managed certificate, HTTP to HTTPS redirect, Cloud NAT for egress |
+| Domain | *Pending.* A `.com` at Porkbun, $11.81 a year, bought by Jaden. Cloud Domains now registers through Squarespace, so it saves nothing. Avoid cheap first-year TLDs like `.xyz`; they hurt email delivery. |
+| Email | *Pending.* Resend free plan: 3,000 emails a month, 100 a day, 3 domains. SMTP relay, so Django's built-in backend works with no new package. |
+| Spend | *Pending.* About $2.05 a day, about $32 from Dec 10 through Dec 25 ([Cost](deploy.md#cost)) |
+| Spending controls | $50 budget with alerts at 50, 75, 90, and 100%; teardown by Sat Dec 26 ([Teardown](deploy.md#teardown)) |
+| Fallback | Decide Thu Dec 10 at noon: Full, Standard (Cloud Run + Cloud SQL), or Minimal ([Fallbacks](deploy.md#fallbacks)) |
+
 ## Open items
 
 | Item | Needed by |
 | --- | --- |
 | Seed YAML schema and ingredient vocabulary | [Agent queue](plan.md#agent-queue), order 1 |
 | Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Our checklist](plan.md#our-checklist) |
-| Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Our checklist](plan.md#our-checklist); project, billing, and budget alert are set in [Team plan](plan.md#accounts-and-cloud) |
 | Write the `/server_info/` redaction rationale in `docs/deploy.md` and the README | #50, #51 |
 | Presentation slot and format, if any (deliverables and demo video are due Dec 11) | [Team plan](plan.md#deadlines) |
