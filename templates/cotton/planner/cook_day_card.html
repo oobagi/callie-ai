@@ -1,0 +1,28 @@
+{% comment %}
+Cook Day Card (Penpot "Next cook day" card): one date's cooking across every plan (#194). Recipes
+placed on their own but prepped the same date show here together: total time, each recipe with
+its steps and time (up to four), the first steps, and Open prep.
+  cook       a planning.views.CookDay
+  plain      true inside a popover: no border or padding of its own
+{% endcomment %}
+<c-vars cook :plain="False" class="" />
+<div class="cook-card{% if plain %} cook-card--plain{% endif %} {{ class }}">
+  <div class="cook-card__head">
+    <span class="date-tile" aria-hidden="true"><span class="date-tile__month">{{ cook.date|date:"M"|upper }}</span><span class="date-tile__day">{{ cook.date.day }}</span></span>
+    <div>
+      <p class="cook-card__day">{{ cook.date|date:"l" }}<span class="visually-hidden">, {{ cook.date|date:"F j" }}</span></p>
+      <p class="cook-card__meta">{{ cook.steps|length }} step{{ cook.steps|length|pluralize }}{% if cook.minutes %} · about {{ cook.duration }}{% endif %}</p>
+    </div>
+  </div>
+  {% if cook.recipes|length > 1 %}
+    <ul class="cook-card__recipes" aria-label="Recipes to cook">
+      {% for recipe in cook.shown_recipes %}<li><span class="cook-card__recipe">{{ recipe.title }}</span><span class="cook-card__recipe-meta">{{ recipe.steps }} step{{ recipe.steps|pluralize }}{% if recipe.minutes %} · {{ recipe.duration }}{% endif %}</span></li>{% endfor %}
+      {% if cook.more_recipes %}<li class="cook-card__recipes-more">{{ cook.more_recipes }} more recipe{{ cook.more_recipes|pluralize }}</li>{% endif %}
+    </ul>
+  {% endif %}
+  {% if cook.steps %}
+    <ul class="cook-card__steps">{% for step in cook.shown_steps %}<li><span>{{ step }}</span></li>{% endfor %}</ul>
+    {% if cook.more_steps %}<p class="cook-card__more">{{ cook.more_steps }} more step{{ cook.more_steps|pluralize }}</p>{% endif %}
+  {% endif %}
+  <c-button variant="secondary" size="md" href="{% url 'planning:prep' %}?date={{ cook.date|date:'Y-m-d' }}" class="cook-card__open">Open prep</c-button>
+</div>

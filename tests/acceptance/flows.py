@@ -366,7 +366,7 @@ def open_prep(page, day):
 
 
 def open_shopping(page, day=None):
-    page.goto(f"/shopping/?day={day:%Y-%m-%d}" if day else "/shopping/")
+    page.goto(f"/shopping/?week={day:%Y-%m-%d}" if day else "/shopping/")
     return page.get_by_role("main")
 
 

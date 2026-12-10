@@ -4,7 +4,7 @@ that shopping.js opens from the inline box.
 {% endcomment %}
 <form class="shop-add{% if sheet %} shop-add--sheet{% endif %}" method="post" action="{% url 'planning:shopping_add' %}" hx-post="{% url 'planning:shopping_add' %}" hx-target="#shopping-list" hx-swap="outerHTML" hx-sync="this:drop" hx-disabled-elt="find button[type=submit]" novalidate>
   {% csrf_token %}
-  <input type="hidden" name="day" value="{{ day }}">
+  <input type="hidden" name="week" value="{{ week }}">
   {% if sheet %}
     <input type="hidden" name="sheet" value="1">
     <p class="shop-add__hint">{{ add_hint }}</p>
