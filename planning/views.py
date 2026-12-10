@@ -97,6 +97,7 @@ OPEN_PLAN = "open"
 UNDO_EDIT = "undo"
 ROTATION_ADDED = "rotation"  # "Added to your rotation · Dec 14–20 · View · Undo" (#45)
 ROTATION_UNDO = "rotationundo"  # "Added for Dec 14–20 · Undo" on the Rotation page
+ROTATION_RESTORE = "rotationback"  # "Removed from your rotation · Undo"
 
 
 def _page(title, **context):
@@ -174,6 +175,8 @@ def _toasts(request):
                 action = "Undo" if url else ""
             elif kind == ROTATION_UNDO:
                 action, url = "Undo", reverse("rotation:remove", args=[pk])
+            elif kind == ROTATION_RESTORE:
+                action, url = "Undo", reverse("rotation:restore", args=[pk])
             elif kind == ROTATION_ADDED:
                 action, url = "View", reverse("rotation:rotation")
                 undo_url = reverse("rotation:remove", args=[pk])
