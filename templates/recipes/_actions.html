@@ -1,7 +1,9 @@
 {% comment %}
 Recipe page actions. Later issues add their buttons here: Place (#60), Add to rotation (#45).
+Phones show Edit and Favorite in the top bar instead, so this row is desktop only for now. Place
+and Add to rotation show on phones too: when they land, move `d-none d-lg-flex` onto those two.
 {% endcomment %}
-<div class="recipe-actions">
+<div class="recipe-actions d-none d-lg-flex">
   <c-button variant="secondary" size="md" icon="pencil" href="{% url 'catalog:recipe_edit' recipe.pk %}">Edit</c-button>
   {% include "recipes/_favorite.html" with title=version.title %}
 </div>

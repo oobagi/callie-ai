@@ -282,6 +282,13 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* The phone top bar's 40 px round button. */
+.favorite-toggle--bar {
+  width: var(--button-height-sm);
+  height: var(--button-height-sm);
+  font-size: var(--icon-standard);
+}
+
 .favorite-toggle[aria-pressed="true"] {
   color: var(--macro-proteins);
 }
@@ -308,6 +315,13 @@
   margin: 0;
   font-size: var(--text-large-title);
   line-height: var(--leading-large-title);
+}
+
+/* The phone top bar shows the title. */
+@media (max-width: 991.98px) {
+  .recipe-header__title {
+    display: none;
+  }
 }
 
 .recipe-header__summary {

@@ -3,6 +3,12 @@
 {% block title %}{{ version.title }}{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Recipes" href="{% url 'catalog:recipes' %}" />{% endblock %}
 {% block topbar_title %}{{ version.title }}{% endblock %}
+{% block topbar_subtitle %}{% if not is_component %}Serves {{ version.yield_amount|floatformat:"-2" }}{% endif %}{% endblock %}
+{% block topbar_actions %}
+  <c-button variant="secondary" size="sm" icon="pencil" label="Edit recipe" href="{% url 'catalog:recipe_edit' recipe.pk %}" />
+  {% include "recipes/_favorite.html" with title=version.title size="bar" %}
+{% endblock %}
+{% block dock %}<c-ask-dock placeholder="Ask Callie about this dish..." desktop_placeholder="Ask Callie about this recipe..." />{% endblock %}
 {% block main_class %}page--narrow{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}">{% endblock %}
 {% block content %}

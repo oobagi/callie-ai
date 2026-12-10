@@ -751,3 +751,12 @@ def test_edit_page_uses_the_shared_number_stepper(client, me, soba):
     html = client.get(reverse("catalog:recipe_edit", args=[recipe.pk])).content.decode()
     assert 'class="stepper" data-stepper data-min="1" data-max="50"' in html
     assert 'name="servings" value="4"' in html and "data-stepper-up" in html
+
+
+def test_recipe_page_puts_title_serves_and_actions_in_the_phone_top_bar(client, me, soba):
+    recipe, _ = soba
+    html = client.get(reverse("catalog:recipe", args=[recipe.pk])).content.decode()
+    bar = html.split('<header class="top-bar">')[1].split("</header>")[0]
+    assert "Sesame soba noodles" in bar and "Serves 4" in bar
+    assert 'aria-label="Edit recipe"' in bar and "favorite-toggle--bar" in bar
+    assert "Ask Callie about this dish..." in html

@@ -1,0 +1,6 @@
+{% extends "pages/placeholder.html" %}
+{% comment %}
+Where the Ask Callie dock sends until the chat screens land (#66). No dock here: this is Callie.
+{% endcomment %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{% url 'planning:planner' %}" />{% endblock %}
+{% block dock %}{% endblock %}
