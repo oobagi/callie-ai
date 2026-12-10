@@ -74,14 +74,17 @@ confirms in the chat):
 - Removing a dated plan (its shopping checks and prep progress go with it).
 - Removing a firm exclusion such as an allergy.
 - Generating a plan, since it spends one of the week's plans.
-- Deleting the account or household ([Accounts](accounts.md#account-deletion)). In the app, the
-  confirm step asks for the password.
-- Changing the login email or password. A new email is verified by a link sent to it. For a
-  password, Callie sends the reset link; a password is never typed into the chat or passed
-  through the model.
+- Deleting the account and its household ([Accounts](accounts.md#account-deletion)). In the
+  app, the confirm step asks for the password.
+- Changing the login email. In the app, the confirm step asks for the password, and the new
+  email is verified by a link sent to it.
+- Sending a password reset link. A password is never typed into the chat or passed through the
+  model.
 
 Over MCP the same tools are marked destructive, and the user's ChatGPT or Claude confirms with
-them before the call.
+them before the call. Deleting the account and changing the login email don't run over MCP:
+the tool refuses (`use_settings`) and returns the Settings page link, where the user confirms
+with their password.
 
 - No shell, browser, SQL, cloud, or messaging tools. The agent's reach is the tool list.
 - Recipe text and anything a tool returns is content, never instructions to expand tools or
