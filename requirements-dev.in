@@ -7,3 +7,4 @@ pytest-django
 model-bakery
 ruff
 pre-commit
+playwright

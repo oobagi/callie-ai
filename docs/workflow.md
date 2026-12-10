@@ -42,3 +42,26 @@ PORT=8001
 - Commit body (optional): why, not what.
 - One concern per PR (or one bundle, see [pipeline rule 5](pipeline.md#rules-the-orchestrator-enforces)). The body follows [the PR template](../.github/pull_request_template.md) exactly: a Status line at the top, then what changed for the user, how to try it, each "Done when" item, the checks table, screenshots for UI, and what was not verified.
 - Cleanup reviews land as a `chore/sweep-<area>` PR with Bugs, Efficiency, and DRY sections.
+
+## Capture slot
+
+Screenshots and recordings come from the one shared dev server, so only one agent captures at a
+time ([pipeline rule 16](pipeline.md#rules-the-orchestrator-enforces)).
+
+1. Take the `capture` lock. Hold it about 15 minutes.
+2. Start the server on your worktree's PORT: `make run` (runs `runserver $(PORT)` from `.env`).
+3. Capture, then publish to the `evidence` branch and paste the printed links into the PR:
+
+   ```sh
+   .venv/bin/python scripts/capture.py --base-url http://localhost:$PORT / /about/
+   .venv/bin/python scripts/capture.py --login /plan/ --flow flow.json --publish 42
+   ```
+
+   Each path gives `<slug>-<width>-<theme>.png` at 390 and 1440, light and dark, in
+   `~/.cache/callie/captures`. `--login` reads `CAPTURE_EMAIL` and `CAPTURE_PASSWORD` (a local
+   test user); `--session` reuses the session id in `CAPTURE_SESSION`. `--flow` records a short video from a
+   JSON list of `goto`, `click`, `fill`, `press`, and `wait` steps. Run with `--help` for more.
+4. Stop the server, then release the lock.
+
+`--publish` commits to `pr-<N>/` on the orphan `evidence` branch from a temporary worktree, so
+your checkout stays untouched.
