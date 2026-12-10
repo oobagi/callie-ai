@@ -1,6 +1,13 @@
 /* Rotation page and Past weeks (#45). Penpot: Rotation, Rotation · Off / Draft waiting / Week
    failed / Empty, Past weeks, Add a plan, New plan from Callie, Rotation Item. */
 
+/* With no rows, the refresh wrapper fills the page so the empty state stays centered. */
+.rotation-body--empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .rotation-list {
   display: flex;
   flex-direction: column;
