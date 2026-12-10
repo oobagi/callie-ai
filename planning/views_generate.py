@@ -456,7 +456,7 @@ def run_status(request, run_id):
     """The progress rows, polled by htmx. Once the run ends, the page reloads to show the result
     and the returned rows carry no trigger, so polling stops."""
     _household, run = _plan_run(request, run_id)
-    response = render(request, "generate/_progress.html", _progress_context(run))
+    response = render(request, "generate/_progress.html", {**_progress_context(run), "poll": True})
     if run.is_final:
         response["HX-Redirect"] = reverse("planning:generate_run", args=[run.pk])
     return response

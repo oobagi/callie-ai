@@ -18,6 +18,7 @@ from ai.limits import (
     WEEKLY_BUDGET,
     WEEKLY_PLANS,
     LimitReached,
+    plans_used_this_week,
     trial_left,
     trial_plans_used,
     trial_turns_used,
@@ -163,8 +164,70 @@ def test_retry_on_the_generate_page_is_free_once(client, home):
     assert response.status_code == 302
     retry = GenerationRun.objects.exclude(pk=failed.pk).get()
     assert retry.draft_meta == {"free_retry_of": failed.pk}
-    progress = client.get(reverse("planning:generate_run", args=[retry.pk]))
-    assert "Cancelling still uses your free plan." in progress.text
+    queued = client.get(reverse("planning:generate_run", args=[retry.pk]))
+    note = 'class="generating__note is-hidden" id="generate-cancel-note"'
+    assert note in queued.text  # Cancel while queued gives the plan back, so it says nothing.
+    GenerationRun.objects.filter(pk=retry.pk).update(state=RunState.RUNNING, requests=1)
+    poll = client.get(reverse("planning:generate_status", args=[retry.pk]))
+    assert 'class="generating__note" id="generate-cancel-note" hx-swap-oob="true"' in poll.text
+    running = client.get(reverse("planning:generate_run", args=[retry.pk]))
+    assert 'class="generating__note" id="generate-cancel-note">' in running.text
+    assert "Cancelling still uses your free plan." in running.text
+
+
+@pytest.mark.django_db
+def test_cancelling_the_queued_free_retry_doesnt_free_a_new_run(client, home):
+    """The reviewer's loop: fail after the model, Try again, cancel the queued retry, start new."""
+    client.force_login(home.owner)
+    failed = done(start_run(home, RunKind.NEW_PLAN, REQUEST), state=RunState.FAILED, requests=3)
+    client.post(reverse("planning:generate_retry", args=[failed.pk]))
+    retry = GenerationRun.objects.exclude(pk=failed.pk).get()
+    client.post(reverse("planning:generate_cancel", args=[retry.pk]))
+    retry.refresh_from_db()
+    assert (retry.state, retry.requests) == (RunState.CANCELLED, 0)
+    assert trial_plans_used(home) == 1
+    with pytest.raises(LimitReached) as refused:
+        start_run(home, RunKind.NEW_PLAN, REQUEST)
+    assert refused.value.limit == TRIAL_PLANS
+    # The retry never reached the model, so Try again on the failure is still free once.
+    again = start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=failed)
+    done(again, state=RunState.FAILED, requests=1)
+    assert trial_plans_used(home) == 1
+    with pytest.raises(LimitReached):
+        start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=failed)
+
+
+@pytest.mark.django_db
+def test_a_free_retry_that_fails_before_the_model_frees_nothing(home):
+    failed = done(start_run(home, RunKind.NEW_PLAN, REQUEST), state=RunState.FAILED, requests=3)
+    retry = start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=failed)
+    done(retry, state=RunState.FAILED, requests=0)
+    assert trial_plans_used(home) == 1
+    with pytest.raises(LimitReached):
+        start_run(home, RunKind.NEW_PLAN, REQUEST)
+
+
+@pytest.mark.django_db
+def test_old_failed_runs_get_no_free_retry_once_the_trial_plan_is_used(home):
+    old_run(home, RunKind.NEW_PLAN, state=RunState.ACCEPTED, days_ago=40)
+    failures = [
+        old_run(home, RunKind.NEW_PLAN, state=RunState.FAILED, days_ago=days)
+        for days in (30, 20, 10)
+    ]
+    for failure in failures:
+        with pytest.raises(LimitReached) as refused:
+            start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=failure)
+        assert refused.value.limit == TRIAL_PLANS
+    assert GenerationRun.objects.count() == 4
+
+
+@pytest.mark.django_db
+def test_a_demo_households_retry_follows_the_weekly_rule(home):
+    demo(home)
+    failed = done(start_run(home, RunKind.NEW_PLAN, REQUEST), state=RunState.FAILED, requests=3)
+    retry = start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=failed)
+    assert retry.draft_meta == {}  # No trial retry mark; the weekly count sees two plans.
+    assert plans_used_this_week(home) == 2
 
 
 @pytest.mark.django_db

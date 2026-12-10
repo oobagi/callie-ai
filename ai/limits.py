@@ -71,27 +71,48 @@ def on_trial(household: Household) -> bool:
 FREE_RETRY_OF = "free_retry_of"
 
 
+def _counted(runs):
+    """Plan runs that count: everything but a failure or cancel before the first model request."""
+    return runs.exclude(state__in=UNCOUNTED_STATES, requests=0)
+
+
+def _trial_plan_runs(household: Household):
+    return household.ai_runs.filter(kind__in=PLAN_KINDS).exclude(draft_meta__has_key="source")
+
+
 def trial_plans_used(household: Household) -> int:
     """Plan runs that used the trial plan, ever. A run counts once it starts, the same as the
     weekly count: it gives the plan back only if it failed or was cancelled before its first
-    model request. A failed run's one free Retry (`free_retry_of`) shares its plan, so a model
-    failure doesn't cost the trial and failing runs can't loop. Drafts built from a typed plan
-    or reworked inside a turn aren't generations."""
-    runs = household.ai_runs.filter(kind__in=PLAN_KINDS).exclude(draft_meta__has_key="source")
-    counted = runs.exclude(state__in=UNCOUNTED_STATES, requests=0).count()
-    return max(0, counted - runs.filter(draft_meta__has_key=FREE_RETRY_OF).count())
+    model request. A counted free Retry (`free_retry_of`) shares the failed run's plan, so a
+    model failure doesn't cost the trial; a retry that never reached the model lowers nothing,
+    so failing and cancelling can't loop. Drafts built from a typed plan or reworked inside a
+    turn aren't generations."""
+    counted = _counted(_trial_plan_runs(household))
+    return max(0, counted.count() - counted.filter(draft_meta__has_key=FREE_RETRY_OF).count())
 
 
 def gets_free_retry(run) -> bool:
-    """Whether Retry of `run` is free on the trial: a plan run that failed after reaching the
-    model, isn't itself a free retry, and hasn't had its free retry yet."""
-    return (
-        run.kind in PLAN_KINDS
-        and run.state == RunState.FAILED
-        and run.requests > 0
-        and FREE_RETRY_OF not in (run.draft_meta or {})
-        and not run.household.ai_runs.filter(**{f"draft_meta__{FREE_RETRY_OF}": run.pk}).exists()
+    """Whether Retry of `run` is free on the trial. Only the run that used a trial plan gets one
+    (one of the household's first TRIAL_PLAN_LIMIT counted plan runs, not a free retry itself),
+    only after it failed past its first model request, and only while no earlier free retry of
+    it counted. Demo households have no trial, so their failures follow the weekly rule."""
+    household = run.household
+    if not on_trial(household) or run.kind not in PLAN_KINDS:
+        return False
+    if run.state != RunState.FAILED or run.requests == 0:
+        return False
+    if FREE_RETRY_OF in (run.draft_meta or {}):
+        return False
+    firsts = (
+        _counted(_trial_plan_runs(household))
+        .exclude(draft_meta__has_key=FREE_RETRY_OF)
+        .order_by("created_at", "pk")
+        .values_list("pk", flat=True)[:TRIAL_PLAN_LIMIT]
     )
+    if run.pk not in list(firsts):
+        return False
+    retries = household.ai_runs.filter(**{f"draft_meta__{FREE_RETRY_OF}": run.pk})
+    return not _counted(retries).exists()
 
 
 def trial_turns_used(household: Household) -> int:

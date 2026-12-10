@@ -21,7 +21,7 @@ as they tick, so nothing moves while the run goes.
     <form method="post" action="{% url 'planning:generate_cancel' run.pk %}" class="generating__cancel">
       {% csrf_token %}
       <c-button type="submit" variant="ghost" size="md" :disabled="stopping">Cancel</c-button>
-      {% if trial and not stopping %}<p class="generating__note">Cancelling still uses your free plan.</p>{% endif %}
+      {% include "generate/_cancel_note.html" %}
     </form>
   </section>
 {% endblock %}

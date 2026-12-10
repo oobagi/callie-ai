@@ -1,0 +1,6 @@
+{% comment %}
+Under Cancel on a trial household's progress page. It shows once Callie has made a model
+request, since a cancel before that gives the plan back; it keeps its space so nothing moves.
+`oob` swaps it in from the progress poll.
+{% endcomment %}
+{% if trial %}<p class="generating__note{% if not run.requests or stopping %} is-hidden{% endif %}" id="generate-cancel-note"{% if oob %} hx-swap-oob="true"{% endif %}>Cancelling still uses your free plan.</p>{% endif %}

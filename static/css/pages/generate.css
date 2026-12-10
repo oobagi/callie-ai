@@ -377,6 +377,10 @@
   line-height: var(--leading-footnote);
 }
 
+.generating__note.is-hidden {
+  visibility: hidden;
+}
+
 /* ---------- States ---------- */
 
 .generate-state {
