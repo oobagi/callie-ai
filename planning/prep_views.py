@@ -57,6 +57,9 @@ class PrepView(LoginRequiredMixin, TemplateView):
         page = build_page(household, date, household.units) if date else None
         context.update(
             page=page,
+            # A finished day can show its steps again to fix a mistaken check (docs/prep.md).
+            reviewing=bool(page and page.done and self.request.GET.get("review") == "1"),
+            review_url=f"{prep_url(date)}&review=1" if date else "",
             date=date,
             date_label=day_label(date) if date else "",
             planner_url=reverse("planning:planner"),

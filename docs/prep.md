@@ -14,6 +14,8 @@ and storage/reheating notes.
 - Progress survives navigation, logout, and restart. It belongs to the dated plan, so placing a
   saved plan again starts fresh ([Library](library.md#calendar-placement)).
 - Batch states follow the checks ([states](data.md#lifecycle-and-deletion)).
+- Checking the last step shows "Cook day done" with Review steps, which lists the steps again
+  so a mistaken check can be unchecked. The day stays done until a step is unchecked.
 
 ## Storage guidance
 
