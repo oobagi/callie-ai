@@ -557,7 +557,12 @@ def test_add_and_edit_forms_drop_a_second_submit(client, sp):
     assert len(forms) == 3  # inline add, the add sheet, Edit amount
     for form in forms:
         assert 'hx-sync="this:drop"' in form
-        assert 'hx-disabled-elt="find button[type=submit]"' in form
+        assert "hx-disabled-elt=" in form
+    # Edit amount disables Save, not the Reset button that comes first in the form.
+    edit_html = text(edit)
+    assert 'hx-disabled-elt="find .shop-edit__save"' in edit_html
+    save = re.search(r"<button[^>]*shop-edit__save[^>]*>", edit_html)
+    assert save and 'type="submit"' in save.group(0)
 
 
 def test_item_names_are_escaped(client, sp):
