@@ -113,7 +113,7 @@ def test_overview_shows_current_values(client, ava):
     html = client.get("/settings/").content.decode()
     for text in [
         "The Watsons household",
-        "America/Chicago",
+        "Central",
         "US (cups, oz, lb)",
         "Portion · ¾ serving",
         "Halal, Low-carb",
@@ -130,6 +130,27 @@ def test_overview_shows_current_values(client, ava):
     ]:
         assert text in html, text
     assert f'href="/settings/people/{ava.pk}/"' in html
+    assert "America/Chicago" not in html
+    assert "Portion sizes" not in html
+
+
+def test_time_zones_have_everyday_names(client, user):
+    from accounts.views import timezone_name
+
+    assert timezone_name("America/Chicago") == "Central"
+    assert timezone_name("Europe/London") == "London"
+    assert timezone_name("America/Argentina/Buenos_Aires") == "Buenos Aires"
+    html = client.get("/settings/household/").content.decode()
+    assert '<option value="America/Chicago" selected>Central Time (US)</option>' in html
+    assert '<option value="Europe/London">Europe/London</option>' in html
+
+
+def test_people_page_offers_remove_for_everyone_but_you(client, user, ava):
+    html = client.get("/settings/people/").content.decode()
+    assert f'data-bs-target="#remove-person-{ava.pk}"' in html
+    assert f'action="/settings/people/{ava.pk}/remove/"' in html
+    owner = user.household.members.exclude(pk=ava.pk).get()
+    assert f"#remove-person-{owner.pk}" not in html
 
 
 def test_user_text_is_escaped(client, household):
@@ -496,7 +517,8 @@ def test_save_settings_never_touches_another_households_people(household, other)
 
 
 def confirm_link(message):
-    return re.search(r"http://testserver(/accounts/confirm-email/[^/\s]+/)", message.body).group(1)
+    link = re.search(r"https?://testserver(/accounts/confirm-email/[^/\s]+/)", message.body)
+    return link.group(1)
 
 
 def test_email_change_waits_for_the_link(client, user):

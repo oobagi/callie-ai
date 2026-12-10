@@ -154,8 +154,32 @@ def onboarding_step(request, step):
     return render(request, f"onboarding/{step.value}.html", context, status=status)
 
 
+# US zones by their everyday names, listed first in the picker ("Central Time (US)").
+US_ZONES = {
+    "America/New_York": "Eastern",
+    "America/Chicago": "Central",
+    "America/Denver": "Mountain",
+    "America/Phoenix": "Arizona",
+    "America/Los_Angeles": "Pacific",
+    "America/Anchorage": "Alaska",
+    "Pacific/Honolulu": "Hawaii",
+}
+
+
+def timezone_name(tz: str) -> str:
+    """Short name for a settings row: "Central", or the city for zones outside the US."""
+    return US_ZONES.get(tz) or tz.rsplit("/", 1)[-1].replace("_", " ")
+
+
 def _timezones():
-    return sorted(tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/"))
+    """Picker options as (value, label): the US zones by name, then every other zone."""
+    us = [(tz, f"{name} Time (US)") for tz, name in US_ZONES.items()]
+    rest = sorted(
+        tz
+        for tz in available_timezones()
+        if "/" in tz and not tz.startswith("Etc/") and tz not in US_ZONES
+    )
+    return us + [(tz, tz.replace("_", " ")) for tz in rest]
 
 
 def _servings(answers):

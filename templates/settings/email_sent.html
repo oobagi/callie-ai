@@ -6,22 +6,22 @@
 {% block main_class %}page--narrow{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}"><link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
 {% block content %}
-  <div class="settings-page">
+  <div class="settings-page settings-page--form">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
         <li><a href="{% url 'accounts:settings' %}">Settings</a></li>
         <li aria-current="page">Email</li>
       </ol>
     </nav>
-    <header class="page-header settings-header"><h1 class="t-large-title">Change email</h1></header>
+    <header class="settings-header"><h1 class="t-large-title settings-page__title">Change email</h1></header>
     <section class="settings-sent" aria-labelledby="sent-title">
-      <h2 class="settings-sent__title" id="sent-title"><i class="bi bi-envelope-check" aria-hidden="true"></i> Check your inbox</h2>
+      <h2 class="settings-sent__title" id="sent-title"><c-icon name="mail-check" />Check your inbox</h2>
       <p>We sent a link to {{ pending.email }}. Open it to finish. Until then, log in with {{ user.email }}.</p>
     </section>
     <form method="post" class="settings-actions">
       {% csrf_token %}
-      <button type="submit" class="btn btn-ghost btn-lg">Resend link</button>
-      <a class="btn btn-primary btn-lg" href="{% url 'accounts:settings' %}">Back to Settings</a>
+      <button type="submit" class="btn btn-ghost btn-md">Resend link</button>
+      <a class="btn btn-primary btn-md" href="{% url 'accounts:settings' %}">Back to Settings</a>
     </form>
   </div>
 {% endblock %}

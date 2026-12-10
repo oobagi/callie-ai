@@ -1,10 +1,4 @@
 {% comment %}A settings group's rows: label, current value, and a chevron to its page.{% endcomment %}
 {% for href, label, value in rows %}
-  <li>
-    <a class="list-card__row settings-row" href="{{ href }}">
-      <span class="settings-row__label">{{ label }}</span>
-      <span class="settings-row__value">{{ value }}</span>
-      <i class="bi bi-chevron-right settings-row__chevron" aria-hidden="true"></i>
-    </a>
-  </li>
+  <li><c-settings-row label="{{ label }}" value="{{ value }}" href="{{ href }}" /></li>
 {% endfor %}

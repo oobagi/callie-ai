@@ -53,8 +53,8 @@
       pendingSubmitter = submitter;
       document.getElementById("remove-rule-dialog_title").textContent = "Remove " + removed + "?";
       document.querySelector("[data-remove-rule-text]").textContent =
-        removed + " is a must. Without it, new plans can include food it rules out. " +
-        "Meals already planned don't change.";
+        removed + " is a must. Without it, new plans can include food that isn't " +
+        removed.toLowerCase() + ". Meals already planned don't change.";
       removeRule.show();
       return;
     }

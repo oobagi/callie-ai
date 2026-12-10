@@ -25,6 +25,7 @@ from .forms import (
     GOAL_CHOICES,
     MEAL_CHOICES,
     REPEAT_CHOICES,
+    TONES,
     WEEKDAYS,
     AllergensStep,
     CookDaysPart,
@@ -56,7 +57,7 @@ from .services import (
     set_theme,
     start_email_change,
 )
-from .views import _equipment, _servings, _timezones
+from .views import _equipment, _servings, _timezones, timezone_name
 
 
 @dataclass(frozen=True)
@@ -157,7 +158,7 @@ def _overview(answers, member_ids):
             "Household",
             [
                 (link("household"), "Household name", a.household_name or "Not set"),
-                (link("household"), "Time zone", a.timezone.replace("_", " ")),
+                (link("household"), "Time zone", timezone_name(a.timezone)),
                 (
                     link("household"),
                     "Units",
@@ -171,10 +172,10 @@ def _overview(answers, member_ids):
             [
                 (
                     reverse("accounts:settings_person", args=[member_id]),
-                    person.name,
+                    "You" if i == 0 else person.name,
                     f"Portion · {serving_label(person.portion_size)}",
                 )
-                for person, member_id in zip(a.people, member_ids, strict=True)
+                for i, (person, member_id) in enumerate(zip(a.people, member_ids, strict=True))
             ],
         ),
         (
@@ -338,6 +339,18 @@ def settings_people(request):
     )
 
 
+def _diet_tones(entries):
+    """A person's diets with the chip color each has on the Diet page."""
+    palette = TONES["diet"]
+    order = [p.casefold() for p in DIET_PRESETS]
+    toned = []
+    for i, entry in enumerate(entries):
+        name = entry["name"].casefold()
+        position = order.index(name) if name in order else len(order) + i
+        toned.append({**entry, "tone": palette[position % len(palette)]})
+    return toned
+
+
 def _person_page(request, household, answers, member_ids, index):
     data = request.POST if request.method == "POST" else None
     form = PersonForm(answers, data, index=index)
@@ -353,6 +366,7 @@ def _person_page(request, household, answers, member_ids, index):
     if form.errors:
         _failed(request, form.errors, "this person")
     person = None if index is None else answers.people[index]
+    values = {**form.values, "diet": _diet_tones(form.values["diet"])}
     return _page(
         request,
         "settings/person.html",
@@ -363,7 +377,7 @@ def _person_page(request, household, answers, member_ids, index):
             "person": person,
             "member_id": None if index is None else member_ids[index],
             "is_owner": index == 0,
-            "values": form.values,
+            "values": values,
             "errors": form.errors,
             "diet_presets": DIET_PRESETS,
             "allergen_presets": ALLERGEN_PRESETS,

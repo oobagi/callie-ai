@@ -2,6 +2,6 @@
 {% for name in names %}
   <label class="chip chip--removable">
     <input class="chip__input" type="checkbox" name="{{ field }}" value="{{ name }}" checked aria-label="Keep {{ name }}"{% if extra %} {{ extra }}{% endif %}>
-    <span class="chip__label">{{ name }}</span><i class="bi bi-x-lg" aria-hidden="true"></i>
+    <span class="chip__label">{{ name }}</span><c-icon name="x" />
   </label>
 {% endfor %}

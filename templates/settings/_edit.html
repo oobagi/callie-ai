@@ -12,7 +12,7 @@ A changed form asks before leaving (static/js/settings.js).
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}"><link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
 {% block content %}
   {% url 'accounts:settings' as settings_url %}
-  <div class="settings-page">
+  <div class="settings-page settings-page--form">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
         <li><a href="{{ settings_url }}" data-settings-leave>Settings</a></li>
@@ -20,11 +20,9 @@ A changed form asks before leaving (static/js/settings.js).
         <li aria-current="page">{{ title }}</li>
       </ol>
     </nav>
-    <header class="page-header settings-header">
-      <div>
-        <h1 class="t-large-title">{{ heading|default:title }}</h1>
-        {% block summary %}{% endblock %}
-      </div>
+    <header class="settings-header">
+      <h1 class="t-large-title settings-page__title">{{ heading|default:title }}</h1>
+      {% block summary %}{% endblock %}
     </header>
     {% block before_form %}{% endblock %}
     <form method="post" class="settings-form" novalidate data-settings-form{% if request.method == "POST" %} data-unsaved{% endif %}>
@@ -36,19 +34,19 @@ A changed form asks before leaving (static/js/settings.js).
       {% endif %}
       {% block fields %}{% endblock %}
       <div class="settings-actions">
-        <a class="btn btn-ghost btn-lg" href="{{ parent_url|default:settings_url }}" data-settings-leave>Cancel</a>
-        <button type="submit" class="btn btn-primary btn-lg" name="action" value="save">{% block save_label %}Save{% endblock %}</button>
+        <a class="btn btn-ghost btn-md" href="{{ parent_url|default:settings_url }}" data-settings-leave>Cancel</a>
+        <button type="submit" class="btn btn-primary btn-md" name="action" value="save">{% block save_label %}Save{% endblock %}</button>
       </div>
     </form>
     {% block after_form %}{% endblock %}
   </div>
 {% endblock %}
 {% block overlays %}
-  <c-dialog id="discard-dialog" title="Discard changes?">
+  <c-dialog id="discard-dialog" title="Discard changes?" sheet class="settings-dialog">
     Your edits to {{ title }} aren't saved yet.
     <c-slot name="actions">
-      <button type="button" class="btn btn-secondary btn-lg" data-bs-dismiss="modal">Keep editing</button>
-      <a class="btn btn-primary btn-lg" href="#" data-discard-confirm>Discard changes</a>
+      <button type="button" class="btn btn-secondary btn-md" data-bs-dismiss="modal">Keep editing</button>
+      <a class="btn btn-danger btn-md" href="#" data-discard-confirm>Discard changes</a>
     </c-slot>
   </c-dialog>
   {% block more_overlays %}{% endblock %}

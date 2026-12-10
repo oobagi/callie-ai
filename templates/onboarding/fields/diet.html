@@ -6,6 +6,7 @@
   <c-onboarding.chip-add name="diet_new" action="add-diet" label="Add an eating pattern" placeholder="Like keto" />
 </fieldset>
 <c-onboarding.field-error id="diet_error" message="{{ errors.diet }}" />
+{% if strict_hint %}<p class="settings-hint">{{ strict_hint }}</p>{% endif %}
 <div class="strict-list" data-strict-list>
   <p class="form-label">How strict?</p>
   <ul class="list-card">
