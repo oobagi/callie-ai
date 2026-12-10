@@ -9,12 +9,15 @@ Deleting the account confirms with the user's password (docs/accounts.md#account
 confirm views check it with allauth's ReauthenticateForm, record the reauthentication, and only
 then pass the yes on; the password never reaches the turn or the model."""
 
+import datetime
 import json
 from functools import wraps
 
 from allauth.account.forms import ReauthenticateForm
 from allauth.account.internal.flows.reauthentication import reauthenticate_by_password
 from allauth.core import ratelimit
+from django import forms
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
@@ -27,8 +30,15 @@ from accounts.scoping import get_household
 from planning.services.batches import PlanValidationError
 from planning.services.edits import EditError
 
-from .limits import LimitReached
-from .models import GenerationRun
+from .limits import (
+    ONE_JOB,
+    WEEKLY_BUDGET,
+    WEEKLY_PLANS,
+    LimitReached,
+    week_start,
+    weekly_budget_limit,
+)
+from .models import GenerationRun, RunState
 from .runs import cancel_run, get_run
 from .turns import (
     PasswordNeeded,
@@ -181,9 +191,55 @@ def turn_undo(request: HttpRequest, run_id: int) -> JsonResponse:
 # Chat as HTML, for the Callie panel
 
 
+# What an Undo on the What changed card refreshes on the page behind (plan changes only).
+UNDO_CHANGED = ["calendar", "plan", "shopping"]
+
+
+def _limit_view(household, limit: str) -> dict:
+    """A limit message for the chat: which limit, and when it frees up (docs/ai.md#limits)."""
+    monday = week_start(household) + datetime.timedelta(days=7)
+    day = f"Monday, {monday:%b} {monday.day}"
+    if limit == WEEKLY_PLANS:
+        return {
+            "title": f"You've used this week's {settings.AI_PLANS_PER_WEEK} plans",
+            "body": f"Plans free up {day}. Chat and edits still work.",
+        }
+    if limit == WEEKLY_BUDGET:
+        return {
+            "title": "You've used this week's Callie budget",
+            "body": f"Callie frees up {day}. You can still edit plans yourself.",
+        }
+    if limit == ONE_JOB:
+        return {
+            "title": "Callie is already working on a request",
+            "body": "It frees up when that one finishes. Try again then.",
+        }
+    return {"title": "Callie can't take that right now", "body": "Try again later."}
+
+
+class ConfirmPasswordForm(forms.Form):
+    """The password field on a confirm card for an ask that needs it (deleting the account,
+    changing the login email). It posts to `chat_answer`, which checks it; it never reaches the
+    turn or the model."""
+
+    password = forms.CharField(label="Your password", widget=forms.PasswordInput)
+
+
 def _turn_view(run) -> dict:
-    """One turn for the chat templates: `turn_status` plus when Callie answered."""
-    return {**turn_status(run), "time": run.finished_at or run.created_at}
+    """One turn for the chat templates: `turn_status`, when Callie answered, the context to
+    send again on Retry, and the limit that stopped it, if one did."""
+    turn = {**turn_status(run), "time": run.finished_at or run.created_at}
+    turn["context_json"] = json.dumps(turn["context"] or {})
+    turn["limit"] = None
+    turn["password_form"] = None
+    turn["deletes_account"] = False
+    if turn["confirmation"] and turn["confirmation"]["password"]:
+        calls = (run.pending_confirmation or {}).get("calls", [])
+        turn["password_form"] = ConfirmPasswordForm(auto_id=f"callie-turn-{run.pk}-%s")
+        turn["deletes_account"] = any(call.get("tool") == "delete_account" for call in calls)
+    if run.state == RunState.FAILED and run.error == weekly_budget_limit().message:
+        turn["limit"] = _limit_view(run.household, WEEKLY_BUDGET)
+    return turn
 
 
 def _chat_login_required(view):
@@ -204,7 +260,14 @@ def _chat_login_required(view):
 
 
 def _turn_response(
-    request: HttpRequest, run, *, sent: bool = False, notice: str = "", notice_url: str = ""
+    request: HttpRequest,
+    run,
+    *,
+    sent: bool = False,
+    notice: str = "",
+    notice_url: str = "",
+    limit: dict | None = None,
+    undone: bool = False,
 ) -> HttpResponse:
     turn = _turn_view(run)
     context = {
@@ -213,17 +276,24 @@ def _turn_response(
         "sent": sent,
         "notice": notice,
         "notice_url": notice_url,
+        "limit": limit,
+        "undone": undone,
     }
     response = render(request, "ai/chat/_turn.html", context)
-    if turn["done"] and turn["changed"]:
+    if undone:
+        response["HX-Trigger"] = json.dumps({"callie:changed": {"changed": UNDO_CHANGED}})
+    elif turn["done"] and turn["changed"]:
         # Pages refresh the parts a turn changed (docs/ai.md#the-agent, "Live page updates").
         response["HX-Trigger"] = json.dumps({"callie:changed": {"changed": turn["changed"]}})
     return response
 
 
-def _notice(request: HttpRequest, message: str, text: str = "") -> HttpResponse:
+def _notice(
+    request: HttpRequest, message: str, text: str = "", limit: dict | None = None
+) -> HttpResponse:
     """Why a message didn't start (a limit or bad input), under what the user typed."""
-    return render(request, "ai/chat/_notice.html", {"message": message, "text": text})
+    context = {"message": message, "text": text, "limit": limit}
+    return render(request, "ai/chat/_notice.html", context)
 
 
 @_chat_login_required
@@ -243,7 +313,7 @@ def chat_send(request: HttpRequest) -> HttpResponse:
     try:
         run = start_turn(conversation_for(household), text, data.get("context"), actor=request.user)
     except LimitReached as limit:
-        return _notice(request, limit.message, text)
+        return _notice(request, limit.message, text, _limit_view(household, limit.limit))
     except ValidationError as error:
         return _notice(request, error.messages[0], text[:200])
     return _turn_response(request, run, sent=True)
@@ -273,6 +343,22 @@ def chat_answer(request: HttpRequest, run_id: int) -> HttpResponse:
     except PasswordNeeded:
         return _turn_response(request, run, notice=ENTER_PASSWORD)
     except LimitReached as limit:
-        # Still waiting: keep the turn and its card, say why, and let them Confirm again.
-        return _turn_response(request, run, notice=limit.message)
+        # Still waiting: keep the turn and its card, say which limit, and let them Confirm again.
+        return _turn_response(request, run, limit=_limit_view(run.household, limit.limit))
     return _turn_response(request, run)
+
+
+@_chat_login_required
+@require_POST
+def chat_undo(request: HttpRequest, run_id: int) -> HttpResponse:
+    """The What changed card's Undo: revert the turn's plan changes, then re-render the turn.
+    The page behind refreshes the plan parts it shows."""
+    run = get_turn(get_household(request), run_id)
+    try:
+        undo_turn(run, request.user)
+    except EditError as error:
+        return _turn_response(request, run, notice=str(error))
+    except PlanValidationError:
+        notice = "Undoing that would leave a plan with errors. Use Undo on the plan instead."
+        return _turn_response(request, run, notice=notice)
+    return _turn_response(request, run, undone=True)
