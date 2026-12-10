@@ -319,7 +319,7 @@
 /* Penpot centers Done a little below the middle on phones. */
 @media (max-width: 991.98px) {
   .prep-done {
-    padding-top: calc(var(--space-xxxl) + var(--space-sm));
+    padding-top: calc(var(--space-xxxl) + var(--space-xxl) + var(--space-xxl));
     margin-top: var(--space-xxxl);
   }
 }
