@@ -5,4 +5,4 @@ without one ("Eating out"), with the kind's icon.
   kind   the recipe kind: dish | snack | component
 {% endcomment %}
 <c-vars size="md" kind="dish" />
-<span class="meal-thumb meal-thumb--{{ size }}" aria-hidden="true"><i class="bi bi-{% if kind == 'component' %}layers{% elif kind == 'snack' %}cup-hot{% else %}egg-fried{% endif %}"></i></span>
+<span class="meal-thumb meal-thumb--{{ size }}" aria-hidden="true">{% if kind == 'component' %}<c-icon name="layers" />{% elif kind == 'snack' %}<c-icon name="coffee" />{% else %}<c-icon name="egg-fried" />{% endif %}</span>

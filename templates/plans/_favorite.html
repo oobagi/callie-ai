@@ -4,6 +4,6 @@
   <input type="hidden" name="next" value="{{ next }}">
   <input type="hidden" name="favorite" value="{% if template.is_favorite %}0{% else %}1{% endif %}">
   <button type="submit" class="plan-heart" aria-pressed="{% if template.is_favorite %}true{% else %}false{% endif %}" aria-label="Favorite {{ template.name|default:'this plan' }}">
-    <i class="bi bi-heart{% if template.is_favorite %}-fill{% endif %}" aria-hidden="true"></i>
+    <c-icon name="heart" :filled="template.is_favorite" />
   </button>
 </form>

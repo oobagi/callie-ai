@@ -9,12 +9,12 @@ Thaw and warning pills sit on the right, then the meal's menu (#37 adds its acti
   <div class="meal-row__text">
     <span class="meal-row__slot">{{ item.slot_label }}</span>
     <a class="meal-row__title" href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}">{{ item.title }}</a>
-    {% if item.eaters %}<span class="meal-row__eaters"><i class="bi bi-person" aria-hidden="true"></i>{{ item.eaters }}</span>{% endif %}
+    {% if item.eaters %}<span class="meal-row__eaters"><c-icon name="user" />{{ item.eaters }}</span>{% endif %}
   </div>
-  {% if item.meal.is_frozen %}<span class="pill pill--thaw"><i class="bi bi-snow" aria-hidden="true"></i>Thaw</span>{% endif %}
-  {% for warning in item.warnings %}<span class="pill pill--warning" title="{{ warning.text }}"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span></span>{% endfor %}
+  {% if item.meal.is_frozen %}<span class="pill pill--thaw"><c-icon name="snowflake" />Thaw</span>{% endif %}
+  {% for warning in item.warnings %}<span class="pill pill--warning" title="{{ warning.text }}"><c-icon name="triangle-exclamation-point" />{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span></span>{% endfor %}
   <c-menu align="end" label="{{ item.title }}" class="meal-row__menu">
-    <c-slot name="trigger"><button type="button" class="meal-row__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><i class="bi bi-three-dots" aria-hidden="true"></i><span class="visually-hidden">More for {{ item.title }}</span></button></c-slot>
-    <c-menu-item href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}" icon="book">Open recipe</c-menu-item>
+    <c-slot name="trigger"><button type="button" class="meal-row__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><c-icon name="ellipsis" /><span class="visually-hidden">More for {{ item.title }}</span></button></c-slot>
+    <c-menu-item href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}" icon="book-open">Open recipe</c-menu-item>
   </c-menu>
 </li>

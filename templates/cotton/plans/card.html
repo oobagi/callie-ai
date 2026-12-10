@@ -11,17 +11,17 @@ favorite heart, the name, and "5 days · 10 meals · Next: Nov 16–20".
     {% for version in card.recipe_versions|slice:":3" %}
       <c-recipe-thumb :version="version" size="tile" class="plan-card__tile" />
     {% empty %}
-      <span class="recipe-thumb recipe-thumb--tile plan-card__tile"><i class="bi bi-journal-text"></i></span>
+      <span class="recipe-thumb recipe-thumb--tile plan-card__tile"><c-icon name="notebook-text" /></span>
     {% endfor %}
   </div>
   <div class="plan-card__badges">
     {% if card.is_draft %}
-      <span class="plan-badge plan-badge--draft"><i class="bi bi-pencil" aria-hidden="true"></i>Draft</span>
+      <span class="plan-badge plan-badge--draft"><c-icon name="pencil" />Draft</span>
     {% elif card.in_planner %}
-      <span class="plan-badge plan-badge--planner"><i class="bi bi-calendar-check" aria-hidden="true"></i>In planner</span>
+      <span class="plan-badge plan-badge--planner"><c-icon name="calendar-check" />In planner</span>
     {% endif %}
     {% if card.breaks_restrictions %}
-      <span class="plan-badge plan-badge--warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Check diet</span>
+      <span class="plan-badge plan-badge--warning"><c-icon name="triangle-exclamation-point" />Check diet</span>
     {% endif %}
   </div>
   <div class="plan-card__favorite">

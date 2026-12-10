@@ -9,7 +9,7 @@ and says so to screen readers.
   {% if tile.image %}
     <img class="equipment-tile__img" src="{% static tile.image %}" width="64" height="64" alt="">
   {% else %}
-    <span class="equipment-tile__img equipment-tile__img--icon" aria-hidden="true"><i class="bi bi-fire"></i></span>
+    <span class="equipment-tile__img equipment-tile__img--icon" aria-hidden="true"><c-icon name="flame" /></span>
   {% endif %}
   <span class="equipment-tile__name">{{ tile.equipment.name }}{% if not tile.owned %}<span class="visually-hidden"> (you don't have this)</span>{% endif %}</span>
 </li>

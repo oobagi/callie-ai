@@ -13,7 +13,7 @@ its id (and focus) across htmx swaps. The amount opens Edit amount.
     {% for pk in row.ids %}<input type="hidden" name="item" value="{{ pk }}">{% endfor %}
     <input type="hidden" name="checked" value="{% if row.checked %}false{% else %}true{% endif %}">
     <button type="submit" class="shop-item__check" id="{{ row.dom_id }}" role="checkbox" aria-checked="{% if row.checked %}true{% else %}false{% endif %}">
-      <span class="shop-item__box" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+      <span class="shop-item__box" aria-hidden="true"><c-icon name="check" /></span>
       <span class="shop-item__name">{{ row.name }}</span>
     </button>
   </form>

@@ -17,7 +17,7 @@ Never pass user text through a `:` attribute: extra attributes print in {{ attrs
       {% if sheet %}<div class="dialog__grabber" aria-hidden="true"></div>{% endif %}
       <div class="dialog__header">
         <h2 class="dialog__title" id="{{ id }}_title">{{ title }}</h2>
-        {% if sheet %}<button type="button" class="dialog__close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>{% endif %}
+        {% if sheet %}<button type="button" class="dialog__close" data-bs-dismiss="modal" aria-label="Close"><c-icon name="x" /></button>{% endif %}
       </div>
       <div class="dialog__body">{{ slot }}</div>
       {% if actions %}<div class="dialog__actions">{{ actions }}</div>{% endif %}
