@@ -57,10 +57,13 @@ def week_start(household: Household, now: datetime.datetime | None = None) -> da
 
 def plans_used_this_week(household: Household, now: datetime.datetime | None = None) -> int:
     """Plan runs started this week. A failed or cancelled run gives its plan back only if it
-    never made a model request, so cancelling or failing late can't buy unlimited model spend."""
+    never made a model request, so cancelling or failing late can't buy unlimited model spend.
+    Drafts built from a typed plan or reworked inside a turn (`draft_meta["source"]`) aren't
+    generations, so they don't count."""
     return (
         household.ai_runs.filter(kind__in=PLAN_KINDS, week_start=week_start(household, now))
         .exclude(state__in=UNCOUNTED_STATES, requests=0)
+        .exclude(draft_meta__has_key="source")
         .count()
     )
 
