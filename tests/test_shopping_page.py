@@ -458,6 +458,35 @@ def test_edit_with_htmx_closes_the_dialog_or_shows_the_error_in_it(client, sp):
     assert rows(response)["White rice"] == ("250 g", False)
 
 
+def test_edit_box_starts_from_the_amount_the_row_shows(client, sp):
+    rebuild(sp.plan)
+    page = client.get(URL)
+    rounded = 0
+    for name, (amount, _) in rows(page).items():
+        match = re.fullmatch(r"([\d.]+) (g|kg|mL|L)", amount)
+        if not match:
+            continue
+        form = text(client.get(reverse("planning:shopping_edit"), {"item": ids_for(page, name)}))
+        assert f'value="{match[1]}"' in form, name
+        assert f'<option value="{match[2]}" selected>' in form, name
+        planned = re.search(r"Computed from your plans: ([^<]+)<", form)[1]
+        rounded += planned != amount
+    assert rounded, "no line rounds up, so this test checks nothing"
+
+
+def test_edit_errors_are_marked_and_linked_to_the_field(client, sp):
+    rebuild(sp.plan)
+    ids = ids_for(client.get(URL), "White rice")
+    response = client.post(
+        reverse("planning:shopping_amount"), {"item": ids, "amount": "", "unit": "g"}, **HTMX
+    )
+    html = text(response)
+    field = re.search(r'<input[^>]*name="amount"[^>]*>', html)[0]
+    assert 'aria-invalid="true"' in field
+    error_id = re.search(r'aria-describedby="([^" ]+)', field)[1]
+    assert re.search(rf'id="{error_id}"[^>]*>Enter an amount.<', html)
+
+
 def test_reset_returns_to_the_planned_amount(client, sp):
     rebuild(sp.plan)
     ids = ids_for(client.get(URL), "White rice")
@@ -501,6 +530,34 @@ def test_add_with_htmx_and_a_blank_name(client, sp):
     response = client.post(reverse("planning:shopping_add"), {"name": "Foil"}, **HTMX)
     assert "Foil" in rows(response)
     assert "Foil added." in text(response)
+    assert response["HX-Trigger"] == "shoppingSaved"
+
+
+def test_the_add_sheet_shows_its_own_error(client, sp):
+    rebuild(sp.plan)
+    response = client.post(reverse("planning:shopping_add"), {"name": " ", "sheet": "1"}, **HTMX)
+    assert response["HX-Retarget"] == "#shopping-add-body"
+    html = text(response)
+    assert "shop-add--sheet" in html and "shop-item" not in html
+    field = re.search(r'<input[^>]*id="shopping-add-name"[^>]*>', html)[0]
+    assert 'aria-invalid="true"' in field
+    assert re.search(r'id="shopping-add-name_error"[^>]*>Enter an item name.<', html)
+    assert not ShoppingItem.objects.filter(plan__isnull=True).exists()
+
+
+def test_add_and_edit_forms_drop_a_second_submit(client, sp):
+    rebuild(sp.plan)
+    page = client.get(URL)
+    edit = client.get(reverse("planning:shopping_edit"), {"item": ids_for(page, "White rice")})
+    forms = [
+        form
+        for html in (text(page), text(edit))
+        for form in re.findall(r'<form[^>]*hx-post="[^"]*/(?:add|amount)/"[^>]*>', html)
+    ]
+    assert len(forms) == 3  # inline add, the add sheet, Edit amount
+    for form in forms:
+        assert 'hx-sync="this:drop"' in form
+        assert 'hx-disabled-elt="find button[type=submit]"' in form
 
 
 def test_item_names_are_escaped(client, sp):

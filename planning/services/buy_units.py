@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 
-from planning.services.quantities import _TABLE, COUNT, format_quantity
+from planning.services.quantities import COUNT, display_units, format_quantity, split_quantity
 
 
 def _plural(singular: str) -> str:
@@ -109,15 +109,19 @@ def _step_up(value: Decimal, symbol: str) -> Decimal:
     return (value / step).to_integral_value(rounding=ROUND_CEILING) * step
 
 
-def _friendly(amount: Decimal, dimension: str, units: str) -> str:
-    """Round a mass or volume up to a friendly step in the unit it displays in."""
-    ladder = _TABLE[(dimension, units)]
-    unit = max((u for u in ladder if u.reached_by(amount)), key=lambda u: u.factor)
+def buy_quantity(amount: Decimal, dimension: str, units: str) -> Decimal:
+    """A computed amount rounded up to what you'd buy, still in stored units (g, mL, or count).
+
+    The list row and the Edit amount box both start from this, so they show the same number.
+    """
+    if dimension == COUNT:
+        return Decimal(max(1, math.ceil(amount)))
+    _, symbol = split_quantity(amount, dimension, units)
+    factor = dict(display_units(dimension, units))[symbol]
     # Trim conversion noise first, so 454 g (1.0009 lb) stays 1 lb.
-    value = (amount / unit.factor).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    rounded = _step_up(value, unit.symbol) * unit.factor
+    value = (amount / factor).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     # Rounding up can reach the next unit (15.5 oz is 16 oz, which reads 1 lb).
-    return format_quantity(rounded, dimension, units)
+    return _step_up(value, symbol) * factor
 
 
 def buy_amount(
@@ -127,6 +131,4 @@ def buy_amount(
     package = PACKAGES.get(slug) or CATEGORY_PACKAGES.get(category)
     if package:
         return _packages(amount, package)
-    if dimension == COUNT:
-        return str(max(1, math.ceil(amount)))
-    return _friendly(amount, dimension, units)
+    return format_quantity(buy_quantity(amount, dimension, units), dimension, units)

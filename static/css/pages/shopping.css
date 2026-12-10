@@ -247,9 +247,20 @@
   padding: var(--space-xl);
 }
 
-/* Penpot centers the empty state on the page, not on the space under the title. */
+/* Nothing to buy: Penpot centers the empty state on the whole page, not on the space under
+   the title, so the title and the list share the page's grid area. */
 @media (min-width: 992px) {
-  .shop-empty {
-    translate: 0 calc(-0.5 * (var(--leading-large-title) + var(--space-row)));
+  .shop-page:has(.shop-empty) {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .shop-page:has(.shop-empty) > .shop-header {
+    grid-area: 1 / 1;
+    z-index: 1;
+  }
+
+  .shop-page:has(.shop-empty) > .shop-list {
+    grid-area: 1 / 1 / -1 / 2;
   }
 }

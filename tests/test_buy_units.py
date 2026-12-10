@@ -4,8 +4,8 @@ from decimal import Decimal
 
 import pytest
 
-from planning.services.buy_units import buy_amount
-from planning.services.quantities import COUNT, MASS, VOLUME
+from planning.services.buy_units import buy_amount, buy_quantity
+from planning.services.quantities import COUNT, MASS, US, VOLUME, format_quantity
 
 
 @pytest.mark.parametrize(
@@ -65,3 +65,15 @@ def test_other_weights_round_up_to_a_friendly_amount(amount, units, expected):
 )
 def test_volumes_round_up_too(amount, units, expected):
     assert buy_amount(Decimal(amount), VOLUME, units) == expected
+
+
+@pytest.mark.parametrize(
+    ("amount", "dimension", "units"),
+    [("225", MASS, "metric"), ("1.6", COUNT, "us"), ("310", MASS, US), ("200", VOLUME, US)],
+)
+def test_buy_quantity_is_what_the_row_shows(amount, dimension, units):
+    rounded = buy_quantity(Decimal(amount), dimension, units)
+    assert format_quantity(rounded, dimension, units) == buy_amount(
+        Decimal(amount), dimension, units
+    )
+    assert rounded >= Decimal(amount)

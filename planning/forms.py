@@ -5,26 +5,7 @@ from decimal import Decimal
 from django import forms
 
 from planning.models import ShoppingItem
-from planning.services.quantities import _TABLE, COUNT, format_quantity
-
-# One line of the Edit amount form: a display unit and how many stored units (g, mL) it holds.
-# The table lives in planning.services.quantities; it has no public lookup yet.
-
-
-def unit_choices(dimension: str, units: str) -> list[tuple[str, Decimal]]:
-    """The display units a household can type an amount in, smallest first. Empty for counts."""
-    if dimension == COUNT:
-        return []
-    return [(unit.symbol, unit.factor) for unit in _TABLE[(dimension, units)]]
-
-
-def split_display(amount: Decimal, dimension: str, units: str) -> tuple[str, str]:
-    """A stored amount as the number and unit the list shows: (\"1.1\", \"kg\")."""
-    text = format_quantity(amount, dimension, units)
-    if dimension == COUNT:
-        return text, ""
-    number, symbol = text.rsplit(" ", 1)
-    return number, "cups" if symbol == "cup" else symbol
+from planning.services.quantities import display_units
 
 
 class AmountForm(forms.Form):
@@ -49,7 +30,7 @@ class AmountForm(forms.Form):
 
     def __init__(self, *args, dimension: str, units: str, **kwargs):
         super().__init__(*args, **kwargs)
-        self.factors = dict(unit_choices(dimension, units))
+        self.factors = dict(display_units(dimension, units))
         if self.factors:
             self.fields["unit"].choices = [(symbol, symbol) for symbol in self.factors]
             self.fields["unit"].required = True

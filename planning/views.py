@@ -17,10 +17,10 @@ from django.views.generic import TemplateView
 
 from accounts.scoping import get_household
 from catalog.models import Category
-from planning.forms import AddItemForm, AmountForm, split_display
+from planning.forms import AddItemForm, AmountForm
 from planning.models import MealPlan, PlanState, ShoppingItem
-from planning.services.buy_units import buy_amount
-from planning.services.quantities import COUNT, format_quantity
+from planning.services.buy_units import buy_amount, buy_quantity
+from planning.services.quantities import COUNT, format_quantity, split_quantity
 from planning.services.shopping import (
     ShoppingError,
     add_custom_item,
@@ -338,11 +338,23 @@ def shopping_add(request):
         else:
             if not request.htmx:
                 messages.success(request, f"Added {item.name}.")
-            return _respond(request, household, day, f"{item.name} added.")
+            return _saved(request, household, day, f"{item.name} added.")
     if not request.htmx:
         for error in form.errors.get("name", []):
             messages.error(request, error)
         return redirect(_tab_url(day))
+    if request.POST.get("sheet"):
+        # The phone sheet shows its own error; the list behind it stays as it was.
+        context = {
+            "add_form": form,
+            "sheet": True,
+            "day": day,
+            "add_hint": shopping_context(household, day)["add_hint"],
+        }
+        response = render(request, "planning/shopping/add_form.html", context)
+        response["HX-Retarget"] = "#shopping-add-body"
+        response["HX-Reswap"] = "innerHTML"
+        return response
     return _respond(request, household, day, "", add_form=form)
 
 
@@ -405,10 +417,15 @@ def _edit_target(household, ids) -> EditTarget:
 
 
 def _amount_form(target: EditTarget, units: str, data=None) -> AmountForm:
-    initial = {}
-    if target.quantity:
-        number, unit = split_display(target.quantity, target.dimension, units)
-        initial = {"amount": number, "unit": unit}
+    """Starts from the amount the row shows: a typed amount as typed, else the rounded one."""
+    if target.edited:
+        shown = target.quantity
+    elif target.custom:
+        shown = Decimal(1)
+    else:
+        shown = buy_quantity(target.quantity, target.dimension, units)
+    number, unit = split_quantity(shown, target.dimension, units)
+    initial = {"amount": number, "unit": unit}
     return AmountForm(data, initial=initial, dimension=target.dimension, units=units)
 
 
