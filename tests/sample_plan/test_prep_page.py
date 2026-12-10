@@ -10,8 +10,9 @@ from django.test import Client
 from django.urls import reverse
 
 from accounts.models import Household
+from catalog.models import Equipment, OwnedEquipment, RecipeVersion
 from planning.models import BatchState, CookingBatch, PrepKind, PrepTask
-from planning.prep_page import Tip, duration, highlight
+from planning.prep_page import Tip, build_page, duration, highlight
 from tests.helpers import SAMPLE_FRIDAY, SAMPLE_SUNDAY, sample_plan
 
 pytestmark = pytest.mark.django_db
@@ -112,6 +113,27 @@ def test_highlight_marks_first_mention_and_plurals():
 
 def test_duration_reads_like_the_summary():
     assert [duration(55), duration(60), duration(110)] == ["55m", "1h", "1h 50m"]
+
+
+def test_prep_and_plan_pages_list_equipment_the_same_way(owner_client, sp):
+    pot = Equipment.objects.create(slug="pot", name="Pot")
+    sheet = Equipment.objects.create(slug="sheet-pan", name="Baking sheet")
+    # Shared by every batch, so each is listed once. Saved versions are immutable, so the
+    # rows go straight into the join table, as in the warnings tests.
+    RecipeVersion.equipment.through.objects.bulk_create(
+        RecipeVersion.equipment.through(recipeversion=version, equipment=item)
+        for version in sp.versions.values()
+        for item in (pot, sheet)
+    )
+    OwnedEquipment.objects.create(household=sp.household, equipment=pot)
+
+    def tiles(items):
+        return [(tile.equipment.name, tile.owned) for tile in items]
+
+    expected = [("Baking sheet", False), ("Pot", True)]  # by name, with what the household has
+    assert tiles(build_page(sp.household, SAMPLE_SUNDAY).equipment) == expected
+    plan = owner_client.get(reverse("planning:plan", args=[sp.template.pk]))
+    assert tiles(plan.context["equipment"]) == expected
 
 
 def test_frozen_meal_gets_a_thaw_step_the_day_before(owner_client, sp):
