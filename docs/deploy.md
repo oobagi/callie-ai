@@ -2,8 +2,9 @@
 
 How Callie runs on Google Cloud. Jaden chose the Standard option on Dec 9: Cloud Run for the
 web app, Cloud SQL for the database, and one free-tier VM for the worker. Choices and reasons
-are in [Decisions](decisions.md#cloud). #50 adds the scripts and the setup, deploy, and rollback
-steps.
+are in [Decisions](decisions.md#cloud).
+
+Live at <https://callie-web-704484046063.us-central1.run.app>.
 
 ## Setup
 
@@ -22,7 +23,7 @@ steps.
 | Worker | VM `callie-worker`: `e2-micro` (free tier), Container-Optimized OS, 10 GB standard disk, ephemeral external IP for outbound calls, no NAT. Runs the procrastinate worker and the Auth Proxy as two containers from cloud-init. Account `callie-app`. |
 | Firewall | The worker takes SSH only from IAP (35.235.240.0/20); every other inbound packet is denied |
 | Secrets | Secret Manager: `callie-secret-key`, `callie-db-password`. Cloud Run reads them with `--set-secrets`; the VM reads them at boot through the metadata-server token. None in the image, metadata, repo, or logs. |
-| Email | None yet: no domain, so no sending domain. Reset email is dropped (#61). |
+| Email | None yet: no domain, so no sending domain. Django's dummy backend drops reset email, so the reset form works but nothing arrives (#61). |
 
 ## Cost
 
@@ -61,13 +62,60 @@ List prices for `us-central1`, checked Dec 9, 2026 ([Sources](#sources)). One da
 - At the 90% alert, run the teardown unless grading is still open; then tell Jaden and link
   Anwaar's $50 credit instead.
 
-## Rollback
+## First-time setup
 
-Each deploy is a new Cloud Run revision. Rolling back sends all traffic to an earlier revision:
+Hold the `cloud` lock. The orchestrator already enabled the APIs and created the budget, the
+`callie` registry, the `callie-app` service account and its roles, and both secrets. Then:
 
 ```sh
-CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud run services update-traffic callie-web \
-  --region=us-central1 --to-revisions=<revision>=100
+deploy/gcloud/provision.sh
+```
+
+It skips anything that exists. It creates or checks Cloud SQL, the `callie` database and user
+(password piped from the secret, never on a command line), the two worker firewall rules, and
+the worker VM. Pass `--reset-db-password` after rotating the password secret.
+
+## Deploy
+
+From a clean checkout, with the `cloud` lock:
+
+```sh
+scripts/deploy.sh               # deploys HEAD; it must be on origin/main
+scripts/deploy.sh --sha <sha>   # any other commit on origin/main
+```
+
+It refuses a dirty tree or a commit not on `origin/main`, then:
+
+1. Builds the image on Cloud Build from the GitHub commit, tagged with the full SHA (skipped if
+   the tag exists).
+2. Takes an on-demand Cloud SQL backup.
+3. Runs migrations once (`callie-migrate` job), then `load_seed`, which changes nothing when
+   rerun.
+4. Rolls out `callie-web`. A new revision gets traffic only after `/healthz/` answers, so the
+   site stays up.
+5. Points the worker VM at the same image and restarts it over IAP SSH (reboots it if SSH
+   fails).
+6. Checks `https://<url>/healthz/`.
+
+The worker VM reads its image from instance metadata and its secrets from Secret Manager each
+time it starts. It waits, logging why, until the image has the `procrastinate` command (#7).
+
+## Management commands
+
+Cloud Run has no shell into a running container. This runs one command as an execution of the
+`callie-migrate` job, with the same image, database, and secrets, and prints its output:
+
+```sh
+scripts/prod-manage.sh showmigrations
+```
+
+## Rollback
+
+Each deploy is a new Cloud Run revision. To send all traffic back to an earlier commit's
+revision and point the worker at that image:
+
+```sh
+scripts/deploy.sh --rollback <sha>
 ```
 
 Migrations do not roll back, so each migration must work with the code before it. Restore a
@@ -75,15 +123,24 @@ Cloud SQL backup only if data itself is broken.
 
 ## Teardown
 
-After grading, and no later than Sat Dec 26. In this order:
+After grading, and no later than Sat Dec 26, with `CLOUDSDK_ACTIVE_CONFIG_NAME=csci565`. In
+this order:
 
-1. Cloud Run service `callie-web` and job `callie-migrate`.
-2. VM `callie-worker` (its disk goes with it) and the firewall rules `callie-worker-iap-ssh` and
-   `callie-worker-deny-ingress`.
-3. Export a final database dump if wanted, turn off deletion protection, delete `callie-db`. Its
-   backups go with it.
-4. Artifact Registry repo `callie`, the secrets, and the service account `callie-app`.
-5. Check the billing report the next day for anything left.
+```sh
+gcloud run services delete callie-web --region=us-central1
+gcloud run jobs delete callie-migrate --region=us-central1
+gcloud compute instances delete callie-worker --zone=us-central1-a   # disk goes with it
+gcloud compute firewall-rules delete callie-worker-iap-ssh callie-worker-deny-ingress
+# Export a final dump first if wanted. Backups go with the instance.
+gcloud sql instances patch callie-db --no-deletion-protection
+gcloud sql instances delete callie-db
+gcloud artifacts repositories delete callie --location=us-central1
+gcloud secrets delete callie-secret-key
+gcloud secrets delete callie-db-password
+gcloud iam service-accounts delete callie-app@csci565-jwatson2-f26.iam.gserviceaccount.com
+```
+
+Check the billing report the next day for anything left.
 
 ## Not chosen
 
