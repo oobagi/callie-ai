@@ -91,12 +91,6 @@ class GenerateView(PlaceholderView):
     extra_context = {"page_title": "New plan", "nav_section": "planner"}
 
 
-class PrepView(PlaceholderView):
-    """Prep (#39). Cook-day links pass `?date=`."""
-
-    extra_context = {"page_title": "Prep", "nav_section": "planner"}
-
-
 class PlanDetailView(PlaceholderView):
     """A dated plan's page (#37). Another household's plan is a 404."""
 

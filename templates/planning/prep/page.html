@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static recipes %}
+{% block title %}Prep{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{{ planner_url }}" />{% endblock %}
+{% block topbar_title %}Prep{% endblock %}
+{% block topbar_subtitle %}{{ date_label }}{% endblock %}
+{% block dock %}{% if page.rows and not page.done %}<c-ask-dock placeholder="Ask Callie about a step..." />{% else %}<c-ask-dock placeholder="Ask Callie..." />{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/prep.css' %}">{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="{{ planner_url }}">Planner</a></li>
+      <li aria-current="page">Prep</li>
+    </ol>
+  </nav>
+
+  {% if not page.rows %}
+    <c-empty-state icon="calendar-check" title="Nothing to prep">
+      {% if date %}No cooking or thawing on {{ date_label }}.{% else %}No cook day coming up.{% endif %}
+      <c-slot name="actions"><c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button></c-slot>
+    </c-empty-state>
+  {% elif page.done %}
+    <c-empty-state icon="check" class="prep-done" title="Cook day done">
+      {{ page.done_note }}
+      <c-slot name="actions"><c-button variant="primary" size="xs" href="{{ planner_url }}">Back to Planner</c-button></c-slot>
+    </c-empty-state>
+  {% else %}
+    <header class="prep-header">
+      <h1 class="prep-header__title">Prep</h1>
+      <p class="prep-header__date">{{ date_label }}</p>
+    </header>
+
+    <div class="prep-layout">
+      <div class="prep-layout__main">
+        <div class="prep-layout__summary">
+          <c-prep.summary :page="page" />
+          {% for warning in page.warnings %}
+            <c-alert tone="warning" title="Past fridge life">{{ warning.message }}{% for fix in warning.fixes %}{% if fix.day %} {{ fix.label }} on {{ fix.day|date:"D, M j" }} to keep it safe.{% endif %}{% endfor %}</c-alert>
+          {% endfor %}
+        </div>
+        <section class="prep-layout__steps" aria-labelledby="prep-steps-title">
+          <c-section-header title="Steps" id="prep-steps-title" />
+          <ol class="prep-steps" role="list">
+            {% for row in page.rows %}<c-prep.step :row="row" />{% endfor %}
+          </ol>
+        </section>
+      </div>
+
+      <div class="prep-layout__side">
+        {% if page.equipment %}
+          <section class="prep-layout__needs" aria-labelledby="prep-needs-title">
+            <c-section-header title="You'll need" id="prep-needs-title" />
+            <ul class="prep-card prep-equipment" role="list">
+              {% for tile in page.equipment %}<c-equipment-tile :tile="tile" />{% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+        {% if page.storage %}
+          <section class="prep-layout__storage" aria-labelledby="prep-storage-title">
+            <c-section-header title="Storage" id="prep-storage-title" />
+            <div class="prep-card">
+              <ul class="prep-storage" role="list">
+                {% for item in page.storage %}
+                  <li class="prep-storage__row">
+                    <span class="prep-storage__title">{{ item.title }}</span>
+                    <span class="prep-storage__facts">
+                      <span class="prep-storage__fact"><c-icon name="refrigerator" />Fridge {{ item.fridge_days|keeps_for }}</span>
+                      <span class="prep-storage__fact"><c-icon name="snowflake" />{% if item.can_freeze %}Freezes{% else %}Don't freeze{% endif %}</span>
+                    </span>
+                  </li>
+                {% endfor %}
+              </ul>
+              {% if page.sources %}
+                <p class="prep-storage__source">Source: {% for label, url in page.sources %}<a href="{{ url }}" rel="noopener noreferrer" target="_blank">{{ label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+              {% endif %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/popover_tip.js' %}" defer></script>{% endblock %}
