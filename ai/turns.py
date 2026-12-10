@@ -12,7 +12,10 @@ cancelled; a turn can pause at waiting for confirmation.
   `turn_status` lists them.
 - An asks-first tool ends the run at waiting. The paused history and the calls waiting for a yes
   are stored on the run (`pending_confirmation`). `confirm_turn(run, approve)` queues the turn
-  again with that decision for exactly those stored calls; the client only says yes or no.
+  again with that decision for exactly those stored calls; the client only says yes or no. A
+  call that asked with `password` (deleting the account) takes a yes only with
+  `reauthenticated=True`, which the confirm view passes after checking the user's password, and
+  the run keeps that mark for the tool to check.
 - `undo_turn(run, user)` reverts the plan changes a turn made, newest first, in one transaction
   (the reply's Undo button). The `undo_turn` tool does the same for the latest earlier turn
   that changed a plan, when the user says "undo that".
@@ -73,6 +76,16 @@ class TurnNotWaiting(Exception):
     """Confirm or Cancel on a turn that isn't waiting for confirmation."""
 
 
+class PasswordNeeded(Exception):
+    """A yes to a call that needs the user's password, without a password check."""
+
+
+def needs_password(run: GenerationRun) -> bool:
+    """The waiting ask needs the user's password to confirm (deleting the account)."""
+    pending = run.pending_confirmation or {}
+    return any(call.get("password") for call in pending.get("calls", []))
+
+
 def conversation_for(household: Household) -> Conversation:
     """The household's chat, made on first use."""
     conversation, _ = Conversation.objects.get_or_create(household=household)
@@ -110,10 +123,13 @@ def start_turn(conversation: Conversation, text: str, context=None, *, actor=Non
         )
 
 
-def confirm_turn(run: GenerationRun, approve: bool) -> GenerationRun:
+def confirm_turn(
+    run: GenerationRun, approve: bool, *, reauthenticated: bool = False
+) -> GenerationRun:
     """Answer a turn waiting for confirmation and queue it to go on. Yes runs exactly the calls
     stored on the run; no tells the model the user declined. Raises `TurnNotWaiting`, or
-    `LimitReached` if another AI job holds the household's slot.
+    `LimitReached` if another AI job holds the household's slot. A yes to a call that needs a
+    password raises `PasswordNeeded` unless the caller checked it (`reauthenticated`).
 
     Going on calls the model again, so the weekly Callie budget is checked again: once it's
     spent, the turn ends failed with the budget message and makes no more requests."""
@@ -126,6 +142,8 @@ def confirm_turn(run: GenerationRun, approve: bool) -> GenerationRun:
                 raise TurnNotWaiting
             if not pending or "approved" in pending:
                 raise TurnNotWaiting
+            if approve and needs_password(locked) and not reauthenticated:
+                raise PasswordNeeded
             if callie_budget_left(locked.household) <= 0:
                 locked.state = RunState.FAILED
                 locked.error = weekly_budget_limit().message
@@ -136,7 +154,10 @@ def confirm_turn(run: GenerationRun, approve: bool) -> GenerationRun:
                 household_id=locked.household_id, state__in=ACTIVE_STATES
             ).exists():
                 raise one_job_limit()
-            locked.pending_confirmation = {**pending, "approved": bool(approve)}
+            answer = {"approved": bool(approve)}
+            if approve and reauthenticated:
+                answer["reauthenticated"] = True
+            locked.pending_confirmation = {**pending, **answer}
             locked.state = RunState.QUEUED
             locked.save(update_fields=["pending_confirmation", "state"])
             queue_job(locked)
@@ -166,7 +187,12 @@ def turn_status(run: GenerationRun) -> dict:
         "reply": run.reply,
         "error": run.error,
         "confirmation": (
-            {"questions": [call["question"] for call in pending["calls"]]} if waiting else None
+            {
+                "questions": [call["question"] for call in pending["calls"]],
+                "password": needs_password(run),
+            }
+            if waiting
+            else None
         ),
         "can_undo": can_undo(run),
     }
@@ -384,6 +410,7 @@ async def run_turn(work: RunWork) -> Outcome:
                 "arguments": call.args_as_dict(),
                 "question": output.metadata.get(call.tool_call_id, {}).get("question")
                 or f"Go ahead and {call.tool_name.replace('_', ' ')}?",
+                "password": bool(output.metadata.get(call.tool_call_id, {}).get("password")),
             }
             for call in output.approvals
         ]

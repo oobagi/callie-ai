@@ -11,7 +11,10 @@
   write (docs/ai.md#mcp-server).
 - An asks-first tool is registered with `asks_first` and calls `ask(ctx, question)` after its
   checks pass. The first call pauses the turn with that question; the call runs for real only
-  when the user confirms, and checks everything again then.
+  when the user confirms, and checks everything again then. A tool that asks only sometimes
+  (skipping a week that already landed) is registered with `may_ask`. `ask(..., password=True)`
+  makes the app's confirm step check the user's password (deleting the account); the password
+  goes to the confirm view, never through the model.
 - A bad call is a `Refusal`: a retry whose message is JSON with an `error` code, a plain
   `message`, and details such as `current_revision`, so the model can fix the call and retry.
   `service` runs a service function on Django's thread and turns its errors into refusals.
@@ -48,6 +51,7 @@ from .usage import log_tool_call
 from .work import RunWork
 
 ASKS_FIRST = {"asks_first": True}
+MAY_ASK = {"may_ask": True}
 READS = {"read_only": True}
 HEAVY_WORK = {"heavy_work": True}
 
@@ -101,10 +105,17 @@ def asks_first(toolset: FunctionToolset[CallieDeps]):
     return toolset.tool(metadata=ASKS_FIRST, sequential=True)
 
 
-def ask(ctx: RunContext[CallieDeps], question: str) -> None:
-    """Pause the turn for the user's yes, unless they already gave it for this call."""
+def may_ask(toolset: FunctionToolset[CallieDeps]):
+    """Register a write that asks first only in some cases. MCP marks it destructive too."""
+    return toolset.tool(metadata=MAY_ASK, sequential=True)
+
+
+def ask(ctx: RunContext[CallieDeps], question: str, *, password: bool = False) -> None:
+    """Pause the turn for the user's yes, unless they already gave it for this call. With
+    `password`, the app's confirm step asks for the user's password too."""
     if not ctx.tool_call_approved:
-        raise ApprovalRequired(metadata={"question": question})
+        metadata = {"question": question, "password": True} if password else {"question": question}
+        raise ApprovalRequired(metadata=metadata)
 
 
 # Refusal codes (docs/ai.md#the-agent).
