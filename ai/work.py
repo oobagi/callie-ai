@@ -14,8 +14,10 @@ cancelled. Nothing is written until the end: the final save locks the run, check
 flag, rechecks the actor and household, and calls `Outcome.save` in the same transaction.
 
 So a run is safe to retry. If a worker is killed mid-run, `retry_stalled_jobs` requeues the job
-and the run starts over from running. A worker that gets SIGTERM lets the run finish, and every
-run ends within its timeout (120 s at most); the deploy's stop timeout must be longer.
+and the run starts over from running. Agent turns are the exception: their tool writes land as
+they go, so a turn that already logged a write ends failed instead of starting over. A worker
+that gets SIGTERM lets the run finish, and every run ends within its timeout (120 s at most);
+the deploy's stop timeout must be longer.
 """
 
 import asyncio
@@ -89,9 +91,8 @@ class RunWork:
         if name and name not in self.model_names:
             self.model_names.append(str(name))
         options.setdefault("model_settings", model_settings(self.run.kind))
-        return await agent.run(
-            prompt, usage=self.usage, usage_limits=usage_limits(self.run.kind), **options
-        )
+        limits = usage_limits(self.run.kind, used=self.run)
+        return await agent.run(prompt, usage=self.usage, usage_limits=limits, **options)
 
 
 Runner = Callable[[RunWork], Awaitable[Outcome | None]]
@@ -150,8 +151,13 @@ def _locked(run_id: int) -> GenerationRun | None:
     return GenerationRun.objects.select_for_update().filter(pk=run_id).first()
 
 
+def _turn_wrote(run: GenerationRun) -> bool:
+    return run.kind == RunKind.AGENT_TURN and any(call.get("changed") for call in run.tool_calls)
+
+
 def _claim(run_id: int) -> GenerationRun | None:
-    """Move a queued run (or a running one a dead worker left) to running."""
+    """Move a queued run (or a running one a dead worker left) to running. A turn a dead worker
+    left after one of its writes landed ends failed instead of starting over."""
     with transaction.atomic():
         run = _locked(run_id)
         if run is None or run.state not in ACTIVE_STATES:
@@ -161,6 +167,11 @@ def _claim(run_id: int) -> GenerationRun | None:
             return None
         if problem := _owner_problem(run):
             _end(run, RunState.FAILED, problem)
+            return None
+        if run.state == RunState.RUNNING and _turn_wrote(run):
+            # A dead worker left this turn after a write landed. Running the message again
+            # would repeat that write, so the turn ends here and lists what landed.
+            _end(run, RunState.FAILED, TURN_ERRORS[WENT_WRONG])
             return None
         run.state = RunState.RUNNING
         run.started_at = timezone.now()

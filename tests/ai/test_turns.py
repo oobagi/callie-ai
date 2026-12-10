@@ -25,7 +25,15 @@ from pydantic_ai.toolsets import FunctionToolset
 
 from ai import turns
 from ai.context import clean_context
-from ai.limits import ONE_JOB, WEEKLY_BUDGET, LimitReached, callie_budget_left, week_start
+from ai.limits import (
+    ONE_JOB,
+    WEEKLY_BUDGET,
+    LimitReached,
+    callie_budget_left,
+    model_settings,
+    usage_limits,
+    week_start,
+)
 from ai.models import ACTIVE_STATES, Conversation, GenerationRun, RunKind, RunState
 from ai.requests import PlanRequest
 from ai.runs import cancel_run, start_run
@@ -247,11 +255,12 @@ def test_an_approved_call_is_checked_again_when_it_runs(home, remove_tool):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_an_asks_first_tool_that_never_asks_fails_the_turn(home, monkeypatch):
+def test_an_asks_first_tool_that_never_asks_fails_and_writes_nothing(home, monkeypatch):
     toolset: FunctionToolset[CallieDeps] = FunctionToolset()
 
     @asks_first(toolset)
     async def forgets_to_ask(ctx: RunContext[CallieDeps]) -> Step:
+        await PlanTemplate.objects.acreate(household=ctx.deps.household, name="Oops", days=1)
         return Step(summary="Did it anyway", changed=["plan"])
 
     def model(messages, info):
@@ -261,6 +270,117 @@ def test_an_asks_first_tool_that_never_asks_fails_the_turn(home, monkeypatch):
     monkeypatch.setattr(turns, "scripted_model", lambda: FunctionModel(model))
     run = finish(turn(home, "go"))
     assert (run.state, run.error) == (RunState.FAILED, "Something went wrong.")
+    assert not PlanTemplate.objects.exists()
+    assert turn_status(run)["changes"] == []
+
+
+@pytest.mark.django_db(transaction=True)
+def test_writes_before_an_ask_are_rolled_back(home, monkeypatch):
+    toolset: FunctionToolset[CallieDeps] = FunctionToolset()
+
+    @asks_first(toolset)
+    async def writes_then_asks(ctx: RunContext[CallieDeps]) -> Step:
+        await PlanTemplate.objects.acreate(household=ctx.deps.household, name="Early", days=1)
+        ask(ctx, "Go?")
+        return Step(summary="Went", changed=["plan"])
+
+    def model(messages, info):
+        return ModelResponse(parts=[ToolCallPart("writes_then_asks", {})])
+
+    monkeypatch.setattr(turns, "turn_toolsets", lambda test_mode: [StepToolset(toolset)])
+    monkeypatch.setattr(turns, "scripted_model", lambda: FunctionModel(model))
+    run = finish(turn(home, "go"))
+    assert run.state == RunState.WAITING
+    assert not PlanTemplate.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_confirm_after_the_budget_is_spent_ends_the_turn(home, settings):
+    settings.AI_WEEKLY_BUDGET_USD = "0.50"
+    waiting = finish(turn(home, "confirm-test"))
+    GenerationRun.objects.filter(pk=waiting.pk).update(cost=Decimal("0.50"))
+
+    run = confirm_turn(waiting, approve=True)
+
+    assert (run.state, run.error) == (
+        RunState.FAILED,
+        "You've used this week's Callie budget. It resets on Monday.",
+    )
+    assert run.finished_at is not None
+    assert refresh(run).requests == 1  # Only the first leg's request.
+    assert not ProcrastinateJob.objects.filter(status="todo").exists()  # Nothing queued.
+    with pytest.raises(TurnNotWaiting):
+        confirm_turn(run, approve=True)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_turn_limits_hold_across_confirmations(home, settings, monkeypatch):
+    settings.AI_TURN_REQUEST_LIMIT = 3
+    toolset: FunctionToolset[CallieDeps] = FunctionToolset()
+
+    @asks_first(toolset)
+    async def again(ctx: RunContext[CallieDeps]) -> Step:
+        ask(ctx, "Again?")
+        return Step(summary="Did it")
+
+    counter = iter(range(100))
+
+    def model(messages, info):
+        return ModelResponse(parts=[ToolCallPart("again", {}, tool_call_id=f"a{next(counter)}")])
+
+    monkeypatch.setattr(turns, "turn_toolsets", lambda test_mode: [StepToolset(toolset)])
+    monkeypatch.setattr(turns, "scripted_model", lambda: FunctionModel(model))
+    run = finish(turn(home, "go"))
+    for _ in range(5):
+        if run.state != RunState.WAITING:
+            break
+        run = finish(confirm_turn(run, approve=True))
+    assert (run.state, run.error) == (
+        RunState.FAILED,
+        "Callie hit this turn's usage limit and stopped.",
+    )
+    assert run.requests == 3
+
+
+def test_turn_limits_cap_tokens_and_subtract_earlier_legs(settings):
+    settings.AI_TURN_REQUEST_LIMIT = 8
+    settings.AI_TURN_TOOL_CALLS_LIMIT = 12
+    settings.AI_TURN_TOKEN_LIMIT = 40000
+    settings.AI_TURN_MAX_OUTPUT_TOKENS = 1000
+    fresh = usage_limits(RunKind.AGENT_TURN)
+    assert (fresh.request_limit, fresh.tool_calls_limit, fresh.total_tokens_limit) == (8, 12, 40000)
+    assert model_settings(RunKind.AGENT_TURN) == {"max_tokens": 1000}
+    used = GenerationRun(requests=3, tool_call_count=5, input_tokens=9000, output_tokens=1000)
+    left = usage_limits(RunKind.AGENT_TURN, used=used)
+    assert (left.request_limit, left.tool_calls_limit, left.total_tokens_limit) == (5, 7, 30000)
+    spent = GenerationRun(requests=20, tool_call_count=20, input_tokens=50000)
+    over = usage_limits(RunKind.AGENT_TURN, used=spent)
+    assert (over.request_limit, over.tool_calls_limit, over.total_tokens_limit) == (0, 0, 0)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_stalled_turn_with_a_landed_write_is_not_rerun(home, writer, monkeypatch):
+    run = turn(home, "Save two plans")
+    # A worker took the turn, a write landed, then the worker died.
+    log = {"tool": "save_plan", "arguments": {}, "result": {}, "caller": "Callie"}
+    GenerationRun.objects.filter(pk=run.pk).update(
+        state=RunState.RUNNING,
+        tool_calls=[{**log, "summary": "Saved First", "changed": ["plan"]}],
+    )
+    monkeypatch.setattr(turns, "scripted_model", lambda: pytest.fail("the model ran again"))
+
+    run = finish(run)
+
+    assert (run.state, run.error) == (RunState.FAILED, "Something went wrong.")
+    assert turn_status(run)["changes"] == ["Saved First"]
+    assert not PlanTemplate.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_stalled_turn_without_writes_starts_over(home):
+    run = turn(home)
+    GenerationRun.objects.filter(pk=run.pk).update(state=RunState.RUNNING)
+    assert finish(run).state == RunState.DONE
 
 
 @pytest.mark.django_db(transaction=True)

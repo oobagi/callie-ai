@@ -80,24 +80,31 @@ def callie_budget_left(household: Household, now: datetime.datetime | None = Non
     return max(Decimal(0), weekly_budget() - spent)
 
 
-def usage_limits(kind: str) -> UsageLimits:
+def usage_limits(kind: str, used=None) -> UsageLimits:
     """PydanticAI's usage limits for one run. A generation run caps requests and output tokens
-    (each response gets at most AI_RUN_MAX_OUTPUT_TOKENS); an agent turn caps requests and tool
-    calls."""
+    (each response gets at most AI_RUN_MAX_OUTPUT_TOKENS); an agent turn caps requests, tool
+    calls, and total tokens (each response gets at most AI_TURN_MAX_OUTPUT_TOKENS).
+
+    `used` is the run as recorded so far. A turn resumed after a confirmation gets only what its
+    earlier legs left, so the caps hold for the whole turn."""
+    requests = getattr(used, "requests", 0)
+    tool_calls = getattr(used, "tool_call_count", 0)
+    tokens = getattr(used, "input_tokens", 0) + getattr(used, "output_tokens", 0)
     if kind == RunKind.AGENT_TURN:
         return UsageLimits(
-            request_limit=settings.AI_TURN_REQUEST_LIMIT,
-            tool_calls_limit=settings.AI_TURN_TOOL_CALLS_LIMIT,
+            request_limit=max(0, settings.AI_TURN_REQUEST_LIMIT - requests),
+            tool_calls_limit=max(0, settings.AI_TURN_TOOL_CALLS_LIMIT - tool_calls),
+            total_tokens_limit=max(0, settings.AI_TURN_TOKEN_LIMIT - tokens),
         )
     return UsageLimits(
-        request_limit=settings.AI_RUN_REQUEST_LIMIT,
+        request_limit=max(0, settings.AI_RUN_REQUEST_LIMIT - requests),
         output_tokens_limit=settings.AI_RUN_REQUEST_LIMIT * settings.AI_RUN_MAX_OUTPUT_TOKENS,
     )
 
 
-def model_settings(kind: str) -> ModelSettings | None:
+def model_settings(kind: str) -> ModelSettings:
     if kind == RunKind.AGENT_TURN:
-        return None
+        return ModelSettings(max_tokens=settings.AI_TURN_MAX_OUTPUT_TOKENS)
     return ModelSettings(max_tokens=settings.AI_RUN_MAX_OUTPUT_TOKENS)
 
 

@@ -19,6 +19,7 @@ from typing import Any
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.db import transaction
 from django.http import Http404
 from pydantic import BaseModel
 from pydantic_ai import ApprovalRequired, ModelRetry, RunContext
@@ -59,8 +60,9 @@ test_tools: FunctionToolset[CallieDeps] = FunctionToolset()
 
 
 def asks_first(toolset: FunctionToolset[CallieDeps]):
-    """Register an asks-first tool. Its metadata marks it destructive for MCP (#65)."""
-    return toolset.tool(metadata=ASKS_FIRST)
+    """Register an asks-first tool. Its metadata marks it destructive for MCP (#65). It runs
+    alone (`sequential`), so `StepToolset` can roll back anything it does before asking."""
+    return toolset.tool(metadata=ASKS_FIRST, sequential=True)
 
 
 def ask(ctx: RunContext[CallieDeps], question: str) -> None:
@@ -80,7 +82,8 @@ async def owned(ctx: RunContext[CallieDeps], model_or_queryset, *, via="househol
 
 
 class AskSkipped(Exception):
-    """An asks-first tool returned without calling `ask`. The turn fails."""
+    """An asks-first tool returned without calling `ask`. Its writes are rolled back and the
+    turn fails."""
 
 
 class StepToolset(WrapperToolset[CallieDeps]):
@@ -91,7 +94,10 @@ class StepToolset(WrapperToolset[CallieDeps]):
         if work is not None:
             await work.check_cancelled()
         try:
-            result = await super().call_tool(name, tool_args, ctx, tool)
+            if (tool.tool_def.metadata or {}).get("asks_first") and not ctx.tool_call_approved:
+                result = await self._call_before_asking(name, tool_args, ctx, tool)
+            else:
+                result = await super().call_tool(name, tool_args, ctx, tool)
         except ApprovalRequired as asked:
             await self._log(ctx, name, tool_args, {"asked": (asked.metadata or {}).get("question")})
             raise
@@ -102,10 +108,23 @@ class StepToolset(WrapperToolset[CallieDeps]):
             await self._log(ctx, name, tool_args, result.data, result.summary, result.changed)
         else:
             await self._log(ctx, name, tool_args, result, _words(name))
-        if (tool.tool_def.metadata or {}).get("asks_first") and not ctx.tool_call_approved:
-            # A bug in the tool: it must call `ask` before it changes anything.
-            raise AskSkipped(f"{name} asks first but ran without asking.")
         return result
+
+    async def _call_before_asking(self, name, tool_args, ctx, tool):
+        """Run an asks-first call that has no yes yet inside one transaction that always rolls
+        back. The tool should stop at `ask`; if it returns instead, nothing it wrote stays.
+        Tools reach the database through `sync_to_async(thread_sensitive=True)`, so their
+        queries share this connection and transaction."""
+        atomic = transaction.atomic()
+        await sync_to_async(atomic.__enter__)()
+        try:
+            await super().call_tool(name, tool_args, ctx, tool)
+        except BaseException as error:
+            await sync_to_async(atomic.__exit__)(type(error), error, error.__traceback__)
+            raise
+        await sync_to_async(transaction.set_rollback)(True)
+        await sync_to_async(atomic.__exit__)(None, None, None)
+        raise AskSkipped(f"{name} asks first but ran without asking.")
 
     async def _log(self, ctx, name, arguments, result, summary="", changed=()):
         work = ctx.deps.work

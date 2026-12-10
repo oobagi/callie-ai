@@ -20,6 +20,7 @@ cancelled; a turn can pause at waiting for confirmation.
 from asgiref.sync import sync_to_async
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 from procrastinate.exceptions import AlreadyEnqueued
 from pydantic_ai import DeferredToolRequests, DeferredToolResults, ToolDenied
 from pydantic_ai.messages import (
@@ -39,7 +40,7 @@ from accounts.scoping import get_for_household_or_404
 
 from .agents import TEST, make_agent, model_name
 from .context import clean_context, context_hint
-from .limits import one_job_limit
+from .limits import callie_budget_left, one_job_limit, weekly_budget_limit
 from .models import ACTIVE_STATES, Conversation, GenerationRun, RunKind, RunState
 from .runs import cancel_run, queue_job, start_run
 from .tools import CallieDeps, turn_toolsets
@@ -86,6 +87,9 @@ def start_turn(conversation: Conversation, text: str, context=None, *, actor=Non
         raise ValidationError(f"Keep messages under {MAX_TEXT} characters.")
     request = {"text": text, "context": clean_context(household, context)}
     with transaction.atomic():
+        # Household first, then the turn: the same order as `confirm_turn`, so a message and a
+        # Confirm sent at once can't deadlock.
+        Household.objects.select_for_update().filter(pk=household.pk).first()
         for waiting in conversation.turns.filter(state=RunState.WAITING):
             cancel_run(waiting)
         return start_run(
@@ -100,7 +104,10 @@ def start_turn(conversation: Conversation, text: str, context=None, *, actor=Non
 def confirm_turn(run: GenerationRun, approve: bool) -> GenerationRun:
     """Answer a turn waiting for confirmation and queue it to go on. Yes runs exactly the calls
     stored on the run; no tells the model the user declined. Raises `TurnNotWaiting`, or
-    `LimitReached` if another AI job holds the household's slot."""
+    `LimitReached` if another AI job holds the household's slot.
+
+    Going on calls the model again, so the weekly Callie budget is checked again: once it's
+    spent, the turn ends failed with the budget message and makes no more requests."""
     try:
         with transaction.atomic():
             Household.objects.select_for_update().filter(pk=run.household_id).first()
@@ -110,6 +117,12 @@ def confirm_turn(run: GenerationRun, approve: bool) -> GenerationRun:
                 raise TurnNotWaiting
             if not pending or "approved" in pending:
                 raise TurnNotWaiting
+            if callie_budget_left(locked.household) <= 0:
+                locked.state = RunState.FAILED
+                locked.error = weekly_budget_limit().message
+                locked.finished_at = timezone.now()
+                locked.save(update_fields=["state", "error", "finished_at"])
+                return locked
             if GenerationRun.objects.filter(
                 household_id=locked.household_id, state__in=ACTIVE_STATES
             ).exists():
