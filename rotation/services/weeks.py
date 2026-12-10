@@ -81,6 +81,10 @@ def row_weeks(rotation, today):
 
     `today` is the household's date (`household_today`). A rotation never turned on shows the
     weeks it would get if turned on today.
+
+    After an edit (#44), a row's week k mod length may already have another row's run: that week
+    landed before the edit and keeps it, so the row's next week is a cycle later. A row's own run
+    from this week on (placed, skipped, failed) stays its week even if the order moved.
     """
     entries = _entries(rotation)
     if not entries:
@@ -88,9 +92,18 @@ def row_weeks(rotation, today):
     started_on = rotation.started_on or first_week_start(today)
     now = max(week_index(started_on, today), 0)
     count = len(entries)
-    starts = [started_on + WEEK * (now + (position - now) % count) for position in range(count)]
-    runs = {run.week_start: run for run in rotation.runs.filter(week_start__in=starts)}
-    return [
-        RowWeek(entry=entry, week_start=start, run=runs.get(start))
-        for entry, start in zip(entries, starts, strict=True)
-    ]
+    runs = {
+        run.week_start: run for run in rotation.runs.filter(week_start__gte=started_on + WEEK * now)
+    }
+    rows = []
+    for position, entry in enumerate(entries):
+        k = now + (position - now) % count
+        while (run := runs.get(started_on + WEEK * k)) is not None and run.entry_id != entry.pk:
+            k += count  # landed for another row before an edit
+        start = started_on + WEEK * k
+        own = [run for run in runs.values() if run.entry_id == entry.pk and run.week_start < start]
+        if own:
+            run = min(own, key=lambda r: r.week_start)
+            start = run.week_start
+        rows.append(RowWeek(entry=entry, week_start=start, run=run))
+    return rows

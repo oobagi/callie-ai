@@ -30,6 +30,7 @@ from planning.services.batches import PlanValidationError, PlanView, compute_bat
 from planning.services.edits import Actor, EditError, _lock
 from planning.services.warnings import break_diets
 from rotation.models import Rotation, RotationEntry
+from rotation.services.edits import close_gaps
 from rotation.services.weeks import household_today, row_weeks
 
 _NAME = PlanTemplate._meta.get_field("name").max_length
@@ -175,22 +176,15 @@ def _rotation_rows(template: PlanTemplate):
 
 
 def _remove_rotation_rows(template: PlanTemplate) -> int:
-    """Delete the rotation's rows for `template`, close the gaps in the order, and turn the
-    rotation off if no rows are left (docs/schedules.md#how-weeks-are-assigned). Weeks already
-    placed keep their dated plans; their runs keep the week but lose the row link."""
+    """Delete the rotation's rows for `template`; later weeks move up, and the rotation turns off
+    if no rows are left (`rotation.services.edits.close_gaps`). Weeks already placed keep their
+    dated plans; their runs keep the week but lose the row link."""
     rotation = Rotation.objects.select_for_update().filter(household_id=template.household_id)
     rotation = rotation.first()
     if rotation is None:
         return 0
     removed, _ = RotationEntry.objects.filter(rotation=rotation, template=template).delete()
-    rows = list(rotation.entries.order_by("position", "id"))
-    for position, row in enumerate(rows):
-        if row.position != position:
-            row.position = position
-            row.save(update_fields=["position"])
-    if not rows and rotation.is_on:
-        rotation.is_on = False
-        rotation.save(update_fields=["is_on", "updated_at"])
+    close_gaps(rotation)
     return removed
 
 

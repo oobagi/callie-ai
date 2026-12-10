@@ -222,9 +222,9 @@ def test_row_weeks_show_each_rows_next_week(rotation):
 
 
 def test_row_weeks_carry_that_weeks_run(rotation):
-    add_rows(rotation, "A", "B")
+    a, _b = add_rows(rotation, "A", "B")
     this_week = RotationRun.objects.create(
-        rotation=rotation, week_start=STARTED, result=RunResult.PLACED
+        rotation=rotation, week_start=STARTED, entry=a, result=RunResult.PLACED
     )
     RotationRun.objects.create(
         rotation=rotation,
