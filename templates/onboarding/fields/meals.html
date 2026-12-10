@@ -1,0 +1,14 @@
+<div class="selection-list" role="group" aria-label="Meals"{% if errors.meals %} aria-describedby="meals_error"{% endif %}>
+  {% for value, label, icon in meal_choices %}
+    <c-selection-row type="checkbox" name="meals" value="{{ value }}" title="{{ label }}" icon="{{ icon }}" selected="{% if value in values.meals %}1{% endif %}" />
+  {% endfor %}
+</div>
+<c-onboarding.field-error id="meals_error" message="{{ errors.meals }}" />
+<div class="setting-row">
+  <div class="setting-row__text">
+    <label class="setting-row__title" for="id_snacks">Snacks per day</label>
+    <span class="setting-row__sub">0 to 3</span>
+  </div>
+  <c-number-stepper name="snacks" value="{{ values.snacks }}" label="Snacks per day" min="0" max="3" step="1" error="{{ errors.snacks }}" />
+</div>
+<c-onboarding.field-error id="id_snacks_error" message="{{ errors.snacks }}" />

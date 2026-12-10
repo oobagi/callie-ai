@@ -278,6 +278,9 @@ def unskip_week(
     """Don't skip: the week lands as usual. Deletes the skip run so the placement task places the
     week; if it is due now it lands right away. Returns the runs made now.
 
+    A Callie week whose draft is still live keeps its run and goes back to draft waiting, so no
+    second AI run starts. Returns no runs then.
+
     A week that started stays skipped (it would land with days already gone). Doing nothing when
     the week isn't skipped keeps a double tap harmless.
     """

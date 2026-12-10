@@ -7,8 +7,8 @@ block after each change.
     <c-empty-state icon="shopping-basket" title="Nothing to buy yet" class="shop-empty">
       Put a plan on the calendar and its groceries show up here.
       <c-slot name="actions">
-        <c-button variant="primary" size="xs" href="{% url 'planning:planner' %}">Plan a new week</c-button>
-        <c-button variant="secondary" size="xs" href="{% url 'planning:planner' %}">Place a saved plan</c-button>
+        <c-button variant="primary" size="xs" href="{% url 'planning:generate' %}">Plan a new week</c-button>
+        <c-button variant="secondary" size="xs" href="{% url 'planning:place' %}">Place a saved plan</c-button>
       </c-slot>
     </c-empty-state>
   {% else %}

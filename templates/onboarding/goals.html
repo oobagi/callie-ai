@@ -2,9 +2,5 @@
 {% block prompt_title %}What matters most when you plan?{% endblock %}
 {% block prompt_body %}Optional. Pick any that apply.{% endblock %}
 {% block fields %}
-  <div class="selection-list" role="group" aria-label="Planning goals">
-    {% for value, label, icon in goal_choices %}
-      <c-selection-row type="checkbox" name="goals" value="{{ value }}" title="{{ label }}" icon="{{ icon }}" selected="{% if value in values.goals %}1{% endif %}" />
-    {% endfor %}
-  </div>
+  {% include "onboarding/fields/goals.html" %}
 {% endblock %}

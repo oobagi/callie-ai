@@ -1,0 +1,17 @@
+{% comment %}
+Icon Row: a round green badge, a title over a line of detail, and an optional action at the
+right (Use your own agent, Connected agents). Use inside <ul class="list-card"><li>...</li></ul>.
+  icon    a Lucide name (see cotton/icon.html)
+  title   named slot; slots escape user text, so an agent's own name is safe there
+  action  named slot, such as a Revoke button
+The default slot is the detail line.
+{% endcomment %}
+<c-vars icon class="" />
+<div class="icon-row {{ class }}">
+  <span class="icon-row__badge" aria-hidden="true"><c-icon name="{{ icon }}" /></span>
+  <span class="icon-row__text">
+    <span class="icon-row__title">{{ title }}</span>
+    {% if slot.strip %}<span class="icon-row__detail">{{ slot }}</span>{% endif %}
+  </span>
+  {% if action.strip %}<span class="icon-row__action">{{ action }}</span>{% endif %}
+</div>

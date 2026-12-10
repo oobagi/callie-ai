@@ -1,4 +1,5 @@
 import importlib.util
+import re
 from pathlib import Path
 
 import pytest
@@ -132,7 +133,7 @@ def test_nav_target_renders_with_sidebar(client, user, name, section, title):
     response = client.get(reverse(name))
     assert response.status_code == 200
     html = response.content.decode()
-    assert f"<h1>{title}</h1>" in html
+    assert re.search(rf"<h1[^>]*>{title}</h1>", html), title
     assert 'class="sidebar"' in html
     assert 'class="navbar-site"' not in html
     assert 'id="nav-menu"' in html

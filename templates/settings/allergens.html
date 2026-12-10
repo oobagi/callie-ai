@@ -1,0 +1,13 @@
+{% extends "settings/_edit.html" %}
+{% block fields %}
+  {% include "onboarding/fields/allergens.html" %}
+  <p class="settings-hint">Allergies are always a must. Pick No allergies if there aren't any.</p>
+  <section class="settings-group" aria-labelledby="never-use">
+    <c-section-header title="Callie will never use" id="never-use" />
+    <ul class="list-card">
+      {% for person in restrictions %}
+        <li><c-settings-row label="{% if forloop.first %}You{% else %}{{ person.name }}{% endif %}" value="{{ person.rules|join:', '|default:'Nothing firm' }}" /></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

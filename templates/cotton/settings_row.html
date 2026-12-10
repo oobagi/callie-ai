@@ -1,0 +1,18 @@
+{% comment %}
+Settings Row: a label and its current value in a list card, with a chevron when it opens an edit
+screen. Use inside <ul class="list-card"><li>...</li></ul>.
+  label, value   required
+  href           makes the whole row a link to edit it
+  layout         inline (default: label left, value right, as on Settings) or stacked (small
+                 label over the value, as on onboarding Review)
+  warning        a line under the value that needs a look; it also tints the row yellow
+{% endcomment %}
+<c-vars label value href="" layout="inline" warning="" class="" />
+<{% if href %}a href="{{ href }}"{% else %}div{% endif %} class="settings-row settings-row--{{ layout }}{% if warning %} has-warning{% endif %} {{ class }}">
+  <span class="settings-row__text">
+    <span class="settings-row__label">{{ label }}</span>
+    <span class="settings-row__value">{{ value }}</span>
+    {% if warning %}<span class="settings-row__warning"><c-icon name="triangle-exclamation-point" />{{ warning }}</span>{% endif %}
+  </span>
+  {% if href %}<c-icon name="chevron-right" class="settings-row__chevron" /><span class="visually-hidden">Edit {{ label|lower }}</span>{% endif %}
+</{% if href %}a{% else %}div{% endif %}>
