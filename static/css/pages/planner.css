@@ -990,7 +990,9 @@ button.pill:hover {
   filter: brightness(0.96);
 }
 
+/* Above the Ask Callie dock (1030). */
 .meal-popup {
+  --bs-dropdown-zindex: 1040;
   --bs-dropdown-min-width: 0;
   width: 23.75rem;
   max-width: calc(100vw - 2 * var(--space-lg));

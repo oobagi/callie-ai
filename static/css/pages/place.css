@@ -668,7 +668,7 @@ a.place-slot:hover {
 
   .place__lead--desktop,
   .place__range,
-  .place__cancel {
+  .place-clash__text--desktop {
     display: block;
   }
 
@@ -889,12 +889,30 @@ a.place-slot:hover {
   }
 
   .place__footer {
-    position: static;
-    margin: 0;
-    padding: 0 0 var(--space-xxl);
+    margin: 0 calc(-1 * var(--space-xxl));
+    padding: var(--space-lg) var(--space-xxl) var(--space-xxl);
   }
 
   .place__submit {
     flex: none;
   }
+}
+
+/* ---------- Placed toast: View and Undo ---------- */
+
+.toast__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.toast__link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.toast__link:hover {
+  color: inherit;
+  text-decoration: underline;
 }

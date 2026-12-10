@@ -292,7 +292,11 @@ def _cells(picked, preview, existing, monday, today, url):
 
 def _clash_rows(preview, choices) -> list[ClashRow]:
     rows = []
-    for clash in preview.clashes if preview else ():
+    clashes = sorted(
+        preview.clashes if preview else (),
+        key=lambda clash: (clash.date, SLOTS.index(clash.slot), clash.slot_index),
+    )
+    for clash in clashes:
         plans = {meal.plan.name for meal in clash.existing}
         rows.append(
             ClashRow(
