@@ -40,6 +40,7 @@ NO_SERVINGS = "no_servings"
 FOREIGN_EATER = "foreign_eater"
 FOREIGN_VERSION = "foreign_version"
 UNSEALED_VERSION = "unsealed_version"
+NO_SERVING_AMOUNT = "no_serving_amount"
 
 _STORED = Decimal("0.001")  # the three decimal places of a stored amount
 
@@ -152,7 +153,10 @@ class PlanView:
 
 @dataclass(frozen=True, eq=False)
 class ComputedAllocation:
-    """Output of a batch taken by one meal or one downstream batch, in the batch's yield unit."""
+    """Output of a batch taken by one meal or one downstream batch, in the batch's yield unit.
+
+    `amount` is already rounded to a stored amount, so a batch's allocations sum to its amount.
+    """
 
     amount: Decimal
     meal: ViewMeal | None = None
@@ -201,6 +205,15 @@ def _meal_errors(view: PlanView, meal: ViewMeal) -> list[PlanError]:
         )
     elif meal.servings <= 0:
         errors.append(PlanError(NO_SERVINGS, f"{where}: {version.title} has no eaters.", meal))
+    if version.recipe.kind == RecipeKind.COMPONENT and version.serving_amount is None:
+        errors.append(
+            PlanError(
+                NO_SERVING_AMOUNT,
+                f"{where}: {version.title} has no serving size, so it can't be served alone.",
+                meal,
+                version.pk,
+            )
+        )
     if view.draw_day(meal.day) is None:
         errors.append(
             PlanError(
@@ -217,7 +230,9 @@ def compute_batches(view: PlanView) -> tuple[list[ComputedBatch], list[PlanError
     """Work out the plan's batches and allocations without saving anything.
 
     Returns the batches, ordered by cook day with components first, and the plan's errors.
-    Meals with errors are left out; a broken component graph leaves out every batch.
+    Meals with errors are left out; a broken component graph leaves out every batch. Amounts are
+    rounded to stored amounts as they are made, and a batch's amount is the sum of its
+    allocations.
     """
     errors: list[PlanError] = []
     drawn: list[tuple[ViewMeal, Day]] = []
@@ -245,19 +260,22 @@ def compute_batches(view: PlanView) -> tuple[list[ComputedBatch], list[PlanError
 
     for meal, day in drawn:
         batch(meal.recipe_version, day).allocations.append(
-            ComputedAllocation(meal.output, meal=meal)
+            ComputedAllocation(_stored(meal.output), meal=meal)
         )
 
     # Parents first, so each batch is complete before its components are sized from it. A
     # downstream batch draws from component batches on its own cook day.
+    # A recipe may list one component twice; it still takes one allocation from that batch.
     for version_id in reversed(graph.order):
         version = graph.versions[version_id]
+        needs: dict[int, Decimal] = defaultdict(Decimal)
+        for line in graph.components.get(version_id, ()):
+            needs[line.child_id] += line.amount
         for parent in by_version.get(version_id, ()):
             share = parent.amount / version.yield_amount
-            for line in graph.components.get(version_id, ()):
-                child = graph.versions[line.child_id]
-                batch(child, parent.cook_day).allocations.append(
-                    ComputedAllocation(line.amount * share, consumer=parent)
+            for child_id, amount in needs.items():
+                batch(graph.versions[child_id], parent.cook_day).allocations.append(
+                    ComputedAllocation(_stored(amount * share), consumer=parent)
                 )
 
     rank = {version_id: index for index, version_id in enumerate(graph.order)}
@@ -290,7 +308,7 @@ def rebuild_batches(plan: MealPlan) -> list[CookingBatch]:
         rows: dict[ComputedBatch, CookingBatch] = {}
         new, changed = [], []
         for item in computed:
-            amount = _stored(item.amount)
+            amount = item.amount
             row = existing.pop((item.recipe_version.pk, item.cook_day), None)
             if row is None:
                 row = CookingBatch(
@@ -315,7 +333,7 @@ def rebuild_batches(plan: MealPlan) -> list[CookingBatch]:
                 batch=rows[item],
                 meal=allocation.meal.row if allocation.meal else None,
                 consumer_batch=rows[allocation.consumer] if allocation.consumer else None,
-                amount=_stored(allocation.amount),
+                amount=allocation.amount,
             )
             for item in computed
             for allocation in item.allocations

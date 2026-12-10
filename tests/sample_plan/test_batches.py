@@ -7,12 +7,13 @@ import pytest
 from django.contrib.auth import get_user_model
 
 from accounts.models import Household, HouseholdMember
-from catalog.models import Recipe, RecipeVersion, hash_content
-from planning.models import CookingBatch, MealAllocation, PrepKind, PrepTask
+from catalog.models import Recipe, RecipeComponent, RecipeVersion, hash_content
+from planning.models import CookingBatch, Meal, MealAllocation, PrepKind, PrepTask
 from planning.services.batches import (
     FOREIGN_EATER,
     FOREIGN_VERSION,
     NO_COOK_DAY,
+    NO_SERVING_AMOUNT,
     NO_SERVINGS,
     UNSEALED_VERSION,
     PlanValidationError,
@@ -194,24 +195,83 @@ def test_a_meal_with_no_eaters_is_an_error(sp):
     assert codes(errors) == [NO_SERVINGS]
 
 
-def make_version(slug, household=None, sealed=True):
+def make_version(
+    slug, household=None, sealed=True, kind="dish", yield_amount=2, yield_unit="count", needs=()
+):
+    """A version with component lines `needs` ([(child, amount)]), sealed unless asked."""
     rule = RecipeVersion.objects.get(recipe__slug="sample-yogurt-parfait").storage_rule
     recipe = Recipe.objects.create(
-        slug=slug, kind="dish", provenance_source="original", owner=household
+        slug=slug, kind=kind, provenance_source="original", owner=household
     )
     version = RecipeVersion.objects.create(
         recipe=recipe,
         household=household,
         number=1,
         title=slug,
-        yield_amount=Decimal(2),
-        yield_unit="count",
+        yield_amount=Decimal(yield_amount),
+        yield_unit=yield_unit,
         storage_rule=rule,
         content_hash=hash_content(slug),
     )
+    for position, (child, amount) in enumerate(needs):
+        RecipeComponent.objects.create(
+            parent=version,
+            child=child,
+            position=position,
+            amount=Decimal(amount),
+            unit=child.yield_unit,
+        )
     if sealed:
         version.seal()
     return version
+
+
+def place(sp, version, slot="lunch", slot_index=0, eaters=("jo",)):
+    meal = Meal.objects.create(
+        plan=sp.plan, recipe_version=version, date=SAMPLE_SUNDAY, slot=slot, slot_index=slot_index
+    )
+    meal.eaters.set([sp.members[name] for name in eaters])
+    return meal
+
+
+def test_a_component_listed_twice_takes_one_allocation(sp):
+    bowl = make_version("double-rice-bowl", needs=[(sp.rice, 200), (sp.rice, 100)])
+    place(sp, bowl)
+    rebuild_batches(sp.plan)
+    rice = sp.rice_batch()
+    bowl_batch = sp.plan.batches.get(recipe_version=bowl)
+    taken = rice.allocations.filter(consumer_batch=bowl_batch).values_list("amount", flat=True)
+    assert list(taken) == [Decimal(150)]  # 1 serving / 2 x (200 + 100)
+    assert rice.amount == Decimal(1150)
+
+
+def test_rounded_allocations_sum_to_the_batch_amount(sp):
+    for index in range(2):
+        third = make_version(f"third-{index}", yield_amount=3, needs=[(sp.rice, 100)])
+        place(sp, third, slot="breakfast", slot_index=index)
+    computed, errors = compute_batches(PlanView.from_plan(sp.plan))
+    assert errors == []
+    rice = next(b for b in computed if b.recipe_version == sp.rice)
+    thirds = [a.amount for a in rice.allocations if a.amount < 100]
+    assert thirds == [Decimal("33.333")] * 2  # 1 serving / 3 x 100 each
+    assert rice.amount == Decimal("1066.666")
+
+    rebuild_batches(sp.plan)
+    saved = sp.rice_batch()
+    assert saved.amount == Decimal("1066.666")
+    assert sum(saved.allocations.values_list("amount", flat=True)) == saved.amount
+
+
+def test_a_component_with_no_serving_size_cannot_be_served_alone(sp):
+    sauce = make_version("bare-sauce", kind="component", yield_amount=500, yield_unit="mL")
+    view = PlanView(
+        household_id=sp.household.pk,
+        cook_days=(0,),
+        meals=(ViewMeal(sauce, day=0, slot="snack", eaters=(sp.members["jo"],)),),
+    )
+    computed, errors = compute_batches(view)
+    assert computed == []
+    assert codes(errors) == [NO_SERVING_AMOUNT]
 
 
 def test_only_sealed_versions_the_household_can_see_are_planned_with(sp):

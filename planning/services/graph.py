@@ -38,6 +38,7 @@ NOT_COMPONENT = "not_component"
 DIMENSION = "dimension"
 AMOUNT = "amount"
 UNSEALED = "unsealed"
+UNAVAILABLE = "unavailable"
 
 
 @dataclass(frozen=True)
@@ -351,12 +352,22 @@ class ComponentGraph:
 def load_graph(versions: Iterable[RecipeVersion], household_id: int | None) -> ComponentGraph:
     """Load and check the graph under `versions` as `household_id` sees it, in a few queries.
 
-    The versions must be saved and sealed: roots are walked without the sealed check that
-    children get. Raises `GraphValidationError` if any part of the graph is invalid.
+    Each version must be saved, sealed, and visible to the household; one that isn't is reported
+    and not walked. Raises `GraphValidationError` if any part of the graph is invalid.
     """
-    roots = list({version.pk: version for version in versions}.values())
+    errors: list[GraphError] = []
+    roots = []
+    for version in {version.pk: version for version in versions}.values():
+        if version.household_id not in (None, household_id):
+            # Name nothing that belongs to another household.
+            errors.append(GraphError(UNAVAILABLE, "A recipe isn't available to this household."))
+        elif not version.sealed:
+            errors.append(GraphError(UNSEALED, f"{version.title} isn't finished yet.", version.pk))
+        else:
+            roots.append(version)
     graph = _load(roots, household_id)
-    errors, order = _validate(graph)
+    graph_errors, order = _validate(graph)
+    errors += graph_errors
     if errors:
         raise GraphValidationError(errors)
     return ComponentGraph(

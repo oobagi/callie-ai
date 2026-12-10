@@ -22,6 +22,7 @@ from planning.services.graph import (
     MAX_DEPTH,
     NOT_COMPONENT,
     TOO_DEEP,
+    UNAVAILABLE,
     UNKNOWN_COMPONENT,
     UNSEALED,
     ComponentLine,
@@ -345,6 +346,12 @@ def test_unsealed_children_are_rejected():
 # Loading several roots at once
 
 
+def fresh(*versions):
+    """Reread versions that `seal_all` sealed in the database."""
+    for v in versions:
+        v.refresh_from_db()
+
+
 def test_load_graph_orders_shared_components_before_every_root(django_assert_max_num_queries):
     rice, sauce = version("rice"), version("sauce", yield_unit="mL")
     uses(rice, ingredient("raw-rice"), "330")
@@ -353,6 +360,7 @@ def test_load_graph_orders_shared_components_before_every_root(django_assert_max
     needs(bowl, sauce, "30")
     needs(plate, rice, "200")
     seal_all()
+    fresh(bowl, plate)
 
     with django_assert_max_num_queries(4):
         graph = load_graph([bowl, plate, bowl], household_id=None)
@@ -367,6 +375,20 @@ def test_load_graph_orders_shared_components_before_every_root(django_assert_max
 def test_load_graph_checks_each_roots_depth():
     deep, shallow = _chain(MAX_DEPTH + 1), dish("shallow")
     seal_all()
+    fresh(deep, shallow)
     with pytest.raises(GraphValidationError) as caught:
         load_graph([shallow, deep], household_id=None)
     assert [(e.code, e.version_id) for e in caught.value.errors] == [(TOO_DEEP, deep.pk)]
+
+
+def test_load_graph_reports_roots_it_cannot_plan_with():
+    other = household("other")
+    secret = version("secret", kind="dish", yield_amount="2", yield_unit="count", owner=other)
+    draft, plate = dish("draft"), dish("plate")
+    seal_all(draft)
+    fresh(secret, plate)
+    with pytest.raises(GraphValidationError) as caught:
+        load_graph([secret, draft, plate], household_id=None)
+    errors = caught.value.errors
+    assert [(e.code, e.version_id) for e in errors] == [(UNAVAILABLE, None), (UNSEALED, draft.pk)]
+    assert "secret" not in errors[0].message
