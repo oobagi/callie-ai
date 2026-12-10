@@ -1,0 +1,115 @@
+#cloud-config
+# Worker VM (Container-Optimized OS). /etc is rebuilt on every boot, so this runs each boot.
+# Two containers: the Cloud SQL Auth Proxy on 127.0.0.1:5432 and the procrastinate worker.
+# Instance metadata holds only names (image, project, SQL connection), never a secret:
+# secrets come from Secret Manager with the VM's service account token at start.
+
+write_files:
+  - path: /etc/callie/common.sh
+    permissions: "0644"
+    content: |
+      md() {
+        curl -sf -H 'Metadata-Flavor: Google' \
+          "http://metadata.google.internal/computeMetadata/v1/$1"
+      }
+      export HOME=/home/callie
+      mkdir -p "$HOME"
+
+  - path: /etc/callie/run-proxy.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      source /etc/callie/common.sh
+      connection=$(md instance/attributes/callie-sql-connection)
+      docker rm -f callie-proxy >/dev/null 2>&1 || true
+      exec docker run --rm --name callie-proxy --network host \
+        gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.1 \
+        --address=127.0.0.1 --port=5432 --structured-logs "$connection"
+
+  - path: /etc/callie/run-worker.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      source /etc/callie/common.sh
+      image=$(md instance/attributes/callie-image || true)
+      if [[ -z "$image" ]]; then
+        echo "callie-worker: no image set yet; scripts/deploy.sh sets it"
+        exec sleep infinity
+      fi
+      project=$(md instance/attributes/callie-project)
+      token=$(md instance/service-accounts/default/token \
+        | sed -n 's/.*"access_token" *: *"\([^"]*\)".*/\1/p')
+      secret() {
+        curl -sf -H @<(printf 'Authorization: Bearer %s\n' "$token") \
+          "https://secretmanager.googleapis.com/v1/projects/$project/secrets/$1/versions/latest:access" \
+          | sed -n 's/.*"data" *: *"\([^"]*\)".*/\1/p' | base64 -d
+      }
+      secret_key=$(secret callie-secret-key)
+      db_password=$(secret callie-db-password)
+      [[ -n "$secret_key" && -n "$db_password" ]] || { echo "callie-worker: secrets missing"; exit 1; }
+
+      # tmpfs, root only, gone on reboot.
+      umask 077
+      mkdir -p /run/callie
+      cat > /run/callie/worker.env <<ENV
+      SECRET_KEY=$secret_key
+      PGPASSWORD=$db_password
+      DATABASE_URL=postgres://callie@127.0.0.1:5432/callie
+      DEBUG=False
+      AI_MODEL=test
+      EMAIL_BACKEND=django.core.mail.backends.dummy.EmailBackend
+      INSTANCE_NAME=callie-worker
+      ENV
+      unset secret_key db_password token
+
+      docker-credential-gcr configure-docker --registries=us-central1-docker.pkg.dev >/dev/null
+      docker pull --quiet "$image"
+      docker rm -f callie-worker >/dev/null 2>&1 || true
+      # The worker command exists once #7 merges; older images just wait.
+      if ! docker run --rm --env-file /run/callie/worker.env "$image" \
+          python manage.py help procrastinate >/dev/null 2>&1; then
+        echo "callie-worker: image $image has no procrastinate command yet (#7); waiting"
+        exec sleep infinity
+      fi
+      echo "callie-worker: starting $image"
+      # The image's HEALTHCHECK probes the web port, so it is off here. Jobs get 120 s to
+      # finish after SIGTERM.
+      exec docker run --rm --name callie-worker --network host --no-healthcheck \
+        --stop-timeout 120 --env-file /run/callie/worker.env "$image" \
+        python manage.py procrastinate worker
+
+  - path: /etc/systemd/system/callie-proxy.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Cloud SQL Auth Proxy
+      Wants=network-online.target
+      After=network-online.target docker.service
+      Requires=docker.service
+
+      [Service]
+      ExecStart=/bin/bash /etc/callie/run-proxy.sh
+      ExecStop=/usr/bin/docker stop callie-proxy
+      Restart=always
+      RestartSec=10
+
+  - path: /etc/systemd/system/callie-worker.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Callie procrastinate worker
+      Requires=callie-proxy.service
+      After=callie-proxy.service
+
+      [Service]
+      ExecStart=/bin/bash /etc/callie/run-worker.sh
+      ExecStop=-/usr/bin/docker stop --time=120 callie-worker
+      Restart=always
+      RestartSec=30
+      TimeoutStopSec=150
+
+runcmd:
+  - systemctl daemon-reload
+  - systemctl start callie-proxy.service callie-worker.service

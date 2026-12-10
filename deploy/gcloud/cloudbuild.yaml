@@ -1,0 +1,22 @@
+# Builds the production image from a commit on GitHub, so no local files are uploaded.
+# Run by scripts/deploy.sh: gcloud builds submit --no-source --config deploy/gcloud/cloudbuild.yaml
+#   --substitutions _GIT_SHA=<full sha>,_IMAGE=us-central1-docker.pkg.dev/<project>/callie/callie
+steps:
+  - name: gcr.io/cloud-builders/git
+    args: [clone, --quiet, https://github.com/oobagi/callie-ai.git, src]
+  - name: gcr.io/cloud-builders/git
+    dir: src
+    args: [checkout, --quiet, $_GIT_SHA]
+  - name: gcr.io/cloud-builders/docker
+    dir: src
+    env: [DOCKER_BUILDKIT=1]
+    args:
+      - build
+      - --platform=linux/amd64
+      - --build-arg=GIT_SHA=$_GIT_SHA
+      - --tag=$_IMAGE:$_GIT_SHA
+      - .
+images: [$_IMAGE:$_GIT_SHA]
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1200s
