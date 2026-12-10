@@ -13,9 +13,12 @@ anyio==4.15.1
     #   -c requirements.txt
     #   anthropic
     #   httpx2
+    #   mcp
     #   openai
     #   pydantic-ai-slim
     #   pydantic-graph
+    #   sse-starlette
+    #   starlette
 asgiref==3.13.0
     # via
     #   -c requirements.txt
@@ -27,21 +30,36 @@ asgiref==3.13.0
 attrs==26.1.0
     # via
     #   -c requirements.txt
+    #   jsonschema
     #   procrastinate
+    #   referencing
 certifi==2026.10.23
     # via
     #   -c requirements.txt
     #   requests
+cffi==2.1.1
+    # via
+    #   -c requirements.txt
+    #   cryptography
 cfgv==3.5.0
     # via pre-commit
 charset-normalizer==3.5.2
     # via
     #   -c requirements.txt
     #   requests
+click==8.5.1
+    # via
+    #   -c requirements.txt
+    #   uvicorn
 croniter==6.2.4
     # via
     #   -c requirements.txt
     #   procrastinate
+cryptography==51.0.1
+    # via
+    #   -c requirements.txt
+    #   jwcrypto
+    #   pyjwt
 distlib==0.4.4
     # via virtualenv
 django==6.1.2
@@ -54,6 +72,7 @@ django==6.1.2
     #   django-cotton
     #   django-debug-toolbar
     #   django-htmx
+    #   django-oauth-toolkit
     #   model-bakery
     #   procrastinate
 django-allauth==65.21.0
@@ -77,6 +96,10 @@ django-environ==0.14.0
     #   -c requirements.txt
     #   -r requirements.in
 django-htmx==1.29.0
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
+django-oauth-toolkit==3.4.2
     # via
     #   -c requirements.txt
     #   -r requirements.in
@@ -106,6 +129,7 @@ h11==0.16.0
     # via
     #   -c requirements.txt
     #   httpcore2
+    #   uvicorn
 httpcore2==2.16.0
     # via
     #   -c requirements.txt
@@ -115,6 +139,7 @@ httpx2==2.16.0
     #   -c requirements.txt
     #   anthropic
     #   genai-prices
+    #   mcp
     #   openai
     #   pydantic-ai-slim
 identify==2.6.20
@@ -132,14 +157,38 @@ jiter==0.18.0
     #   -c requirements.txt
     #   anthropic
     #   openai
+jsonschema==4.26.0
+    # via
+    #   -c requirements.txt
+    #   mcp
+jsonschema-specifications==2025.9.1
+    # via
+    #   -c requirements.txt
+    #   jsonschema
+jwcrypto==1.6.3
+    # via
+    #   -c requirements.txt
+    #   django-oauth-toolkit
 logfire-api==5.4.0
     # via
     #   -c requirements.txt
     #   pydantic-graph
+mcp==2.3.0
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
+mcp-types==2.3.0
+    # via
+    #   -c requirements.txt
+    #   mcp
 model-bakery==1.24.2
     # via -r requirements-dev.in
 nodeenv==1.11.1
     # via pre-commit
+oauthlib==4.0.1
+    # via
+    #   -c requirements.txt
+    #   django-oauth-toolkit
 openai==3.41.0
     # via
     #   -c requirements.txt
@@ -148,6 +197,7 @@ opentelemetry-api==1.45.2
     # via
     #   -c requirements.txt
     #   anthropic
+    #   mcp
     #   pydantic-ai-slim
 packaging==26.3
     # via
@@ -180,11 +230,17 @@ psycopg-pool==3.3.3
     # via
     #   -c requirements.txt
     #   psycopg
+pycparser==3.12
+    # via
+    #   -c requirements.txt
+    #   cffi
 pydantic==2.14.2
     # via
     #   -c requirements.txt
     #   anthropic
     #   genai-prices
+    #   mcp
+    #   mcp-types
     #   openai
     #   pydantic-ai-slim
     #   pydantic-graph
@@ -202,6 +258,10 @@ pydantic-graph==2.63.0
     #   pydantic-ai-slim
 pygments==2.21.0
     # via pytest
+pyjwt==2.15.1
+    # via
+    #   -c requirements.txt
+    #   mcp
 pytest==9.2.0
     # via pytest-django
 pytest-django==4.14.0
@@ -214,11 +274,20 @@ python-dateutil==3.0.0
     #   procrastinate
 python-discovery==1.6.7
     # via virtualenv
+python-multipart==0.0.34
+    # via
+    #   -c requirements.txt
+    #   mcp
 pyyaml==6.0.4
     # via
     #   -c requirements.txt
     #   -r requirements.in
     #   pre-commit
+referencing==0.37.0
+    # via
+    #   -c requirements.txt
+    #   jsonschema
+    #   jsonschema-specifications
 regex==2026.9.29
     # via
     #   -c requirements.txt
@@ -226,7 +295,13 @@ regex==2026.9.29
 requests==2.34.2
     # via
     #   -c requirements.txt
+    #   django-oauth-toolkit
     #   tiktoken
+rpds-py==2026.9.1
+    # via
+    #   -c requirements.txt
+    #   jsonschema
+    #   referencing
 ruff==0.17.3
     # via -r requirements-dev.in
 six==1.17.0
@@ -243,6 +318,15 @@ sqlparse==0.6.0
     #   -c requirements.txt
     #   django
     #   django-debug-toolbar
+sse-starlette==3.7.1
+    # via
+    #   -c requirements.txt
+    #   mcp
+starlette==1.10.0
+    # via
+    #   -c requirements.txt
+    #   mcp
+    #   sse-starlette
 tiktoken==0.14.0
     # via
     #   -c requirements.txt
@@ -257,6 +341,9 @@ typing-extensions==4.16.0
     #   -c requirements.txt
     #   anthropic
     #   anyio
+    #   jwcrypto
+    #   mcp
+    #   mcp-types
     #   openai
     #   opentelemetry-api
     #   procrastinate
@@ -267,6 +354,7 @@ typing-extensions==4.16.0
 typing-inspection==0.4.4
     # via
     #   -c requirements.txt
+    #   mcp
     #   pydantic
     #   pydantic-ai-slim
     #   pydantic-graph
@@ -277,7 +365,12 @@ tzdata==2026.6
 urllib3==2.8.0
     # via
     #   -c requirements.txt
+    #   django-oauth-toolkit
     #   requests
+uvicorn==0.56.0
+    # via
+    #   -c requirements.txt
+    #   mcp
 virtualenv==21.15.1
     # via pre-commit
 whitenoise==6.12.0
