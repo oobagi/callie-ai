@@ -1,0 +1,416 @@
+"""Calendar placement and Remove (docs/library.md#calendar-placement, docs/library.md#editing).
+
+`preview_placement` puts a saved plan, or one recipe in one meal slot, on dates without saving
+anything: the dated meals, their warnings, and the clashes with meals already on the calendar.
+`apply_placement` takes the preview and a choice per clash and creates a dated plan with its own
+batches, prep tasks, and shopping lines (docs/data.md#saved-patterns-vs-dated-instances).
+
+- A recipe placed on its own becomes a hidden 1-day saved plan with one meal, so recipes and
+  plans share one placement path.
+- Clashes are checked per date, meal slot, and slot index across the household's dated plans that
+  aren't removed. Keep existing drops the new meal; Replace deletes the old meal from its plan as
+  a `calendar_clash` change that Undo brings back; Keep both places the new meal beside the old
+  one, and neither is renumbered.
+- Apply runs in one transaction with the household row locked. It rechecks that the source still
+  belongs to the household, and that the source and the clashes are what the preview showed;
+  if not it raises `StaleRevision` and nothing changes. A repeated submit with the same
+  `placement_key` returns the plan the first one made.
+
+`remove_plan` takes a dated plan off the calendar with its batches, prep, and shopping lines. Its
+meals and history stay.
+"""
+
+from __future__ import annotations
+
+import datetime
+import uuid
+from collections import defaultdict
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from django.db import transaction
+
+from accounts.models import Household
+from accounts.scoping import StaleRevision
+from catalog.models import Recipe, RecipeVersion
+from planning.models import (
+    ChangeSource,
+    Meal,
+    MealPlan,
+    MealSlot,
+    PlanState,
+    PlanTemplate,
+    TemplateMeal,
+)
+from planning.services.batches import (
+    PlanValidationError,
+    PlanView,
+    ViewMeal,
+    compute_batches,
+)
+from planning.services.edits import Actor, DeleteMeal, EditError, apply_edit
+from planning.services.prep import rebuild_prep
+from planning.services.shopping import rebuild_shopping
+from planning.services.warnings import PlanWarning, plan_warnings
+
+# Clash choices.
+KEEP_EXISTING = "keep_existing"
+REPLACE = "replace"
+KEEP_BOTH = "keep_both"
+CHOICES = (KEEP_EXISTING, REPLACE, KEEP_BOTH)
+
+_NAME = MealPlan._meta.get_field("name").max_length
+
+type Source = PlanTemplate | Recipe | RecipeVersion
+
+
+class PlacementError(EditError):
+    """A placement that can't be made as asked, such as a draft or a missing clash choice."""
+
+
+@dataclass(frozen=True, eq=False)
+class Clash:
+    """New meals and the meals already in the same date, meal slot, and slot index.
+
+    `existing` are Meal rows in the household's other dated plans. `key` names the clash in
+    `apply_placement`'s choices.
+    """
+
+    date: datetime.date
+    slot: str
+    slot_index: int
+    new: tuple[ViewMeal, ...]
+    existing: tuple[Meal, ...]
+
+    @property
+    def key(self) -> str:
+        return _key(self.date, self.slot, self.slot_index)
+
+
+@dataclass(frozen=True, eq=False)
+class Preview:
+    """What placing `source` from `start` would do. Nothing is saved.
+
+    `meals` are the dated meals (days are dates; `row` is None). `revision` is the saved plan's
+    revision the preview read, or None for a recipe. `placement_key` marks this placement, so a
+    form that posts it twice places once.
+    """
+
+    household: Household
+    source: Source
+    start: datetime.date
+    slot: str | None
+    name: str
+    days: int
+    cook_dates: tuple[datetime.date, ...]
+    meals: tuple[ViewMeal, ...]
+    warnings: list[PlanWarning]
+    clashes: tuple[Clash, ...]
+    revision: int | None
+    recipe_version: RecipeVersion | None
+    placement_key: uuid.UUID
+
+
+def _key(date: datetime.date, slot: str, slot_index: int) -> str:
+    return f"{date.isoformat()}/{slot}/{slot_index}"
+
+
+@dataclass(frozen=True)
+class _Basis:
+    """The source as read now, dated: what a preview shows and an apply rechecks."""
+
+    view: PlanView
+    name: str
+    days: int
+    template: PlanTemplate | None
+    version: RecipeVersion | None
+    clashes: tuple[Clash, ...]
+
+    @property
+    def revision(self) -> int | None:
+        return self.template.revision if self.version is None else None
+
+
+def _check_household(household) -> Household:
+    if not isinstance(household, Household) or household.pk is None:
+        raise Household.DoesNotExist("Household not found.")
+    return household
+
+
+def _check_start(start) -> datetime.date:
+    if not isinstance(start, datetime.date) or isinstance(start, datetime.datetime):
+        raise PlacementError("Pick a start date.")
+    return start
+
+
+def _template(household: Household, template: PlanTemplate, lock: bool) -> PlanTemplate:
+    rows = PlanTemplate.objects.filter(pk=template.pk, household=household)
+    row = (rows.select_for_update() if lock else rows).first()
+    if row is None:
+        raise PlanTemplate.DoesNotExist("Plan not found.")
+    if row.is_draft:
+        raise PlacementError("Save the plan before placing it.")
+    return row
+
+
+def _recipe_version(household: Household, source: Recipe | RecipeVersion) -> RecipeVersion:
+    if isinstance(source, Recipe):
+        recipe = Recipe.objects.visible_to(household).filter(pk=source.pk).first()
+        if recipe is None:
+            raise Recipe.DoesNotExist("Recipe not found.")
+        version = recipe.current_version_for(household)
+        if version is None:
+            raise PlacementError("This recipe isn't finished yet.")
+    else:
+        version = RecipeVersion.objects.visible_to(household).filter(pk=source.pk).first()
+        if version is None:
+            raise RecipeVersion.DoesNotExist("Recipe not found.")
+    if not version.sealed:
+        raise PlacementError(f"{version.title} isn't finished yet.")
+    return RecipeVersion.objects.select_related("recipe").get(pk=version.pk)
+
+
+def _clashes(household: Household, meals: tuple[ViewMeal, ...]) -> tuple[Clash, ...]:
+    """Each date, slot, and slot index where a new meal meets meals already placed."""
+    new = defaultdict(list)
+    for meal in meals:
+        new[(meal.day, meal.slot, meal.slot_index)].append(meal)
+    existing = defaultdict(list)
+    rows = (
+        Meal.objects.filter(plan__household=household, date__in={day for day, _, _ in new})
+        .exclude(plan__state=PlanState.REMOVED)
+        .select_related("plan", "recipe_version")
+        .order_by("date", "slot", "slot_index", "id")
+    )
+    for row in rows:
+        existing[(row.date, row.slot, row.slot_index)].append(row)
+    return tuple(
+        Clash(*key, new=tuple(new[key]), existing=tuple(existing[key]))
+        for key in sorted(new)
+        if key in existing
+    )
+
+
+def _basis(household, source, start, slot, lock: bool = False) -> _Basis:
+    """Read the source inside `household` and date it from `start`. Raises for another
+    household's source (`DoesNotExist`) or a placement that can't be made (`PlacementError`)."""
+    household = _check_household(household)
+    start = _check_start(start)
+    if isinstance(source, PlanTemplate):
+        if slot is not None:
+            raise PlacementError("A saved plan keeps its own meal slots.")
+        template = _template(household, source, lock)
+        rows = template.meals.select_related("recipe_version__recipe").prefetch_related("eaters")
+        meals = tuple(
+            ViewMeal(
+                recipe_version=row.recipe_version,
+                day=start + datetime.timedelta(days=row.day),
+                slot=row.slot,
+                slot_index=row.slot_index,
+                eaters=tuple(row.eaters.all()),
+                servings_override=row.servings_override,
+            )
+            for row in rows
+        )
+        cook_days = tuple(
+            start + datetime.timedelta(days=day) for day in sorted(template.cook_days)
+        )
+        name, days, version = template.name, template.days, None
+    elif isinstance(source, Recipe | RecipeVersion):
+        if slot not in MealSlot.values:
+            raise PlacementError("Pick a meal slot.")
+        template = None
+        version = _recipe_version(household, source)
+        meals = (
+            ViewMeal(
+                recipe_version=version,
+                day=start,
+                slot=slot,
+                eaters=tuple(household.members.all()),
+            ),
+        )
+        cook_days = (start,)
+        name, days = version.title, 1
+    else:
+        raise TypeError(f"Can't place {source!r}: pick a saved plan or a recipe.")
+
+    view = PlanView(household_id=household.pk, cook_days=cook_days, meals=meals)
+    return _Basis(view, name[:_NAME], days, template, version, _clashes(household, meals))
+
+
+def preview_placement(
+    household: Household,
+    source: Source,
+    start: datetime.date,
+    slot: str | None = None,
+    *,
+    placement_key: uuid.UUID | None = None,
+) -> Preview:
+    """Preview placing a saved plan from `start`, or a recipe on `start` in `slot`. Saves nothing.
+
+    `source` is a PlanTemplate, Recipe (its current version for the household), or RecipeVersion.
+    Pass the `placement_key` a form posted back to keep it across requests; else a new one is
+    made. Raises `DoesNotExist` for anything outside `household`, `PlacementError` for a
+    placement that can't be made, and `PlanValidationError` if the plan would have errors.
+    """
+    basis = _basis(household, source, start, slot)
+    _batches, errors = compute_batches(basis.view)
+    if errors:
+        raise PlanValidationError(errors)
+    return Preview(
+        household=household,
+        source=source,
+        start=start,
+        slot=slot,
+        name=basis.name,
+        days=basis.days,
+        cook_dates=basis.view.cook_days,
+        meals=basis.view.meals,
+        warnings=plan_warnings(basis.view),
+        clashes=basis.clashes,
+        revision=basis.revision,
+        recipe_version=basis.version,
+        placement_key=placement_key or uuid.uuid4(),
+    )
+
+
+def _signature(clashes: tuple[Clash, ...]) -> dict[str, tuple[int, ...]]:
+    return {clash.key: tuple(sorted(row.pk for row in clash.existing)) for clash in clashes}
+
+
+def _check_fresh(preview: Preview, basis: _Basis) -> None:
+    """Raise `StaleRevision` if the source or the clashes moved since the preview."""
+    moved = (
+        basis.revision != preview.revision
+        or getattr(basis.version, "pk", None) != getattr(preview.recipe_version, "pk", None)
+        or _signature(basis.clashes) != _signature(preview.clashes)
+    )
+    if moved:
+        raise StaleRevision("Calendar changed, preview again.")
+
+
+def _choices(clashes: tuple[Clash, ...], choices: Mapping[str, str] | None) -> dict[str, str]:
+    choices = dict(choices or {})
+    keys = {clash.key for clash in clashes}
+    unknown = set(choices) - keys
+    if unknown:
+        raise PlacementError(f"No clash at {', '.join(sorted(unknown))}.")
+    for clash in clashes:
+        choice = choices.get(clash.key)
+        if choice not in CHOICES:
+            raise PlacementError("Choose what to do with each clash.")
+    return choices
+
+
+def _hidden_template(household: Household, version: RecipeVersion, meal: ViewMeal) -> PlanTemplate:
+    """A new hidden 1-day saved plan with one meal, for placing one recipe."""
+    template = PlanTemplate.objects.create(
+        household=household,
+        name=version.title[:_NAME],
+        days=1,
+        cook_days=[0],
+        is_hidden=True,
+    )
+    row = TemplateMeal.objects.create(
+        template=template, recipe_version=version, day=0, slot=meal.slot, slot_index=0
+    )
+    row.eaters.set(meal.eaters)
+    return template
+
+
+def _replace(household: Household, clash: Clash) -> None:
+    """Delete the clash's old meals from their plans, each as an undoable calendar change."""
+    actor = Actor(household.owner, ChangeSource.CALENDAR_CLASH)
+    for row in clash.existing:
+        plan = MealPlan.objects.get(pk=row.plan_id)
+        apply_edit(plan, DeleteMeal(row.pk), plan.revision, actor)
+
+
+def apply_placement(preview: Preview, choices: Mapping[str, str] | None = None) -> MealPlan:
+    """Create the dated plan a preview shows and return it.
+
+    `choices` maps each clash's `key` to `keep_existing`, `replace`, or `keep_both`. Raises
+    `StaleRevision` if the source or the clashes changed since the preview, `PlacementError` for a
+    missing choice or when nothing is left to place, plus what `preview_placement` raises. Any of
+    these changes nothing. A second call with the same `placement_key` returns the first plan.
+    """
+    with transaction.atomic():
+        household = _check_household(preview.household)
+        household = Household.objects.select_for_update().filter(pk=household.pk).first()
+        if household is None:
+            raise Household.DoesNotExist("Household not found.")
+        placed = MealPlan.objects.filter(
+            household=household, placement_key=preview.placement_key
+        ).first()
+        if placed is not None:
+            return placed
+
+        basis = _basis(household, preview.source, preview.start, preview.slot, lock=True)
+        _check_fresh(preview, basis)
+        choices = _choices(basis.clashes, choices)
+
+        dropped = set()
+        for clash in basis.clashes:
+            choice = choices[clash.key]
+            if choice == KEEP_EXISTING:
+                dropped.update(id(meal) for meal in clash.new)
+            elif choice == REPLACE:
+                _replace(household, clash)
+        meals = [meal for meal in basis.view.meals if id(meal) not in dropped]
+        if not meals:
+            raise PlacementError("Nothing to place: every meal kept the one already there.")
+
+        template = basis.template
+        if template is None:
+            template = _hidden_template(household, basis.version, meals[0])
+        plan = MealPlan.objects.create(
+            household=household,
+            source_template=template,
+            name=basis.name,
+            start_date=preview.start,
+            days=basis.days,
+            cook_dates=list(basis.view.cook_days),
+            placement_key=preview.placement_key,
+        )
+        for meal in meals:
+            row = Meal.objects.create(
+                plan=plan,
+                recipe_version=meal.recipe_version,
+                date=meal.day,
+                slot=meal.slot,
+                slot_index=meal.slot_index,
+                servings_override=meal.servings_override,
+            )
+            row.eaters.set(meal.eaters)
+        rebuild_prep(plan)  # batches, allocations, frozen flags, prep tasks
+        rebuild_shopping(plan)
+        return plan
+
+
+def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
+    """Take a dated plan off the calendar, Today, and Shopping. Returns the removed plan.
+
+    Deletes its batches (with their allocations and prep tasks) and shopping lines; its meals and
+    history stay. Bumps the revision so open forms reload. Removing a removed plan does nothing.
+    Raises `MealPlan.DoesNotExist` for a plan outside the actor's household.
+    """
+    user = actor.user
+    if user is None or not getattr(user, "is_authenticated", False):
+        raise MealPlan.DoesNotExist("Plan not found.")
+    with transaction.atomic():
+        row = (
+            MealPlan.objects.select_for_update()
+            .filter(pk=getattr(plan, "pk", plan), household__owner=user)
+            .first()
+        )
+        if row is None:
+            raise MealPlan.DoesNotExist("Plan not found.")
+        if row.state != PlanState.REMOVED:
+            row.state = PlanState.REMOVED
+            row.revision += 1
+            row.save(update_fields=["state", "revision", "updated_at"])
+            row.batches.all().delete()
+            rebuild_shopping(row)
+    if isinstance(plan, MealPlan):
+        plan.state, plan.revision = row.state, row.revision
+    return row
