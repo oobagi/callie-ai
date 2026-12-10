@@ -8,6 +8,7 @@ PORT ?= 8000
 setup:
 	uv venv --seed --clear .venv
 	uv pip sync --python .venv/bin/python requirements-dev.txt
+	.venv/bin/playwright install chromium
 	.venv/bin/pre-commit install
 
 lock:
