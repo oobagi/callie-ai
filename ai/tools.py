@@ -25,6 +25,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+import pydantic
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
@@ -156,6 +157,8 @@ def _refusal(error: Exception) -> Refusal | None:
             return Refusal(INVALID, str(error))
         case ValidationError():
             return Refusal(INVALID, " ".join(error.messages))
+        case pydantic.ValidationError():
+            return Refusal(INVALID, " ".join(e["msg"] for e in error.errors()[:3]))
     return None
 
 
