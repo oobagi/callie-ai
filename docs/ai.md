@@ -212,10 +212,13 @@ All values are config, tuned from measured runs.
 - 1 AI plan and 3 chat turns for the life of the household, with no weekly refill. Existing
   households count what they already used. Manual features (recipes, planner, shopping, prep,
   placing saved plans) stay free.
-- A plan counts once it starts, so a second can't start while it runs. It gives the plan back
-  if it fails (a model failure doesn't burn the trial) or is cancelled before its first model
-  request. A cancel after Callie started keeps it counted, so cancelling can't buy unlimited
-  runs. Drafts built from a typed plan or reworked inside a turn aren't plans.
+- A plan counts once it starts, so a second can't start while it runs. Like the weekly count,
+  it gives the plan back only if it failed or was cancelled before its first model request. A
+  run that failed after reaching the model gets one free Try again: the failed run and its
+  retry share one plan, so a model failure doesn't cost the trial, and a second failing run
+  can't start. A cancel after Callie started keeps it counted, so cancelling can't buy
+  unlimited runs; the progress page says "Cancelling still uses your free plan." Drafts built
+  from a typed plan or reworked inside a turn aren't plans.
 - A chat turn is one message, however many model calls, confirmations, or reworks it runs. It
   gives the message back only if it ended before its first model request. Callie's generate
   tool inside a turn starts a plan, so it also uses the trial plan.

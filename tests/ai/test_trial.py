@@ -100,9 +100,10 @@ def test_the_trial_allows_exactly_three_chat_turns(home):
 
 
 @pytest.mark.django_db
-def test_a_plan_counts_only_when_it_made_a_draft(home):
-    failed = done(start_run(home, RunKind.NEW_PLAN, REQUEST), state=RunState.FAILED, requests=3)
-    assert trial_plans_used(home) == 0  # A model failure gives the plan back.
+def test_a_plan_counts_from_its_start_unless_it_never_reached_the_model(home):
+    failed = start_run(home, RunKind.NEW_PLAN, REQUEST)
+    done(failed, state=RunState.FAILED, requests=0)
+    assert trial_plans_used(home) == 0  # Failed before any model request: given back.
     cancelled = start_run(home, RunKind.NEW_PLAN, REQUEST)
     done(cancelled, state=RunState.CANCELLED, requests=0)
     assert trial_plans_used(home) == 0  # Cancelled before Callie started.
@@ -110,7 +111,60 @@ def test_a_plan_counts_only_when_it_made_a_draft(home):
     assert trial_plans_used(home) == 1  # Counts while it runs, so a second can't start.
     done(running, state=RunState.DISCARDED)
     assert trial_plans_used(home) == 1  # Throwing the draft away doesn't give it back.
-    assert failed.state == RunState.FAILED and cancelled.state == RunState.CANCELLED
+
+
+@pytest.mark.django_db
+def test_a_plan_that_failed_after_the_model_counts_but_gets_one_free_retry(home):
+    failed = done(start_run(home, RunKind.NEW_PLAN, REQUEST), state=RunState.FAILED, requests=3)
+    assert trial_plans_used(home) == 1  # The model was paid for.
+    with pytest.raises(LimitReached) as refused:  # A new run is refused...
+        start_run(home, RunKind.NEW_PLAN, REQUEST)
+    assert refused.value.limit == TRIAL_PLANS
+    retry = start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=failed)  # ...its Retry isn't.
+    assert retry.draft_meta == {"free_retry_of": failed.pk}
+    assert trial_plans_used(home) == 1  # The failed run and its retry share one plan.
+    done(retry, state=RunState.FAILED, requests=2)
+    with pytest.raises(LimitReached):  # A failed retry gets no free retry of its own.
+        start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=retry)
+    with pytest.raises(LimitReached):  # And the first failure's free retry is spent.
+        start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=failed)
+    assert trial_plans_used(home) == 1
+
+
+@pytest.mark.django_db
+def test_repeated_failing_runs_cant_loop_on_the_trial(home):
+    first = done(start_run(home, RunKind.NEW_PLAN, REQUEST), state=RunState.FAILED, requests=3)
+    done(
+        start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=first),
+        state=RunState.FAILED,
+        requests=3,
+    )
+    for _ in range(3):
+        with pytest.raises(LimitReached) as refused:
+            start_run(home, RunKind.NEW_PLAN, REQUEST)
+        assert refused.value.limit == TRIAL_PLANS
+    assert GenerationRun.objects.count() == 2
+
+
+@pytest.mark.django_db
+def test_the_free_retry_survives_a_finished_draft(home):
+    """The generation writes its draft's recipes into `draft_meta`; the retry mark stays."""
+    failed = done(start_run(home, RunKind.NEW_PLAN, REQUEST), state=RunState.FAILED, requests=3)
+    retry = start_run(home, RunKind.NEW_PLAN, REQUEST, retry_of=failed)
+    done(retry, draft_meta={"free_retry_of": failed.pk, "recipes": [], "ingredients": []})
+    assert trial_plans_used(home) == 1
+
+
+@pytest.mark.django_db
+def test_retry_on_the_generate_page_is_free_once(client, home):
+    client.force_login(home.owner)
+    failed = done(start_run(home, RunKind.NEW_PLAN, REQUEST), state=RunState.FAILED, requests=3)
+    response = client.post(reverse("planning:generate_retry", args=[failed.pk]))
+    assert response.status_code == 302
+    retry = GenerationRun.objects.exclude(pk=failed.pk).get()
+    assert retry.draft_meta == {"free_retry_of": failed.pk}
+    progress = client.get(reverse("planning:generate_run", args=[retry.pk]))
+    assert "Cancelling still uses your free plan." in progress.text
 
 
 @pytest.mark.django_db

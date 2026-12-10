@@ -36,7 +36,7 @@ from .generation import (
     trial_draft,
     write_draft,
 )
-from .limits import plans_used_this_week, trial_left, week_start
+from .limits import LimitReached, plans_used_this_week, trial_left, week_start
 from .manifest import NewRecipe, PlanManifest
 from .models import GenerationRun, RunKind, RunState
 from .plan_tools import _plan
@@ -175,14 +175,17 @@ async def generate_plan(ctx: RunContext[CallieDeps], request: PlanRequest) -> St
     uses = await service(check)
     days = f"{request.days}-day" if request.days > 1 else "1-day"
     ask(ctx, f"Make a new {days} plan? {uses}")
-    run = await service(
-        start_run,
-        ctx.deps.household,
-        RunKind.NEW_PLAN,
-        request,
-        actor=ctx.deps.actor,
-        wait=True,
-    )
+    try:
+        run = await service(
+            start_run,
+            ctx.deps.household,
+            RunKind.NEW_PLAN,
+            request,
+            actor=ctx.deps.actor,
+            wait=True,
+        )
+    except LimitReached as limit:  # Another request took the last plan since the check.
+        raise Refusal("limit", limit.message) from None
     return Step(
         summary=f"Started a new {days} plan",
         changed=LIBRARY,

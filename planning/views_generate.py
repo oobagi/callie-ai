@@ -430,6 +430,7 @@ def _progress_context(run):
         "steps": _steps(run),
         "done": run.is_final,
         "stopping": run.cancel_requested and run.is_active,
+        "trial": trial_left(run.household),
     }
 
 
@@ -477,7 +478,9 @@ def run_retry(request, run_id):
     if run.state not in (RunState.FAILED, RunState.CANCELLED):
         return redirect("planning:generate_run", run_id=run.pk)
     try:
-        retry = start_run(household, RunKind.NEW_PLAN, run.request, actor=request.user)
+        retry = start_run(
+            household, RunKind.NEW_PLAN, run.request, actor=request.user, retry_of=run
+        )
     except LimitReached as limit:
         return _limit_page(request, household, limit)
     start = _start_for(request, run)

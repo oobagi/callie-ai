@@ -230,15 +230,16 @@ scripts/prod-manage.sh showmigrations
 ### Demo AI access
 
 Every household is on the free trial ([AI limits](ai.md#limits)). To give a demo account the
-weekly limits, hold the `cloud` lock and run one of these. `--email` works only for an address
-the user has verified; otherwise find the user ID and use `--user-id`. Never put the address in
-the repo, an issue, or a PR.
+weekly limits, hold the `cloud` lock and use the user ID (Django admin, Users, shows it):
 
 ```sh
-scripts/prod-manage.sh grant_demo_ai --email <verified address>
 scripts/prod-manage.sh grant_demo_ai --user-id <id>
 scripts/prod-manage.sh grant_demo_ai --user-id <id> --revoke
 ```
+
+`--email <verified address>` works as a fallback, only for an address the user has verified.
+The job's arguments stay in the Cloud Run execution history, so the address does too. Never put
+it in the repo, an issue, or a PR.
 
 It prints only the household and user IDs. `--revoke` puts the household back on the trial,
 counting what it already used.

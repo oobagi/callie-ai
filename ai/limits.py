@@ -68,16 +68,29 @@ def on_trial(household: Household) -> bool:
     return household.ai_plan != AIPlan.DEMO
 
 
+FREE_RETRY_OF = "free_retry_of"
+
+
 def trial_plans_used(household: Household) -> int:
-    """Plan runs that used the trial plan, ever. A run counts once it starts and keeps counting
-    unless it fails (a model failure gives the plan back) or is cancelled before its first model
-    request. Drafts built from a typed plan or reworked inside a turn aren't generations."""
+    """Plan runs that used the trial plan, ever. A run counts once it starts, the same as the
+    weekly count: it gives the plan back only if it failed or was cancelled before its first
+    model request. A failed run's one free Retry (`free_retry_of`) shares its plan, so a model
+    failure doesn't cost the trial and failing runs can't loop. Drafts built from a typed plan
+    or reworked inside a turn aren't generations."""
+    runs = household.ai_runs.filter(kind__in=PLAN_KINDS).exclude(draft_meta__has_key="source")
+    counted = runs.exclude(state__in=UNCOUNTED_STATES, requests=0).count()
+    return max(0, counted - runs.filter(draft_meta__has_key=FREE_RETRY_OF).count())
+
+
+def gets_free_retry(run) -> bool:
+    """Whether Retry of `run` is free on the trial: a plan run that failed after reaching the
+    model, isn't itself a free retry, and hasn't had its free retry yet."""
     return (
-        household.ai_runs.filter(kind__in=PLAN_KINDS)
-        .exclude(state=RunState.FAILED)
-        .exclude(state=RunState.CANCELLED, requests=0)
-        .exclude(draft_meta__has_key="source")
-        .count()
+        run.kind in PLAN_KINDS
+        and run.state == RunState.FAILED
+        and run.requests > 0
+        and FREE_RETRY_OF not in (run.draft_meta or {})
+        and not run.household.ai_runs.filter(**{f"draft_meta__{FREE_RETRY_OF}": run.pk}).exists()
     )
 
 
@@ -119,12 +132,13 @@ def trial_left(household: Household) -> Trial | None:
     )
 
 
-def check_trial(household: Household, kind: str) -> None:
+def check_trial(household: Household, kind: str, *, free_retry: bool = False) -> None:
     """Raise the trial limit a new run of `kind` would pass. Call with the household row locked
-    (`start_run`), so two starts at once can't both take the last one."""
+    (`start_run`), so two starts at once can't both take the last one. A failed run's free
+    Retry (`gets_free_retry`) passes; it shares the failed run's plan."""
     if not on_trial(household):
         return
-    if kind in PLAN_KINDS and trial_plans_used(household) >= TRIAL_PLAN_LIMIT:
+    if kind in PLAN_KINDS and not free_retry and trial_plans_used(household) >= TRIAL_PLAN_LIMIT:
         raise trial_plans_limit()
     if kind == RunKind.AGENT_TURN and trial_turns_used(household) >= TRIAL_TURN_LIMIT:
         raise trial_turns_limit()

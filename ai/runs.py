@@ -26,9 +26,11 @@ from accounts.models import Household
 from accounts.scoping import get_for_household_or_404
 
 from .limits import (
+    FREE_RETRY_OF,
     LimitReached,
     callie_budget_left,
     check_trial,
+    gets_free_retry,
     one_job_limit,
     plans_used_this_week,
     week_start,
@@ -50,11 +52,13 @@ def start_run(
     actor=None,
     wait: bool = False,
     conversation: Conversation | None = None,
+    retry_of: GenerationRun | None = None,
 ) -> GenerationRun:
     """Queue a run and return it. Raises `LimitReached` naming the limit that refused it.
 
     Plan kinds take a `PlanRequest` (or its dict). `actor` is the signed-in owner; scheduled
-    runs pass none. Agent turns name their `conversation` (`ai.turns.start_turn`).
+    runs pass none. Agent turns name their `conversation` (`ai.turns.start_turn`). Retry names
+    the failed run it repeats (`retry_of`); its first Retry is free on the trial.
     """
     kind = RunKind(kind)
     if kind in PLAN_KINDS:
@@ -78,7 +82,12 @@ def start_run(
                 raise weekly_plans_limit()
             if kind == RunKind.AGENT_TURN and callie_budget_left(household) <= 0:
                 raise weekly_budget_limit()
-            check_trial(household, kind)
+            free_retry = (
+                retry_of is not None
+                and retry_of.household_id == household.pk
+                and gets_free_retry(GenerationRun.objects.get(pk=retry_of.pk))
+            )
+            check_trial(household, kind, free_retry=free_retry)
             run = GenerationRun.objects.create(
                 household=household,
                 actor=actor,
@@ -87,6 +96,7 @@ def start_run(
                 waits_for_slot=wait,
                 week_start=week_start(household),
                 conversation=conversation,
+                draft_meta={FREE_RETRY_OF: retry_of.pk} if free_retry else {},
             )
             queue_job(run)
     except AlreadyEnqueued:
