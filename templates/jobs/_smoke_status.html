@@ -1,0 +1,11 @@
+<c-poll :url="job.status_url" :done="job.done" id="smoke-status">
+  {% if job.status == "succeeded" %}
+    <c-alert tone="success" title="Job {{ job.id }} succeeded">{% if job.finished_at %}Finished at {{ job.finished_at|time:"H:i:s" }}.{% endif %}</c-alert>
+  {% elif job.done %}
+    <c-alert tone="error" title="Job {{ job.id }} {{ job.status }}">Check the worker log.</c-alert>
+  {% elif job.status == "todo" %}
+    <c-alert tone="info" icon="hourglass-split" title="Job {{ job.id }} is waiting for the worker">Start it with make worker.</c-alert>
+  {% else %}
+    <c-alert tone="info" icon="arrow-repeat" title="Job {{ job.id }} is running" />
+  {% endif %}
+</c-poll>

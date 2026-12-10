@@ -39,6 +39,16 @@ layer outside views and provider adapters. Saved plans stay separate from dated 
 - Long AI calls never hold a user HTTP request or a database transaction open.
 - Recheck ownership and plan revision before the final save.
 - A daily periodic task places rotation weeks ([Rotation](schedules.md#execution-rules)).
+- **Worker:** `make worker` locally; in production a second container from the app image runs
+  `python manage.py procrastinate worker` (about 80 MB RSS idle). SIGTERM lets running jobs finish;
+  `retry_stalled_jobs` (every 10 minutes) requeues jobs from a killed worker.
+- **Tasks:** each app's `tasks.py` is found automatically. Register periodic jobs with
+  `@app.periodic(cron=..., periodic_id=...)` over `@app.task` (`config/tasks.py` has examples).
+  The per-household AI lock goes on the defer: `queueing_lock` refuses a second queued job, `lock`
+  keeps one running (#27).
+- **Polling:** the view renders a partial wrapped in `<c-poll :url="status_url" :done="done">`.
+  The status view returns the same partial; once `done` is true it has no `hx-trigger`, so polling
+  stops. Pattern: `config/job_views.py` and `templates/jobs/_smoke_status.html`.
 
 ## Deployment
 
