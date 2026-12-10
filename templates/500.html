@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% comment %}
+Django renders this with an empty context (no request or user), so it shows no nav and links
+by path.
+{% endcomment %}
+{% block title %}Something went wrong{% endblock %}
+{% block nav %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+  <div class="state">
+    <span class="state__icon" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
+    <h1 class="state__title">Something went wrong</h1>
+    <p class="state__body">That's on us, not you. Your saved plans and lists are safe. Try again in a moment.</p>
+    <div class="state__actions">
+      <c-button variant="primary" size="xs" href="{% url 'planning:planner' %}">Back to Planner</c-button>
+      <c-button variant="secondary" size="xs" href="">Try again</c-button>
+    </div>
+  </div>
+{% endblock %}

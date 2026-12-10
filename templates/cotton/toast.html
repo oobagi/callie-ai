@@ -1,0 +1,11 @@
+{% comment %}
+A short message that floats over the page and closes itself. Place it in the base template's
+toast stack (the `messages` block), or send it with django.contrib.messages.
+  tone   info (default) | success | warning | error
+{% endcomment %}
+<c-vars tone="info" class="" />
+<div class="toast toast--{{ tone|default:'info' }} {{ class }}" role="{% if tone == 'error' %}alert{% else %}status{% endif %}" data-bs-delay="5000" {{ attrs }}>
+  <i class="toast__icon bi bi-{% if tone == 'success' %}check-circle-fill{% elif tone == 'warning' %}exclamation-triangle-fill{% elif tone == 'error' %}exclamation-circle-fill{% else %}info-circle-fill{% endif %}" aria-hidden="true"></i>
+  <div class="toast__text">{{ slot }}</div>
+  <button type="button" class="toast__close" data-bs-dismiss="toast" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+</div>

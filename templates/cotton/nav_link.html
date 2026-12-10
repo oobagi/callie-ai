@@ -1,0 +1,7 @@
+<c-vars section href icon current="" />
+<li>
+  <a class="nav-item{% if current == section %} is-current{% endif %}" href="{{ href }}"{% if current == section %} aria-current="page"{% endif %} {{ attrs }}>
+    <span class="nav-item__icon" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></span>
+    <span class="nav-item__label">{{ slot }}</span>
+  </a>
+</li>

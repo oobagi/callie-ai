@@ -38,13 +38,13 @@ highlight the current section.
     <a class="skip-link" href="#main">Skip to content</a>
     {% block nav %}
       {% if user.is_authenticated %}
-        <c-sidebar />
+        <c-sidebar :user="user" :current="nav_section" />
         <c-top-bar>
           <c-slot name="start">{% block topbar_start %}<c-button variant="secondary" size="sm" icon="list" label="Menu" data-bs-toggle="offcanvas" data-bs-target="#nav-menu" aria-controls="nav-menu" />{% endblock %}</c-slot>
           <c-slot name="title">{% block topbar_title %}{% endblock %}</c-slot>
           <c-slot name="actions">{% block topbar_actions %}{% endblock %}</c-slot>
         </c-top-bar>
-        <c-nav-menu />
+        <c-nav-menu :user="user" :current="nav_section" />
       {% else %}
         <c-navbar />
       {% endif %}

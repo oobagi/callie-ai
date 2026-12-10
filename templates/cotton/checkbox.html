@@ -1,0 +1,9 @@
+{% comment %}
+A round checkbox with its label. The label text is the slot.
+{% endcomment %}
+<c-vars name id="" value="on" :checked="False" :disabled="False" class="" />
+{% firstof id "id_"|add:name as field_id %}
+<div class="form-check {{ class }}">
+  <input class="form-check-input" type="checkbox" id="{{ field_id }}" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}{% if disabled %} disabled{% endif %} {{ attrs }}>
+  <label class="form-check-label" for="{{ field_id }}">{{ slot }}</label>
+</div>

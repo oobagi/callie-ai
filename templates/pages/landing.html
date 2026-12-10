@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Meal prep, planned{% endblock %}
+{% block meta %}<meta name="description" content="Callie plans your meal prep: a week of meals, one cook day, and a shopping list.">{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="callie-says">
+      {% load static %}<img class="callie-says__mascot" src="{% static 'img/callie.png' %}" width="64" height="56" alt="">
+      <p class="callie-says__bubble">Hi, I'm Callie. Cook once, eat well all week.</p>
+    </div>
+    <h1 class="t-hero">Meal prep, planned for you</h1>
+    <p class="hero__lead">Tell Callie who's eating and what you like. You get a week of meals, a cook day with steps, and one shopping list.</p>
+    <div class="hero__actions">
+      <c-button variant="primary" href="/join/">Get started</c-button>
+      <c-button variant="secondary" href="/login/">Log in</c-button>
+    </div>
+  </section>
+  <section class="steps" aria-labelledby="steps-title">
+    <h2 class="t-title-2 t-bold" id="steps-title">How it works</h2>
+    <ol class="steps__list">
+      <li class="card-surface step">
+        <span class="step__icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+        <h3 class="t-title-3">Set up your household</h3>
+        <p class="t-footnote t-secondary">Who's eating, diets and allergens, how long you like to cook.</p>
+      </li>
+      <li class="card-surface step">
+        <span class="step__icon" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
+        <h3 class="t-title-3">Get a plan</h3>
+        <p class="t-footnote t-secondary">Callie builds 1 to 7 days of meals around shared batches. Change anything, or ask Callie to.</p>
+      </li>
+      <li class="card-surface step">
+        <span class="step__icon" aria-hidden="true"><i class="bi bi-basket"></i></span>
+        <h3 class="t-title-3">Shop and cook once</h3>
+        <p class="t-footnote t-secondary">One list for the store, then a step-by-step cook day that saves your place.</p>
+      </li>
+    </ol>
+  </section>
+{% endblock %}
