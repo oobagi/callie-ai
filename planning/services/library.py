@@ -3,9 +3,9 @@
 - `save_to_library` copies a dated plan's meals into a new saved plan, with relative days counted
   from the dated plan's start. Later edits on either side don't affect the other
   (docs/data.md#saved-patterns-vs-dated-instances).
-- `duplicate_template` copies a saved plan; `set_template_favorite`, `archive_template`, and
-  `unarchive_template` flip its flags. Flags aren't plan content, so they keep the revision and
-  add no History entry.
+- `duplicate_template` copies a saved plan; `rename_template` renames it; `set_template_favorite`,
+  `archive_template`, and `unarchive_template` flip its flags. Names and flags aren't plan
+  content, so they keep the revision and add no History entry.
 - `saved_plans` lists a household's plans for the Saved plans page: what each card shows, its next
   use on the calendar or in the rotation, and the restriction warning badge. Hidden 1-day plans
   never show.
@@ -138,6 +138,26 @@ def duplicate_template(template: PlanTemplate, actor: Actor) -> PlanTemplate:
             )
             row.eaters.set(meal.eaters.all())
         return copy
+
+
+def _clean_name(name) -> str:
+    name = name.strip() if isinstance(name, str) else ""
+    if not name:
+        raise EditError("Name the plan.")
+    if len(name) > _NAME:
+        raise EditError(f"Use a name of {_NAME} characters or fewer.")
+    return name
+
+
+def rename_template(template: PlanTemplate, name: str, actor: Actor) -> PlanTemplate:
+    """Rename a saved plan or draft. Raises `EditError` for a blank or long name."""
+    name = _clean_name(name)
+    with transaction.atomic():
+        row = _saved(template, actor)
+        if row.name != name:
+            row.name = name
+            row.save(update_fields=["name", "updated_at"])
+        return row
 
 
 def set_template_favorite(template: PlanTemplate, favorite: bool, actor: Actor) -> PlanTemplate:

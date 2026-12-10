@@ -21,6 +21,7 @@ from planning.services.library import (
     InRotation,
     archive_template,
     duplicate_template,
+    rename_template,
     saved_plans,
     set_template_favorite,
     unarchive_template,
@@ -113,6 +114,7 @@ def test_another_household_cannot_touch_the_plan(sp, stranger):
     for action in (
         lambda: duplicate_template(sp.template, stranger),
         lambda: set_template_favorite(sp.template, False, stranger),
+        lambda: rename_template(sp.template, "Mine now", stranger),
         lambda: archive_template(sp.template, stranger),
         lambda: unarchive_template(sp.template, stranger),
     ):
@@ -121,6 +123,20 @@ def test_another_household_cannot_touch_the_plan(sp, stranger):
     sp.template.refresh_from_db()
     assert sp.template.is_favorite and not sp.template.is_archived
     assert PlanTemplate.objects.count() == count
+
+
+# Rename
+
+
+def test_rename_trims_and_checks_the_name(sp, me):
+    assert rename_template(sp.template, "  Weeknight bowls ", me).name == "Weeknight bowls"
+    sp.template.refresh_from_db()
+    assert (sp.template.name, sp.template.revision) == ("Weeknight bowls", 1)
+    for bad in ("", "   ", "x" * 121, None):
+        with pytest.raises(EditError):
+            rename_template(sp.template, bad, me)
+    sp.template.refresh_from_db()
+    assert sp.template.name == "Weeknight bowls"
 
 
 # Favorite
