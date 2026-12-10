@@ -715,7 +715,8 @@
 }
 
 .step-row__text {
-  min-height: 0 !important;
+  min-height: 2.75rem !important;
+  field-sizing: content;
   padding: var(--space-sm) var(--space-md) !important;
   border-radius: var(--radius-lg) !important;
 }
@@ -730,7 +731,7 @@
 }
 
 .minutes-input {
-  width: 4.5rem;
+  width: 3.75rem;
   min-height: 2rem !important;
   padding: 0 var(--space-sm) !important;
   text-align: right;
@@ -764,6 +765,11 @@
 
   .line__ingredient {
     flex-basis: 100%;
+  }
+
+  .step-row__minutes {
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
 }
 
