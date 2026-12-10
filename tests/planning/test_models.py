@@ -249,6 +249,62 @@ def test_meal_clean_rejects_dates_and_private_recipes_from_elsewhere(wf):
         ).full_clean()
 
 
+def test_clean_reports_an_empty_required_field_instead_of_crashing(wf):
+    plan, template, version = wf["plan"], wf["template"], wf["bowl"]
+    full = {
+        PlanTemplate: {"household": wf["household"], "days": 3, "cook_days": [1]},
+        TemplateMeal: {
+            "template": template,
+            "recipe_version": version,
+            "day": 0,
+            "slot": "lunch",
+        },
+        MealPlan: {
+            "household": wf["household"],
+            "start_date": SUNDAY,
+            "days": 3,
+            "cook_dates": [SUNDAY],
+            "source_template": template,
+        },
+        Meal: {"plan": plan, "recipe_version": version, "date": SUNDAY, "slot": "lunch"},
+        CookingBatch: {
+            "plan": plan,
+            "recipe_version": version,
+            "cook_date": SUNDAY + datetime.timedelta(days=1),
+            "amount": 1,
+        },
+    }
+    for model, values in full.items():
+        model(**values).full_clean()
+        for field in values:
+            if field in {"cook_dates", "cook_days", "source_template"}:
+                continue
+            empty = {**values, field: None}
+            with pytest.raises(ValidationError) as error:
+                model(**empty).full_clean()
+            assert field in error.value.message_dict, (model.__name__, field)
+
+
+def test_clean_skips_checks_that_need_a_missing_link(wf):
+    batch, plan = wf["batch"], wf["plan"]
+    for row in [
+        MealAllocation(meal=wf["meal"], amount=1),
+        PrepTask(kind="thaw", meal=wf["meal"]),
+        ShoppingItem(plan=plan, cook_date=SUNDAY, ingredient=wf["rice"], amount=1),
+    ]:
+        with pytest.raises(ValidationError) as error:
+            row.full_clean()
+        assert error.value.message_dict
+    PrepTask(batch=batch, kind="thaw", meal=wf["meal"]).clean()
+
+
+def test_a_state_change_does_not_reload_the_version(wf, django_assert_num_queries):
+    batch = CookingBatch.objects.get(pk=wf["batch"].pk)
+    batch.state = "done"
+    with django_assert_num_queries(1):
+        batch.save(update_fields=["state"])
+
+
 def test_plans_use_only_sealed_versions(wf):
     plan, template, household = wf["plan"], wf["template"], wf["household"]
     assert wf["bowl"].sealed and wf["rice_version"].sealed
