@@ -1,6 +1,8 @@
-"""Household and per-run AI limits (docs/ai.md#limits). Every value comes from settings."""
+"""Household and per-run AI limits (docs/ai.md#limits). Every value comes from settings, except
+the free trial's two counts below."""
 
 import datetime
+from dataclasses import dataclass
 from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -10,13 +12,19 @@ from django.utils import timezone
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import UsageLimits
 
-from accounts.models import Household
+from accounts.models import AIPlan, Household
 
-from .models import PLAN_KINDS, UNCOUNTED_STATES, RunKind
+from .models import PLAN_KINDS, UNCOUNTED_STATES, RunKind, RunState
 
 ONE_JOB = "one_job"
 WEEKLY_PLANS = "weekly_plans"
 WEEKLY_BUDGET = "weekly_budget"
+TRIAL_PLANS = "trial_plans"
+TRIAL_TURNS = "trial_turns"
+
+# The free trial, for the life of the household (Jaden's call, #209). Demo households skip it.
+TRIAL_PLAN_LIMIT = 1
+TRIAL_TURN_LIMIT = 3
 
 
 class LimitReached(Exception):
@@ -43,6 +51,83 @@ def weekly_budget_limit() -> LimitReached:
     return LimitReached(
         WEEKLY_BUDGET, "You've used this week's Callie budget. It resets on Monday."
     )
+
+
+def trial_plans_limit() -> LimitReached:
+    return LimitReached(TRIAL_PLANS, "You've used your free plan. You can still plan by hand.")
+
+
+def trial_turns_limit() -> LimitReached:
+    return LimitReached(
+        TRIAL_TURNS,
+        "You've used your free messages. You can still plan by hand.",
+    )
+
+
+def on_trial(household: Household) -> bool:
+    return household.ai_plan != AIPlan.DEMO
+
+
+def trial_plans_used(household: Household) -> int:
+    """Plan runs that used the trial plan, ever. A run counts once it starts and keeps counting
+    unless it fails (a model failure gives the plan back) or is cancelled before its first model
+    request. Drafts built from a typed plan or reworked inside a turn aren't generations."""
+    return (
+        household.ai_runs.filter(kind__in=PLAN_KINDS)
+        .exclude(state=RunState.FAILED)
+        .exclude(state=RunState.CANCELLED, requests=0)
+        .exclude(draft_meta__has_key="source")
+        .count()
+    )
+
+
+def trial_turns_used(household: Household) -> int:
+    """Chat turns that used a trial message, ever. One turn is one message however many model
+    calls, confirmations, or reworks it runs. A turn that failed or was cancelled before its
+    first model request gives it back."""
+    return (
+        household.ai_runs.filter(kind=RunKind.AGENT_TURN)
+        .exclude(state__in=UNCOUNTED_STATES, requests=0)
+        .count()
+    )
+
+
+@dataclass(frozen=True)
+class Trial:
+    plans_left: int
+    turns_left: int
+    plans: int = TRIAL_PLAN_LIMIT
+    turns: int = TRIAL_TURN_LIMIT
+
+    @property
+    def summary(self) -> str:
+        """ "1 plan and 3 messages left in your free trial", for the UI."""
+        plans = f"{self.plans_left} plan{'' if self.plans_left == 1 else 's'}"
+        turns = f"{self.turns_left} message{'' if self.turns_left == 1 else 's'}"
+        return f"{plans} and {turns} left in your free trial"
+
+
+def trial_left(household: Household) -> Trial | None:
+    """What's left of the household's free trial, or None for a demo household."""
+    if not on_trial(household):
+        return None
+    return Trial(
+        plans_left=max(0, TRIAL_PLAN_LIMIT - trial_plans_used(household)),
+        turns_left=max(0, TRIAL_TURN_LIMIT - trial_turns_used(household)),
+        plans=TRIAL_PLAN_LIMIT,
+        turns=TRIAL_TURN_LIMIT,
+    )
+
+
+def check_trial(household: Household, kind: str) -> None:
+    """Raise the trial limit a new run of `kind` would pass. Call with the household row locked
+    (`start_run`), so two starts at once can't both take the last one."""
+    if not on_trial(household):
+        return
+    if kind in PLAN_KINDS and trial_plans_used(household) >= TRIAL_PLAN_LIMIT:
+        raise trial_plans_limit()
+    if kind == RunKind.AGENT_TURN and trial_turns_used(household) >= TRIAL_TURN_LIMIT:
+        raise trial_turns_limit()
 
 
 def week_start(household: Household, now: datetime.datetime | None = None) -> datetime.date:

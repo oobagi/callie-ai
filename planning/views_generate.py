@@ -31,9 +31,12 @@ from accounts.scoping import get_household
 from ai.drafts import DraftNotReady, discard_draft, draft_preview, save_draft
 from ai.limits import (
     ONE_JOB,
+    TRIAL_PLANS,
     LimitReached,
     one_job_limit,
     plans_used_this_week,
+    trial_left,
+    trial_plans_limit,
     week_start,
     weekly_plans_limit,
 )
@@ -325,6 +328,7 @@ def _limit_page(request, household, limit: LimitReached, status=429):
         "New plan",
         limit=limit,
         busy=limit.limit == ONE_JOB,
+        trial=limit.limit == TRIAL_PLANS,
         active=active if active and active.kind == RunKind.NEW_PLAN else None,
         frees_up=_day_label(week_start(household) + datetime.timedelta(days=7)),
         plans_per_week=settings.AI_PLANS_PER_WEEK,
@@ -336,6 +340,9 @@ def _refusal(household):
     """The limit a new plan would hit right now, if any. Reads only."""
     if household.ai_runs.filter(state__in=ACTIVE_STATES).exists():
         return one_job_limit()
+    trial = trial_left(household)
+    if trial is not None and trial.plans_left <= 0:
+        return trial_plans_limit()
     if plans_used_this_week(household) >= settings.AI_PLANS_PER_WEEK:
         return weekly_plans_limit()
     return None
@@ -376,6 +383,7 @@ def new_plan(request):
     context = _page(
         "New plan",
         view=_form_view(form, household, members),
+        trial=trial_left(household),
         plans_left=max(settings.AI_PLANS_PER_WEEK - used - 1, 0),
         plans_per_week=settings.AI_PLANS_PER_WEEK,
         today=household_today(household),

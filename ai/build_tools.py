@@ -36,7 +36,7 @@ from .generation import (
     trial_draft,
     write_draft,
 )
-from .limits import plans_used_this_week, week_start
+from .limits import plans_used_this_week, trial_left, week_start
 from .manifest import NewRecipe, PlanManifest
 from .models import GenerationRun, RunKind, RunState
 from .plan_tools import _plan
@@ -161,14 +161,20 @@ async def generate_plan(ctx: RunContext[CallieDeps], request: PlanRequest) -> St
     shows up as a draft to review when it's done, so the user confirms first."""
 
     def check():
-        left = settings.AI_PLANS_PER_WEEK - plans_used_this_week(ctx.deps.household)
+        household = ctx.deps.household
+        trial = trial_left(household)
+        if trial is not None and trial.plans_left <= 0:
+            raise Refusal("limit", "The free plan is used. They can still plan by hand.")
+        left = settings.AI_PLANS_PER_WEEK - plans_used_this_week(household)
         if left <= 0:
             raise Refusal("limit", "No plans left this week.")
-        return left
+        if trial is not None:
+            return "It uses your free plan."
+        return f"It uses 1 of the {left} plans left this week."
 
-    left = await service(check)
+    uses = await service(check)
     days = f"{request.days}-day" if request.days > 1 else "1-day"
-    ask(ctx, f"Make a new {days} plan? It uses 1 of the {left} plans left this week.")
+    ask(ctx, f"Make a new {days} plan? {uses}")
     run = await service(
         start_run,
         ctx.deps.household,

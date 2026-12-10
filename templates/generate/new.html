@@ -38,7 +38,7 @@ New plan (#36): notes, then Dates, Meals, Cook day, and Eating, each in its own 
       <c-generate.setting-row name="eaters" icon="users" label="Eating" error="{{ view.form.eaters.errors|join:' ' }}">{{ view.eaters_label }}</c-generate.setting-row>
     </ul>
     <div class="generate-footer">
-      <p class="generate-footer__note">Uses 1 plan. You'll have {{ plans_left }} of {{ plans_per_week }} left this week.</p>
+      <p class="generate-footer__note">{% if trial %}Uses your free plan. {{ trial.summary }}.{% else %}Uses 1 plan. You'll have {{ plans_left }} of {{ plans_per_week }} left this week.{% endif %}</p>
       <c-button type="submit" size="md" icon="sparkles" class="generate-footer__submit">Generate plan</c-button>
     </div>
   </form>

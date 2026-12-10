@@ -227,6 +227,22 @@ Cloud Run has no shell into a running container. This runs one command as an exe
 scripts/prod-manage.sh showmigrations
 ```
 
+### Demo AI access
+
+Every household is on the free trial ([AI limits](ai.md#limits)). To give a demo account the
+weekly limits, hold the `cloud` lock and run one of these. `--email` works only for an address
+the user has verified; otherwise find the user ID and use `--user-id`. Never put the address in
+the repo, an issue, or a PR.
+
+```sh
+scripts/prod-manage.sh grant_demo_ai --email <verified address>
+scripts/prod-manage.sh grant_demo_ai --user-id <id>
+scripts/prod-manage.sh grant_demo_ai --user-id <id> --revoke
+```
+
+It prints only the household and user IDs. `--revoke` puts the household back on the trial,
+counting what it already used.
+
 ## Rollback
 
 Each deploy is a new Cloud Run revision named `callie-web-<first 12 of the SHA>-<time>`. To send
