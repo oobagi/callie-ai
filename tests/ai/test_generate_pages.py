@@ -291,7 +291,7 @@ def test_preview_shows_the_draft(owner, ready):
     assert reverse("planning:plan", args=[ready.draft_id]) in page  # Edit
     assert reverse("planning:generate_save", args=[ready.pk]) in page
     assert reverse("planning:generate_discard", args=[ready.pk]) in page
-    assert "Save and add to rotation" not in page  # #45 fills the slot
+    assert "Save and add to rotation" in page  # #45
 
 
 def test_preview_prep_shows_each_dish_servings(owner, ready):
