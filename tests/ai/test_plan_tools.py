@@ -530,3 +530,40 @@ def test_undo_that_calls_the_undo_tool_for_the_last_reply(monkeypatch):
     assert third.tool_calls[0]["result"]["error"] == "nothing_to_undo"
     with pytest.raises(NothingToUndo):
         undo_turn(first, sp.household.owner)
+
+
+# Over MCP (#65b)
+
+
+@pytest.mark.django_db
+def test_the_real_tools_work_over_mcp(client, settings, sp):
+    from django.core.cache import cache
+
+    from .test_mcp import RESOURCE, give_token, tool_list
+    from .test_mcp import call as mcp_call
+
+    settings.MCP_RESOURCE_URL = RESOURCE
+    settings.SITE_URL = "http://localhost:8000"
+    cache.clear()
+    token = give_token(sp.household.owner, name="Claude")
+    tools = tool_list(client, token)
+    assert "undo_turn" not in tools
+    assert tools["read_plan"]["annotations"]["readOnlyHint"] is True
+    assert tools["remove_plan"]["annotations"]["destructiveHint"] is True
+
+    plan = mcp_call(client, token, "read_plan", {"plan_id": sp.plan.pk})
+    assert plan["structuredContent"]["data"]["revision"] == 1
+
+    stale = mcp_call(
+        client, token, "delete_meal", {"plan_id": sp.plan.pk, "revision": 0, "meal_id": 7004}
+    )
+    assert stale["isError"] is True
+    assert json.loads(stale["content"][0]["text"])["error"] == "stale_revision"
+
+    done = mcp_call(
+        client, token, "delete_meal", {"plan_id": sp.plan.pk, "revision": 1, "meal_id": 7004}
+    )
+    assert done["structuredContent"]["changed"] == ["plan", "shopping"]
+    change = PlanChange.objects.get()
+    assert (change.source, change.agent) == (ChangeSource.CONNECTED_AGENT, "Claude")
+    cache.clear()
