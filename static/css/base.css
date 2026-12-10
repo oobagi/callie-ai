@@ -25,14 +25,27 @@
     U+0329, U+2000-206F, U+20AC, U+2122, U+2150-215F, U+2190-2199, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Arial scaled to Inter's average letter width and line box, so text sits in the same place
-   before and after Inter loads. Numbers from Inter's hhea metrics and Arial's widths. */
+/* Arial scaled to Inter's average letter width and line box, so text sits where Inter would
+   put it. Regular is matched to Inter 400, bold to Inter 600 (the most used bold weight).
+   size-adjust = Inter avg width / Arial avg width (English letter frequencies); the overrides
+   are Inter's hhea ascent 1984, descent 494, line gap 0 (of 2048) divided by size-adjust. */
 @font-face {
   font-family: "Inter Fallback";
+  font-weight: 400 500;
   src: local("Arial"), local("ArialMT");
   size-adjust: 107.28%;
   ascent-override: 90.30%;
   descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 100.93%;
+  ascent-override: 95.98%;
+  descent-override: 23.90%;
   line-gap-override: 0%;
 }
 

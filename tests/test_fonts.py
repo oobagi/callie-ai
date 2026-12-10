@@ -11,9 +11,12 @@ FONT = "fonts/inter-4.1-latin.woff2"
 BASE_CSS = (ROOT / "static/css/base.css").read_text()
 
 
-def font_faces() -> dict[str, str]:
-    faces = re.findall(r"@font-face\s*{([^}]*)}", BASE_CSS)
-    return {re.search(r"font-family:\s*([^;]+);", f).group(1).strip('"'): f for f in faces}
+def font_faces() -> dict[str, list[str]]:
+    faces: dict[str, list[str]] = {}
+    for face in re.findall(r"@font-face\s*{([^}]*)}", BASE_CSS):
+        family = re.search(r"font-family:\s*([^;]+);", face).group(1).strip('"')
+        faces.setdefault(family, []).append(face)
+    return faces
 
 
 def test_font_file_and_license_ship_with_the_app():
@@ -22,17 +25,20 @@ def test_font_file_and_license_ship_with_the_app():
 
 
 def test_inter_face_is_local_swappable_and_covers_the_token_weights():
-    face = font_faces()["Inter"]
+    (face,) = font_faces()["Inter"]
     assert f'url("../{FONT}")' in face
     assert "font-weight: 400 800;" in face
     assert re.search(r"font-display:\s*(swap|optional);", face)
 
 
-def test_fallback_face_is_metric_matched():
-    face = font_faces()["Inter Fallback"]
-    assert 'local("Arial")' in face
-    for descriptor in ("size-adjust", "ascent-override", "descent-override", "line-gap-override"):
-        assert re.search(rf"{descriptor}:\s*[\d.]+%;", face), descriptor
+def test_fallback_faces_are_metric_matched_for_regular_and_bold():
+    regular, bold = font_faces()["Inter Fallback"]
+    assert 'local("Arial")' in regular and "font-weight: 400 500;" in regular
+    assert 'local("Arial Bold")' in bold and "font-weight: 600 800;" in bold
+    descriptors = ("size-adjust", "ascent-override", "descent-override", "line-gap-override")
+    for face in (regular, bold):
+        for descriptor in descriptors:
+            assert re.search(rf"{descriptor}:\s*[\d.]+%;", face), descriptor
 
 
 def test_font_stack_puts_the_fallback_right_after_inter():
