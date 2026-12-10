@@ -82,7 +82,7 @@
 .day-chart__kcal {
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
-  font-weight: 500;
+  font-weight: 700;
   white-space: nowrap;
 }
 

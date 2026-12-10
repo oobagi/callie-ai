@@ -1617,7 +1617,9 @@ a.segmented__option:hover span {
 
 /* ---------- Date Navigator ---------- */
 
-.date-nav {
+/* The pill look (Planner and Nutrition headers). The Place panel styles its own week row. */
+
+.date-nav--pill {
   display: inline-flex;
   align-items: center;
   gap: var(--space-md);
@@ -1628,7 +1630,7 @@ a.segmented__option:hover span {
   background: var(--surface);
 }
 
-.date-nav__step {
+.date-nav--pill .date-nav__step {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1640,12 +1642,12 @@ a.segmented__option:hover span {
   text-decoration: none;
 }
 
-.date-nav__step:hover {
+.date-nav--pill .date-nav__step:hover {
   background: var(--surface-pressed);
   color: var(--text-primary);
 }
 
-.date-nav__label {
+.date-nav--pill .date-nav__label {
   min-width: 5.25rem;
   text-align: center;
   font-size: var(--text-callout);
@@ -1797,18 +1799,18 @@ a.segmented__option:hover span {
   background: var(--surface);
 }
 
-.eater-rows {
+.macro-eaters {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
 }
 
-.eater-row {
+.macro-eater {
   display: flex;
   gap: var(--space-md);
 }
 
-.eater-row__avatar {
+.macro-eater__avatar {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -1822,7 +1824,7 @@ a.segmented__option:hover span {
   font-weight: 700;
 }
 
-.eater-row__body {
+.macro-eater__body {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1830,32 +1832,32 @@ a.segmented__option:hover span {
   min-width: 0;
 }
 
-.eater-row__body p {
+.macro-eater__body p {
   margin: 0;
 }
 
-.eater-row__head {
+.macro-eater__head {
   display: flex;
   justify-content: space-between;
   gap: var(--space-md);
   font-size: var(--text-callout);
 }
 
-.eater-row__name {
+.macro-eater__name {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.eater-row__kcal {
+.macro-eater__kcal {
   flex: none;
   font-weight: 600;
 }
 
-.eater-row__avatar--other {
+.macro-eater__avatar--other {
   background: var(--warning-muted);
 }
 
-.eater-row__note {
+.macro-eater__note {
   color: var(--text-secondary);
   font-size: var(--text-footnote);
 }

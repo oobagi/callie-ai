@@ -32,7 +32,7 @@ next cook day on the right.
       <p class="page-header__summary">{{ week_label }}</p>
     </div>
     <div class="planner-header__actions">
-      <c-date-nav label="{{ week_word|default:week_label }}" prev_href="{{ prev_week_url }}" next_href="{{ next_week_url }}" />
+      <c-date-nav label="{{ week_word|default:week_label }}" prev_href="{{ prev_week_url }}" next_href="{{ next_week_url }}" pill />
       <c-button variant="secondary" size="md" href="{% url 'planning:saved_plans' %}">Saved plans</c-button>
       {% if not week_is_empty %}<c-button size="md" icon="sparkles" href="{% url 'planning:generate' %}">New plan</c-button>{% endif %}
     </div>

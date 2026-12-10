@@ -17,12 +17,21 @@ from rotation.services.weeks import WEEK, household_today, week_start
 EVERYONE = "everyone"
 
 
+# A week, its neighbors, and its last day must stay inside what a date can hold.
+EARLIEST = datetime.date.min + 2 * WEEK
+LATEST = datetime.date.max - 2 * WEEK
+
+
 def _week_from(value, today):
-    """The Monday of the week in `?week=`, or this week's when it's missing or malformed."""
+    """The Monday of the week in `?week=`, or this week's when it's missing, malformed, or too
+    near the ends of the calendar to step from."""
     try:
-        return week_start(datetime.date.fromisoformat(value))
+        date = datetime.date.fromisoformat(value)
     except TypeError, ValueError:
         return week_start(today)
+    if not EARLIEST <= date <= LATEST:
+        return week_start(today)
+    return week_start(date)
 
 
 def _range_label(start):

@@ -333,6 +333,15 @@ def test_the_week_picker_steps_a_week_at_a_time(client, home):
     assert client.get(URL, {"week": "junk"}).status_code == 200
 
 
+@pytest.mark.parametrize("week", ["0001-01-01", "9999-12-31"])
+def test_a_week_at_the_ends_of_the_calendar_falls_back_to_this_week(client, home, week):
+    response = client.get(URL, {"week": week})
+    assert response.status_code == 200
+    this_week = week_start(household_today(home))
+    previous = (this_week - datetime.timedelta(days=7)).isoformat()
+    assert f"week={previous}&" in response.context["previous_url"]
+
+
 def test_another_households_eater_is_404(client, home):
     other_user = create_account(OnboardingAnswers(), "them@example.com", PASSWORD, name="Them")
     other = Household.objects.get(owner=other_user)
