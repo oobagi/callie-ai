@@ -279,7 +279,7 @@ def _parse_number(text: str) -> Decimal:
         part = parts[0]
         return _fraction(part) if "/" in part else _to_decimal(part)
     whole, fraction = parts if len(parts) == 2 else ("", "")
-    if not whole.isdigit() or "/" not in fraction:
+    if not (whole.isascii() and whole.isdigit()) or "/" not in fraction:
         raise QuantityError(f"Not an amount: {text.strip()!r}")
     return Decimal(whole) + _fraction(fraction)
 

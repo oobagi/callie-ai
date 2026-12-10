@@ -382,6 +382,13 @@ def test_saving_unchanged_keeps_exact_amounts(client, me, soba):
     ]
 
 
+def test_edit_page_renders_every_hidden_line_field(client, me, soba):
+    recipe, _ = soba
+    page = client.get(reverse("catalog:recipe_edit", args=[recipe.pk])).content.decode()
+    for name in ("exact", "shown", "original"):
+        assert f'name="ing-0-{name}"' in page
+
+
 def test_us_amounts_typed_in_the_edit_form(client, me, soba):
     recipe, _ = soba
     me.units = "us"
