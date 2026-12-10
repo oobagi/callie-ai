@@ -134,7 +134,7 @@ def test_skipping_a_week_on_the_planner_asks_first(sp):
         placed.pk,
         True,
         RunResult.SKIPPED,
-        None,
+        plan,  # kept, so Don't skip can put it back
     )
     assert place_due_weeks(rotation, DUE + DAY) == []  # stays skipped
 
@@ -198,14 +198,66 @@ def test_dont_skip_lets_the_week_land_as_usual(sp):
 
 def test_dont_skip_on_a_due_week_lands_it_right_away(sp):
     rotation = rotate(sp, sp.template)
-    [placed] = place_due_weeks(rotation, DUE)
-    skip_week(rotation, STARTED, confirm=True, today=DUE)
+    skip_week(rotation, STARTED, today=EARLY)
 
     [run] = unskip_week(rotation, STARTED, today=DUE + DAY)
 
     assert (run.week_start, run.result, run.skipped) == (STARTED, RunResult.PLACED, False)
-    assert run.meal_plan != placed.meal_plan  # a fresh dated plan; the removed one stays removed
     assert live_plans(STARTED).count() == 1
+
+
+def _edited_and_skipped(sp, rotation, today):
+    """Place the week, edit its plan (drop one meal), then skip it off the planner."""
+    from planning.services.edits import DeleteMeal, apply_edit
+
+    [placed] = place_due_weeks(rotation, DUE)
+    plan = placed.meal_plan
+    dropped = plan.meals.order_by("date", "slot").first()
+    apply_edit(plan, DeleteMeal(dropped), plan.revision, Actor(sp.household.owner, "manual"))
+    plan.refresh_from_db()
+    meals = sorted(plan.meals.values_list("pk", flat=True))
+    skip_week(rotation, STARTED, confirm=True, today=today)
+    return plan, meals
+
+
+def test_dont_skip_puts_back_the_same_plan_with_its_edits(sp):
+    rotation = rotate(sp, sp.template)
+    plan, meals = _edited_and_skipped(sp, rotation, DUE)
+    batches, items = plan.batches.count(), plan.shopping_items.count()
+    assert (batches, items) == (0, 0)
+
+    [run] = unskip_week(rotation, STARTED, today=DUE + DAY)
+
+    plan.refresh_from_db()
+    assert (run.result, run.skipped, run.meal_plan) == (RunResult.PLACED, False, plan)
+    assert plan.state == PlanState.UPCOMING
+    assert sorted(plan.meals.values_list("pk", flat=True)) == meals  # the edit stays
+    assert plan.batches.exists() and plan.shopping_items.exists()
+    assert PrepTask.objects.filter(batch__plan=plan).exists()
+    assert list(live_plans(STARTED)) == [plan]  # no second copy
+    assert not PlanChange.objects.filter(plan=plan, summary="Removed from the calendar").exists()
+    assert place_due_weeks(rotation, DUE + DAY) == []
+
+
+def test_dont_skip_puts_back_a_plan_in_a_week_that_started(sp):
+    rotation = rotate(sp, sp.template)
+    today = STARTED + 3 * DAY
+    plan, meals = _edited_and_skipped(sp, rotation, today)
+
+    [run] = unskip_week(rotation, STARTED, today=today)
+
+    plan.refresh_from_db()
+    assert (run.result, plan.state, plan.start_date) == (RunResult.PLACED, "upcoming", STARTED)
+    assert sorted(plan.meals.values_list("pk", flat=True)) == meals  # past days come back too
+
+
+def test_dont_skip_cant_put_back_a_plan_after_its_week_ended(sp):
+    rotation = rotate(sp, sp.template)
+    plan, _ = _edited_and_skipped(sp, rotation, DUE)
+    with pytest.raises(EditError, match="That week is over."):
+        unskip_week(rotation, STARTED, today=STARTED + WEEK)
+    plan.refresh_from_db()
+    assert plan.state == PlanState.REMOVED
 
 
 def test_dont_skip_on_a_week_that_started_keeps_it_skipped(sp):
@@ -890,7 +942,7 @@ def test_emptying_and_rebuilding_a_started_rotation_starts_from_row_1(sp):
 
 def test_dont_skip_a_landed_week_whose_row_was_removed(sp):
     # The review's case: A, B, C; Dec 28 landed B. On Dec 22 remove B (the anchor goes to C on
-    # Jan 4), skip Dec 28 with confirm, then Don't skip: C lands Dec 28, A Jan 4, no repeat.
+    # Jan 4), skip Dec 28 with confirm, then Don't skip: B's plan goes back on Dec 28, then C, A.
     a, b, c = one_day(sp, "A"), one_day(sp, "B"), one_day(sp, "C")
     rotation = rotate(sp, a, b, c)
     place_due_weeks(rotation, DUE)
@@ -898,17 +950,18 @@ def test_dont_skip_a_landed_week_whose_row_was_removed(sp):
     assert week_rows(rotation) == [(STARTED, "A"), (STARTED + WEEK, "B")]
     today = STARTED + DAY
     remove_entry(rotation.entries.get(template=b), today=today)
-    skip_week(rotation, STARTED + WEEK, confirm=True, today=today)
+    landed = skip_week(rotation, STARTED + WEEK, confirm=True, today=today).meal_plan
 
-    unskip_week(rotation, STARTED + WEEK, today=today)
+    [run] = unskip_week(rotation, STARTED + WEEK, today=today)
     for day in mondays(STARTED + WEEK, 3):
         place_due_weeks(rotation, day)
 
+    assert (run.meal_plan, run.meal_plan.name) == (landed, "B")
     assert week_rows(rotation, after=STARTED) == [
-        (STARTED + WEEK, "C"),
-        (STARTED + 2 * WEEK, "A"),
-        (STARTED + 3 * WEEK, "C"),
-        (STARTED + 4 * WEEK, "A"),
+        (STARTED + WEEK, None),  # B's plan; its row is gone
+        (STARTED + 2 * WEEK, "C"),
+        (STARTED + 3 * WEEK, "A"),
+        (STARTED + 4 * WEEK, "C"),
     ]
 
 
@@ -1044,7 +1097,8 @@ def test_dont_skip_a_landed_week_keeps_its_row_through_off_and_on(sp):
     move_entry(rotation.entries.get(template=c), 1, today=today)
     skip_week(rotation, STARTED + WEEK, today=today, confirm=True)
     turn_off(rotation)
-    assert unskip_week(rotation, STARTED + WEEK, today=today) == []
+    [run] = unskip_week(rotation, STARTED + WEEK, today=today)  # its plan goes back while off
+    assert run.result == RunResult.PLACED
     turn_on(rotation, today=today)
     place_due_weeks(rotation, STARTED + WEEK)
     place_due_weeks(rotation, STARTED + 2 * WEEK)

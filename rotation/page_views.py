@@ -27,15 +27,17 @@ from catalog.services import recipes as recipe_service
 from planning.models import ChangeSource, MealSlot, PlanTemplate, TemplateMeal
 from planning.services.edits import Actor, EditError
 from planning.templatetags.plans import date_range
-from planning.views import ROTATION_ADDED, ROTATION_UNDO
+from planning.views import ROTATION_ADDED, ROTATION_RESTORE, ROTATION_UNDO
 from planning.views_generate import _preview
 from rotation.models import Rotation, RotationEntry, RotationRun, RunResult
 from rotation.services import edits
-from rotation.services.callie import approve_rotation_draft, sync_callie_weeks
+from rotation.services.callie import approve_rotation_draft, can_retry, sync_callie_weeks
 from rotation.services.weeks import household_today, row_weeks, week_end, week_start
 
 CALLIE_NAME = "New plan from Callie"
 MOVE_FAILED = "Couldn't move that plan. Try again."
+REMOVED_KEY = "rotation_removed"  # session: the last few removed rows, for their Undo toasts
+REMOVED_KEPT = 5
 
 
 def _actor(request):
@@ -136,18 +138,18 @@ def _row(row_week, rotation, today) -> Row:
         return row
     this_week = week_start(today)
     result = run.result if run else ""
-    started = start <= today
     if result == RunResult.SKIPPED:
         row.status, row.dim = "Skipped", True
-        row.can_unskip = not started
+        row.can_unskip = edits.can_unskip(run, today)
     elif result == RunResult.FAILED:
         row.status, row.failed = "Couldn't make this week's plan", True
-        row.can_retry = not started
+        row.can_retry = can_retry(run, today)
     elif result == RunResult.DRAFT_WAITING:
         row.status = "Draft waiting"
         row.review_url = row.open_url
     elif result == RunResult.NOT_APPROVED:
         row.status, row.dim = "Not approved", True
+        row.can_retry = can_retry(run, today)
     elif result == RunResult.PLACED:
         row.status = "This week" if start == this_week else "On your planner"
         row.on_planner = run.meal_plan_id is not None
@@ -155,7 +157,11 @@ def _row(row_week, rotation, today) -> Row:
         row.status = "This week"
     elif entry.is_callie:
         row.status = "Callie drafts it a week ahead"
-    row.can_skip = rotation.started_on is not None and result != RunResult.SKIPPED
+    row.can_skip = (
+        rotation.started_on is not None
+        and result != RunResult.SKIPPED
+        and (start > today or row.on_planner)  # so Don't skip can undo it
+    )
     return row
 
 
@@ -281,11 +287,12 @@ def _entry(household, pk):
 @require_POST
 def remove(request, pk):
     """Remove from rotation, and Undo on an Add toast. Undo on a row that's already gone (a
-    second tap) does nothing and says so."""
+    second tap) does nothing and says so. Remove from the row menu shows a toast whose Undo puts
+    the row back (`restore`)."""
     household = get_household(request)
     undo = request.POST.get("undo") == "1"
     try:
-        edits.remove_entry(_entry(household, pk))
+        removed = edits.remove_entry(_entry(household, pk))
     except Http404, RotationEntry.DoesNotExist:
         if not undo:
             raise Http404 from None
@@ -293,7 +300,38 @@ def remove(request, pk):
     else:
         if undo:
             messages.success(request, "Removed from your rotation")
+        else:
+            kept = request.session.get(REMOVED_KEY, {})
+            kept = dict(list(kept.items())[-(REMOVED_KEPT - 1) :])
+            kept[str(removed.entry_id)] = removed.to_dict()
+            request.session[REMOVED_KEY] = kept
+            tag = f"action-{ROTATION_RESTORE}-{removed.entry_id}"
+            messages.success(request, "Removed from your rotation", extra_tags=tag)
     return redirect(_next(request, reverse("rotation:rotation")))
+
+
+@login_required
+@require_POST
+def restore(request, pk):
+    """Undo on a Remove from rotation toast: the row goes back where it was."""
+    household = get_household(request)
+    kept = request.session.get(REMOVED_KEY, {})
+    data = kept.get(str(pk))
+    if data is None:
+        if RotationEntry.objects.filter(pk=pk, rotation__household=household).exists():
+            messages.info(request, "Already back in your rotation")
+        else:
+            messages.error(request, "This can't be undone anymore.")
+        return redirect("rotation:rotation")
+    try:
+        edits.restore_entry(_rotation(household), edits.Removed.from_dict(data))
+    except EditError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, "Back in your rotation")
+    kept.pop(str(pk), None)
+    request.session[REMOVED_KEY] = kept
+    return redirect("rotation:rotation")
 
 
 @vary_on_headers("HX-Request")
@@ -347,7 +385,7 @@ def skip(request, week):
 def unskip(request, week):
     household = get_household(request)
     try:
-        edits.unskip_week(_rotation(household), _week(week))
+        edits.unskip_week(_rotation(household), _week(week), actor=_actor(request))
     except EditError as error:
         messages.error(request, str(error))
     return redirect("rotation:rotation")

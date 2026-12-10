@@ -5,6 +5,9 @@
   leaves any week with a run alone, so a skipped week stays skipped on every rerun. Don't skip
   deletes the skip run and the week lands as usual. Skipping a Callie week whose AI run is still
   going cancels that run, so no model call or draft comes after the skip.
+- Skipping a week already on the planner takes its dated plan off but keeps it on the run, so
+  Don't skip puts that same plan back with its edits (`restore_plan`), even after the week
+  started. Days already past come back as they were.
 - Edits change only weeks that haven't landed: a decided week (started, placed, or with a Callie
   draft) keeps its run, dated plan, and progress. Week k uses row k mod length until a row edit.
   Each add, remove, or move then re-anchors the rotation from the stored result of the latest
@@ -36,11 +39,22 @@ from ai.requests import MAX_PROMPT
 from ai.runs import cancel_run
 from catalog.models import Recipe, RecipeVersion
 from planning.models import MAX_DAYS, ChangeSource, MealSlot, PlanState, PlanTemplate
-from planning.services.batches import ViewMeal
+from planning.services.batches import PlanValidationError, ViewMeal
 from planning.services.edits import Actor, EditError
-from planning.services.placement import _hidden_template, _recipe_version, remove_plan
+from planning.services.placement import (
+    _hidden_template,
+    _recipe_version,
+    remove_plan,
+    restore_plan,
+)
 from rotation.models import Rotation, RotationEntry, RotationRun, RunResult
-from rotation.services.callie import has_approved_plan, has_live_draft, land_approved
+from rotation.services.callie import (
+    INVALID_PLAN,
+    can_retry,
+    has_approved_plan,
+    has_live_draft,
+    land_approved,
+)
 from rotation.services.placement import place_due_weeks
 from rotation.services.weeks import (
     WEEK,
@@ -246,7 +260,9 @@ def skip_week(
     """Skip the week starting `week_start`: nothing lands that week. Returns its run.
 
     A week already on the planner raises `OnPlanner` unless `confirm` is set; then its dated plan
-    comes off the planner (`remove_plan`, as `actor`, default the owner by hand). A week that
+    comes off the planner (`remove_plan`, as `actor`, default the owner by hand) and stays on the
+    run, so Don't skip can put it back. A week that started can be skipped only then, so Don't
+    skip can always undo a skip. A week that
     failed or is waiting on a draft is skipped too. Skipping a skipped week does nothing. A week
     that ended, or one before the rotation's first week, can't be skipped.
     """
@@ -271,7 +287,11 @@ def skip_week(
             run = RotationRun(rotation=rotation, week_start=start)
             run.entry = entry_for_week(rotation, start)
         plan = run.meal_plan
-        if plan is not None and plan.state != PlanState.REMOVED:
+        on_planner = plan is not None and plan.state != PlanState.REMOVED
+        if start <= today and not on_planner:
+            # Don't skip couldn't undo it: the week would land with days already gone.
+            raise EditError("This week has started, so it can't be skipped.")
+        if on_planner:
             if not confirm:
                 raise OnPlanner(run)
             remove_plan(plan, actor or Actor(household.owner, ChangeSource.MANUAL))
@@ -282,34 +302,75 @@ def skip_week(
             RunState.WAITING,
         ):
             cancel_run(ai_run)  # a running one stops before its next model call
-        run.skipped, run.result, run.reason, run.meal_plan = True, RunResult.SKIPPED, "", None
+        run.skipped, run.result, run.reason = True, RunResult.SKIPPED, ""
         run.save()
         return run
 
 
+def can_unskip(run: RotationRun, today: datetime.date) -> bool:
+    """Whether Don't skip can undo this skipped week: it hasn't started, or the plan that was on
+    the planner can go back (any time before the week ends)."""
+    if not run.skipped:
+        return False
+    if run.meal_plan_id is not None:
+        return week_end(run.week_start) >= today
+    return run.week_start > today
+
+
+def _put_back(household: Household, run: RotationRun, actor: Actor) -> None:
+    """Don't skip on a week whose plan came off the planner: the same dated plan goes back with
+    its edits, and the week reads placed again. Call inside the edit's transaction."""
+    plan = run.meal_plan
+    if plan.state == PlanState.REMOVED:
+        try:
+            with transaction.atomic():
+                restore_plan(plan, plan.revision, actor)
+        except PlanValidationError as error:
+            raise EditError(INVALID_PLAN) from error
+    run.skipped, run.result, run.reason = False, RunResult.PLACED, ""
+    run.save(update_fields=["skipped", "result", "reason", "updated_at"])
+
+
 def unskip_week(
-    rotation: Rotation, week_start: datetime.date, *, today: datetime.date | None = None
+    rotation: Rotation,
+    week_start: datetime.date,
+    *,
+    actor: Actor | None = None,
+    today: datetime.date | None = None,
 ) -> list[RotationRun]:
-    """Don't skip: the week lands as usual. Deletes the skip run so the placement task places the
-    week; if it is due now it lands right away. Returns the runs made now.
+    """Don't skip: the week lands as usual. Returns the runs placed now.
+
+    A week whose plan came off the planner when it was skipped gets that same plan back, edits
+    and all (as `actor`, default the owner by hand), and returns its run; this works until the
+    week ends. Otherwise it deletes the skip run so the placement task places the week; if it is
+    due now it lands right away.
 
     A Callie week whose draft is still live keeps its run and goes back to draft waiting, so no
     second AI run starts; returns no runs then. One approved before the skip places its saved
     plan again and returns its run. Any other Callie week (its run failed, was cancelled, or was
     discarded) drafts afresh.
 
-    A week that started stays skipped (it would land with days already gone). Doing nothing when
-    the week isn't skipped keeps a double tap harmless.
+    Any other week that started stays skipped (it would land with days already gone). Doing
+    nothing when the week isn't skipped keeps a double tap harmless.
     """
     start = _check_monday(week_start)
     with transaction.atomic():
         household, rotation = _lock(rotation)
         today = _today(household, today)
-        run = rotation.runs.filter(week_start=start, skipped=True).first()
+        run = (
+            rotation.runs.select_related("meal_plan", "generation_run")
+            .filter(week_start=start, skipped=True)
+            .first()
+        )
         if run is None:
             return []
-        if start <= today:
+        if not can_unskip(run, today):
+            if week_end(start) < today:
+                raise EditError("That week is over.")
             raise EditError("This week has started, so it stays skipped.")
+        if run.meal_plan_id is not None:
+            _put_back(household, run, actor or Actor(household.owner, ChangeSource.MANUAL))
+            return [run]
         ai_run = run.generation_run
         if has_approved_plan(ai_run):
             land_approved(household, run)
@@ -327,11 +388,12 @@ def unskip_week(
 def retry_week(
     rotation: Rotation, week_start: datetime.date, *, today: datetime.date | None = None
 ) -> list[RotationRun]:
-    """Try again on a failed week: deletes the failed run and places the week again if it is due.
-    Returns the runs made now. A failed run is final until then.
+    """Try again on a failed week, or a Callie week whose draft was discarded: deletes the run
+    and places the week again if it is due (a Callie week drafts afresh). Returns the runs made
+    now. A failed run is final until then.
 
-    Only a failed week that hasn't started can be tried again. Doing nothing when the week has no
-    failed run keeps a double tap harmless.
+    Only a week that hasn't started can be tried again. Doing nothing when the week has no run
+    keeps a double tap harmless.
     """
     start = _check_monday(week_start)
     with transaction.atomic():
@@ -340,10 +402,10 @@ def retry_week(
         run = rotation.runs.filter(week_start=start).first()
         if run is None:
             return []
-        if run.result != RunResult.FAILED:
+        if not can_retry(run, today):
+            if start <= today:
+                raise EditError("This week has started.")
             raise EditError("Only a week that failed can be tried again.")
-        if start <= today:
-            raise EditError("This week has started.")
         _keep_row(rotation, run, today)
         run.delete()
     return _place_now(rotation, today)[0]
@@ -465,13 +527,125 @@ def _entry(rotation: Rotation, entry: RotationEntry) -> RotationEntry:
     return row
 
 
-def remove_entry(entry: RotationEntry, *, today: datetime.date | None = None) -> None:
+@dataclass(frozen=True)
+class Removed:
+    """A row Remove from rotation took out and the rotation just before, so Undo can put it back
+    as it was. `to_dict` and `from_dict` carry it through the session."""
+
+    entry_id: int
+    position: int
+    template_id: int | None
+    prompt: str
+    days: int | None
+    meals: list[str] | None
+    was_on: bool
+    rows: list[int]
+    anchor_week: datetime.date | None
+    anchor_position: int
+    runs: dict[int, int | None]
+
+    def to_dict(self) -> dict:
+        data = self.__dict__.copy()
+        data["anchor_week"] = self.anchor_week.isoformat() if self.anchor_week else None
+        data["runs"] = {str(pk): entry_id for pk, entry_id in self.runs.items()}
+        return data
+
+    @classmethod
+    def from_dict(cls, data: Mapping) -> Removed:
+        week = data["anchor_week"]
+        return cls(
+            **{
+                **data,
+                "anchor_week": datetime.date.fromisoformat(week) if week else None,
+                "runs": {int(pk): entry_id for pk, entry_id in data["runs"].items()},
+            }
+        )
+
+
+CHANGED_SINCE = "Your rotation changed since, so this can't be undone."
+
+
+def remove_entry(entry: RotationEntry, *, today: datetime.date | None = None) -> Removed:
     """Remove a row: later weeks move up. Removing the last row turns the rotation off. Weeks
-    that already landed keep their dated plans; their runs lose the row link."""
+    that already landed keep their dated plans; their runs lose the row link. Returns what
+    `restore_entry` needs to undo it."""
     with transaction.atomic():
         household, rotation = _lock(entry.rotation)
         row = _entry(rotation, entry)
+        rows = _rows(rotation)
+        removed = Removed(
+            entry_id=row.pk,
+            position=rows.index(row),
+            template_id=row.template_id,
+            prompt=row.prompt,
+            days=row.days,
+            meals=list(row.meals) if row.meals is not None else None,
+            was_on=rotation.is_on,
+            rows=[r.pk for r in rows],
+            anchor_week=rotation.anchor_week,
+            anchor_position=rotation.anchor_position,
+            runs=dict(rotation.runs.values_list("pk", "entry_id")),
+        )
         remove_rows(rotation, rotation.entries.filter(pk=row.pk), _today(household, today))
+    return removed
+
+
+def restore_entry(
+    rotation: Rotation, removed: Removed, *, today: datetime.date | None = None
+) -> RotationEntry:
+    """Undo Remove from rotation: the row comes back where it was, weeks use the rows they used
+    before, and the rotation turns back on if removing the last row turned it off. Returns the
+    row. A row already back is returned as is, so a double tap is harmless.
+
+    Raises `EditError` if the rows or weeks changed since (an add, remove, move, or a week that
+    landed), or the row's saved plan was archived or deleted.
+    """
+    with transaction.atomic():
+        household, rotation = _lock(rotation)
+        today = _today(household, today)
+        back = rotation.entries.filter(pk=removed.entry_id).first()
+        if back is not None:
+            return back
+        rows = _rows(rotation)
+        kept = [pk for pk in removed.rows if pk != removed.entry_id]
+        runs = dict(rotation.runs.values_list("pk", "entry_id"))
+        if [row.pk for row in rows] != kept or set(runs) != set(removed.runs):
+            raise EditError(CHANGED_SINCE)
+        template = None
+        if removed.template_id is not None:
+            template = PlanTemplate.objects.select_for_update()
+            template = template.filter(pk=removed.template_id, household=household).first()
+            if template is None:
+                raise EditError("That plan was deleted.")
+            if template.is_archived:
+                raise EditError("Archived plans can't join the rotation.")
+        row = RotationEntry.objects.create(
+            pk=removed.entry_id,
+            rotation=rotation,
+            position=len(rows),
+            template=template,
+            prompt=removed.prompt,
+            days=removed.days,
+            meals=removed.meals,
+        )
+        rows.insert(removed.position, row)
+        _renumber(rows)
+        moved = [
+            RotationRun(pk=pk, entry_id=entry_id)
+            for pk, entry_id in removed.runs.items()
+            if runs[pk] != entry_id
+        ]
+        RotationRun.objects.bulk_update(moved, ["entry"])
+        turned_on = removed.was_on and not rotation.is_on
+        rotation.anchor_week, rotation.anchor_position = (
+            removed.anchor_week,
+            removed.anchor_position,
+        )
+        rotation.is_on = rotation.is_on or removed.was_on
+        rotation.save(update_fields=["anchor_week", "anchor_position", "is_on", "updated_at"])
+    if turned_on:
+        _place_now(rotation, today)
+    return row
 
 
 def move_entry(
