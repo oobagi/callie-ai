@@ -1,0 +1,48 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: tuna-pasta-salad
+title: Tuna pasta salad
+kind: dish
+summary: Cold penne with tuna, peas, carrots, and celery in a lemony mayo dressing.
+yield: {amount: 4, unit: count}
+storage_rule: deli-salads
+equipment: []
+tags:
+  cuisine: [american]
+  category: [pasta, salad]
+ingredients:
+  - {ingredient: tuna-canned-in-water, amount: 230, unit: g}
+  - {ingredient: mayonnaise, amount: 120, unit: g}
+  - {ingredient: celery, amount: 100, unit: g}
+  - {ingredient: red-onion, amount: 0.5, unit: count}
+  - {ingredient: frozen-peas-and-carrots, amount: 150, unit: g}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: cooked-penne, amount: 600, unit: g}
+steps:
+  - id: thaw
+    text: Rinse the peas and carrots under warm water to thaw, then drain well.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: chop
+    text: Dice the celery and onion and drain the tuna.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: mix
+    text: Mix the mayonnaise, lemon juice, salt, and pepper, then fold in everything else.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [thaw, chop]
+  - id: chill
+    text: Chill before packing into four containers.
+    active_minutes: 2
+    hands_off_minutes: 30
+    after: [mix]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

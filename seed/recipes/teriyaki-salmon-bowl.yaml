@@ -1,0 +1,58 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: teriyaki-salmon-bowl
+title: Teriyaki salmon bowl
+kind: dish
+summary: Honey teriyaki salmon over brown rice with edamame and scallions.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, sheet-pan, saucepan-with-lid, stovetop]
+tags:
+  cuisine: [japanese]
+  category: [bowl]
+ingredients:
+  - {ingredient: salmon-fillet-raw, amount: 600, unit: g}
+  - {ingredient: soy-sauce, amount: 60, unit: mL}
+  - {ingredient: honey, amount: 40, unit: g}
+  - {ingredient: garlic, amount: 2, unit: count}
+  - {ingredient: ginger-root, amount: 10, unit: g}
+  - {ingredient: edamame-shelled-frozen, amount: 300, unit: g}
+  - {ingredient: scallions, amount: 20, unit: g}
+  - {ingredient: water, amount: 1530, unit: mL}
+components:
+  - {recipe: rice-cooker-brown-rice, amount: 600, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 400°F (200°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: sauce
+    text: Simmer the soy sauce, honey, grated garlic and ginger, and 30 mL of the water until syrupy.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: []
+  - id: glaze
+    text: Set the salmon on the sheet pan and brush with half the sauce.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [sauce]
+  - id: bake
+    text: Bake until the salmon reaches 145°F (63°C).
+    active_minutes: 1
+    hands_off_minutes: 12
+    after: [preheat, glaze]
+  - id: edamame
+    text: Boil the edamame in the rest of the water until tender, then drain.
+    active_minutes: 2
+    hands_off_minutes: 8
+    after: [sauce]
+  - id: assemble
+    text: Divide the rice, salmon, and edamame among four containers, spoon over the rest of the sauce, and top with sliced scallions.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [bake, edamame]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

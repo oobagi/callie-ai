@@ -1,0 +1,48 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: seasoned-ground-turkey
+title: Taco-seasoned ground turkey
+kind: component
+summary: Ground turkey browned with onion, garlic, and taco spices.
+yield: {amount: 800, unit: g}
+serving_amount: {amount: 130, unit: g}
+storage_rule: cooked-poultry
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [protein]
+ingredients:
+  - {ingredient: ground-turkey-raw, amount: 900, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: chili-powder, amount: 10, unit: g}
+  - {ingredient: ground-cumin, amount: 5, unit: g}
+  - {ingredient: paprika, amount: 3, unit: g}
+  - {ingredient: salt, amount: 6, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Dice the onion and mince the garlic.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: soften
+    text: Cook the onion in the oil over medium heat until soft, then add the garlic.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [chop]
+  - id: brown
+    text: Add the turkey and cook, breaking it up, until no pink remains.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: [soften]
+  - id: season
+    text: Stir in the spices, salt, and a splash of water, and simmer until thick.
+    active_minutes: 2
+    hands_off_minutes: 3
+    after: [brown]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

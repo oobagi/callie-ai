@@ -1,0 +1,55 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: peanut-tofu-noodle-bowl
+title: Peanut tofu noodle bowl
+kind: dish
+summary: Rice noodles and crispy tofu in a lime peanut sauce with crunchy vegetables.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [thai]
+  category: [noodles, bowl]
+ingredients:
+  - {ingredient: rice-noodles-dry, amount: 225, unit: g}
+  - {ingredient: peanut-butter, amount: 90, unit: g}
+  - {ingredient: soy-sauce, amount: 45, unit: mL}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: maple-syrup, amount: 30, unit: mL}
+  - {ingredient: garlic, amount: 2, unit: count}
+  - {ingredient: carrot, amount: 200, unit: g}
+  - {ingredient: scallions, amount: 30, unit: g}
+  - {ingredient: cucumber, amount: 250, unit: g}
+  - {ingredient: water, amount: 3060, unit: mL}
+components:
+  - {recipe: baked-tofu, amount: 450, unit: g}
+steps:
+  - id: boil-water
+    text: Bring 3 liters of the water to a boil.
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: noodles
+    text: Cook the noodles until tender, then drain and rinse with cold water.
+    active_minutes: 2
+    hands_off_minutes: 6
+    after: [boil-water]
+  - id: sauce
+    text: Whisk the peanut butter, soy sauce, lime juice, maple syrup, grated garlic, and the rest of the water until smooth.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: veg
+    text: Cut the carrot and cucumber into matchsticks and slice the scallions.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss the noodles with the sauce and divide among four containers with the vegetables and tofu.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [noodles, sauce, veg]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

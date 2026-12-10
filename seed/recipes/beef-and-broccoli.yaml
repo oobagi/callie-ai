@@ -1,0 +1,54 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: beef-and-broccoli
+title: Beef and broccoli
+kind: dish
+summary: Seared sirloin and broccoli in a garlic ginger soy sauce over rice.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [chinese]
+  category: [stir fry]
+ingredients:
+  - {ingredient: beef-sirloin-raw, amount: 680, unit: g}
+  - {ingredient: broccoli, amount: 500, unit: g}
+  - {ingredient: soy-sauce, amount: 60, unit: mL}
+  - {ingredient: brown-sugar, amount: 25, unit: g}
+  - {ingredient: cornstarch, amount: 15, unit: g}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: ginger-root, amount: 15, unit: g}
+  - {ingredient: canola-oil, amount: 30, unit: mL}
+  - {ingredient: water, amount: 120, unit: mL}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: slice
+    text: Slice the beef thin against the grain and cut the broccoli into florets.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: sauce
+    text: Whisk the soy sauce, brown sugar, cornstarch, grated garlic and ginger, and the water.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: broccoli
+    text: Cook the broccoli in half the oil with a splash of water until bright green, then set aside.
+    active_minutes: 3
+    hands_off_minutes: 3
+    after: [slice]
+  - id: sear
+    text: Sear the beef in the rest of the oil in two batches.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [broccoli]
+  - id: combine
+    text: Return the broccoli, add the sauce, and stir until glossy. Pack with the rice.
+    active_minutes: 4
+    hands_off_minutes: 2
+    after: [sear, sauce]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

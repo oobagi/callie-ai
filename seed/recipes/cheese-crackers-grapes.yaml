@@ -1,0 +1,37 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: cheese-crackers-grapes
+title: Cheese, crackers, and grapes
+kind: snack
+summary: Snack boxes of cheddar cubes, crackers, and grapes.
+yield: {amount: 4, unit: count}
+storage_rule: cheese-crackers-grapes
+equipment: []
+tags:
+  cuisine: [american]
+  category: [snack box]
+ingredients:
+  - {ingredient: cheddar-cheese, amount: 170, unit: g}
+  - {ingredient: whole-wheat-crackers, amount: 120, unit: g}
+  - {ingredient: grapes, amount: 500, unit: g}
+components: []
+steps:
+  - id: grapes
+    text: Rinse the grapes, dry them, and pull them off the stems.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: cheese
+    text: Cut the cheddar into cubes.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: pack
+    text: Divide among four boxes, keeping the crackers in a separate section so they stay crisp.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [grapes, cheese]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

@@ -1,0 +1,43 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: chicken-burrito-bowl
+title: Chicken burrito bowl
+kind: dish
+summary: Brown rice, black beans, and shredded chicken with charred corn and fresh salsa.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [bowl]
+ingredients:
+  - {ingredient: tomato, amount: 300, unit: g}
+  - {ingredient: red-onion, amount: 0.5, unit: count}
+  - {ingredient: cilantro, amount: 15, unit: g}
+  - {ingredient: lime, amount: 2, unit: count}
+  - {ingredient: frozen-corn, amount: 300, unit: g}
+  - {ingredient: salt, amount: 2, unit: g}
+components:
+  - {recipe: rice-cooker-brown-rice, amount: 600, unit: g}
+  - {recipe: slow-cooker-black-beans, amount: 700, unit: g}
+  - {recipe: pressure-cooker-shredded-chicken, amount: 600, unit: g}
+steps:
+  - id: corn
+    text: Cook the corn in a dry skillet over high heat until spotted brown.
+    active_minutes: 2
+    hands_off_minutes: 6
+    after: []
+  - id: salsa
+    text: Dice the tomatoes and onion, chop the cilantro, and mix with the juice of one lime and the salt.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Divide the rice, beans, chicken, and corn among four containers. Pack the salsa and lime wedges on the side.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [corn, salsa]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

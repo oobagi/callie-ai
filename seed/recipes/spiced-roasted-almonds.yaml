@@ -1,0 +1,43 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: spiced-roasted-almonds
+title: Spiced roasted almonds
+kind: snack
+summary: Paprika roasted almonds in small handful portions.
+yield: {amount: 10, unit: count}
+storage_rule: roasted-nuts
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: []
+  category: [nuts]
+ingredients:
+  - {ingredient: almonds, amount: 300, unit: g}
+  - {ingredient: olive-oil, amount: 10, unit: mL}
+  - {ingredient: paprika, amount: 3, unit: g}
+  - {ingredient: salt, amount: 4, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 350°F (175°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: toss
+    text: Toss the almonds with the oil, paprika, and salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: roast
+    text: Roast in one layer until fragrant, stirring once.
+    active_minutes: 2
+    hands_off_minutes: 12
+    after: [preheat, toss]
+  - id: cool
+    text: Cool on the pan, then portion into small bags.
+    active_minutes: 3
+    hands_off_minutes: 20
+    after: [roast]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

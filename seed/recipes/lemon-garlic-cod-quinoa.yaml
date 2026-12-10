@@ -1,0 +1,48 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: lemon-garlic-cod-quinoa
+title: Lemon garlic cod with quinoa
+kind: dish
+summary: Baked cod with lemon and garlic over quinoa and roasted vegetables.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, baking-dish]
+tags:
+  cuisine: [mediterranean]
+  category: [fish]
+ingredients:
+  - {ingredient: cod-fillet-raw, amount: 680, unit: g}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: dried-oregano, amount: 1, unit: g}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: cooked-quinoa, amount: 600, unit: g}
+  - {recipe: sheet-pan-roasted-vegetables, amount: 600, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 400°F (200°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: season
+    text: Set the cod in the baking dish and top with the oil, lemon juice, minced garlic, oregano, salt, and pepper.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: bake
+    text: Bake until the cod flakes and reaches 145°F (63°C).
+    active_minutes: 1
+    hands_off_minutes: 14
+    after: [preheat, season]
+  - id: pack
+    text: Pack the cod with the quinoa and vegetables in four containers and spoon over the pan juices.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

@@ -1,0 +1,47 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: roasted-chicken-thighs
+title: Roasted chicken thighs
+kind: component
+summary: Paprika and oregano chicken thighs to slice into bowls and pasta.
+yield: {amount: 1050, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: cooked-poultry
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: []
+  category: [protein]
+ingredients:
+  - {ingredient: chicken-thigh-boneless-raw, amount: 1400, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: garlic-powder, amount: 4, unit: g}
+  - {ingredient: paprika, amount: 4, unit: g}
+  - {ingredient: dried-oregano, amount: 2, unit: g}
+  - {ingredient: salt, amount: 8, unit: g}
+  - {ingredient: black-pepper, amount: 2, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: season
+    text: Toss the thighs with the oil and spices and spread them on the sheet pan.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: roast
+    text: Roast until the thickest piece reads 175°F (80°C).
+    active_minutes: 1
+    hands_off_minutes: 22
+    after: [preheat, season]
+  - id: rest
+    text: Rest a few minutes, then slice or chop.
+    active_minutes: 3
+    hands_off_minutes: 5
+    after: [roast]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

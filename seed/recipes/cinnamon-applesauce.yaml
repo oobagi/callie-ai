@@ -1,0 +1,42 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: cinnamon-applesauce
+title: Cinnamon applesauce
+kind: snack
+summary: Chunky unsweetened applesauce with cinnamon.
+yield: {amount: 6, unit: count}
+storage_rule: homemade-applesauce
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [american]
+  category: [fruit]
+ingredients:
+  - {ingredient: apple, amount: 1400, unit: g}
+  - {ingredient: water, amount: 120, unit: mL}
+  - {ingredient: ground-cinnamon, amount: 3, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Peel, core, and chop the apples.
+    active_minutes: 12
+    hands_off_minutes: 0
+    after: []
+  - id: simmer
+    text: Simmer the apples with the water and cinnamon, covered, until very soft.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [chop]
+  - id: mash
+    text: Mash with a potato masher or fork.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [simmer]
+  - id: cool
+    text: Cool before packing into jars.
+    active_minutes: 1
+    hands_off_minutes: 30
+    after: [mash]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

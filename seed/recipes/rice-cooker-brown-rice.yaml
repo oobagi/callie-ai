@@ -1,0 +1,43 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: rice-cooker-brown-rice
+title: Rice cooker brown rice
+kind: component
+summary: Hands-off long-grain brown rice for bowls and sides.
+yield: {amount: 1100, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: cooked-rice
+equipment: [rice-cooker]
+tags:
+  cuisine: []
+  category: [grain, side]
+ingredients:
+  - {ingredient: brown-rice-long-grain-raw, amount: 370, unit: g}
+  - {ingredient: water, amount: 830, unit: mL}
+  - {ingredient: salt, amount: 3, unit: g}
+components: []
+steps:
+  - id: rinse
+    text: Rinse the rice in a sieve until the water runs mostly clear.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: cook
+    text: Add the rice, water, and salt to the rice cooker and run the brown rice setting.
+    active_minutes: 2
+    hands_off_minutes: 50
+    after: [rinse]
+  - id: rest
+    text: Let the rice rest on keep-warm, then fluff with a paddle.
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: [cook]
+  - id: cool
+    text: Spread on a plate to cool before packing and chilling.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [rest]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

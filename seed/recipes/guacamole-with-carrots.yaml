@@ -1,0 +1,45 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: guacamole-with-carrots
+title: Guacamole with carrot sticks
+kind: snack
+summary: Lime and cilantro guacamole with carrot sticks for dipping.
+yield: {amount: 4, unit: count}
+storage_rule: guacamole
+equipment: []
+tags:
+  cuisine: [mexican]
+  category: [dip, vegetable]
+ingredients:
+  - {ingredient: avocado, amount: 3, unit: count}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: red-onion, amount: 0.5, unit: count}
+  - {ingredient: cilantro, amount: 10, unit: g}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: carrot, amount: 400, unit: g}
+components: []
+steps:
+  - id: carrots
+    text: Peel the carrots and cut them into sticks.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: chop
+    text: Finely chop the onion and cilantro and juice the lime.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: mash
+    text: Mash the avocados with the lime juice, onion, cilantro, and salt.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [chop]
+  - id: pack
+    text: Press plastic wrap onto the guacamole to slow browning and pack the carrots alongside.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [carrots, mash]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

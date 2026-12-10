@@ -1,0 +1,38 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: lemon-herb-vinaigrette
+title: Lemon herb vinaigrette
+kind: component
+summary: Bright lemon and oregano dressing for bowls and salads.
+yield: {amount: 200, unit: mL}
+serving_amount: {amount: 30, unit: mL}
+storage_rule: homemade-vinaigrette
+equipment: []
+tags:
+  cuisine: [mediterranean]
+  category: [dressing, sauce]
+ingredients:
+  - {ingredient: olive-oil, amount: 120, unit: mL}
+  - {ingredient: red-wine-vinegar, amount: 45, unit: mL}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: yellow-mustard, amount: 8, unit: g}
+  - {ingredient: garlic, amount: 1, unit: count}
+  - {ingredient: dried-oregano, amount: 1, unit: g}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: prep
+    text: Juice the lemon and mince the garlic.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: shake
+    text: Shake everything in a jar with a tight lid until creamy.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [prep]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

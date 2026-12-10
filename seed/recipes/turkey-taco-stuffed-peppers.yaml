@@ -1,0 +1,49 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: turkey-taco-stuffed-peppers
+title: Turkey taco stuffed peppers
+kind: dish
+summary: Bell pepper halves stuffed with taco turkey, rice, and tomatoes under melted cheddar.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, baking-dish]
+tags:
+  cuisine: [mexican]
+  category: [casserole]
+ingredients:
+  - {ingredient: bell-pepper, amount: 4, unit: count}
+  - {ingredient: diced-tomatoes-canned, amount: 400, unit: g}
+  - {ingredient: cheddar-cheese, amount: 100, unit: g}
+components:
+  - {recipe: seasoned-ground-turkey, amount: 500, unit: g}
+  - {recipe: steamed-white-rice, amount: 300, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 375°F (190°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: peppers
+    text: Halve the peppers through the stem and scoop out the seeds.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: fill
+    text: Mix the turkey, rice, and tomatoes, then pack the filling into the pepper halves in the baking dish.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [peppers]
+  - id: bake
+    text: Cover with foil and bake until the peppers are tender.
+    active_minutes: 1
+    hands_off_minutes: 25
+    after: [preheat, fill]
+  - id: cheese
+    text: Uncover, top with the cheddar, and bake until melted.
+    active_minutes: 1
+    hands_off_minutes: 8
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

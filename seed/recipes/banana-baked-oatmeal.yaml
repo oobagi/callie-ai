@@ -1,0 +1,53 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: banana-baked-oatmeal
+title: Banana blueberry baked oatmeal
+kind: dish
+summary: Sliceable baked oats with banana, blueberries, and maple.
+yield: {amount: 6, unit: count}
+storage_rule: casseroles-with-eggs
+equipment: [oven, baking-dish]
+tags:
+  cuisine: [american]
+  category: [breakfast]
+ingredients:
+  - {ingredient: rolled-oats, amount: 240, unit: g}
+  - {ingredient: milk-2-percent, amount: 480, unit: mL}
+  - {ingredient: egg-large, amount: 2, unit: count}
+  - {ingredient: banana, amount: 2, unit: count}
+  - {ingredient: maple-syrup, amount: 60, unit: mL}
+  - {ingredient: baking-powder, amount: 6, unit: g}
+  - {ingredient: ground-cinnamon, amount: 3, unit: g}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: blueberries, amount: 150, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 375°F (190°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: mix
+    text: Mash the bananas, then whisk in the milk, eggs, and maple syrup. Stir in the oats, baking powder, cinnamon, and salt.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: pour
+    text: Pour into the greased baking dish and scatter the blueberries on top.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [mix]
+  - id: bake
+    text: Bake until set and golden.
+    active_minutes: 1
+    hands_off_minutes: 40
+    after: [preheat, pour]
+  - id: cool
+    text: Cool, then cut into six squares.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

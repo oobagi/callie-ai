@@ -1,0 +1,55 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: chicken-coconut-curry
+title: Chicken coconut curry
+kind: dish
+summary: Chicken thighs and spinach in a mild coconut tomato curry over rice.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [indian]
+  category: [curry]
+ingredients:
+  - {ingredient: chicken-thigh-boneless-raw, amount: 700, unit: g}
+  - {ingredient: coconut-milk-canned, amount: 400, unit: mL}
+  - {ingredient: curry-powder, amount: 12, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: ginger-root, amount: 15, unit: g}
+  - {ingredient: diced-tomatoes-canned, amount: 400, unit: g}
+  - {ingredient: canola-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 5, unit: g}
+  - {ingredient: spinach, amount: 120, unit: g}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: chop
+    text: Dice the onion, grate the garlic and ginger, and cut the chicken into bite-size pieces.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: saute
+    text: Cook the onion in the oil until soft, then add the garlic, ginger, and curry powder.
+    active_minutes: 3
+    hands_off_minutes: 6
+    after: [chop]
+  - id: simmer
+    text: Add the chicken, tomatoes, coconut milk, and salt and simmer until the chicken reaches 165°F (74°C).
+    active_minutes: 3
+    hands_off_minutes: 20
+    after: [saute]
+  - id: spinach
+    text: Stir in the spinach until wilted.
+    active_minutes: 2
+    hands_off_minutes: 2
+    after: [simmer]
+  - id: pack
+    text: Pack with the rice in four containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [spinach]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

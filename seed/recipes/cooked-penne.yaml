@@ -1,0 +1,38 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: cooked-penne
+title: Cooked penne
+kind: component
+summary: Penne boiled al dente for baked, tossed, and cold pasta dishes.
+yield: {amount: 1000, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: cooked-pasta
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [italian]
+  category: [pasta, side]
+ingredients:
+  - {ingredient: penne-pasta-dry, amount: 450, unit: g}
+  - {ingredient: water, amount: 4000, unit: mL}
+  - {ingredient: salt, amount: 20, unit: g}
+components: []
+steps:
+  - id: boil-water
+    text: Bring the water and salt to a rolling boil.
+    active_minutes: 2
+    hands_off_minutes: 12
+    after: []
+  - id: cook
+    text: Add the penne and cook, stirring now and then, until just al dente.
+    active_minutes: 2
+    hands_off_minutes: 9
+    after: [boil-water]
+  - id: drain
+    text: Drain, rinse briefly with cold water so the pasta stops cooking, and drain well.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [cook]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

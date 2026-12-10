@@ -1,0 +1,44 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: pesto-chicken-penne
+title: Pesto chicken penne
+kind: dish
+summary: Penne and roasted chicken tossed with fresh basil pesto and spinach.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [food-processor]
+tags:
+  cuisine: [italian]
+  category: [pasta]
+ingredients:
+  - {ingredient: basil, amount: 60, unit: g}
+  - {ingredient: pine-nuts, amount: 40, unit: g}
+  - {ingredient: parmesan-grated, amount: 50, unit: g}
+  - {ingredient: olive-oil, amount: 90, unit: mL}
+  - {ingredient: garlic, amount: 2, unit: count}
+  - {ingredient: lemon, amount: 0.5, unit: count}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: spinach, amount: 120, unit: g}
+components:
+  - {recipe: cooked-penne, amount: 800, unit: g}
+  - {recipe: roasted-chicken-thighs, amount: 500, unit: g}
+steps:
+  - id: pesto
+    text: Pulse the basil, pine nuts, parmesan, garlic, lemon juice, and salt, then stream in the oil until smooth.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: chicken
+    text: Chop the chicken and roughly chop the spinach.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss the penne, chicken, and spinach with the pesto and divide among four containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [pesto, chicken]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

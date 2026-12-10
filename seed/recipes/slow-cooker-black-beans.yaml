@@ -1,0 +1,46 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: slow-cooker-black-beans
+title: Slow cooker black beans
+kind: component
+summary: Dried black beans cooked soft with onion, garlic, and cumin.
+yield: {amount: 1300, unit: g}
+serving_amount: {amount: 175, unit: g}
+storage_rule: leftovers-without-meat
+equipment: [slow-cooker]
+tags:
+  cuisine: [mexican]
+  category: [legume, side]
+ingredients:
+  - {ingredient: black-beans-dry, amount: 450, unit: g}
+  - {ingredient: water, amount: 1900, unit: mL}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: ground-cumin, amount: 4, unit: g}
+  - {ingredient: salt, amount: 8, unit: g}
+components: []
+steps:
+  - id: rinse
+    text: Pick over the beans for stones and rinse them.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: chop
+    text: Dice the onion and smash the garlic.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: cook
+    text: Add the beans, water, onion, garlic, and cumin to the slow cooker and cook on low until tender.
+    active_minutes: 2
+    hands_off_minutes: 420
+    after: [rinse, chop]
+  - id: season
+    text: Stir in the salt and let the beans sit in their liquid for 15 minutes.
+    active_minutes: 1
+    hands_off_minutes: 15
+    after: [cook]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

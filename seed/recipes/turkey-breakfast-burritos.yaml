@@ -1,0 +1,51 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: turkey-breakfast-burritos
+title: Turkey breakfast burritos
+kind: dish
+summary: Freezer-friendly burritos with eggs, taco turkey, black beans, and cheddar.
+yield: {amount: 6, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [breakfast]
+ingredients:
+  - {ingredient: egg-large, amount: 8, unit: count}
+  - {ingredient: flour-tortilla, amount: 6, unit: count}
+  - {ingredient: cheddar-cheese, amount: 120, unit: g}
+  - {ingredient: canola-oil, amount: 10, unit: mL}
+  - {ingredient: salt, amount: 2, unit: g}
+components:
+  - {recipe: seasoned-ground-turkey, amount: 400, unit: g}
+  - {recipe: slow-cooker-black-beans, amount: 350, unit: g}
+steps:
+  - id: warm
+    text: Warm the turkey and drained beans in the skillet, then move to a bowl.
+    active_minutes: 2
+    hands_off_minutes: 4
+    after: []
+  - id: whisk
+    text: Whisk the eggs with the salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: scramble
+    text: Scramble the eggs in the oil over medium-low heat until just set.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [warm, whisk]
+  - id: cool
+    text: Let the fillings cool so the tortillas don't steam.
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: [scramble]
+  - id: roll
+    text: Fill each tortilla with eggs, turkey, beans, and cheddar, roll tight, and wrap.
+    active_minutes: 12
+    hands_off_minutes: 0
+    after: [cool]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

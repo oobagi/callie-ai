@@ -1,0 +1,32 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: turkey-cheddar-roll-ups
+title: Turkey and cheddar roll-ups
+kind: snack
+summary: Deli turkey rolled around cheddar and spinach.
+yield: {amount: 4, unit: count}
+storage_rule: deli-meat-roll-ups
+equipment: []
+tags:
+  cuisine: [american]
+  category: [protein]
+ingredients:
+  - {ingredient: deli-turkey-sliced, amount: 340, unit: g}
+  - {ingredient: cheddar-cheese, amount: 170, unit: g}
+  - {ingredient: spinach, amount: 60, unit: g}
+components: []
+steps:
+  - id: roll
+    text: Lay out the turkey slices, top each with cheddar and a few spinach leaves, and roll up tight.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: pack
+    text: Pack the rolls seam side down in four containers.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [roll]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

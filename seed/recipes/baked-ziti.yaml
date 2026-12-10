@@ -1,0 +1,49 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: baked-ziti
+title: Baked ziti with spinach
+kind: dish
+summary: Penne baked in marinara with spinach, mozzarella, and parmesan.
+yield: {amount: 6, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [oven, baking-dish]
+tags:
+  cuisine: [italian]
+  category: [pasta, casserole]
+ingredients:
+  - {ingredient: mozzarella-part-skim, amount: 225, unit: g}
+  - {ingredient: parmesan-grated, amount: 40, unit: g}
+  - {ingredient: spinach, amount: 150, unit: g}
+components:
+  - {recipe: cooked-penne, amount: 900, unit: g}
+  - {recipe: marinara-sauce, amount: 900, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 375°F (190°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: mix
+    text: Mix the penne, marinara, chopped spinach, and half the mozzarella.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: layer
+    text: Spread in the baking dish and top with the rest of the mozzarella and the parmesan.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [mix]
+  - id: bake
+    text: Bake until bubbling and browned on top.
+    active_minutes: 1
+    hands_off_minutes: 25
+    after: [preheat, layer]
+  - id: rest
+    text: Rest before cutting into six portions.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false

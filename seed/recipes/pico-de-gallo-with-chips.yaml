@@ -1,0 +1,40 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: pico-de-gallo-with-chips
+title: Pico de gallo with chips
+kind: snack
+summary: Fresh tomato salsa with tortilla chips packed on the side.
+yield: {amount: 4, unit: count}
+storage_rule: fresh-salsa
+equipment: []
+tags:
+  cuisine: [mexican]
+  category: [dip]
+ingredients:
+  - {ingredient: tomato, amount: 500, unit: g}
+  - {ingredient: red-onion, amount: 0.5, unit: count}
+  - {ingredient: cilantro, amount: 15, unit: g}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: tortilla-chips, amount: 200, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Dice the tomatoes and onion and chop the cilantro.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: mix
+    text: Mix with the lime juice and salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [chop]
+  - id: chill
+    text: Chill so the flavors blend. Pack the chips separately.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: [mix]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: false
