@@ -25,12 +25,18 @@ from .flows import (
 )
 
 
-def rice(page):
-    return page.get_by_role("checkbox", name=RICE_BOX)
+def rice(scope):
+    return scope.get_by_role("checkbox", name=RICE_BOX)
 
 
-def rice_amount(page):
-    return page.get_by_role("link", name=RICE_LINE)
+def rice_amount(scope):
+    return scope.get_by_role("link", name=RICE_LINE)
+
+
+def cook_date(page, day):
+    """One cook date's section of the week's list. A week can hold several cook dates, each with
+    its own rice line, so per-date checks look inside the date's section."""
+    return page.get_by_role("main").get_by_role("region", name=f"{day:%A}, {day:%b} {day.day}")
 
 
 def edit_amount(page, link, amount: str):
@@ -76,8 +82,8 @@ def test_overlapping_plans_one_rice_line_grouped_by_category(site):
     expect(page).to_have_url(re.compile(r"week=\d{4}-\d{2}-\d{2}"))
     main = page.get_by_role("main")
     expect(main.locator(".date-nav__label")).not_to_have_text(label)
-    expect(main.get_by_role("region", name=re.compile(r"^Friday"))).to_be_visible()
-    if not site.hosted:
+    if not site.hosted:  # the live model picks its own cook days
+        expect(main.get_by_role("region", name=re.compile(r"^Friday"))).to_be_visible()
         expect(rice(page)).to_have_count(0)  # the Day 6 batch is chili, no rice
 
 
@@ -90,17 +96,19 @@ def test_checks_and_edits_survive_a_plan_edit_and_a_new_login(site):
     place_plan(page, plan, week2)
 
     open_shopping(page, week1)
-    edit_amount(page, rice_amount(page), "500")
-    rice(page).click()
-    expect(rice(page)).to_be_checked()
+    edit_amount(page, rice_amount(cook_date(page, week1)), "500")
+    rice(cook_date(page, week1)).click()
+    expect(rice(cook_date(page, week1))).to_be_checked()
     add_item(page, "Paper towels")
 
     # The other Sunday's rice keeps its own amount and stays unchecked.
     open_shopping(page, week2)
-    expect(rice(page)).to_have_count(1)
-    expect(rice(page)).not_to_be_checked()
+    expect(rice(cook_date(page, week2))).to_have_count(1)
+    expect(rice(cook_date(page, week2))).not_to_be_checked()
     if not site.hosted:
-        expect(rice_amount(page)).to_have_attribute("aria-label", re.compile(r", 330 g$"))
+        expect(rice_amount(cook_date(page, week2))).to_have_attribute(
+            "aria-label", re.compile(r", 330 g$")
+        )
 
     # Edit the plan: Sunday dinner becomes soup. Rice is still needed for the tofu bowl, so the
     # line stays, with its check and edited amount.
@@ -113,17 +121,21 @@ def test_checks_and_edits_survive_a_plan_edit_and_a_new_login(site):
         assert line.amount < 330, line.amount  # recalculated for the tofu bowl alone
         assert (line.user_amount, line.checked) == (500, True)
     open_shopping(page, week1)
-    expect(rice(page)).to_be_checked()
-    expect(rice_amount(page)).to_have_attribute("aria-label", re.compile(r", 500 g$"))
+    expect(rice(cook_date(page, week1))).to_be_checked()
+    expect(rice_amount(cook_date(page, week1))).to_have_attribute(
+        "aria-label", re.compile(r", 500 g$")
+    )
 
     log_out(page)
     log_in(page, account)
     open_shopping(page, week1)
-    expect(rice(page)).to_be_checked()
-    expect(rice_amount(page)).to_have_attribute("aria-label", re.compile(r", 500 g$"))
+    expect(rice(cook_date(page, week1))).to_be_checked()
+    expect(rice_amount(cook_date(page, week1))).to_have_attribute(
+        "aria-label", re.compile(r", 500 g$")
+    )
     expect(page.get_by_role("checkbox", name="Paper towels")).to_be_visible()
     open_shopping(page, week2)
-    expect(rice(page)).not_to_be_checked()
+    expect(rice(cook_date(page, week2))).not_to_be_checked()
 
 
 @pytest.mark.costly
