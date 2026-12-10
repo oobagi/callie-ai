@@ -152,7 +152,7 @@ gcloud iam service-accounts delete callie-app@csci565-jwatson2-f26.iam.gservicea
 ```
 
 OS Login keeps the SSH key on the deployer's Google profile; remove it with
-`gcloud compute os-login ssh-keys remove --key-file=~/.ssh/google_compute_engine.pub`. Check the
+`gcloud compute os-login ssh-keys remove --key-file="$HOME/.ssh/google_compute_engine.pub"`. Check the
 billing report the next day for anything left.
 
 ## Known gaps
