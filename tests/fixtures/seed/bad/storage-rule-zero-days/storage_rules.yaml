@@ -1,0 +1,8 @@
+storage_rules:
+  - slug: leftovers
+    food_type: Leftovers
+    fridge_days: 0
+    freezer_days: null
+    reheat_note: Reheat.
+    sources: [{title: Leftovers, url: https://example.com, says: "3 days."}]
+    reviewed: true

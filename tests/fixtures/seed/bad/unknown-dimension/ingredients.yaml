@@ -1,0 +1,3 @@
+ingredients:
+
+  - {slug: salt, name: Salt, aliases: [], category: spices-seasonings, dimension: weight, exclusion_tags: [], provenance: {source: Callie team}, reviewed: false}

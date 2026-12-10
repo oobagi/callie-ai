@@ -1,0 +1,9 @@
+storage_rules:
+  - slug: leftovers
+    food_type: Cooked leftovers
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Reheat to 165 °F.
+    sources:
+      - {title: Leftovers, url: https://example.com/leftovers, says: "3 to 4 days."}
+    reviewed: true

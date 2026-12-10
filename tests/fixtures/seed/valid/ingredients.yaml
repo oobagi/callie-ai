@@ -1,0 +1,47 @@
+ingredients:
+  - slug: rice
+    name: Rice
+    aliases: [white rice]
+    category: grains-pasta
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 169756
+      data_type: sr_legacy
+      fdc_description: "Rice, white, long-grain, regular, raw, unenriched"
+      per: 100 g
+      kcal: 365
+      carbs_g: 79.95
+      protein_g: 7.13
+      fat_g: 0.66
+    provenance: {source: USDA FoodData Central}
+    reviewed: true
+
+  - slug: water
+    name: Water
+    aliases: []
+    category: other
+    dimension: volume
+    exclusion_tags: []
+    shoppable: false
+    nutrients:
+      fdc_id: 175103
+      data_type: sr_legacy
+      fdc_description: "Beverages, water, tap, municipal"
+      per: 100 mL
+      portion: {description: 1 liter, grams: 1000, ml: 1000}
+      kcal: 0
+      carbs_g: 0
+      protein_g: 0
+      fat_g: 0
+    provenance: {source: USDA FoodData Central}
+    reviewed: true
+
+  - slug: egg
+    name: Egg
+    aliases: [eggs]
+    category: dairy-eggs
+    dimension: count
+    exclusion_tags: [egg, animal-product]
+    provenance: {source: Callie team}
+    reviewed: false
