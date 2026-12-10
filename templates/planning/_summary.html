@@ -1,5 +1,5 @@
 {% comment %}The Callie Summary's sentences (planning.views.PlannerView.summary).{% endcomment %}
-<c-planner.callie-summary class="{{ class }}">
+<c-planner.callie-summary class="{{ class }}" mood="{{ callie_mood }}">
   {% if cook_today %}
     <p class="callie-summary__title">Today is cook day.</p>
     <p class="callie-summary__sub">{{ cook_today.steps|length }} prep step{{ cook_today.steps|length|pluralize }}{% if cook_today.minutes %}, about {{ cook_today.duration }}{% endif %}.</p>

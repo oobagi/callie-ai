@@ -73,6 +73,14 @@ def test_bad_date_falls_back_to_today(sp, owner):
     assert response.context["selected"] == MONDAY
 
 
+@pytest.mark.parametrize("value", ["0001-01-01", "9999-12-31"])
+def test_dates_at_the_edge_of_the_calendar_fall_back_to_today(sp, owner, value):
+    for name, param in [("planning:planner", "date"), ("planning:calendar", "week")]:
+        with at(MONDAY):
+            response, _ = page(owner, f"{reverse(name)}?{param}={value}")
+        assert response.context["selected"] == MONDAY
+
+
 def test_calendar_moves_by_week(sp, owner):
     with at(MONDAY):
         response, _ = page(owner, reverse("planning:calendar") + "?week=2026-12-23")
@@ -121,6 +129,21 @@ def test_keep_both_clash_shows_both_meals(sp, owner):
     assert html.count("meal-chip--clash") == 2
     for item in dinners:
         assert f'data-meal-id="{item.meal.pk}"' in html
+
+
+def test_two_snacks_from_one_plan_are_not_a_clash(sp, owner):
+    version = sp.plan.meals.filter(date=TUESDAY).first().recipe_version
+    sp.plan.meals.filter(date=TUESDAY, slot="snack").delete()
+    for index in (0, 1):
+        Meal.objects.create(
+            plan=sp.plan, recipe_version=version, date=TUESDAY, slot="snack", slot_index=index
+        )
+    with at(MONDAY):
+        response, html = page(owner, reverse("planning:planner") + "?date=2026-12-15")
+    snacks = [i for i in response.context["selected_day"].meals if i.meal.slot == "snack"]
+    assert len(snacks) == 2
+    assert not any(item.clash for item in snacks)
+    assert "meal-chip--clash" not in html
 
 
 def test_removed_plans_are_left_out(sp, owner):
@@ -214,6 +237,10 @@ def test_summary_on_cook_day_offers_prep(sp, owner):
     assert response.context["cook_today"] is not None
     assert "Today is cook day." in html
     assert "Start prep" in html
+    assert "img/callie-cooking" in html
+    with at(MONDAY):
+        _, html = page(owner, reverse("planning:planner"))
+    assert "img/callie-cooking" not in html
 
 
 def test_up_next_is_the_next_meal_by_household_time(sp, owner):

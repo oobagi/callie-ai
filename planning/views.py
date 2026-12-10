@@ -89,10 +89,15 @@ class PlanDetailView(PlaceholderView):
 
 
 def _parse_date(value):
+    """An ISO date from the query string, or None. Years at the edge of the calendar are
+    dropped so the week math and the prev and next links can't overflow."""
     try:
-        return datetime.date.fromisoformat(value) if value else None
+        date = datetime.date.fromisoformat(value) if value else None
     except ValueError:
         return None
+    if date and not datetime.MINYEAR < date.year < datetime.MAXYEAR:
+        return None
+    return date
 
 
 def _duration(minutes: int) -> str:
@@ -295,9 +300,10 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                 cook.minutes += prep.active_min
                 cook.steps += [_step_text(item) for item in prep.tasks]
 
-        slots = defaultdict(int)
+        # A clash is two plans in one slot (Keep both). Two snacks from one plan are fine.
+        slots = defaultdict(set)
         for meal in meals:
-            slots[(meal.date, meal.slot)] += 1
+            slots[(meal.date, meal.slot)].add(meal.plan_id)
 
         days = []
         for date in week:
@@ -316,7 +322,7 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                     eaters=_eaters_label(list(meal.eaters.all()), members),
                     warnings=warnings.get(meal.pk, []),
                     batch_date=_batch_date(meal),
-                    clash=slots[(meal.date, meal.slot)] > 1,
+                    clash=len(slots[(meal.date, meal.slot)]) > 1,
                 )
                 for meal in meals
                 if meal.date == date
@@ -385,6 +391,7 @@ class PlannerView(LoginRequiredMixin, TemplateView):
         cook_today = any(today in plan.cook_dates for plan in plans)
         context = {
             "cook_today": cook_days.get(today, CookDay(today)) if cook_today else None,
+            "callie_mood": "cooking" if cook_today else "default",
             "next_cook": None,
             "shop_count": None,
             "rotation_run": None,
