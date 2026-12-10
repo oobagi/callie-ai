@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% comment %}The link in the new inbox. `email` is the new address, or None when the link is bad.{% endcomment %}
+{% block title %}{% if email %}Confirm new email{% else %}Email link expired{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto text-center" style="max-width: 28rem">
+  {% if email %}
+    <h1 class="h3 mb-3">Confirm new email</h1>
+    <p class="text-body-secondary">Log in with {{ email }} from now on.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary w-100">Confirm email</button>
+    </form>
+  {% else %}
+    <h1 class="h3 mb-3">Email link expired</h1>
+    <p class="text-body-secondary">This link was already used, replaced by a newer one, or is too old. Your login email didn't change.</p>
+    <a class="btn btn-primary w-100" href="{% url 'accounts:settings_email' %}">Change email</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -215,12 +215,14 @@ def test_toasts_are_announced_once(client, user):
     assert "aria-live" not in toast
 
 
-def test_account_menu_has_no_theme_toggle(client, user):
+def test_account_menu_theme_item_saves_to_the_household(client, user):
+    # #58 brought the theme item back: it posts to Settings, which saves it on the household.
     client.force_login(user)
     html = client.get(reverse("planning:planner")).content.decode()
     menu = html.split('class="menu dropup')[1].split("</ul>")[0]
     assert "data-theme-toggle" not in menu
-    assert "Dark mode" not in menu
+    assert f'action="{reverse("accounts:settings_theme")}"' in menu
+    assert "Dark mode" in menu
     assert "Settings" in menu
 
 

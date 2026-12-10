@@ -1,0 +1,12 @@
+<fieldset class="field"{% if errors.cook_days %} aria-describedby="cook_days_error"{% endif %}>
+  <legend class="form-label">Cook days</legend>
+  <div class="day-picker">
+    {% for number, label in weekdays %}
+      <label class="day-picker__day">
+        <input type="checkbox" name="cook_days" value="{{ number }}"{% if number|stringformat:"d" in values.cook_days %} checked{% endif %}>
+        <span>{{ label }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  <c-onboarding.field-error id="cook_days_error" message="{{ errors.cook_days }}" />
+</fieldset>

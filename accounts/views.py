@@ -9,7 +9,6 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 from django.http import Http404, JsonResponse
@@ -35,6 +34,7 @@ from .forms import (
     WEEKDAYS,
     JoinForm,
     format_amount,
+    restrictions,
     serving_label,
 )
 from .onboarding import SESSION_KEY, OnboardingAnswers, Step, Units
@@ -154,8 +154,32 @@ def onboarding_step(request, step):
     return render(request, f"onboarding/{step.value}.html", context, status=status)
 
 
+# US zones by their everyday names, listed first in the picker ("Central Time (US)").
+US_ZONES = {
+    "America/New_York": "Eastern",
+    "America/Chicago": "Central",
+    "America/Denver": "Mountain",
+    "America/Phoenix": "Arizona",
+    "America/Los_Angeles": "Pacific",
+    "America/Anchorage": "Alaska",
+    "Pacific/Honolulu": "Hawaii",
+}
+
+
+def timezone_name(tz: str) -> str:
+    """Short name for a settings row: "Central", or the city for zones outside the US."""
+    return US_ZONES.get(tz) or tz.rsplit("/", 1)[-1].replace("_", " ")
+
+
 def _timezones():
-    return sorted(tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/"))
+    """Picker options as (value, label): the US zones by name, then every other zone."""
+    us = [(tz, f"{name} Time (US)") for tz, name in US_ZONES.items()]
+    rest = sorted(
+        tz
+        for tz in available_timezones()
+        if "/" in tz and not tz.startswith("Etc/") and tz not in US_ZONES
+    )
+    return us + [(tz, tz.replace("_", " ")) for tz in rest]
 
 
 def _servings(answers):
@@ -261,25 +285,6 @@ def _review_rows(answers):
     ]
 
 
-def _add_new(shared, own):
-    """The shared names, then the person's own that aren't already there (ignoring case)."""
-    seen = {name.casefold() for name in shared}
-    return shared + [name for name in own if name.casefold() not in seen]
-
-
-def _restrictions(answers):
-    """What each person can never eat: household rules plus their own. A person's entries
-    only add to the household's; they never remove one."""
-    shared_diet = [e.name for e in answers.diet or [] if e.firm]
-    shared_allergens = [e.name for e in answers.allergens or []]
-    rows = []
-    for person in answers.people:
-        diet = _add_new(shared_diet, [e.name for e in person.diet or [] if e.firm])
-        allergens = _add_new(shared_allergens, [e.name for e in person.allergens or []])
-        rows.append({"name": person.name, "rules": diet + allergens})
-    return rows
-
-
 def _review(request, answers):
     if request.method == "POST":
         data = answers.model_dump(mode="json")
@@ -295,7 +300,7 @@ def _review(request, answers):
             **_shell(Step.REVIEW),
             "groups": groups,
             "flagged": flagged,
-            "restrictions": _restrictions(answers),
+            "restrictions": restrictions(answers),
         },
     )
 
@@ -357,13 +362,6 @@ class LandingView(TemplateView):
 
 class AboutView(TemplateView):
     template_name = "pages/about.html"
-
-
-class SettingsView(LoginRequiredMixin, TemplateView):
-    """Placeholder until the settings pages land; keep the route name."""
-
-    template_name = "pages/placeholder.html"
-    extra_context = {"page_title": "Settings", "nav_section": "settings"}
 
 
 class ComponentsDemoForm(forms.Form):

@@ -1,7 +1,8 @@
 /* Onboarding (#33): the focused setup flow. Built on the shared controls in base.css. */
 
-.onboarding {
-  /* Picked-chip colors from the design. Text stays dark on each in both themes. */
+.onboarding,
+.settings-page {
+  /* Picked-chip colors from the design (Settings uses the same chips). Text stays dark on each in both themes. */
   --tone-teal: #5ed6b4;
   --tone-blue: #6cc4ff;
   --tone-pink: #ff8fab;
