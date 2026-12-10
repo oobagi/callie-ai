@@ -2,28 +2,6 @@
 
 /* ---------- Shared bits ---------- */
 
-.tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xxs) var(--space-sm);
-  border-radius: var(--radius-full);
-  background: var(--surface-pressed);
-  color: var(--text-primary);
-  font-size: var(--text-caption);
-  line-height: var(--leading-caption);
-  font-weight: 600;
-}
-
-.tag--accent {
-  background: var(--primary-muted);
-  color: var(--accent-text);
-}
-
-.tag--warning {
-  background: var(--warning-muted);
-}
-
 .recipe-panel {
   margin: 0;
   padding: 0;
@@ -121,24 +99,10 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+/* The tile thumbnail fills its box; on a card the box is set by the aspect ratio. */
 .recipe-card__art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: auto;
   aspect-ratio: 5 / 3;
-  background: var(--primary-muted);
-  color: var(--accent-text);
-  font-size: var(--icon-large);
-}
-
-.recipe-card__art--component {
-  background: var(--warning-muted);
-  color: var(--text-primary);
-}
-
-.recipe-card__art--snack {
-  background: var(--card-muted);
-  color: var(--text-primary);
 }
 
 .recipe-card__text {
@@ -317,12 +281,6 @@
 
 .recipe-section {
   margin-bottom: var(--space-xxl);
-}
-
-.recipe-section__title {
-  margin: 0 0 var(--space-md);
-  font-size: var(--text-title-2);
-  line-height: var(--leading-title-2);
 }
 
 .amount-table {

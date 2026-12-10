@@ -4,37 +4,19 @@
 {% block fields %}
   {% for title, rows in groups %}
     <section class="review-group" aria-labelledby="review-{{ forloop.counter }}">
-      <h2 class="review-group__title" id="review-{{ forloop.counter }}">{{ title }}</h2>
+      <c-section-header title="{{ title }}" id="review-{{ forloop.counter }}" />
       <ul class="list-card">
         {% for step, label, value, warnings in rows %}
-          <li>
-            <a class="list-card__row review-row" href="{% url 'accounts:onboarding_step' step %}?return=review">
-              <span class="review-row__text">
-                <span class="review-row__label">{{ label }}</span>
-                <span class="review-row__value">{{ value }}</span>
-                {% for warning in warnings %}
-                  <span class="review-row__warning"><c-icon name="triangle-exclamation-point" /> {{ warning }}</span>
-                {% endfor %}
-              </span>
-              <c-icon name="chevron-right" class="review-row__chevron" />
-              <span class="visually-hidden">Edit {{ label|lower }}</span>
-            </a>
-          </li>
+          <li><c-settings-row layout="stacked" label="{{ label }}" value="{{ value }}" href="{% url 'accounts:onboarding_step' step %}?return=review" :warnings="warnings" /></li>
         {% endfor %}
       </ul>
     </section>
   {% endfor %}
   <section class="review-group" aria-labelledby="review-rules">
-    <h2 class="review-group__title" id="review-rules">What each person never eats</h2>
-    <p class="t-footnote t-secondary">Everyone's rules plus each person's own. Must diets count too.</p>
+    <c-section-header title="What each person never eats" id="review-rules" summary="Everyone's rules plus each person's own. Must diets count too." />
     <ul class="list-card">
       {% for person in restrictions %}
-        <li class="list-card__row review-row">
-          <span class="review-row__text">
-            <span class="review-row__label">{{ person.name }}</span>
-            <span class="review-row__value">{{ person.rules|join:" · "|default:"Nothing firm" }}</span>
-          </span>
-        </li>
+        <li><c-settings-row layout="stacked" label="{{ person.name }}" value="{{ person.rules|join:' · '|default:'Nothing firm' }}" /></li>
       {% endfor %}
     </ul>
   </section>

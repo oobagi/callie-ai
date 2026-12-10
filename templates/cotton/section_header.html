@@ -1,12 +1,18 @@
 {% comment %}
-Section Header: a section's title, with an optional action at the right ("Clear bought").
-  title   required
-  id      the heading's id, for aria-labelledby on the section
-The slot holds the action.
+Section Header (Penpot "Section Header"): the bold title above a section's card, an optional
+one-line summary under it, and an optional action on the right, bottom-aligned with the title.
+  title     required
+  id        the heading's id, for aria-labelledby on the section
+  summary   footnote line that says something the card doesn't ("You have all 3"); never a count
+  level     heading level, 2 (default) or 3
+  slot      the action ("See all", "Clear bought")
 Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
-<c-vars title id="" class="" />
+<c-vars title id="" summary="" level="2" class="" />
 <div class="section-header {{ class }}" {{ attrs }}>
-  <h2 class="section-header__title"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h2>
+  <div class="section-header__text">
+    <h{{ level }} class="section-header__title"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h{{ level }}>
+    {% if summary %}<p class="section-header__summary">{{ summary }}</p>{% endif %}
+  </div>
   {% if slot.strip %}<div class="section-header__action">{{ slot }}</div>{% endif %}
 </div>
