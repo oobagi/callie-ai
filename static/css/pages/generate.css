@@ -524,6 +524,11 @@
   line-height: var(--leading-body);
 }
 
+.preview-checks__item > .equipment-warning {
+  display: flex;
+  margin-block: var(--space-xs);
+}
+
 .preview-checks__action {
   color: var(--accent-text);
   font-size: var(--text-body);

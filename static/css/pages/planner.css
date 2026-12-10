@@ -551,6 +551,12 @@
   font-weight: 500;
 }
 
+.meal-equipment .pill {
+  max-width: 100%;
+  margin-top: var(--space-xs);
+  border-radius: var(--radius-lg);
+}
+
 .meal-row__menu {
   flex: none;
 }
@@ -714,7 +720,7 @@
     color: var(--text-primary);
   }
 
-  .meal-chip.is-past {
+  .meal-chip.is-past:not(:has(.equipment-warning)) {
     opacity: 0.5;
   }
 

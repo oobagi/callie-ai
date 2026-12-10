@@ -1,0 +1,12 @@
+<c-vars item />
+{% for warning in item.warnings %}
+  {% if warning.missing_equipment %}
+    <c-planner.meal-popup :item="item" :warning="warning" class="meal-equipment">
+      <c-slot name="trigger">
+        <button type="button" class="pill pill--warning" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false">
+          <c-equipment-warning :items="warning.missing_equipment" :compact="True" />
+        </button>
+      </c-slot>
+    </c-planner.meal-popup>
+  {% endif %}
+{% endfor %}

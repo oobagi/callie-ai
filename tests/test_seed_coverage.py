@@ -111,20 +111,6 @@ def test_component_yields_are_measured():
         assert c["serving_amount"]["unit"] == c["yield"]["unit"]
 
 
-if __name__ == "__main__":
-    r = report()
-    print("counts:", r["counts"])
-    print(f"no freezer days ({len(r['no_freeze'])}):", ", ".join(r["no_freeze"]))
-    print(f"fridge life <= 3 days: {len(r['fridge_3_or_less'])} recipes")
-    print("dishes free of each allergen after flattening (of 24):")
-    for a, n in r["allergen_free_dishes"].items():
-        print(f"  {a}: {n}")
-    print(f"non-basic equipment ({len(r['non_basic'])}):", ", ".join(r["non_basic"]))
-    print("dishes using each component:", r["component_reuse"])
-    print(f"dishes built on components: {r['dishes_with_components']} of 24")
-    print("cuisine tags:", dict(r["cuisines"].most_common()))
-
-
 def test_every_equipment_slug_has_its_own_catalog_png():
     from struct import unpack
 
@@ -139,3 +125,17 @@ def test_every_equipment_slug_has_its_own_catalog_png():
         assert data.startswith(b"\x89PNG\r\n\x1a\n"), slug
         # PNG IHDR dimensions, bit depth, and color type (6 is RGBA).
         assert unpack(">IIBB", data[16:26]) == (144, 144, 8, 6), slug
+
+
+if __name__ == "__main__":
+    r = report()
+    print("counts:", r["counts"])
+    print(f"no freezer days ({len(r['no_freeze'])}):", ", ".join(r["no_freeze"]))
+    print(f"fridge life <= 3 days: {len(r['fridge_3_or_less'])} recipes")
+    print("dishes free of each allergen after flattening (of 24):")
+    for a, n in r["allergen_free_dishes"].items():
+        print(f"  {a}: {n}")
+    print(f"non-basic equipment ({len(r['non_basic'])}):", ", ".join(r["non_basic"]))
+    print("dishes using each component:", r["component_reuse"])
+    print(f"dishes built on components: {r['dishes_with_components']} of 24")
+    print("cuisine tags:", dict(r["cuisines"].most_common()))

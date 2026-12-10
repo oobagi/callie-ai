@@ -11,6 +11,7 @@ Clash and warning pills open the Meal popup (#60).
     <span class="meal-row__slot">{{ item.slot_label }}</span>
     <a class="meal-row__title" href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}">{{ item.title }}</a>
     {% if item.eaters %}<span class="meal-row__eaters"><c-icon name="user" />{{ item.eaters }}</span>{% endif %}
+    <c-planner.equipment-warnings :item="item" />
   </div>
   {% if item.meal.is_frozen %}<span class="pill pill--thaw"><c-icon name="snowflake" />Thaw</span>{% endif %}
   {% if item.clash %}
@@ -19,9 +20,11 @@ Clash and warning pills open the Meal popup (#60).
     </c-planner.meal-popup>
   {% endif %}
   {% for warning in item.warnings %}
-    <c-planner.meal-popup :item="item" :warning="warning" align="end" class="meal-row__popup">
-      <c-slot name="trigger"><button type="button" class="pill pill--warning" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false">{% if warning.missing_equipment %}<c-equipment-warning :items="warning.missing_equipment" :compact="True" />{% else %}<c-icon name="triangle-exclamation-point" />{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span>{% endif %}</button></c-slot>
-    </c-planner.meal-popup>
+    {% if not warning.missing_equipment %}
+      <c-planner.meal-popup :item="item" :warning="warning" align="end" class="meal-row__popup">
+        <c-slot name="trigger"><button type="button" class="pill pill--warning" title="{{ warning.text }}" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><c-icon name="triangle-exclamation-point" />{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span></button></c-slot>
+      </c-planner.meal-popup>
+    {% endif %}
   {% endfor %}
   <c-menu align="end" label="{{ item.title }}" class="meal-row__menu">
     <c-slot name="trigger"><button type="button" class="meal-row__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><c-icon name="ellipsis" /><span class="visually-hidden">More for {{ item.title }}</span></button></c-slot>

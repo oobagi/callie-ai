@@ -3549,6 +3549,14 @@ a.settings-row:focus-visible {
   max-width: 100%;
 }
 
+.equipment-warning__key {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+}
+
 .equipment-warning .equipment-picture .equipment-mark {
   top: -2px;
   right: -2px;

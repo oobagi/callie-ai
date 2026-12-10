@@ -148,6 +148,10 @@
   margin: var(--space-xs) 0 0;
 }
 
+.recipe-card__tags .equipment-warning {
+  font-size: var(--text-footnote);
+}
+
 .recipe-card__favorite {
   position: absolute;
   top: var(--space-md);
