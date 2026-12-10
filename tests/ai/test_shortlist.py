@@ -13,7 +13,7 @@ from django.test.utils import CaptureQueriesContext
 
 from accounts.models import HouseholdMember
 from ai.requests import PlanRequest
-from ai.shortlist import MAX_SUMMARIES, RecipeSummary, current_versions, shortlist
+from ai.shortlist import COMPONENT_SLOTS, MAX_SUMMARIES, RecipeSummary, current_versions, shortlist
 from ai.snapshot import build_snapshot
 from catalog.models import (
     Equipment,
@@ -317,6 +317,26 @@ def test_at_most_forty(home, eater, rule):
 
     assert len(result) == MAX_SUMMARIES
     assert [s.title for s in result] == sorted(s.title for s in result)
+
+
+def test_components_keep_places_among_many_dishes(home, eater, rule):
+    for n in range(MAX_SUMMARIES + 5):
+        dish(f"dish-{n:02}", rule)
+    sauces = [component(f"sauce-{n:02}", rule) for n in range(COMPONENT_SLOTS + 2)]
+
+    result = shortlist(snapshot(home))
+
+    assert len(result) == MAX_SUMMARIES
+    kinds = [s.kind for s in result]
+    assert kinds == ["dish"] * (MAX_SUMMARIES - COMPONENT_SLOTS) + ["component"] * COMPONENT_SLOTS
+    assert ids(result[-COMPONENT_SLOTS:]) == [v.recipe_id for v in sauces[:COMPONENT_SLOTS]]
+
+
+def test_components_fill_places_dishes_leave(home, eater, rule):
+    meal = dish("only-dish", rule)
+    sauces = [component(f"sauce-{n:02}", rule) for n in range(COMPONENT_SLOTS + 2)]
+
+    assert ids(shortlist(snapshot(home))) == [meal.recipe_id, *(v.recipe_id for v in sauces)]
 
 
 def _count_queries(household):
