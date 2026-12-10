@@ -17,8 +17,13 @@ from ai.scripted import FAIL_PROMPT
 from ai.work import execute_run
 from planning.models import ChangeSource, MealPlan, PlanTemplate
 from planning.services.edits import Actor, EditError
-from rotation.models import RunResult
-from rotation.services.callie import WEEKLY_LIMIT, approve_rotation_draft, sync_callie_weeks
+from rotation.models import RotationEntry, RunResult
+from rotation.services.callie import (
+    DAYS_PASSED,
+    WEEKLY_LIMIT,
+    approve_rotation_draft,
+    sync_callie_weeks,
+)
 from rotation.services.edits import add_to_rotation, retry_week, skip_week, turn_off, unskip_week
 from rotation.services.placement import place_rotation_weeks
 
@@ -268,6 +273,79 @@ def test_dont_skip_on_a_callie_week_keeps_its_draft(sp):
     assert GenerationRun.objects.filter(household=sp.household).count() == 1
     plan = approve_rotation_draft(run, owner(sp), today=DUE)
     assert plan.start_date == STARTED
+
+
+@pytest.mark.parametrize("state", [RunState.QUEUED, RunState.RUNNING])
+def test_skipping_a_week_whose_draft_is_still_being_made_stops_it(sp, state):
+    rotation = rotate(sp, "Easy dinners")
+    [run] = place_rotation_weeks(MONDAY_LA)
+    ai_run = run.generation_run
+    GenerationRun.objects.filter(pk=ai_run.pk).update(state=state)  # RUNNING: a worker took it
+    templates = PlanTemplate.objects.count()
+
+    skip_week(rotation, STARTED, today=DUE)
+    execute_run(ai_run.pk)  # the worker gets to it after the skip
+
+    ai_run.refresh_from_db()
+    assert (ai_run.state, ai_run.draft) == (RunState.CANCELLED, None)
+    assert (ai_run.requests, ai_run.input_tokens) == (0, 0)  # no model call
+    assert PlanTemplate.objects.count() == templates
+    run.refresh_from_db()
+    assert run.result == RunResult.SKIPPED
+
+
+def test_dont_skip_after_a_skip_stopped_the_draft_drafts_afresh(sp):
+    rotation = rotate(sp, "Easy dinners")
+    [run] = place_rotation_weeks(MONDAY_LA)
+    skip_week(rotation, STARTED, today=DUE)
+
+    [again] = unskip_week(rotation, STARTED, today=DUE)
+
+    assert again.result == RunResult.DRAFT_WAITING
+    assert again.generation_run.state == RunState.QUEUED
+    assert GenerationRun.objects.count() == 2
+
+
+def test_dont_skip_on_an_approved_week_places_its_plan_again(sp):
+    run = drafted(sp)
+    plan = approve_rotation_draft(run, owner(sp), today=DUE)
+    skip_week(run.rotation, STARTED, confirm=True, today=DUE)
+    plan.refresh_from_db()
+    assert plan.state == "removed"
+
+    [again] = unskip_week(run.rotation, STARTED, today=DUE)
+
+    assert again.pk == run.pk
+    assert (again.result, again.skipped) == (RunResult.PLACED, False)
+    assert again.meal_plan.start_date == STARTED and again.meal_plan.state != "removed"
+    assert again.meal_plan.source_template == run.generation_run.draft
+    assert GenerationRun.objects.count() == 1
+    assert MealPlan.objects.filter(start_date=STARTED).exclude(state="removed").count() == 1
+
+
+def short_drafted(sp, days):
+    rotation = rotate(sp)
+    RotationEntry.objects.create(
+        rotation=rotation, position=0, prompt="Two easy dinners", days=days, meals=["dinner"]
+    )
+    [run] = place_rotation_weeks(MONDAY_LA)
+    execute_run(run.generation_run_id)
+    run.refresh_from_db()
+    return run
+
+
+def test_a_short_draft_is_not_approved_once_its_days_pass(sp):
+    run = short_drafted(sp, 2)
+    assert run.generation_run.draft.days == 2
+    tuesday = STARTED + datetime.timedelta(days=1)
+    wednesday = STARTED + datetime.timedelta(days=2)
+
+    assert sync_callie_weeks(run.rotation, tuesday) == []  # its last day: still approvable
+    [synced] = sync_callie_weeks(run.rotation, wednesday)
+
+    assert (synced.result, synced.reason) == (RunResult.NOT_APPROVED, DAYS_PASSED)
+    with pytest.raises(EditError, match="days have passed"):
+        approve_rotation_draft(run, owner(sp), today=wednesday)
 
 
 def test_a_week_turned_off_still_syncs(sp):
