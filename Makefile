@@ -1,4 +1,4 @@
-.PHONY: setup lock check db db-stop db-reset run test
+.PHONY: setup lock check db db-stop db-reset run worker test
 
 # Read this checkout's .env so each worktree uses its own database and port.
 -include .env
@@ -39,6 +39,10 @@ db-reset:
 
 run:
 	.venv/bin/python manage.py runserver $(PORT)
+
+# Runs queued and periodic jobs. Stop with Ctrl-C; queued jobs wait in PostgreSQL.
+worker:
+	.venv/bin/python manage.py procrastinate worker
 
 test:
 	.venv/bin/pytest

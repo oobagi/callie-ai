@@ -25,6 +25,7 @@ urlpatterns = [
         RedirectView.as_view(pattern_name="account_login"),
         name="account_reset_password_from_key_done",
     ),
+    path("staff/jobs/", include("config.job_urls")),
     path("", include("accounts.urls")),
     path("", include("catalog.urls")),
     path("", include("planning.urls")),
