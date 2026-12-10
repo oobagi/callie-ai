@@ -1,0 +1,36 @@
+{% comment %}
+Prep Step (Penpot "Prep Step"): a round checkbox, the step's title, its text with ingredient
+words (Ingredient Tip), its time, and the meals it feeds. Checking posts through htmx to
+`planning:prep_check`; the box changes at once and the Prep Summary updates. Without
+JavaScript the form's Save button posts instead.
+  row   a planning.prep_page.Row
+{% endcomment %}
+{% load prep %}
+<c-vars row />
+{% with task=row.task %}
+<li class="prep-step">
+  {% if task %}
+    <form class="prep-step__check" method="post" action="{% url 'planning:prep_check' task.pk %}">
+      {% csrf_token %}
+      <input class="form-check-input prep-step__box" type="checkbox" name="checked" id="prep-task-{{ task.pk }}"{% if row.checked %} checked{% endif %}
+             hx-post="{% url 'planning:prep_check' task.pk %}" hx-trigger="change" hx-target="#prep-summary" hx-swap="outerHTML">
+      <noscript><button type="submit" class="prep-step__save">Save</button></noscript>
+    </form>
+  {% else %}
+    <span class="prep-step__check"><input class="form-check-input prep-step__box" type="checkbox" disabled aria-label="Can't be checked until the plan's problems are fixed"></span>
+  {% endif %}
+  <div class="prep-step__body">
+    {% if task %}<label class="prep-step__title" for="prep-task-{{ task.pk }}">{{ row.title }}</label>{% else %}<p class="prep-step__title">{{ row.title }}</p>{% endif %}
+    {# Components end in a newline; cut it so no space lands before a comma. #}
+    {% if row.segments %}<p class="prep-step__text">{% filter oneline %}{% for segment in row.segments %}{% if segment.tip %}<c-ingredient-tip id="tip-{{ row.key }}-{{ forloop.counter }}" :tip="segment.tip">{{ segment.text }}</c-ingredient-tip>{% else %}{{ segment.text }}{% endif %}{% endfor %}{% endfilter %}</p>{% endif %}
+    <ul class="prep-step__meta" role="list">
+      <li class="prep-tag"><c-icon name="timer" />{{ row.time }}</li>
+      {% if row.portions %}
+        {% with count=row.portions|length %}
+          <li><button type="button" class="prep-tag prep-tag--feeds" popovertarget="feeds-{{ row.key }}" aria-expanded="false"><c-icon name="utensils" />Feeds {{ count }} meal{{ count|pluralize }}</button><span class="ingredient-tip ingredient-tip--list" id="feeds-{{ row.key }}" popover role="tooltip"><span class="visually-hidden">Portions: </span>{% for portion in row.portions %}<span class="ingredient-tip__row"><span class="ingredient-tip__name">{{ portion.label }}</span>{% if portion.amount %}<span class="ingredient-tip__amount">{{ portion.amount }}</span>{% endif %}</span>{% endfor %}</span></li>
+        {% endwith %}
+      {% endif %}
+    </ul>
+  </div>
+</li>
+{% endwith %}

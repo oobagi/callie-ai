@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import prep_views, views
 
 app_name = "planning"
 
@@ -11,7 +11,6 @@ urlpatterns = [
     # Placeholders until their issues land; those issues keep the names.
     path("planner/place/", views.PlaceView.as_view(), name="place"),
     path("generate/", views.GenerateView.as_view(), name="generate"),
-    path("prep/", views.PrepView.as_view(), name="prep"),
     path("plans/new/", views.NewPlanView.as_view(), name="plan_new"),
     # A dated plan's page (#37). It shares /plans/<id>/ with saved plans once #37 builds it.
     path("plans/dated/<int:pk>/", views.PlanDetailView.as_view(), name="dated_plan"),
@@ -30,4 +29,6 @@ urlpatterns = [
     path("shopping/edit/", views.shopping_edit, name="shopping_edit"),
     path("shopping/amount/", views.shopping_amount, name="shopping_amount"),
     path("nutrition/", views.NutritionView.as_view(), name="nutrition"),
+    path("prep/", prep_views.PrepView.as_view(), name="prep"),
+    path("prep/tasks/<int:pk>/check/", prep_views.PrepCheckView.as_view(), name="prep_check"),
 ]
