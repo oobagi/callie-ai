@@ -8,7 +8,6 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -25,6 +24,7 @@ from catalog.forms import (
 from catalog.models import RecipeKind
 from catalog.services import recipes as service
 from catalog.templatetags.recipes import DIMENSION_FOR_UNIT
+from rotation.services.weeks import household_today
 
 FILTERS = [
     (service.Show.ALL, "All", "grid"),
@@ -124,6 +124,7 @@ def recipe_detail(request, pk):
     missing = service.missing_equipment(household, version)
     equipment = [(item, item.pk in missing) for item in version.equipment.all()]
     batch_dimension, batch_amount = _batch_label(version)
+    today = household_today(household)
     household_ingredients = [row.ingredient for row in ingredient_rows if row.ingredient.owner_id]
     context = _page(
         version.title,
@@ -141,7 +142,9 @@ def recipe_detail(request, pk):
         batch_dimension=batch_dimension,
         batch_amount=batch_amount,
         is_favorite=service.is_favorite(household, recipe),
-        meals=service.upcoming_meals(household, recipe, timezone.localdate()),
+        meals=service.upcoming_meals(household, recipe, today),
+        rotation=service.rotation_weeks(household, recipe, today),
+        rotation_on=getattr(getattr(household, "rotation", None), "is_on", False),
         ingredient_dialogs=[
             (ingredient, _ingredient_form(ingredient))
             for ingredient in dict.fromkeys(household_ingredients)

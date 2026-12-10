@@ -129,12 +129,18 @@
 
   <section class="recipe-section" aria-labelledby="uses-title">
     <h2 class="recipe-section__title" id="uses-title">Upcoming uses</h2>
-    {% if meals %}
+    {% if meals or rotation %}
       <ul class="recipe-panel use-list" role="list">
         {% for meal in meals %}
           <li class="use-row">
             <span class="use-row__title">{{ meal.date|date:"D, M j" }} · {{ meal.get_slot_display }}</span>
             {% if meal.plan.name %}<span class="use-row__sub">In {{ meal.plan.name }}</span>{% endif %}
+          </li>
+        {% endfor %}
+        {% for row in rotation %}
+          <li class="use-row">
+            <span class="use-row__title">Rotation</span>
+            <span class="use-row__sub">{% if row.entry.template.name %}In {{ row.entry.template.name }} · {% endif %}{% if rotation_on %}Next: {{ row.week_start|date:"M j" }}–{{ row.week_end|date:"M j" }}{% else %}Rotation is off{% endif %}</span>
           </li>
         {% endfor %}
       </ul>

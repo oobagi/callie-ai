@@ -546,3 +546,20 @@ def test_user_text_is_escaped_everywhere(client, me, rule):
         assert "<img src=x" not in body
         assert "<b>step</b>" not in body
         assert "&amp;amp;" not in body
+
+
+def test_detail_shows_rotation_weeks(client, me, soba):
+    from planning.models import PlanTemplate, TemplateMeal
+    from rotation.models import Rotation, RotationEntry
+    from rotation.services.weeks import household_today, week_start
+
+    recipe, version = soba
+    template = PlanTemplate.objects.create(household=me, name="Noodle week", days=3)
+    TemplateMeal.objects.create(template=template, recipe_version=version, day=0, slot="dinner")
+    monday = week_start(household_today(me))
+    rotation = Rotation.objects.create(household=me, is_on=True, started_on=monday)
+    RotationEntry.objects.create(rotation=rotation, position=0, template=template)
+
+    body = client.get(reverse("catalog:recipe", args=[recipe.pk])).content.decode()
+    assert "In Noodle week" in body
+    assert f"Next: {monday:%b} {monday.day}" in body

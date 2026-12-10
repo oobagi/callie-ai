@@ -254,6 +254,22 @@ def upcoming_meals(household: Household, recipe: Recipe, today: datetime.date, l
     )
 
 
+def rotation_weeks(household: Household, recipe: Recipe, today: datetime.date):
+    """Rotation rows whose saved plan uses this recipe, each with its next week (#41)."""
+    from rotation.models import Rotation
+    from rotation.services.weeks import row_weeks
+
+    rotation = Rotation.objects.filter(household=household).first()
+    if rotation is None:
+        return []
+    return [
+        row
+        for row in row_weeks(rotation, today)
+        if row.entry.template_id
+        and row.entry.template.meals.filter(recipe_version__recipe=recipe).exists()
+    ]
+
+
 # Writes
 
 
@@ -503,6 +519,7 @@ __all__ = [
     "missing_equipment",
     "recipe_list",
     "rename_household_ingredient",
+    "rotation_weeks",
     "retag_household_ingredient",
     "toggle_favorite",
     "upcoming_meals",
