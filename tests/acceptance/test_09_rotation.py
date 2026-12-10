@@ -2,8 +2,8 @@
 week; turn it off and on; a "New plan from Callie" row reads "Draft waiting" until approved;
 the daily task run twice places each week once (docs/schedules.md).
 
-The Rotation page is PR #170, so the page steps wait on it. The daily task's
-"exactly once, 7 days ahead" runs today, locally, with the rows added by the rotation services."""
+The daily task's "exactly once, 7 days ahead" runs locally, with the rows added by the rotation
+services."""
 
 import datetime
 import re
@@ -19,10 +19,14 @@ def add_to_rotation(page, plan_url):
     """One tap from the plan page: More actions -> Add to rotation."""
     page.goto(plan_url)
     page.get_by_role("button", name="More actions").first.click()
-    page.get_by_role("menuitem", name="Add to rotation").or_(
-        page.get_by_role("link", name="Add to rotation")
-    ).first.click()
+    menu_item(page, "Add to rotation").click()
     expect(page.get_by_text(re.compile(r"Added to your rotation")).first).to_be_visible()
+
+
+def menu_item(page, name):
+    """A row in the open menu (templates/cotton/menu_item.html: a button or link styled as a
+    dropdown item). The page renders a header and a phone menu, so take the one on screen."""
+    return page.locator(".dropdown-item:visible").filter(has_text=name).first
 
 
 def rows(page):
@@ -74,33 +78,35 @@ def test_daily_task_twice_places_a_once_seven_days_ahead(site):
 
 
 @pytest.mark.costly
-@waits_on("PR #170")
 def test_rotation_page_a_a_b_skip_and_switch(site):
     page = site.new_page()
     _, plan_a = plan_account(site, page)
     add_to_rotation(page, plan_a)
     add_to_rotation(page, plan_a)
-    page.goto("/planner/saved/")
-    page.get_by_role("link", name=re.compile(r"Sample week|.+")).first.click()
+    # Plan B: a copy of A, from A's own menu; the "Copy made" toast opens it.
+    page.goto(plan_a)
     page.get_by_role("button", name="More actions").first.click()
-    page.get_by_role("menuitem", name="Duplicate").click()
+    menu_item(page, "Duplicate").click()
+    page.get_by_role("link", name="Open").click()
+    page.wait_for_url(lambda url: not url.endswith(plan_a))
     add_to_rotation(page, page.url)
 
     page.goto("/rotation/")
     expect(page.get_by_role("heading", name="Rotation")).to_be_visible()
     switch = page.get_by_role("switch", name="Repeat every week")
     switch.check()
-    dated = rows(page).filter(has_text=re.compile(r"\w{3} \d+[–-]\d+"))
+    # "Dec 14–20", or "Dec 28–Jan 3" across a month.
+    dated = rows(page).filter(has_text=re.compile(r"\w{3} \d+[–-](\w{3} )?\d+"))
     expect(dated).to_have_count(3)
     expect(dated.first).to_contain_text("On your planner")
 
     # Skip the third week, then Don't skip.
     third = dated.nth(2)
     third.get_by_role("button", name=re.compile(r"More|⋯|Menu", re.I)).click()
-    page.get_by_role("menuitem", name=re.compile(r"^Skip ")).click()
+    menu_item(page, re.compile(r"^\s*Skip ")).click()
     expect(dated.nth(2)).to_contain_text("Skipped")
     dated.nth(2).get_by_role("button", name=re.compile(r"More|⋯|Menu", re.I)).click()
-    page.get_by_role("menuitem", name="Don't skip").click()
+    menu_item(page, "Don't skip").click()
     expect(dated.nth(2)).not_to_contain_text("Skipped")
 
     # Off dims the list; on again keeps the order.
@@ -112,17 +118,20 @@ def test_rotation_page_a_a_b_skip_and_switch(site):
 
 
 @pytest.mark.costly
-@waits_on("PR #170")
+@waits_on("PR #185")
 def test_callie_row_waits_for_approval(site):
     page = site.new_page()
     plan_account(site, page)
     page.goto("/rotation/")
     page.get_by_role("button", name="Add a plan").click()
     page.get_by_role("button", name=re.compile(r"A new plan from Callie")).click()
-    page.get_by_role("textbox").last.fill("Quick weeknight bowls")
-    page.get_by_role("button", name=re.compile(r"^Add")).last.click()
+    callie = page.get_by_role("dialog", name="New plan from Callie")
+    callie.get_by_role("textbox").fill("Quick weeknight bowls")
+    callie.get_by_role("button", name="Add to rotation").click()
     expect(page.get_by_text("New plan from Callie").first).to_be_visible()
     page.get_by_role("switch", name="Repeat every week").check()
+    # The switch posts its form; wait for the page it comes back to before moving on.
+    expect(page.get_by_text("Callie adds each week's plan")).to_be_visible()
     if site.hosted:
         pytest.skip("hosted: run the daily task by hand, then check Draft waiting (see docs)")
     site.run_daily_rotation()
@@ -130,6 +139,6 @@ def test_callie_row_waits_for_approval(site):
     page.goto("/rotation/")
     expect(page.get_by_text("Draft waiting").first).to_be_visible()
     page.get_by_role("link", name="Review").first.click()
-    page.get_by_role("button", name=re.compile(r"Approve|Save", re.I)).first.click()
+    page.get_by_role("button", name="Approve").first.click()
     page.goto("/rotation/")
     expect(page.get_by_text("Draft waiting")).to_have_count(0)
