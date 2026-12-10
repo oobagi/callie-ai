@@ -239,7 +239,7 @@ class FormView:
         ]
         if len(dates) == 1:
             return _day_label(dates[0])
-        return _join(f"{day:%a}" for day in dates) or "None"
+        return _join(f"{day:%a}" for day in dates) or "Pick a day"
 
     @property
     def eaters_label(self):
@@ -540,8 +540,16 @@ class PreviewCookDay:
     label: str
     steps: int
     minutes: int
-    frozen: list
+    frozen_titles: list
     shared: list
+
+    @property
+    def frozen(self):
+        return _join(self.frozen_titles)
+
+    @property
+    def frozen_verb(self):
+        return "is" if len(self.frozen_titles) == 1 else "are"
 
 
 @dataclass
@@ -608,7 +616,7 @@ def _preview(request, household, run):
                 label=_day_label(when) if when else f"Day {cook.day + 1}",
                 steps=len(tasks),
                 minutes=(prep.active_min + prep.hands_off_min) if prep else 0,
-                frozen=_frozen(preview, cook),
+                frozen_titles=_frozen(preview, cook),
                 shared=[
                     f"{shared.batch.recipe_version.title} for {_join(shared.used_in)}"
                     for shared in preview.shared_components

@@ -254,11 +254,13 @@
   color: var(--text-tertiary);
 }
 
-.range-picker__day.is-between {
+.range-picker__day.is-between,
+.range-picker__day.is-between:hover:not(:disabled) {
   background: var(--primary-muted);
 }
 
-.range-picker__day.is-edge {
+.range-picker__day.is-edge,
+.range-picker__day.is-edge:hover:not(:disabled) {
   background: var(--primary);
   color: var(--on-primary);
   font-weight: 600;
@@ -407,13 +409,12 @@
   flex: 1;
 }
 
-/* Drafts read as unsaved: dashed meal cards and a dashed grid edge. */
+/* Drafts read as unsaved: dashed meal cards and a dashed grid edge on desktop. */
 .preview-week {
   border-style: dashed;
 }
 
-.preview-week .meal-chip,
-.preview-days .meal-row__link {
+.preview-week .meal-chip {
   border-style: dashed;
 }
 

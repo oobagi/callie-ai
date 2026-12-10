@@ -84,7 +84,7 @@ _rotation_action.html.
             <i class="bi bi-fire preview-cook__icon" aria-hidden="true"></i>
             <div class="preview-cook__text">
               <p class="preview-cook__day">{{ cook.label }}</p>
-              <p class="preview-cook__body">{{ cook.steps }} prep step{{ cook.steps|pluralize }}, {{ cook.minutes|duration|lower }}.{% for title in cook.frozen %} {{ title }} is frozen after cooking and thawed the day before.{% endfor %}</p>
+              <p class="preview-cook__body">{{ cook.steps }} prep step{{ cook.steps|pluralize }}, {{ cook.minutes|duration|lower }}.{% if cook.frozen %} {{ cook.frozen }} {{ cook.frozen_verb }} frozen after cooking and thawed the day before.{% endif %}</p>
               {% if cook.shared %}<p class="preview-cook__body">Shared: {{ cook.shared|join:"; " }}.</p>{% endif %}
             </div>
           </div>

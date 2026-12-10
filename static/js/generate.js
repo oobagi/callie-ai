@@ -93,7 +93,7 @@
       if (picked[weekday(day)]) dates.push(day);
     }
     if (dates.length === 1) setValue("cook", label(dates[0]));
-    else setValue("cook", join(dates.map(function (d) { return DAYS[d.getDay()]; })) || "None");
+    else setValue("cook", join(dates.map(function (d) { return DAYS[d.getDay()]; })) || "Pick a day");
   }
 
   function updateEaters() {
