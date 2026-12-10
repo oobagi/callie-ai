@@ -86,6 +86,16 @@ class Row:
     def is_thaw(self) -> bool:
         return self.item.kind == PrepKind.THAW
 
+    @property
+    def key(self) -> str:
+        """A page-unique id for this row's popovers, even before its task exists."""
+        if self.task is not None:
+            return f"task-{self.task.pk}"
+        if self.item.step is not None:
+            return f"step-{self.item.step.pk}"
+        meal = self.item.meal
+        return f"thaw-{meal.day:%Y%m%d}-{meal.slot}-{meal.slot_index}"
+
 
 @dataclass(frozen=True)
 class EquipmentTile:
