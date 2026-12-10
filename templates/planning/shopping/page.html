@@ -10,7 +10,7 @@ ahead boards, Edit amount, Add item, and Nothing to buy.
 {% block title %}Shopping{% endblock %}
 {% block topbar_title %}{% if empty %}Shopping list{% else %}Shopping{% endif %}{% endblock %}
 {% block topbar_subtitle %}{% if not empty %}{{ subtitle }}{% endif %}{% endblock %}
-{% block main_class %}page--narrow shop-page{% if empty %} shop-page--empty{% endif %}{% endblock %}
+{% block main_class %}page--narrow shop-page{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/shopping.css' %}">{% endblock %}
 {% block content %}
   <header class="shop-header">

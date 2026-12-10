@@ -6,10 +6,6 @@
   --page-width-narrow: 50rem;
 }
 
-.shop-page--empty {
-  min-height: calc(100dvh - var(--top-bar-height));
-}
-
 /* Title and the Buy by line at the left, cook-day tabs at the right. On phones the top bar
    shows both, and the tabs fill the row. */
 .shop-header {
