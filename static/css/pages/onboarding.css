@@ -623,9 +623,10 @@ a.list-card__row:focus-visible {
   margin: 0;
 }
 
+/* Penpot: 76 px rows at 390. */
 .strict-row {
   justify-content: space-between;
-  padding-block: var(--space-sm);
+  padding-block: var(--space-lg);
 }
 
 .strict-row[data-unselected] {
@@ -640,7 +641,6 @@ a.list-card__row:focus-visible {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--text-callout);
-  font-weight: 600;
 }
 
 /* ---------- Allergens ---------- */
