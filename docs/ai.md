@@ -442,8 +442,8 @@ manage.py eval_providers --max-cost 0.60 \
 
 Sonnet makes clearly better plans on the two 7-day scenarios, ties on the other two, and keeps
 every firm exclusion. It runs at the same speed (all runs under 21 s, inside the 120 s run
-timeout) for about $0.035 more per plan: 5 plans a week costs about $0.75 a month per household
-at most. Plans now run on Sonnet 5.5; chat stays on Haiku 5.5.
+timeout) for about $0.035 more per plan than Haiku. At the highest measured cost ($0.06 a plan),
+5 plans a week is about $1.30 a month per household. Plans now run on Sonnet 5.5; chat stays on Haiku 5.5.
 
 Sources: [PydanticAI](https://pydantic.dev/docs/ai/overview/),
 [providers](https://pydantic.dev/docs/ai/models/overview/),

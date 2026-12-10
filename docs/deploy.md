@@ -236,6 +236,10 @@ all traffic back to an earlier commit's revision and point the worker at that im
 scripts/deploy.sh --rollback <sha>
 ```
 
+Rollback reads the model settings from your checkout, not the target commit. Rolling back to a
+commit from before live AI (#186) needs `PROD_AI_MODEL=test` in front, or that old code runs on
+real models ([Turn live AI off](#turn-live-ai-off)).
+
 By hand, if the script can't run (the worker keeps its image):
 
 ```sh
