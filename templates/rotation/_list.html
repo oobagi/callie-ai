@@ -56,7 +56,7 @@ drag, since a new order changes the weeks. Each row's menu and Skip confirm live
 
   {% for row in rows %}
     {% if row.can_skip and row.on_planner %}
-      <c-dialog id="rotation-skip-{{ row.entry.pk }}" title="Skip {{ row.week }}?">
+      <c-dialog id="rotation-skip-{{ row.entry.pk }}" title="Skip {{ row.week }}?" :sheet="True">
         {{ row.name }} comes off your planner for that week.
         <c-slot name="actions">
           <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>

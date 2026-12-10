@@ -378,5 +378,5 @@ def test_today_shows_a_failed_week_with_try_again(sp, owner, settings):
 
     page = get(owner, "planning:planner")
 
-    assert "Couldn't make next week's plan: weekly plan limit reached." in page
+    assert "Couldn't make next week's plan. Weekly plan limit reached." in page
     assert f'href="{reverse(PAGE)}">Try again' in page
