@@ -6,11 +6,14 @@ from django.template import Context, Engine
 from planning.services.quantities import (
     COUNT,
     MASS,
+    METRIC,
+    US,
     VOLUME,
     DimensionMismatch,
     Quantity,
     QuantityError,
     format_quantity,
+    parse_quantity,
 )
 
 
@@ -179,3 +182,47 @@ def test_tag_loads_from_installed_planning_app():
         Context({"amount": Decimal("1000"), "display_units": "us"})
     )
     assert out == "2.2 lb"
+
+
+# Parsing typed amounts (recipe edit form)
+
+
+@pytest.mark.parametrize(
+    ("text", "dimension", "base"),
+    [
+        ("250 g", MASS, "250"),
+        ("1.5 kg", MASS, "1500"),
+        ("2 oz", MASS, "56.69904625"),
+        ("1 lb", MASS, "453.59237"),
+        ("2oz", MASS, "56.69904625"),
+        ("60 mL", VOLUME, "60"),
+        ("1 L", VOLUME, "1000"),
+        ("1/4 cup", VOLUME, "59.1470591250"),
+        ("¼ cup", VOLUME, "59.1470591250"),
+        ("1 1/2 cups", VOLUME, "354.882354750"),
+        ("1½ tsp", VOLUME, "7.393382390625"),
+        ("2 fl oz", VOLUME, "59.1470591250"),
+        ("3", COUNT, "3"),
+        ("½", COUNT, "0.5"),
+        ("1,000 g", MASS, "1000"),
+    ],
+)
+def test_parse_quantity(text, dimension, base):
+    assert parse_quantity(text, dimension).amount == Decimal(base)
+
+
+@pytest.mark.parametrize(
+    ("text", "dimension"),
+    [("2", MASS), ("2 cups", MASS), ("2 g", VOLUME), ("lots", COUNT), ("0 g", MASS), ("", COUNT)],
+)
+def test_parse_quantity_rejects(text, dimension):
+    with pytest.raises(QuantityError):
+        parse_quantity(text, dimension)
+
+
+@pytest.mark.parametrize("units", [METRIC, US])
+@pytest.mark.parametrize("amount", ["56.7", "7.5", "226.8", "1500", "30"])
+def test_formatted_text_parses_back_in_the_same_dimension(units, amount):
+    for dimension in (MASS, VOLUME):
+        shown = format_quantity(Decimal(amount), dimension, units)
+        assert parse_quantity(shown, dimension).dimension == dimension

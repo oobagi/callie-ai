@@ -1,0 +1,7 @@
+{% comment %}
+Recipe page actions. Later issues add their buttons here: Place (#60), Add to rotation (#45).
+{% endcomment %}
+<div class="recipe-actions">
+  <c-button variant="secondary" size="md" icon="pencil" href="{% url 'catalog:recipe_edit' recipe.pk %}">Edit</c-button>
+  {% include "recipes/_favorite.html" with title=version.title %}
+</div>
