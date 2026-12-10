@@ -12,7 +12,6 @@
 [data-bs-theme="dark"] {
   --sidebar-width: 5.5rem;
   --top-bar-height: 3.75rem;
-  --button-height-xs: 2.25rem;
   --focus-ring: 2px solid var(--accent-text);
   --focus-ring-offset: 0.25rem;
   --divider: var(--card-muted);
@@ -235,7 +234,8 @@ main:focus {
     padding-inline: var(--space-xl);
   }
 
-  .app {
+  /* Only when the sidebar is there; focused flows empty the nav block. */
+  .app:has(> .sidebar) {
     padding-left: var(--sidebar-width);
   }
 
@@ -1028,6 +1028,16 @@ textarea.form-control {
   color: var(--text-primary);
 }
 
+/* Hint and error line up with the label text, past the box. */
+.field--check .form-text,
+.field--check .invalid-feedback {
+  padding-inline: calc(var(--checkbox-size) + var(--space-md)) 0;
+}
+
+.form-check-input.is-invalid {
+  border-color: var(--error);
+}
+
 /* ---------- Chip ---------- */
 
 .chip {
@@ -1263,7 +1273,7 @@ textarea.form-control {
 }
 
 @media (min-width: 992px) {
-  .app .toast-stack {
+  .app:has(> .sidebar) .toast-stack {
     left: var(--sidebar-width);
   }
 }

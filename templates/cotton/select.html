@@ -1,13 +1,20 @@
 {% comment %}
 A select with the same label, hint, and error slot as the input. Put <option> tags inside.
+  field   a bound form field (:field="form.units"); fills name, id, label, required, hint,
+          and errors, and renders its choices with the current one selected when the slot
+          is empty. Plain parameters still win.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
-<c-vars name label="" id="" error="" hint="" class="" />
-{% firstof id "id_"|add:name as field_id %}
+<c-vars name label="" id="" error="" hint="" field="" class="" />
+{% firstof name field.html_name as field_name %}
+{% firstof id field.id_for_label "id_"|add:field_name as field_id %}
+{% firstof label field.label as field_label %}
+{% firstof hint field.help_text as field_hint %}
 <div class="field {{ class }}">
-  <label class="form-label" for="{{ field_id }}">{{ label }}</label>
-  <select class="form-select{% if error %} is-invalid{% endif %}" id="{{ field_id }}" name="{{ name }}" aria-describedby="{{ field_id }}_error{% if hint %} {{ field_id }}_hint{% endif %}"{% if error %} aria-invalid="true"{% endif %} {{ attrs }}>
-    {{ slot }}
+  <label class="form-label" for="{{ field_id }}">{{ field_label }}</label>
+  <select class="form-select{% if error or field.errors %} is-invalid{% endif %}" id="{{ field_id }}" name="{{ field_name }}" aria-describedby="{{ field_id }}_error{% if field_hint %} {{ field_id }}_hint{% endif %}"{% if error or field.errors %} aria-invalid="true"{% endif %}{% if field.field.required %} required{% endif %} {{ attrs }}>
+    {% if slot.strip %}{{ slot }}{% elif field %}{% for option in field.subwidgets %}<option value="{{ option.data.value|stringformat:'s' }}"{% if option.data.selected %} selected{% endif %}>{{ option.choice_label }}</option>{% endfor %}{% endif %}
   </select>
-  {% if hint %}<div class="form-text" id="{{ field_id }}_hint">{{ hint }}</div>{% endif %}
-  <div class="invalid-feedback" id="{{ field_id }}_error" role="alert">{{ error }}</div>
+  {% if field_hint %}<div class="form-text" id="{{ field_id }}_hint">{{ field_hint }}</div>{% endif %}
+  <div class="invalid-feedback" id="{{ field_id }}_error" role="alert">{% if error %}{{ error }}{% else %}{{ field.errors|join:" " }}{% endif %}</div>
 </div>

@@ -4,6 +4,7 @@ data-bs-toggle="modal" data-bs-target="#<id>".
   id, title   required
   actions     named slot for the buttons, last one primary; include a Cancel that
               has data-bs-dismiss="modal"
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
 <c-vars id title="" class="" />
 <div class="modal fade dialog {{ class }}" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}_title" aria-hidden="true" {{ attrs }}>

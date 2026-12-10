@@ -24,7 +24,7 @@
   --page-gutter: 7.5rem;
   --page-gutter-narrow: 22.5rem;
   --page-bottom: 8rem;
-  --label-indent-input: 1.5rem;
+  --label-indent-input: 1rem;
   --label-indent-segmented: 1.5rem;
   --label-indent-card: 1.25rem;
   --label-indent-chip: 0.75rem;
@@ -62,12 +62,14 @@
   --leading-overline: 0.875rem;
   --weight-overline: 700;
   --tracking-overline: 0.0375rem;
+  --button-height-xs: 2.25rem;
   --button-height-sm: 2.5rem;
   --button-height-md: 3rem;
   --button-height-lg: 3.875rem;
-  --button-padding-x-sm: 1.25rem;
-  --button-padding-x-md: 1.5rem;
-  --button-padding-x-lg: 2.25rem;
+  --button-padding-x-xs: 1rem;
+  --button-padding-x-sm: 1rem;
+  --button-padding-x-md: 1rem;
+  --button-padding-x-lg: 1rem;
   --button-icon-padding-left-sm: 0.375rem;
   --button-icon-padding-right-sm: 0.625rem;
   --button-icon-padding-left-md: 0.5rem;
@@ -91,7 +93,7 @@
   --chip-border-width: 1px;
   --chip-weight: 600;
   --input-height: 3.5rem;
-  --input-padding-x: 1.5rem;
+  --input-padding-x: 1rem;
   --input-radius: 9999px;
   --input-border-width: 1px;
   --checkbox-size: 1.625rem;
@@ -144,8 +146,8 @@
   --text-inverse: #FFFFFF;
   --border: #E2E2E2;
   --border-focused: #34C759;
-  --error: #DC3545;
-  --error-muted: rgba(220, 53, 69, 0.12);
+  --error: #D0303F;
+  --error-muted: rgba(208, 48, 63, 0.12);
   --success: #28A745;
   --success-muted: rgba(40, 167, 69, 0.12);
   --warning: #FFC107;

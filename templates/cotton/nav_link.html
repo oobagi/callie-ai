@@ -1,3 +1,6 @@
+{% comment %}
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
 <c-vars section href icon current="" />
 <li>
   <a class="nav-item{% if current == section %} is-current{% endif %}" href="{{ href }}"{% if current == section %} aria-current="page"{% endif %} {{ attrs }}>
