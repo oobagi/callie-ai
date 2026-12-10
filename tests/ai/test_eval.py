@@ -3,6 +3,7 @@
 Everything runs on the test model, with the real seed library. Nothing reaches a provider.
 """
 
+import asyncio
 import json
 import re
 from decimal import Decimal
@@ -13,7 +14,8 @@ import pytest
 from django.core.management import CommandError, call_command
 from django.db import connection
 from pydantic_ai.exceptions import UsageLimitExceeded
-from pydantic_ai.messages import ModelResponse, TextPart, ToolCallPart, ToolReturnPart
+from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, ToolCallPart, ToolReturnPart
+from pydantic_ai.models import ModelRequestParameters
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.usage import RequestUsage
 
@@ -199,6 +201,26 @@ def test_the_cap_stops_the_next_request_mid_run(seeded, fixtures):
     assert second.notes == ["Spending cap of $0.50 reached."]
     assert "| t | none | 0 | 0 |" in harness.render(results)
     assert GenerationRun.objects.count() == 0
+
+
+def test_a_cut_off_request_is_charged_its_worst_case():
+    # A timeout or a failed sibling chunk cancels a request the provider has likely billed.
+    async def slow(messages, info):
+        await asyncio.sleep(10)
+
+    spend = Budget(prices={"x:new": Price(Decimal(1), Decimal(1))})
+    model = budget.CappedModel(FunctionModel(slow), "x:new", spend)
+    messages = [ModelRequest.user_text_prompt("x" * 3000)]
+    params = ModelRequestParameters()
+
+    async def go():
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(model.request(messages, {"max_tokens": 500}, params), 0.01)
+
+    asyncio.run(go())
+    # At least the 500-token output limit, plus the prompt.
+    assert spend.spent >= Decimal(500) / budget.MILLION
+    assert spend.spent > Decimal(500) / budget.MILLION
 
 
 def test_costs_come_from_prices():

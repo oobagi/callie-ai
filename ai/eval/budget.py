@@ -30,6 +30,9 @@ from ..agents import TEST
 
 MILLION = Decimal(1_000_000)
 SPENT = "The eval's spending cap is spent."
+# A request cut off before its response (a run timeout, or a failed recipe chunk cancelling the
+# other) has usually been billed anyway, so it is charged as if it had used this much output.
+WORST_OUTPUT_TOKENS = 8_000
 
 
 @dataclass(frozen=True)
@@ -51,7 +54,7 @@ class Price:
         if not sep or not model.strip() or len(values) != 2:
             raise ValueError(f"Write a price as MODEL=IN,OUT (USD per 1M tokens), not {text!r}.")
         if not all(value.is_finite() and value >= 0 for value in values):
-            raise ValueError(f"Prices can't be negative: {text!r}.")
+            raise ValueError(f"Prices must be numbers, zero or more: {text!r}.")
         return model.strip(), cls(*values)
 
     def of(self, usage: RequestUsage) -> Decimal:
@@ -121,18 +124,43 @@ class CappedModel(WrapperModel):
         self.name = name
         self.budget = budget
 
+    def _charge_cut_off(self, messages: Any, settings: Any) -> None:
+        """Charge a request that never returned a response at its worst case: its prompt (about
+        3 characters a token) and its output limit."""
+        prompt = sum(len(str(message)) for message in messages or ()) // 3
+        output = (settings or {}).get("max_tokens") or WORST_OUTPUT_TOKENS
+        self.budget.add(self.name, RequestUsage(input_tokens=prompt, output_tokens=output))
+
     async def request(self, *args: Any, **kwargs: Any):
         self.budget.check()
-        response = await super().request(*args, **kwargs)
+        try:
+            response = await super().request(*args, **kwargs)
+        except BaseException:
+            self._charge_cut_off(*_messages_and_settings(args, kwargs))
+            raise
         self.budget.add(self.name, response.usage)
         return response
 
     @asynccontextmanager
     async def request_stream(self, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
         self.budget.check()
-        async with super().request_stream(*args, **kwargs) as stream:
-            yield stream
+        stream = None
+        try:
+            async with super().request_stream(*args, **kwargs) as stream:
+                yield stream
+        except BaseException:
+            if stream is None:
+                self._charge_cut_off(*_messages_and_settings(args, kwargs))
+            else:
+                self.budget.add(self.name, stream.usage())
+            raise
         self.budget.add(self.name, stream.usage())
+
+
+def _messages_and_settings(args: tuple, kwargs: dict) -> tuple[Any, Any]:
+    messages = kwargs.get("messages", args[0] if args else None)
+    settings = kwargs.get("model_settings", args[1] if len(args) > 1 else None)
+    return messages, settings
 
 
 @contextmanager
