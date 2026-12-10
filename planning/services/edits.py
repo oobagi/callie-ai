@@ -403,6 +403,27 @@ def _where(target: _Target, day: Day, slot: str) -> str:
     return f"{_day_label(day)} {MealSlot(slot).label.lower()}"
 
 
+def _drop_unused_cook_day(target: _Target, day: Day) -> None:
+    """After a dated plan's meal on `day` is deleted, drop the cook day it drew from when no meal
+    left draws from it, so the calendar, Prep, and Shopping don't keep an empty cook day.
+
+    Each meal draws from the latest cook day on or before it, so no other meal's cook day moves.
+    A plan with no meals left keeps its cook days. Undo puts the cook day back from the snapshot.
+    """
+    days = sorted(target.cook_days)
+    drawn = [cook for cook in days if cook <= day]
+    if not drawn:
+        return
+    cook = drawn[-1]
+    later = [other for other in days if other > cook]
+    until = later[0] if later else None
+    rows = target.meals.filter(date__gte=cook)
+    if until is not None:
+        rows = rows.filter(date__lt=until)
+    if not rows.exists() and target.meals.exists():
+        target.cook_days = [other for other in days if other != cook]
+
+
 def _apply(target: _Target, op: Op) -> str:
     """Make the edit on the locked plan and return its History summary."""
     match op:
@@ -458,9 +479,12 @@ def _apply(target: _Target, op: Op) -> str:
             return f"Added {version.title} to {_where(target, day, slot)}"
         case DeleteMeal():
             meal = _meal(target, op.meal)
-            where = _where(target, target.meal_day(meal), meal.slot)
+            day = target.meal_day(meal)
+            where = _where(target, day, meal.slot)
             title = meal.recipe_version.title
             meal.delete()
+            if target.dated:
+                _drop_unused_cook_day(target, day)
             return f"Deleted {title} from {where}"
         case AddCookDay():
             day = target.check_day(op.day)
