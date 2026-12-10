@@ -174,6 +174,7 @@ ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
 # Never email addresses with no account: it would let anyone spam any address and burn the
 # provider's daily quota. The reset page still responds the same way.
 ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
+ACCOUNT_EMAIL_SUBJECT_PREFIX = ""
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
