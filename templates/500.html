@@ -8,15 +8,11 @@ by path.
 {% block dock %}{% endblock %}
 {% block footer %}{% endblock %}
 {% block content %}
-  <div class="state">
-    <span class="state__icon" aria-hidden="true"><c-icon name="triangle-exclamation-point" /></span>
-    <div class="state__text">
-      <h1 class="state__title">Something went wrong</h1>
-      <p class="state__body">Your saved plans and lists are safe. Try again in a moment.</p>
-    </div>
-    <div class="state__actions">
+  <c-empty-state icon="triangle-exclamation-point" title="Something went wrong" level="1">
+    Your saved plans and lists are safe. Try again in a moment.
+    <c-slot name="actions">
       <c-button variant="primary" size="xs" href="{% url 'planning:planner' %}">Back to Planner</c-button>
       <a class="btn btn-secondary btn-xs" href="">Try again</a>
-    </div>
-  </div>
+    </c-slot>
+  </c-empty-state>
 {% endblock %}

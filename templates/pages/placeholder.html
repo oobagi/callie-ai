@@ -9,11 +9,5 @@ view's template and keeps the route name.
   <header class="page-header page-header--desktop">
     <h1>{{ page_title }}</h1>
   </header>
-  <div class="state">
-    <span class="state__icon" aria-hidden="true"><c-icon name="hammer" /></span>
-    <div class="state__text">
-      <h2 class="state__title">{{ page_title }} is on the way</h2>
-      <p class="state__body">This page isn't built yet.</p>
-    </div>
-  </div>
+  <c-empty-state icon="hammer" title="{{ page_title }} is on the way">This page isn't built yet.</c-empty-state>
 {% endblock %}

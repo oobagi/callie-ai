@@ -20,15 +20,15 @@ and plain template output, never a cotton `:` attribute.
 {% block content %}
 <div class="connect-agent{% if not error %} connect-agent--consent{% endif %}">
   {% if error %}
-    <c-onboarding.prompt title="That connect link didn't work">
+    <c-callie-prompt title="That connect link didn't work">
       Go back to your agent and try connecting again.
-    </c-onboarding.prompt>
+    </c-callie-prompt>
     <c-alert tone="error">{{ error.description|default:error.error }}</c-alert>
   {% else %}
-    <c-onboarding.prompt>
+    <c-callie-prompt>
       <c-slot name="heading">{{ application.name|truncatechars:40 }} wants to connect to your Callie account</c-slot>
       It will use the same tools Callie does, with the same checks.
-    </c-onboarding.prompt>
+    </c-callie-prompt>
 
     <form class="connect-agent__account" method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}
