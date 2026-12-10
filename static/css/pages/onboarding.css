@@ -18,6 +18,10 @@
   padding-left: 0;
 }
 
+.app.onboarding .page--onboarding {
+  padding-bottom: 0;
+}
+
 .page--onboarding {
   max-width: calc(60rem + 2 * var(--screen-horizontal-padding));
   padding-top: var(--space-lg);

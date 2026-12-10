@@ -150,6 +150,7 @@ def test_household_step_shows_defaults_and_progress(client):
     assert response.status_code == 200
     assert 'value="metric" checked' in html
     assert 'aria-valuenow="8"' in html  # 1 of 12
+    assert "First, tell me about your household.</h1>" in html
     assert "Skip for now" not in html
 
 
@@ -408,6 +409,7 @@ def test_join_waits_for_review(client, equipment):
     assert post(client, "review", {}).url == "/join/"
     response = client.get("/join/")
     assert response.status_code == 200
+    assert "Last step: save your plan.</h1>" in response.content.decode()
     assert "I already have an account" in response.content.decode()
 
 
