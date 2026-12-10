@@ -34,10 +34,11 @@
     stepper.addEventListener("click", function (event) {
       var button = event.target.closest("[data-step]");
       if (!button) return;
-      var min = parseInt(input.min || "1", 10);
-      var max = parseInt(input.max || "50", 10);
-      var next = (parseInt(input.value, 10) || min) + parseInt(button.getAttribute("data-step"), 10);
-      input.value = String(Math.min(max, Math.max(min, next)));
+      // Whole steps from whatever is there; a fractional yield like 2.5 steps to 3.5.
+      var max = parseFloat(input.max || "50");
+      var step = parseInt(button.getAttribute("data-step"), 10);
+      var next = (parseFloat(input.value) || 1) + step;
+      input.value = String(Math.min(max, Math.max(1, next)));
     });
   });
 })();
