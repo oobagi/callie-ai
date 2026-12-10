@@ -9,7 +9,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, RestrictedError
 
 from accounts.models import Household
 from catalog.models import (
@@ -261,9 +261,9 @@ def test_component_versions_in_use_cannot_be_deleted():
     rice_v = version(rice, yield_unit="g", yield_amount=Decimal("1000"), serving_amount=150)
     bowl = version(Recipe.objects.create(slug="bowl", kind="dish", provenance_source="original"))
     RecipeComponent.objects.create(parent=bowl, child=rice_v, amount=Decimal("300"), unit="g")
-    with pytest.raises(ProtectedError):
+    with pytest.raises(RestrictedError):
         rice_v.delete()
-    with pytest.raises(ProtectedError):
+    with pytest.raises(RestrictedError):
         rice.delete()
 
 
@@ -273,7 +273,7 @@ def test_storage_rules_and_ingredients_in_use_cannot_be_deleted():
     RecipeIngredient.objects.create(version=v, ingredient=rice, amount=Decimal("1"), unit="g")
     with pytest.raises(ProtectedError):
         v.storage_rule.delete()
-    with pytest.raises(ProtectedError):
+    with pytest.raises(RestrictedError):
         rice.delete()
 
 
@@ -521,3 +521,65 @@ def test_catalog_tables_show_in_admin(client, model):
             client.get(f"/admin/catalog/{model}/{obj.objects.first().pk}/change/").status_code
             == 200
         )
+
+
+# Sealed versions
+
+
+def _sealed_soup():
+    v = version(Recipe.objects.create(slug="soup", kind="dish", provenance_source="original"))
+    line = RecipeIngredient.objects.create(
+        version=v, ingredient=ingredient(), amount=Decimal("100"), unit="g"
+    )
+    first = PrepStep.objects.create(version=v, key="boil", position=0, text="Boil.")
+    second = PrepStep.objects.create(version=v, key="serve", position=1, text="Serve.")
+    second.after.add(first)
+    v.equipment.add(Equipment.objects.create(slug="pot", name="Pot"))
+    v.seal()
+    return v, line, first, second
+
+
+def test_sealed_version_rows_cannot_be_added_or_removed():
+    v, line, first, second = _sealed_soup()
+    assert RecipeVersion.objects.get(pk=v.pk).sealed
+    with pytest.raises(ImmutableVersionError):
+        RecipeIngredient.objects.create(
+            version=v, ingredient=ingredient("salt"), amount=Decimal("1"), unit="g"
+        )
+    with pytest.raises(ImmutableVersionError):
+        RecipeIngredient.objects.bulk_create(
+            [RecipeIngredient(version=v, ingredient=line.ingredient, amount=1, unit="g")]
+        )
+    with pytest.raises(ImmutableVersionError):
+        PrepStep.objects.create(version=v, key="rest", position=2, text="Rest.")
+    with pytest.raises(ImmutableVersionError):
+        line.delete()
+    with pytest.raises(ImmutableVersionError):
+        v.ingredients.all().delete()
+    # m2m writes run in their own atomic block; keep the test transaction usable.
+    with pytest.raises(ImmutableVersionError), transaction.atomic():
+        v.equipment.clear()
+    with pytest.raises(ImmutableVersionError), transaction.atomic():
+        second.after.clear()
+    with pytest.raises(ImmutableVersionError):
+        RecipeIngredient._base_manager.filter(pk=line.pk).update(amount=Decimal("5"))
+    assert v.ingredients.count() == 1 and v.steps.count() == 2 and v.equipment.count() == 1
+
+
+def test_household_delete_cascades_through_its_private_recipes():
+    home = household("home")
+    mine = ingredient("my-spice", owner=home)
+    comp = Recipe.objects.create(
+        slug="my-rice", kind="component", provenance_source="user", owner=home
+    )
+    comp_v = version(
+        comp, household=home, yield_unit="g", yield_amount=Decimal("500"), serving_amount=100
+    )
+    dish = Recipe.objects.create(slug="my-bowl", kind="dish", provenance_source="user", owner=home)
+    dish_v = version(dish, household=home)
+    RecipeIngredient.objects.create(version=dish_v, ingredient=mine, amount=1, unit="g")
+    RecipeComponent.objects.create(parent=dish_v, child=comp_v, amount=100, unit="g")
+    dish_v.seal()
+    comp_v.seal()
+    home.delete()
+    assert not RecipeVersion.objects.filter(pk__in=[dish_v.pk, comp_v.pk]).exists()

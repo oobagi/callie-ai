@@ -12,6 +12,8 @@ from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.db.models.signals import m2m_changed
+from django.dispatch import receiver
 
 from accounts.models import Household
 
@@ -377,6 +379,23 @@ class ImmutableQuerySet(models.QuerySet):
     update.queryset_only = True
 
 
+class VersionLineQuerySet(ImmutableQuerySet):
+    """Lines of a sealed version can't be added or removed either."""
+
+    def bulk_create(self, objs, *args, **kwargs):
+        objs = list(objs)
+        for obj in objs:
+            obj.check_version_open()
+        return super().bulk_create(objs, *args, **kwargs)
+
+    def delete(self):
+        if self.filter(**{f"{self.model.VERSION_FIELD}__sealed": True}).exists():
+            raise ImmutableVersionError(f"{self.model.__name__} rows of a saved version stay.")
+        return super().delete()
+
+    delete.queryset_only = True
+
+
 class VersionQuerySet(ImmutableQuerySet):
     def visible_to(self, household):
         """Shared versions plus this household's private ones. Never another household's."""
@@ -397,6 +416,31 @@ class ImmutableModel(models.Model):
         super().save(*args, **kwargs)
 
 
+class VersionLine(ImmutableModel):
+    """A row that belongs to a version: it can be added only until the version is sealed."""
+
+    VERSION_FIELD = "version"
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            self.check_version_open()
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        self.check_version_open()
+        return super().delete(*args, **kwargs)
+
+    def _version(self):
+        return getattr(self, self.VERSION_FIELD)
+
+    def check_version_open(self):
+        if self._version().sealed:
+            raise ImmutableVersionError(f"Version {self._version().pk} is saved; make a new one.")
+
+
 def hash_content(content):
     """Stable SHA-256 of a recipe's content, so `load_seed` can tell when a recipe changed.
 
@@ -410,7 +454,9 @@ class RecipeVersion(ImmutableModel):
     """One immutable snapshot of a recipe. Edits create a new version.
 
     `household` is empty for shared versions and set for a household's private edit. Meals keep
-    the version they were placed with; their foreign key must use PROTECT (#53).
+    the version they were placed with; their foreign key must use RESTRICT (#53), so deleting a
+    household still cascades. Build a version, add its lines, then call `seal()`; after that
+    nothing about it changes. #53 accepts only sealed versions.
     """
 
     recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="versions")
@@ -440,11 +486,15 @@ class RecipeVersion(ImmutableModel):
     cuisine_tags = ArrayField(models.CharField(max_length=40), default=list, blank=True)
     category_tags = ArrayField(models.CharField(max_length=40), default=list, blank=True)
     content_hash = models.CharField(max_length=64)
+    sealed = models.BooleanField(
+        default=False, help_text="Set once the lines are in. A sealed version never changes."
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     objects = VersionQuerySet.as_manager()
 
     class Meta:
+        base_manager_name = "objects"
         ordering = ["recipe", "number"]
         constraints = [
             models.UniqueConstraint(
@@ -466,6 +516,11 @@ class RecipeVersion(ImmutableModel):
     def __str__(self):
         return f"{self.title} (v{self.number})"
 
+    def seal(self):
+        """Lock the version and its lines. The only write allowed after insert."""
+        models.QuerySet(RecipeVersion).filter(pk=self.pk, sealed=False).update(sealed=True)
+        self.sealed = True
+
     def clean(self):
         recipe = self.recipe
         if recipe.owner_id is not None and self.household_id != recipe.owner_id:
@@ -480,18 +535,20 @@ class RecipeVersion(ImmutableModel):
                 raise ValidationError({"serving_amount": "Only components have a serving amount."})
 
 
-class RecipeIngredient(ImmutableModel):
+class RecipeIngredient(VersionLine):
     """An ingredient amount for one batch of the version's yield, in the ingredient's unit."""
 
     version = models.ForeignKey(RecipeVersion, on_delete=models.CASCADE, related_name="ingredients")
-    ingredient = models.ForeignKey(Ingredient, on_delete=models.PROTECT, related_name="uses")
+    # RESTRICT, not PROTECT: a household delete still cascades through its own recipes.
+    ingredient = models.ForeignKey(Ingredient, on_delete=models.RESTRICT, related_name="uses")
     position = models.PositiveSmallIntegerField(default=0)
     amount = models.DecimalField(**AMOUNT)
     unit = models.CharField(max_length=8, choices=Unit.choices)
 
-    objects = ImmutableQuerySet.as_manager()
+    objects = VersionLineQuerySet.as_manager()
 
     class Meta:
+        base_manager_name = "objects"
         ordering = ["version", "position", "id"]
         constraints = [
             models.CheckConstraint(
@@ -510,18 +567,21 @@ class RecipeIngredient(ImmutableModel):
             raise ValidationError({"ingredient": "That ingredient belongs to another household."})
 
 
-class RecipeComponent(ImmutableModel):
+class RecipeComponent(VersionLine):
+    VERSION_FIELD = "parent"
+
     """The parent needs `amount` of the child component's output, in the child's yield unit."""
 
     parent = models.ForeignKey(RecipeVersion, on_delete=models.CASCADE, related_name="components")
-    child = models.ForeignKey(RecipeVersion, on_delete=models.PROTECT, related_name="used_in")
+    child = models.ForeignKey(RecipeVersion, on_delete=models.RESTRICT, related_name="used_in")
     position = models.PositiveSmallIntegerField(default=0)
     amount = models.DecimalField(**AMOUNT)
     unit = models.CharField(max_length=8, choices=Unit.choices)
 
-    objects = ImmutableQuerySet.as_manager()
+    objects = VersionLineQuerySet.as_manager()
 
     class Meta:
+        base_manager_name = "objects"
         ordering = ["parent", "position", "id"]
         constraints = [
             models.CheckConstraint(
@@ -542,7 +602,7 @@ class RecipeComponent(ImmutableModel):
             raise ValidationError({"unit": "Use the component's yield unit."})
 
 
-class PrepStep(ImmutableModel):
+class PrepStep(VersionLine):
     """An ordered step. `after` lists earlier steps of the same version it depends on."""
 
     version = models.ForeignKey(RecipeVersion, on_delete=models.CASCADE, related_name="steps")
@@ -553,9 +613,10 @@ class PrepStep(ImmutableModel):
     hands_off_minutes = models.PositiveSmallIntegerField(default=0)
     after = models.ManyToManyField("self", symmetrical=False, blank=True, related_name="dependents")
 
-    objects = ImmutableQuerySet.as_manager()
+    objects = VersionLineQuerySet.as_manager()
 
     class Meta:
+        base_manager_name = "objects"
         ordering = ["version", "position"]
         constraints = [
             models.UniqueConstraint(fields=["version", "key"], name="catalog_prepstep_key_unique"),
@@ -589,3 +650,30 @@ class FavoriteRecipe(models.Model):
 
     def __str__(self):
         return f"{self.household}: {self.recipe}"
+
+
+@receiver(m2m_changed, sender=RecipeVersion.equipment.through)
+def _guard_version_equipment(sender, instance, action, reverse, pk_set, **kwargs):
+    if not action.startswith("pre_"):
+        return
+    if not reverse:
+        versions = [instance]
+    elif pk_set:
+        versions = RecipeVersion.objects.filter(pk__in=pk_set)
+    else:
+        versions = instance.recipe_versions.all()
+    if any(version.sealed for version in versions):
+        raise ImmutableVersionError("A saved version's equipment can't change.")
+
+
+@receiver(m2m_changed, sender=PrepStep.after.through)
+def _guard_step_after(sender, instance, action, reverse, pk_set, **kwargs):
+    if not action.startswith("pre_"):
+        return
+    steps = [instance]
+    if pk_set:
+        steps += list(PrepStep.objects.filter(pk__in=pk_set).select_related("version"))
+    if reverse and action == "pre_clear":
+        steps += list(instance.dependents.select_related("version"))
+    if any(step.version.sealed for step in steps):
+        raise ImmutableVersionError("A saved version's step order can't change.")
