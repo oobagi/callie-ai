@@ -105,8 +105,6 @@ REPEAT_CHOICES = [
     (Level.MEDIUM, "A few times a week", "repeat-2"),
     (Level.LOW, "Rarely, keep it fresh", "sparkles"),
 ]
-# Diets that can't both be firm: one allows what the other never does.
-DIET_CONFLICTS = [({"vegetarian", "vegan"}, "pescatarian")]
 
 FRACTIONS = {"¼": "1/4", "½": "1/2", "¾": "3/4", "⅓": "1/3", "⅔": "2/3"}
 PORTION_STEP = Decimal("0.25")
@@ -396,14 +394,6 @@ class DietStep(ChipStep):
             {"name": name, "custom": custom, "firm": data.get(f"strict-{name}", "must") != "prefer"}
             for name, custom in self._read_names(data, "diet", "diet_new")
         ]
-        firm = {e["name"].casefold() for e in entries if e["firm"]}
-        for strict, loose in DIET_CONFLICTS:
-            clash = sorted(strict & firm)
-            if clash and loose in firm:
-                self.errors["diet"] = (
-                    f"{clash[0].capitalize()} and {loose.capitalize()} can't both be Must. "
-                    "Make one Prefer, or pick one."
-                )
         self.updates = {"diet": entries}
         return self._view(entries)
 
