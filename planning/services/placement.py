@@ -9,15 +9,15 @@ batches, prep tasks, and shopping lines (docs/data.md#saved-patterns-vs-dated-in
   plans share one placement path.
 - Clashes are checked per date, meal slot, and slot index across the household's dated plans that
   aren't removed. Keep existing drops the new meal; Replace deletes the old meal from its plan as
-  a `calendar_clash` change that Undo brings back; Keep both places the new meal beside the old
-  one, and neither is renumbered.
+  a `calendar_clash` change, with the placing actor's user and run, that Undo brings back; Keep
+  both places the new meal beside the old one, and neither is renumbered.
 - Apply runs in one transaction with the household row locked. It rechecks that the source still
   belongs to the household, and that the source and the clashes are what the preview showed;
   if not it raises `StaleRevision` and nothing changes. A repeated submit with the same
-  `placement_key` returns the plan the first one made.
+  `placement_key` returns the plan the first one made, unless it was removed or differs.
 
 `remove_plan` takes a dated plan off the calendar with its batches, prep, and shopping lines. Its
-meals and history stay.
+meals and history stay, and History records who removed it.
 """
 
 from __future__ import annotations
@@ -38,6 +38,7 @@ from planning.models import (
     Meal,
     MealPlan,
     MealSlot,
+    PlanChange,
     PlanState,
     PlanTemplate,
     TemplateMeal,
@@ -46,9 +47,10 @@ from planning.services.batches import (
     PlanValidationError,
     PlanView,
     ViewMeal,
+    _day_label,
     compute_batches,
 )
-from planning.services.edits import Actor, DeleteMeal, EditError, apply_edit
+from planning.services.edits import Actor, DeleteMeal, EditError, apply_edit, snapshot
 from planning.services.prep import rebuild_prep
 from planning.services.shopping import rebuild_shopping
 from planning.services.warnings import PlanWarning, plan_warnings
@@ -60,6 +62,7 @@ KEEP_BOTH = "keep_both"
 CHOICES = (KEEP_EXISTING, REPLACE, KEEP_BOTH)
 
 _NAME = MealPlan._meta.get_field("name").max_length
+_SUMMARY = PlanChange._meta.get_field("summary").max_length
 
 type Source = PlanTemplate | Recipe | RecipeVersion
 
@@ -318,31 +321,74 @@ def _hidden_template(household: Household, version: RecipeVersion, meal: ViewMea
     return template
 
 
-def _replace(household: Household, clash: Clash) -> None:
-    """Delete the clash's old meals from their plans, each as an undoable calendar change."""
-    actor = Actor(household.owner, ChangeSource.CALENDAR_CLASH)
+def _by(actor: Actor) -> str:
+    """Names a connected agent in a summary: PlanChange has no field for it yet (#19)."""
+    return f" (by {actor.agent})" if actor.agent else ""
+
+
+def _replace(clash: Clash, actor: Actor) -> None:
+    """Delete the clash's old meals from their plans, each as an undoable calendar change.
+
+    The change keeps source `calendar_clash` and records the actor's user and run.
+    """
+    clash_actor = Actor(actor.user, ChangeSource.CALENDAR_CLASH, run=actor.run, agent=actor.agent)
+    where = f"{_day_label(clash.date)} {MealSlot(clash.slot).label.lower()}"
+    new = ", ".join(meal.recipe_version.title for meal in clash.new)
     for row in clash.existing:
         plan = MealPlan.objects.get(pk=row.plan_id)
-        apply_edit(plan, DeleteMeal(row.pk), plan.revision, actor)
+        change = apply_edit(plan, DeleteMeal(row.pk), plan.revision, clash_actor)
+        summary = f"Replaced {row.recipe_version.title} on {where} with {new}{_by(actor)}"
+        change.summary = summary[:_SUMMARY]
+        change.save(update_fields=["summary"])
 
 
-def apply_placement(preview: Preview, choices: Mapping[str, str] | None = None) -> MealPlan:
+def _check_same(placed: MealPlan, preview: Preview) -> None:
+    """A repeat submit returns `placed` only if it is still the placement the preview shows."""
+    if placed.state == PlanState.REMOVED:
+        raise PlacementError("That placement was removed. Preview it again.")
+    template = placed.source_template
+    if isinstance(preview.source, PlanTemplate):
+        same = template is not None and template.pk == preview.source.pk
+    else:
+        same = (
+            template is not None
+            and template.is_hidden
+            and template.meals.filter(
+                recipe_version=preview.recipe_version, slot=preview.slot
+            ).exists()
+        )
+    if not same or placed.start_date != preview.start:
+        raise PlacementError("That form was already used for another placement. Preview it again.")
+
+
+def apply_placement(preview: Preview, choices: Mapping[str, str] | None, actor: Actor) -> MealPlan:
     """Create the dated plan a preview shows and return it.
 
-    `choices` maps each clash's `key` to `keep_existing`, `replace`, or `keep_both`. Raises
-    `StaleRevision` if the source or the clashes changed since the preview, `PlacementError` for a
-    missing choice or when nothing is left to place, plus what `preview_placement` raises. Any of
-    these changes nothing. A second call with the same `placement_key` returns the first plan.
+    `choices` maps each clash's `key` to `keep_existing`, `replace`, or `keep_both`. `actor` is
+    who is placing: the preview's household must be theirs, and a Replace records their user and
+    run. Raises `DoesNotExist` for another household, `StaleRevision` if the source or the clashes
+    changed since the preview, `PlacementError` for a missing choice or when nothing is left to
+    place, plus what `preview_placement` raises. Any of these changes nothing. A second call with
+    the same `placement_key` returns the first plan, unless that plan was removed or is a
+    different placement (`PlacementError`).
     """
+    user = actor.user
+    if user is None or not getattr(user, "is_authenticated", False):
+        raise Household.DoesNotExist("Household not found.")
     with transaction.atomic():
         household = _check_household(preview.household)
-        household = Household.objects.select_for_update().filter(pk=household.pk).first()
+        household = (
+            Household.objects.select_for_update().filter(pk=household.pk, owner=user).first()
+        )
         if household is None:
             raise Household.DoesNotExist("Household not found.")
-        placed = MealPlan.objects.filter(
-            household=household, placement_key=preview.placement_key
-        ).first()
+        placed = (
+            MealPlan.objects.filter(household=household, placement_key=preview.placement_key)
+            .select_related("source_template")
+            .first()
+        )
         if placed is not None:
+            _check_same(placed, preview)
             return placed
 
         basis = _basis(household, preview.source, preview.start, preview.slot, lock=True)
@@ -355,7 +401,7 @@ def apply_placement(preview: Preview, choices: Mapping[str, str] | None = None) 
             if choice == KEEP_EXISTING:
                 dropped.update(id(meal) for meal in clash.new)
             elif choice == REPLACE:
-                _replace(household, clash)
+                _replace(clash, actor)
         meals = [meal for meal in basis.view.meals if id(meal) not in dropped]
         if not meals:
             raise PlacementError("Nothing to place: every meal kept the one already there.")
@@ -391,7 +437,9 @@ def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
     """Take a dated plan off the calendar, Today, and Shopping. Returns the removed plan.
 
     Deletes its batches (with their allocations and prep tasks) and shopping lines; its meals and
-    history stay. Bumps the revision so open forms reload. Removing a removed plan does nothing.
+    history stay. History gets a "Removed from the calendar" change with the actor's user, source,
+    and run; Undo can't bring a removed plan back. Bumps the revision so open forms reload.
+    Removing a removed plan does nothing.
     Raises `MealPlan.DoesNotExist` for a plan outside the actor's household.
     """
     user = actor.user
@@ -406,6 +454,14 @@ def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
         if row is None:
             raise MealPlan.DoesNotExist("Plan not found.")
         if row.state != PlanState.REMOVED:
+            PlanChange.objects.create(
+                plan=row,
+                actor=user,
+                source=actor.source,
+                run=actor.run,  # the model refuses another household's run
+                summary=f"Removed from the calendar{_by(actor)}"[:_SUMMARY],
+                before=snapshot(row),
+            )
             row.state = PlanState.REMOVED
             row.revision += 1
             row.save(update_fields=["state", "revision", "updated_at"])

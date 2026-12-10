@@ -8,10 +8,12 @@ from decimal import Decimal
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import ValidationError
 from django.db import connection
 
 from accounts.models import Household, HouseholdMember
 from accounts.scoping import StaleRevision
+from ai.models import GenerationRun, RunKind
 from catalog.models import Recipe, RecipeVersion, hash_content
 from planning.models import (
     ChangeSource,
@@ -143,10 +145,10 @@ def test_preview_dates_the_saved_plan_and_saves_nothing(sp):
     assert all(w.target_id is None for w in preview.warnings)
 
 
-def test_apply_copies_the_saved_plan_with_its_own_batches_prep_and_shopping(sp):
+def test_apply_copies_the_saved_plan_with_its_own_batches_prep_and_shopping(sp, me):
     template_before = template_shape(sp.template)
     preview = preview_placement(sp.household, sp.template, NEXT_SUNDAY)
-    plan = apply_placement(preview, {})
+    plan = apply_placement(preview, {}, me)
 
     assert plan.household == sp.household and plan.source_template == sp.template
     assert plan.placement_key == preview.placement_key
@@ -163,8 +165,8 @@ def test_apply_copies_the_saved_plan_with_its_own_batches_prep_and_shopping(sp):
 
 
 def test_placing_one_plan_twice_gives_two_independent_dated_plans(sp, me):
-    first = apply_placement(preview_placement(sp.household, sp.template, NEXT_SUNDAY))
-    second = apply_placement(preview_placement(sp.household, sp.template, WEEK_AFTER))
+    first = apply_placement(preview_placement(sp.household, sp.template, NEXT_SUNDAY), None, me)
+    second = apply_placement(preview_placement(sp.household, sp.template, WEEK_AFTER), None, me)
     assert first.pk != second.pk and first.placement_key != second.placement_key
     second_before = dated_shape(second)
     template_before = template_shape(sp.template)
@@ -179,7 +181,7 @@ def test_placing_one_plan_twice_gives_two_independent_dated_plans(sp, me):
 
 
 @pytest.mark.parametrize("by_recipe", [True, False])
-def test_a_recipe_becomes_a_hidden_one_day_plan(sp, by_recipe):
+def test_a_recipe_becomes_a_hidden_one_day_plan(sp, me, by_recipe):
     version = quesadillas(sp)
     source = version.recipe if by_recipe else version
     preview = preview_placement(sp.household, source, NEXT_SUNDAY, "lunch")
@@ -189,7 +191,7 @@ def test_a_recipe_becomes_a_hidden_one_day_plan(sp, by_recipe):
     assert (meal.day, meal.slot, meal.slot_index) == (NEXT_SUNDAY, "lunch", 0)
     templates = PlanTemplate.objects.count()
 
-    plan = apply_placement(preview)
+    plan = apply_placement(preview, None, me)
 
     template = plan.source_template
     assert PlanTemplate.objects.count() == templates + 1
@@ -203,14 +205,14 @@ def test_a_recipe_becomes_a_hidden_one_day_plan(sp, by_recipe):
     assert plan.shopping_items.exists()
 
 
-def test_recipe_uses_the_households_own_edit(sp):
+def test_recipe_uses_the_households_own_edit(sp, me):
     recipe = quesadillas(sp).recipe
     mine = _version(sp, recipe=recipe, household=sp.household, number=2)
     preview = preview_placement(sp.household, recipe, NEXT_SUNDAY, "dinner")
     assert preview.recipe_version == mine
 
 
-def test_keep_existing_drops_the_new_meal(sp):
+def test_keep_existing_drops_the_new_meal(sp, me):
     sunday_dinner = sp.meals["rice_600"]
     preview = preview_placement(sp.household, sp.template, SAMPLE_SUNDAY)
     assert len(preview.clashes) == sp.template.meals.count()
@@ -220,28 +222,28 @@ def test_keep_existing_drops_the_new_meal(sp):
     assert [meal.recipe_version for meal in clash.new] == [sunday_dinner.recipe_version]
 
     choices = {c.key: KEEP_BOTH for c in preview.clashes} | {clash.key: KEEP_EXISTING}
-    plan = apply_placement(preview, choices)
+    plan = apply_placement(preview, choices, me)
 
     assert not plan.meals.filter(date=SAMPLE_SUNDAY, slot="dinner").exists()
     assert plan.meals.count() == sp.template.meals.count() - 1
     assert Meal.objects.filter(pk=sunday_dinner.pk).exists()
 
 
-def test_keep_existing_for_every_meal_places_nothing(sp):
+def test_keep_existing_for_every_meal_places_nothing(sp, me):
     preview = preview_placement(sp.household, quesadillas(sp), SAMPLE_SUNDAY, "dinner")
     (clash,) = preview.clashes
     before = counts()
     with pytest.raises(PlacementError, match="Nothing to place"):
-        apply_placement(preview, {clash.key: KEEP_EXISTING})
+        apply_placement(preview, {clash.key: KEEP_EXISTING}, me)
     assert counts() == before
 
 
-def test_keep_both_leaves_both_rows_without_renumbering(sp):
+def test_keep_both_leaves_both_rows_without_renumbering(sp, me):
     old = sp.meals["rice_600"]
     old_plan = snapshot(sp.plan)
     preview = preview_placement(sp.household, quesadillas(sp), SAMPLE_SUNDAY, "dinner")
     (clash,) = preview.clashes
-    plan = apply_placement(preview, {clash.key: KEEP_BOTH})
+    plan = apply_placement(preview, {clash.key: KEEP_BOTH}, me)
 
     rows = Meal.objects.filter(
         plan__household=sp.household, date=SAMPLE_SUNDAY, slot="dinner"
@@ -264,7 +266,7 @@ def test_replace_logs_a_calendar_clash_change_that_undo_reverts(sp, me):
     rice = sp.rice_batch().amount
     preview = preview_placement(sp.household, quesadillas(sp), SAMPLE_SUNDAY, "dinner")
     (clash,) = preview.clashes
-    plan = apply_placement(preview, {clash.key: REPLACE})
+    plan = apply_placement(preview, {clash.key: REPLACE}, me)
 
     assert not Meal.objects.filter(pk=old.pk).exists()
     assert plan.meals.get().recipe_version == quesadillas(sp)
@@ -285,14 +287,14 @@ def test_replace_logs_a_calendar_clash_change_that_undo_reverts(sp, me):
     assert Meal.objects.filter(pk=plan.meals.get().pk).exists()
 
 
-def test_replace_across_two_plans_logs_a_change_on_each(sp):
+def test_replace_across_two_plans_logs_a_change_on_each(sp, me):
     preview = preview_placement(sp.household, quesadillas(sp), SAMPLE_SUNDAY, "dinner")
     (clash,) = preview.clashes
-    middle = apply_placement(preview, {clash.key: KEEP_BOTH})
+    middle = apply_placement(preview, {clash.key: KEEP_BOTH}, me)
 
     preview = preview_placement(sp.household, sp.versions["turkey-chili"], SAMPLE_SUNDAY, "dinner")
     (clash,) = preview.clashes
-    newest = apply_placement(preview, {clash.key: REPLACE})
+    newest = apply_placement(preview, {clash.key: REPLACE}, me)
 
     assert not middle.meals.exists() and not sp.plan.meals.filter(date=SAMPLE_SUNDAY, slot="dinner")
     assert newest.meals.count() == 1
@@ -300,7 +302,7 @@ def test_replace_across_two_plans_logs_a_change_on_each(sp):
     assert {change.plan_id for change in changes} == {sp.plan.pk, middle.pk}
 
 
-def test_every_clash_needs_a_known_choice(sp):
+def test_every_clash_needs_a_known_choice(sp, me):
     preview = preview_placement(sp.household, quesadillas(sp), SAMPLE_SUNDAY, "dinner")
     (clash,) = preview.clashes
     before = counts()
@@ -311,46 +313,48 @@ def test_every_clash_needs_a_known_choice(sp):
         {clash.key: KEEP_BOTH, "2026-01-01/x/0": REPLACE},
     ):
         with pytest.raises(PlacementError):
-            apply_placement(preview, choices)
+            apply_placement(preview, choices, me)
     assert counts() == before
 
 
-def test_double_submit_places_once(sp):
+def test_double_submit_places_once(sp, me):
     preview = preview_placement(sp.household, quesadillas(sp), SAMPLE_SUNDAY, "dinner")
     (clash,) = preview.clashes
-    first = apply_placement(preview, {clash.key: REPLACE})
+    first = apply_placement(preview, {clash.key: REPLACE}, me)
     after = counts()
 
-    assert apply_placement(preview, {clash.key: REPLACE}) == first
+    assert apply_placement(preview, {clash.key: REPLACE}, me) == first
     # A form that posts the key back rebuilds the preview; the same key still places once.
     again = preview_placement(
         sp.household, quesadillas(sp), SAMPLE_SUNDAY, "dinner", placement_key=first.placement_key
     )
-    assert apply_placement(again, {c.key: KEEP_BOTH for c in again.clashes}) == first
+    assert apply_placement(again, {c.key: KEEP_BOTH for c in again.clashes}, me) == first
     assert counts() == after
     assert PlanChange.objects.count() == 1
 
 
 def test_apply_refuses_a_stale_preview(sp, me):
     preview = preview_placement(sp.household, sp.template, NEXT_SUNDAY)
-    apply_placement(preview_placement(sp.household, quesadillas(sp), NEXT_SUNDAY, "dinner"))
+    apply_placement(
+        preview_placement(sp.household, quesadillas(sp), NEXT_SUNDAY, "dinner"), None, me
+    )
     before = counts()
     with pytest.raises(StaleRevision):
-        apply_placement(preview)
+        apply_placement(preview, None, me)
     assert counts() == before
 
     preview = preview_placement(sp.household, sp.template, WEEK_AFTER)
     apply_edit(sp.template, AddCookDay(3), sp.template.revision, me)
     before = counts()
     with pytest.raises(StaleRevision):
-        apply_placement(preview)
+        apply_placement(preview, None, me)
     assert counts() == before
 
     recipe = quesadillas(sp).recipe
     preview = preview_placement(sp.household, recipe, WEEK_AFTER, "lunch")
     _version(sp, recipe=recipe, household=sp.household, number=2)
     with pytest.raises(StaleRevision):
-        apply_placement(preview)
+        apply_placement(preview, None, me)
     assert counts() == before
 
 
@@ -359,8 +363,8 @@ def test_a_removed_old_meal_makes_replace_stale(sp, me):
     (clash,) = preview.clashes
     remove_plan(sp.plan, me)
     with pytest.raises(StaleRevision):
-        apply_placement(preview, {clash.key: REPLACE})
-    assert not PlanChange.objects.exists()
+        apply_placement(preview, {clash.key: REPLACE}, me)
+    assert not PlanChange.objects.filter(source=ChangeSource.CALENDAR_CLASH).exists()
 
 
 def test_preview_refuses_what_cannot_be_placed(sp):
@@ -419,21 +423,28 @@ def test_another_households_template_recipe_or_plan_does_nothing(sp, me, strange
     assert [row.plan_id for clash in preview.clashes for row in clash.existing] == [sp.plan.pk]
 
 
-def test_apply_rechecks_ownership(sp, stranger):
+def test_apply_rechecks_ownership(sp, me, stranger):
     preview = preview_placement(sp.household, sp.template, NEXT_SUNDAY)
     before = counts()
+    # The household must be the actor's.
+    with pytest.raises(Household.DoesNotExist):
+        apply_placement(dataclasses.replace(preview, household=stranger), None, me)
+    for user in (stranger.owner, AnonymousUser(), None):
+        with pytest.raises(Household.DoesNotExist):
+            apply_placement(preview, None, Actor(user, ChangeSource.MANUAL))
     with pytest.raises(PlanTemplate.DoesNotExist):
-        apply_placement(dataclasses.replace(preview, household=stranger))
+        theirs = Actor(stranger.owner, ChangeSource.MANUAL)
+        apply_placement(dataclasses.replace(preview, household=stranger), None, theirs)
     PlanTemplate.objects.filter(pk=sp.template.pk).update(household=stranger)
     with pytest.raises(PlanTemplate.DoesNotExist):
-        apply_placement(preview)
+        apply_placement(preview, None, me)
     assert counts() == before
 
     private = _version(sp, slug="soon-theirs", household=sp.household)
     preview = preview_placement(sp.household, private, NEXT_SUNDAY, "dinner")
     RecipeVersion.objects.filter(pk=private.pk).delete()
     with pytest.raises(RecipeVersion.DoesNotExist):
-        apply_placement(preview)
+        apply_placement(preview, None, me)
     assert counts() == before
 
 
@@ -450,17 +461,21 @@ def test_remove_takes_the_plan_off_the_calendar(sp, me):
     assert not PrepTask.objects.filter(batch__plan=sp.plan).exists()
     assert not ShoppingItem.objects.filter(plan=sp.plan).exists()
     assert sp.plan.meals.count() == meals
-    assert sp.plan.changes.count() == 1
+    assert sp.plan.changes.count() == 2
+    change = sp.plan.changes.order_by("-id").first()
+    assert change.summary == "Removed from the calendar"
+    assert (change.actor, change.source, change.run) == (sp.household.owner, "manual", None)
     with pytest.raises(EditError, match="removed"):
         apply_edit(sp.plan, ChangeServings(sp.meals["rice_600"], 6), sp.plan.revision, me)
 
     assert remove_plan(sp.plan, me).revision == 3  # already removed: nothing changes
+    assert sp.plan.changes.count() == 2
     # Its dates are free again.
     assert preview_placement(sp.household, sp.template, SAMPLE_SUNDAY).clashes == ()
 
 
 def test_save_to_library_copies_the_dated_plan(sp, me):
-    plan = apply_placement(preview_placement(sp.household, sp.template, NEXT_SUNDAY))
+    plan = apply_placement(preview_placement(sp.household, sp.template, NEXT_SUNDAY), None, me)
     meal = plan.meals.get(date=NEXT_SUNDAY, slot="dinner")
     apply_edit(plan, ChangeServings(meal, 5), plan.revision, me)
     shape = dated_shape(plan)
@@ -501,6 +516,7 @@ def test_two_placements_into_one_slot_at_once_exactly_one_lands():
     sp = sample_plan()
     versions = [sp.versions["black-bean-quesadillas"], sp.versions["turkey-chili"]]
     previews = [preview_placement(sp.household, v, NEXT_SUNDAY, "dinner") for v in versions]
+    me = Actor(sp.household.owner, ChangeSource.MANUAL)
     assert all(preview.clashes == () for preview in previews)
     barrier = threading.Barrier(len(previews))
     wins, stale = [], []
@@ -508,7 +524,7 @@ def test_two_placements_into_one_slot_at_once_exactly_one_lands():
     def go(preview):
         try:
             barrier.wait()
-            wins.append(apply_placement(preview))
+            wins.append(apply_placement(preview, None, me))
         except StaleRevision:
             stale.append(preview)
         finally:
@@ -541,3 +557,70 @@ def _version(sp, slug=None, recipe=None, household=None, number=1, sealed=True):
     if sealed:
         version.seal()
     return version
+
+
+def test_replace_and_remove_record_who_did_it(sp):
+    owner = sp.household.owner
+    run = GenerationRun.objects.create(
+        household=sp.household, kind=RunKind.NEW_PLAN, week_start=SAMPLE_SUNDAY
+    )
+    callie = Actor(owner, ChangeSource.CALLIE, run=run)
+    preview = preview_placement(sp.household, quesadillas(sp), SAMPLE_SUNDAY, "dinner")
+    (clash,) = preview.clashes
+    plan = apply_placement(preview, {clash.key: REPLACE}, callie)
+
+    change = PlanChange.objects.get(plan=sp.plan)
+    assert (change.actor, change.source, change.run) == (owner, ChangeSource.CALENDAR_CLASH, run)
+    old, new = "Chicken and vegetable rice bowl", "Black bean quesadillas"
+    assert change.summary == f"Replaced {old} on Sun Dec 13 dinner with {new}"
+
+    desk = Actor(owner, ChangeSource.CONNECTED_AGENT, agent="Desk agent")
+    preview = preview_placement(sp.household, sp.versions["turkey-chili"], SAMPLE_SUNDAY, "dinner")
+    (clash,) = preview.clashes
+    apply_placement(preview, {clash.key: REPLACE}, desk)
+    change = PlanChange.objects.get(plan=plan)
+    assert change.source == ChangeSource.CALENDAR_CLASH and change.run is None
+    assert change.summary.endswith("with Turkey chili (by Desk agent)")
+
+    remove_plan(plan, callie)
+    removed = plan.changes.order_by("-id").first()
+    assert (removed.actor, removed.source, removed.run) == (owner, ChangeSource.CALLIE, run)
+
+    stranger = get_user_model().objects.create_user(username="other", email="other@example.com")
+    household = Household.objects.create(owner=stranger, name="Other")
+    theirs = GenerationRun.objects.create(
+        household=household, kind=RunKind.NEW_PLAN, week_start=SAMPLE_SUNDAY
+    )
+    before = counts()
+    with pytest.raises(ValidationError):
+        remove_plan(sp.plan, Actor(owner, ChangeSource.CALLIE, run=theirs))
+    assert counts() == before
+    assert MealPlan.objects.get(pk=sp.plan.pk).state == PlanState.UPCOMING
+
+
+def test_a_reused_key_never_returns_a_removed_or_different_plan(sp, me):
+    preview = preview_placement(sp.household, sp.template, NEXT_SUNDAY)
+    plan = apply_placement(preview, None, me)
+    key = plan.placement_key
+    before = counts()
+    other_source = preview_placement(
+        sp.household, quesadillas(sp), NEXT_SUNDAY, "dinner", placement_key=key
+    )
+    other_start = preview_placement(sp.household, sp.template, WEEK_AFTER, placement_key=key)
+    for other in (other_source, other_start):
+        with pytest.raises(PlacementError, match="another placement"):
+            apply_placement(other, {c.key: KEEP_BOTH for c in other.clashes}, me)
+    assert counts() == before
+
+    recipe = preview_placement(sp.household, quesadillas(sp), WEEK_AFTER, "lunch")
+    placed = apply_placement(recipe, None, me)
+    as_dinner = preview_placement(
+        sp.household, quesadillas(sp), WEEK_AFTER, "dinner", placement_key=recipe.placement_key
+    )
+    with pytest.raises(PlacementError, match="another placement"):
+        apply_placement(as_dinner, None, me)
+    assert apply_placement(recipe, None, me) == placed
+
+    remove_plan(plan, me)
+    with pytest.raises(PlacementError, match="removed"):
+        apply_placement(preview, None, me)
