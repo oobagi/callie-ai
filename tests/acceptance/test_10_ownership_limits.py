@@ -8,9 +8,19 @@ import pytest
 from playwright.sync_api import expect
 
 from .conftest import waits_on
-from .flows import create_account, csrf_post, generate_plan, plan_id
+from .flows import (
+    create_account,
+    csrf_post,
+    day_meals,
+    generate_plan,
+    next_sunday,
+    place_plan,
+    plan_account,
+    plan_id,
+)
 
 
+@pytest.mark.costly  # one Callie turn on the live site
 def test_another_households_callie_turn_reveals_and_changes_nothing(site):
     owner = site.new_page()
     create_account(owner)
@@ -39,25 +49,41 @@ def test_another_households_callie_turn_reveals_and_changes_nothing(site):
         assert GenerationRun.objects.get(pk=theirs).state != RunState.CANCELLED
 
 
-@waits_on(163)
-def test_another_households_plan_is_not_found(site):
+@pytest.mark.costly
+def test_another_households_plans_are_not_found(site):
     owner = site.new_page()
-    create_account(owner)
-    plan = generate_plan(site, owner)
+    _, plan = plan_account(site, owner)
+    sunday = next_sunday()
+    place_plan(owner, plan, sunday)
     pk = plan_id(plan)
+    owner.goto(f"/planner/?date={sunday:%Y-%m-%d}")
+    bar = owner.get_by_role("link", name=re.compile(r", \w{3} \d+[–-]\d+$")).first
+    bar.click()
+    dated = int(re.search(r"/plans/dated/(\d+)/", owner.url).group(1))
+    before = day_meals(owner, sunday)
 
     stranger = site.new_page()
     create_account(stranger)
-    response = stranger.goto(f"/plans/{pk}/")
-    assert response.status == 404
-    for action in ("favorite", "duplicate", "archive", "rename"):
-        assert csrf_post(stranger, f"/plans/{pk}/{action}/", {"name": "Mine now"}) == 404
+    stranger.goto("/planner/")
+    for path in (f"/plans/{pk}/", f"/plans/{pk}/place/", f"/plans/dated/{dated}/"):
+        response = stranger.goto(path)
+        assert response.status == 404, (path, response.status)
+        expect(stranger.get_by_text("Sample week")).to_have_count(0)
+    for action in ("favorite", "duplicate", "archive", "rename", "undo"):
+        assert csrf_post(stranger, f"/plans/{pk}/{action}/", {"name": "Mine now"}) == 404, action
+    assert csrf_post(stranger, f"/plans/dated/{dated}/unplace/") == 404
+    assert csrf_post(stranger, f"/plans/{pk}/place/", {"start": f"{sunday:%Y-%m-%d}"}) == 404
+
+    # The owner's plan is untouched.
     owner.goto(plan)
-    expect(owner.get_by_text("Mine now")).to_have_count(0)
-    expect(owner).to_have_url(re.compile(rf"/plans/{pk}/$"))
+    expect(owner.get_by_role("heading", level=1)).to_have_text("Sample week")
+    assert day_meals(owner, sunday) == before
+    owner.goto("/planner/saved/")
+    expect(owner.get_by_text(re.compile(r"copy", re.I))).to_have_count(0)
 
 
-@waits_on(163)
+@pytest.mark.costly
+@waits_on("PR #163")
 def test_second_run_while_one_runs_is_refused(site):
     page = site.new_page()
     create_account(page)
@@ -71,7 +97,7 @@ def test_second_run_while_one_runs_is_refused(site):
 
 
 @pytest.mark.costly
-@waits_on(163)
+@waits_on("PR #163")
 def test_sixth_plan_of_the_week_is_refused(site):
     page = site.new_page()
     create_account(page)

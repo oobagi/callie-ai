@@ -7,7 +7,18 @@ import pytest
 from playwright.sync_api import expect
 
 from .conftest import new_email
-from .flows import create_account, log_in, log_out
+from .flows import (
+    create_account,
+    log_in,
+    log_out,
+    next_sunday,
+    open_prep,
+    open_shopping,
+    place_plan,
+    plan_account,
+)
+
+NEW_PASSWORD = "accept-New-Plates-43"
 
 
 def test_about_join_logout_login(site):
@@ -45,7 +56,18 @@ def test_reset_by_email_keeps_saved_work(site):
     from django.core import mail
 
     page = site.new_page()
-    account = create_account(page)
+    account, plan = plan_account(site, page)
+    sunday = next_sunday()
+    place_plan(page, plan, sunday)
+    steps = open_prep(page, sunday)
+    first = steps.get_by_role("checkbox").first
+    first.check()
+    expect(first).to_be_checked()
+    step_name = first.get_attribute("aria-label") or first.evaluate("e => e.labels[0].innerText")
+    open_shopping(page, sunday)
+    broccoli = page.get_by_role("checkbox", name="Broccoli")
+    broccoli.click()
+    expect(broccoli).to_be_checked()
     log_out(page)
 
     page.goto("/accounts/password/reset/")
@@ -60,15 +82,26 @@ def test_reset_by_email_keeps_saved_work(site):
     path = re.sub(r"^https?://[^/]+", "", link.group(0))
     page.goto(path)
     expect(page.get_by_role("heading", name="Set new password")).to_be_visible()
-    page.get_by_label("New password", exact=True).fill("accept-New-Plates-43")
+    page.get_by_label("New password", exact=True).fill(NEW_PASSWORD)
     confirm = page.get_by_label("Confirm new password")
     if confirm.count():
-        confirm.fill("accept-New-Plates-43")
+        confirm.fill(NEW_PASSWORD)
     page.get_by_role("button", name="Save password").click()
     expect(page).to_have_url(re.compile(r"/login/"))
 
-    log_in(page, account, password="accept-New-Plates-43")
-    expect(page.get_by_role("heading", name="Planner")).to_be_visible()
+    # The old password no longer works; the new one does, and the saved work is all there.
+    page.goto("/login/")
+    page.get_by_label("Email").fill(account.email)
+    page.get_by_label("Password", exact=True).fill(account.password)
+    page.get_by_role("button", name="Log in").click()
+    expect(page).to_have_url(re.compile(r"/login/"))
+    log_in(page, account, password=NEW_PASSWORD)
+    page.goto("/planner/saved/")
+    expect(page.get_by_role("link", name=re.compile("Sample week")).first).to_be_visible()
+    steps = open_prep(page, sunday)
+    expect(steps.get_by_role("checkbox", name=step_name, exact=True).first).to_be_checked()
+    open_shopping(page, sunday)
+    expect(page.get_by_role("checkbox", name="Broccoli")).to_be_checked()
 
     # Single use: the same link again says it expired.
     page.goto(path)

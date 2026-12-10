@@ -4,6 +4,7 @@ save it (docs/library.md#generate-and-preview)."""
 
 import re
 
+import pytest
 from playwright.sync_api import expect
 
 from .conftest import waits_on
@@ -17,7 +18,8 @@ HOME = Household(
 )
 
 
-@waits_on(163)
+@pytest.mark.costly
+@waits_on("PR #163")
 def test_generate_preview_and_save(site):
     page = site.new_page()
     create_account(page, HOME)
@@ -55,15 +57,12 @@ def test_generate_preview_and_save(site):
 
 
 def _check_rules(pk):
-    """Locally, check the saved plan against the household's firm rules in the database."""
+    """Locally, check the saved plan the way the app does: allergens by their tags, equipment
+    against what the household owns (planning/services/warnings.py)."""
     from planning.models import PlanTemplate
+    from planning.services.warnings import DIET, EQUIPMENT, plan_warnings
 
     template = PlanTemplate.objects.get(pk=pk)
-    home = template.household
-    owned = set(home.equipment.values_list("slug", flat=True))
-    for meal in template.meals.select_related("recipe_version"):
-        version = meal.recipe_version
-        needed = set(version.equipment.values_list("slug", flat=True))
-        assert needed <= owned, f"{version} needs {needed - owned}"
-        names = " ".join(version.ingredients.values_list("ingredient__name", flat=True)).casefold()
-        assert "peanut" not in names, f"{version} has peanuts"
+    broken = [w for w in plan_warnings(template) if w.kind in (DIET, EQUIPMENT)]
+    assert not broken, [w.message for w in broken]
+    assert template.meals.filter(slot="snack").exists()

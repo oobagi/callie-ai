@@ -1,73 +1,109 @@
-"""Scenario 6, Calendar: place the saved plan in two weeks, each with its own shopping and prep;
-a recipe on a taken slot with Keep existing, Replace, and Keep both; Undo brings back the
-replaced meal (docs/library.md#calendar-placement)."""
+"""Scenario 6, Calendar: place the saved plan in two weeks, each with its own shopping lines and
+prep; a recipe on a taken slot with Keep existing, Replace, and Keep both; Undo brings back the
+replaced meal (docs/library.md#calendar-placement).
 
-import datetime
+Locally the saved plan is the `sample_plan` fixture: Day 1 dinner is the chicken rice bowl."""
+
 import re
 
+import pytest
 from playwright.sync_api import expect
 
 from .conftest import waits_on
 from .flows import (
-    create_account,
-    generate_plan,
-    next_monday,
+    RICE_LINE,
+    day_meals,
+    next_sunday,
+    open_prep,
+    open_shopping,
     place_plan,
     place_recipe,
-    planner_day,
+    plan_account,
     recipe_pk,
 )
 
-SOUP = "Red lentil soup"
+SOUP = "Red lentil soup"  # a seed recipe, not one of the sample plan's own
 
 
-@waits_on(163, 164)
-def test_two_weeks_and_clash_choices(site):
+@pytest.mark.costly
+def test_two_weeks_each_with_own_shopping_and_prep(site):
     page = site.new_page()
-    create_account(page)
-    plan = generate_plan(site, page)
-    week1, week2 = next_monday(1), next_monday(2)
+    _, plan = plan_account(site, page)
+    week1, week2 = next_sunday(1), next_sunday(2)
     place_plan(page, plan, week1)
     place_plan(page, plan, week2)
 
-    for monday in (week1, week2):
-        main = planner_day(page, monday)
-        expect(main.get_by_text("Nothing planned this week")).to_have_count(0)
+    first, second = day_meals(page, week1), day_meals(page, week2)
+    assert first and first == second, (first, second)
 
-    # Each week has its own shopping (two cook-day tabs) and its own prep.
-    page.goto("/shopping/")
-    tabs = page.get_by_role("main").get_by_role("link", name=re.compile(r"week|day", re.I))
-    expect(tabs.first).to_be_visible()
+    # Shopping: each Sunday's tab lists that week's rice.
+    for sunday in (week1, week2):
+        open_shopping(page, sunday)
+        expect(
+            page.get_by_role("main").get_by_text(f"Buy by {sunday:%a, %b} {sunday.day}")
+        ).to_be_visible()
+        expect(page.get_by_role("link", name=RICE_LINE)).to_have_count(1)
 
-    # Find a taken dinner slot in week 1.
-    taken = _first_dinner_day(page, week1)
+    # Prep: each week has its own steps and its own progress.
+    steps = open_prep(page, week1)
+    total = steps.get_by_role("checkbox").count()
+    assert total > 0
+    steps.get_by_role("checkbox").first.check()
+    expect(page.get_by_role("heading", name=f"1 of {total} done")).to_be_visible()
+    open_prep(page, week2)
+    expect(page.get_by_role("heading", name=f"0 of {total} done")).to_be_visible()
+
+
+@pytest.mark.costly
+def test_clash_keep_existing_and_keep_both(site):
+    page = site.new_page()
+    _, plan = plan_account(site, page)
+    sunday = next_sunday()
+    place_plan(page, plan, sunday)
+    original = day_meals(page, sunday)
+    assert len(original) == 1, original
+    [old] = original
     soup = recipe_pk(page, SOUP)
 
-    # Keep existing: placing the plan again over week 1 changes nothing there.
-    before = planner_day(page, taken).inner_text()
-    place_plan(page, plan, week1, choice="Keep existing")
-    assert planner_day(page, taken).inner_text() == before
+    # Keep existing: the same plan again over that week keeps every meal already there.
+    page.goto(f"{plan}place/?start={sunday:%Y-%m-%d}")
+    keep = page.locator("label").filter(has_text=re.compile(r"^\s*Keep existing\s*$"))
+    expect(keep.first).to_be_visible()
+    for i in range(keep.count()):
+        keep.nth(i).click()
+    page.get_by_role("button", name="Place", exact=True).last.click()
+    expect(page.get_by_role("alert")).to_contain_text("Nothing to place")
+    assert day_meals(page, sunday) == original
 
-    # Replace, then Undo brings the old meal back.
-    place_recipe(page, soup, taken, choice="Replace")
-    main = planner_day(page, taken)
-    expect(main.get_by_text(SOUP).first).to_be_visible()
-    page.goto(f"/planner/?date={taken:%Y-%m-%d}")
+    # Keep both: the soup joins the bowl in the slot.
+    place_recipe(page, soup, sunday, choice="Keep both")
+    assert sorted(day_meals(page, sunday)) == sorted([old, SOUP])
+
+
+@pytest.mark.costly
+def test_replace_takes_the_old_meal_off(site):
+    page = site.new_page()
+    _, plan = plan_account(site, page)
+    sunday = next_sunday()
+    place_plan(page, plan, sunday)
+    [old] = day_meals(page, sunday)
+    place_recipe(page, recipe_pk(page, SOUP), sunday, choice="Replace")
+    assert day_meals(page, sunday) == [SOUP]
+
+
+@pytest.mark.costly
+@waits_on("PR #162")
+def test_undo_brings_back_the_replaced_meal(site):
+    """Replace is a change in the old plan's history; its Undo is on the dated plan page."""
+    page = site.new_page()
+    _, plan = plan_account(site, page)
+    sunday = next_sunday()
+    place_plan(page, plan, sunday)
+    [old] = day_meals(page, sunday)
+    place_recipe(page, recipe_pk(page, SOUP), sunday, choice="Replace")
+    assert day_meals(page, sunday) == [SOUP]
+
+    page.goto(f"/planner/?date={sunday:%Y-%m-%d}")
+    page.get_by_role("link", name=re.compile(r"^Sample week|^.+, \w{3} \d+[–-]\d+")).first.click()
     page.get_by_role("button", name="Undo").first.click()
-    main = planner_day(page, taken)
-    expect(main.get_by_text(SOUP)).to_have_count(0)
-
-    # Keep both: the soup and the old meal share the slot.
-    place_recipe(page, soup, taken, choice="Keep both")
-    main = planner_day(page, taken)
-    expect(main.get_by_text(SOUP).first).to_be_visible()
-    assert len(main.inner_text()) > len(before) - 40
-
-
-def _first_dinner_day(page, monday) -> datetime.date:
-    for offset in range(7):
-        day = monday + datetime.timedelta(days=offset)
-        main = planner_day(page, day)
-        if main.get_by_text(re.compile(r"Dinner", re.I)).count():
-            return day
-    raise AssertionError("No dinner placed in the first week")
+    assert sorted(day_meals(page, sunday)) == sorted([old, SOUP])

@@ -8,6 +8,7 @@ check in docs/acceptance.md."""
 
 import base64
 import hashlib
+import json
 import re
 import secrets
 from urllib.parse import parse_qs, quote, urlsplit
@@ -16,7 +17,7 @@ import pytest
 from playwright.sync_api import expect
 
 from .conftest import waits_on
-from .flows import create_account
+from .flows import create_account, plan_account, plan_id
 
 REDIRECT = "http://127.0.0.1:6274/oauth/callback"
 MCP_VERSION = "2025-11-25"
@@ -110,20 +111,97 @@ def test_connect_and_list_tools(mcp_site):
     assert bare.status == 401
 
 
-@waits_on(163, 164, 67)
-def test_change_a_meal_then_revoke(mcp_site):
-    from .flows import generate_plan, next_monday, place_plan
+def call(site, page, token, name, **arguments):
+    """Call one MCP tool; fail on a JSON-RPC error or a tool error (`isError`)."""
+    response = rpc(site, page, token, "tools/call", {"name": name, "arguments": arguments})
+    assert response.status == 200, response.text()
+    body = response.json()
+    assert "error" not in body, body
+    result = body["result"]
+    assert not result.get("isError"), result
+    return result.get("structuredContent") or json.loads(result["content"][0]["text"])
+
+
+def change_chicken_bowl_servings(site, page, token, pk):
+    plan = call(site, page, token, "read_plan", plan_id=pk, saved=True)["data"]
+    [bowl] = [m for m in plan["meals"] if m["title"] == "Chicken and vegetable rice bowl"]
+    assert bowl["servings"] is None
+    changed = call(
+        site,
+        page,
+        token,
+        "change_meal_servings",
+        plan_id=pk,
+        saved=True,
+        revision=plan["revision"],
+        meal_id=bowl["meal_id"],
+        servings=6,
+    )
+    assert changed["data"]["revision"] > plan["revision"]
+    return bowl["meal_id"]
+
+
+def servings_of(site, page, token, pk, meal_id):
+    plan = call(site, page, token, "read_plan", plan_id=pk, saved=True)["data"]
+    return next(m["servings"] for m in plan["meals"] if m["meal_id"] == meal_id)
+
+
+@pytest.mark.costly  # needs a plan; hosted that means a real generation
+def test_agent_changes_a_meal_history_shows_it_and_undo_restores(mcp_site):
+    site = mcp_site
+    page = site.new_page()
+    _, plan = plan_account(site, page)
+    pk = plan_id(plan)
+    token = connect(site, page)
+    meal_id = change_chicken_bowl_servings(site, page, token, pk)
+    assert servings_of(site, page, token, pk, meal_id) == 6
+
+    page.goto(plan)
+    history = page.get_by_role("region", name="History")
+    expect(history.get_by_role("listitem").first).to_contain_text(
+        re.compile(r"Connected agent|Acceptance agent")
+    )
+    page.get_by_role("main").get_by_role("button", name="Undo").first.click()
+    expect(page).to_have_url(re.compile(rf"/plans/{pk}/"))
+    assert servings_of(site, page, token, pk, meal_id) is None
+
+
+@pytest.mark.costly
+@waits_on("a History row that names the agent (docs/ai.md#mcp-server); no PR yet")
+def test_history_names_the_agent(mcp_site):
+    site = mcp_site
+    page = site.new_page()
+    _, plan = plan_account(site, page)
+    token = connect(site, page)
+    change_chicken_bowl_servings(site, page, token, plan_id(plan))
+    page.goto(plan)
+    history = page.get_by_role("region", name="History")
+    expect(history.get_by_role("listitem").first).to_contain_text("Acceptance agent")
+
+
+@pytest.mark.local_only
+def test_revoked_agent_is_refused(mcp_site):
+    """The server side of Revoke, today. The Settings button is the next test."""
+    from accounts.connected_agents import revoke_connected_agent
+    from accounts.models import ConnectedAgent
 
     site = mcp_site
     page = site.new_page()
     create_account(page)
-    plan = generate_plan(site, page)
-    place_plan(page, plan, next_monday())
     token = connect(site, page)
+    assert rpc(site, page, token, "tools/list").status == 200
+    agent = ConnectedAgent.objects.get(name="Acceptance agent")
+    revoke_connected_agent(agent.household.owner, agent.pk)
+    assert rpc(site, page, token, "tools/list").status == 401
 
-    read = rpc(site, page, token, "tools/call", {"name": "read_plan", "arguments": {}})
-    assert read.status == 200, read.text()
-    assert "error" not in read.json(), read.text()
+
+@waits_on("issue #67")
+def test_revoke_in_settings_refuses_the_next_call(mcp_site):
+    site = mcp_site
+    page = site.new_page()
+    create_account(page)
+    token = connect(site, page)
+    assert rpc(site, page, token, "tools/list").status == 200
 
     page.goto("/settings/")
     agent = page.get_by_role("listitem").filter(has_text="Acceptance agent")
@@ -132,5 +210,4 @@ def test_change_a_meal_then_revoke(mcp_site):
     confirm = page.get_by_role("button", name=re.compile(r"^Revoke"))
     if confirm.count():
         confirm.last.click()
-    after = rpc(site, page, token, "tools/list")
-    assert after.status == 401
+    assert rpc(site, page, token, "tools/list").status == 401

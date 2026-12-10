@@ -27,14 +27,20 @@ them. Each test makes its own throwaway accounts (`callie+accept-<time>-<n>@exam
 
 ```sh
 ACCEPTANCE=1 .venv/bin/pytest tests/acceptance          # local live server, AI_MODEL=test
-.venv/bin/pytest tests/acceptance --base-url=https://callie-web-704484046063.us-central1.run.app
+ACCEPTANCE_STRICT=1 ACCEPTANCE_COSTLY=1 .venv/bin/pytest tests/acceptance \
+  --base-url=https://callie-web-704484046063.us-central1.run.app
 ```
 
 - `ACCEPTANCE_BASE_URL` works in place of `--base-url`. `--headed` shows the browser.
-- Tests for pages not on main yet are `xfail` with "waits on #N" and turn green as those PRs
-  merge. For the final hosted run set `ACCEPTANCE_STRICT=1` so a failure reads as a failure.
-- Tests marked `costly` (several real AI runs) skip on the live site unless
-  `ACCEPTANCE_COSTLY=1`. Tests marked `hosted_only` need a real model and skip locally.
+- Locally, tests that need a plan load the `sample_plan` fixture ([rice example](data.md#components))
+  and log in as its owner, then place it through the UI. On the live site they onboard and
+  generate instead.
+- `costly` tests start a real generation or Callie turn on the live site: 25 of them, about one
+  generation each, plus a few Callie turns. They skip there unless `ACCEPTANCE_COSTLY=1`, and the
+  run ends with how many were skipped. `hosted_only` tests need a real model and skip locally.
+- Tests for pages not on main yet are `xfail` with "waits on PR #N" (or the issue, when no PR
+  exists) and turn green as those merge. `ACCEPTANCE_STRICT=1` drops the marks, so a failure
+  reads as a failure.
 - Locally the tests play the worker: they run queued AI jobs and the daily rotation task
   in-process.
 
@@ -43,34 +49,37 @@ ACCEPTANCE=1 .venv/bin/pytest tests/acceptance          # local live server, AI_
 What a script can't do on the live site. `SITE` is
 `https://callie-web-704484046063.us-central1.run.app`.
 
-1. **Accounts:** the scripts cover About, join, log out, log in, and the generic reset answer. The
-   emailed reset uses the team test inbox: follow [Check a live reset](deploy.md#check-a-live-reset).
+1. **Accounts:** About, join, log out, log in, and the generic reset answer are scripted. The
+   emailed reset (with saved work kept) is scripted locally; live, use the team test inbox and
+   follow [Check a live reset](deploy.md#check-a-live-reset).
 2. **Onboarding:** fully scripted.
-3. **Generate:** scripted. The allergy and equipment checks read the database, so they run
-   locally only; on the live site, open the saved plan and confirm no meal lists peanuts or needs
-   equipment the household lacks.
-4. **Math:** scripted. Confirm by eye that the rice prep step says "Feeds 2 meals" or more.
+3. **Generate:** scripted. The allergy and equipment check uses the app's own warnings (allergen
+   tags, owned equipment), so it runs locally only; on the live site, open the saved plan and
+   confirm it shows no diet or equipment warning.
+4. **Math:** scripted. Locally it checks the raw rice on the list equals what the one rice batch
+   needs (330 g) and that the batch feeds two meals. Live it checks one rice line and that the
+   rice prep step says "Feeds 2 meals" or more.
 5. **Edit:** manual eaters, Undo, History, and the exclusion badge are scripted. The Callie
-   steps ("make Tuesday vegetarian", "undo that", removing a dated plan) run only with
-   `--base-url` and need a real model on the site.
+   steps ("make Tuesday vegetarian", "undo that", removing a dated plan) run only on the live site
+   and need a real model there. They check Tuesday's meals, not the reply.
 6. **Calendar:** scripted.
-7. **Shopping:** scripted except the exact [cook-day example](shopping.md#checks-edits-and-recalculation),
-   which needs rice cooked on two cook days. Unit tests in `tests/sample_plan/` cover it; on the
-   live site, check by hand if the generated plan has rice on both days.
-8. **Prep:** checks and thaw steps are scripted. For "can't be frozen", edit a meal that can't be
-   frozen (a salad) onto a day past its fridge life on the plan page and look for "Add a cook day".
-9. **Rotation:** the page steps are scripted. Run the daily task twice; the second run prints `0`:
+7. **Shopping:** scripted. The cook-day example uses two Sundays a week apart: checking and editing
+   one Sunday's rice leaves the other Sunday's at its own amount, unchecked.
+8. **Prep:** scripted.
+9. **Rotation:** the daily task's "places each week once, 7 days ahead" is scripted locally. Live,
+   run it twice; the second run prints `0`:
 
    ```sh
    scripts/prod-manage.sh shell -c "from rotation.services.placement import place_rotation_weeks as p; print(len(p()))"
    ```
 
-   The "New plan from Callie" row needs a day for its draft: after the task runs, open
-   `SITE/rotation/` and confirm "Draft waiting" until you approve it.
-10. **Ownership and limits:** scripted. The 6th-plan check spends 5 real generations; run it with
-    `ACCEPTANCE_COSTLY=1` or by hand.
-11. **Own agent:** the scripts cover registration, the Connect agent page, the token, and
-    `tools/list`. With a real client:
+   The Rotation page steps wait on issue #45. The "New plan from Callie" row needs a day for its
+   draft: after the task runs, open `SITE/rotation/` and confirm "Draft waiting" until you approve
+   it.
+10. **Ownership and limits:** scripted. The 6th-plan check spends 5 real generations.
+11. **Own agent:** the scripts register a client, approve it on the Connect agent page, change a
+    meal over MCP, check History and Undo, and check a revoked token is refused. Revoking from
+    Settings waits on issue #67. With a real client:
 
     ```sh
     claude mcp add --transport http callie SITE/mcp
@@ -89,9 +98,9 @@ What a script can't do on the live site. `SITE` is
       --region=us-central1 --format='value(spec.template.metadata.annotations)' | grep -o 'minScale[^;]*'
     ```
 
-    Before a redeploy, make an account, place a
-    plan, check two prep steps and a shopping line, and add a rotation row. After
-    `scripts/deploy.sh`, log in and confirm all of it is still there.
+    Before a redeploy, make an account, place a plan, check two prep steps and a shopping line,
+    and add a rotation row. After `scripts/deploy.sh`, log in and confirm all of it is still
+    there.
 
 AI provider comparison uses its own fixture set: [AI](ai.md#provider-evaluation).
 Course submission checks: [Assignment](assignment.md#final-deliverables).

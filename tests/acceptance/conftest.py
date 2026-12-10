@@ -43,20 +43,22 @@ def pytest_addoption(parser):
     )
 
 
-def waits_on(*issues):
-    """xfail (not strict) until the named PRs or issues are on main, so a test turns green as they
-    merge. `ACCEPTANCE_STRICT=1` drops the mark, for the final hosted run."""
+def waits_on(*what: str):
+    """xfail (not strict) until the named PRs (or issues, where no PR exists yet) are on main, so
+    a test turns green as they merge. `ACCEPTANCE_STRICT=1` drops the mark, for the final hosted
+    run. Pass "PR #163" or "issue #45"."""
     if os.environ.get("ACCEPTANCE_STRICT", "") not in ("", "0"):
         return lambda test: test
-    reason = "waits on " + ", ".join(f"#{n}" for n in issues)
-    return pytest.mark.xfail(strict=False, reason=reason)
+    return pytest.mark.xfail(strict=False, reason="waits on " + ", ".join(what))
 
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "hosted_only: needs the deployed site")
     config.addinivalue_line("markers", "local_only: needs the in-process worker or mail outbox")
     config.addinivalue_line(
-        "markers", "costly: many real AI runs; hosted only with ACCEPTANCE_COSTLY=1"
+        "markers",
+        "costly: starts a real generation or Callie turn on the live site; hosted only with "
+        "ACCEPTANCE_COSTLY=1",
     )
 
 
@@ -76,17 +78,30 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip)
         return
     hosted = bool(_base_url(config))
+    costly_ok = os.environ.get("ACCEPTANCE_COSTLY", "") not in ("", "0")
     for item in ours:
         if not hosted:
             # pytest-django sets up the test database only for items that ask for it up front.
             item.add_marker(pytest.mark.django_db(transaction=True))
         if hosted and item.get_closest_marker("local_only"):
             item.add_marker(pytest.mark.skip(reason="local only; see the Hosted run notes"))
-        costly_ok = os.environ.get("ACCEPTANCE_COSTLY", "") not in ("", "0")
         if hosted and item.get_closest_marker("costly") and not costly_ok:
-            item.add_marker(pytest.mark.skip(reason="spends real AI runs; set ACCEPTANCE_COSTLY=1"))
+            item.add_marker(pytest.mark.skip(reason="spends real AI; set ACCEPTANCE_COSTLY=1"))
         if not hosted and item.get_closest_marker("hosted_only"):
             item.add_marker(pytest.mark.skip(reason="needs the deployed site"))
+
+
+def pytest_terminal_summary(terminalreporter, config):
+    skipped = sum(
+        "ACCEPTANCE_COSTLY" in str(getattr(report, "longrepr", ""))
+        for report in terminalreporter.stats.get("skipped", [])
+    )
+    if skipped:
+        terminalreporter.write_line(
+            f"acceptance: skipped {skipped} costly tests (real AI on the live site). "
+            "Set ACCEPTANCE_COSTLY=1 to run them.",
+            yellow=True,
+        )
 
 
 # --- The site under test ------------------------------------------------------------------------

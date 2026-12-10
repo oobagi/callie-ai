@@ -308,3 +308,79 @@ def csrf_post(page, path: str, data: dict | None = None) -> int:
         }""",
         [path, data or {}],
     )
+
+
+# --- Seeded plans -------------------------------------------------------------------------------
+
+RICE_PROMPT = "Rice bowls all week: one pot of rice for several dinners."
+SAMPLE_RICE = "White rice"
+
+
+def plan_account(site, page, home: Household | None = None) -> tuple[Account, str]:
+    """An account that owns a saved plan. Returns (account, saved plan URL).
+
+    Locally this loads the `sample_plan` fixture (docs/data.md#components: one Sunday rice batch
+    feeds a chicken bowl and a tofu bowl; Jo 1, Max 1½, Lily ½) and gives its owner a throwaway
+    login. Hosted it onboards and generates, so tests that use it are marked `costly`."""
+    if site.hosted:
+        account = create_account(page, home)
+        return account, generate_plan(site, page, prompt=RICE_PROMPT)
+    from allauth.account.models import EmailAddress
+
+    from planning.models import MealPlan
+    from tests.helpers import sample_plan
+
+    sample = sample_plan()
+    MealPlan.objects.filter(pk=sample.plan.pk).delete()  # place it fresh through the UI
+    user = sample.household.owner
+    account = Account(email=new_email(), password=PASSWORD, name="Jo")
+    user.email = account.email
+    user.set_password(account.password)
+    user.save()
+    EmailAddress.objects.filter(user=user).delete()
+    EmailAddress.objects.create(user=user, email=account.email, primary=True, verified=True)
+    log_in(page, account)
+    return account, f"/plans/{sample.template.pk}/"
+
+
+def next_sunday(weeks_ahead: int = 1):
+    import datetime
+
+    today = datetime.date.today()
+    return (
+        today
+        + datetime.timedelta(days=(6 - today.weekday()) % 7 or 7)
+        + datetime.timedelta(weeks=weeks_ahead - 1)
+    )
+
+
+def meal(main, title):
+    """A meal on the planner's day view. The week strip's links carry the slot in front, so the
+    exact title only matches the day's own list."""
+    return main.get_by_role("link", name=title, exact=True)
+
+
+def open_prep(page, day):
+    page.goto(f"/prep/?date={day:%Y-%m-%d}")
+    return page.get_by_role("region", name="Steps")
+
+
+def open_shopping(page, day=None):
+    page.goto(f"/shopping/?day={day:%Y-%m-%d}" if day else "/shopping/")
+    return page.get_by_role("main")
+
+
+# Raw rice on the list: "White rice" in the sample plan; any "... rice" but rice vinegar hosted.
+RICE_LINE = re.compile(r"^Edit amount for (?!Rice vinegar)[^,]*\brice\b[^,]*, ", re.I)
+RICE_BOX = re.compile(r"^(?!Rice vinegar)[^,]*\brice\b", re.I)
+
+
+def day_meals(page, day) -> list[str]:
+    """Meal titles on the planner's day view for `day`, in order."""
+    page.goto(f"/planner/?date={day:%Y-%m-%d}")
+    add = page.get_by_role("link", name="Add a meal")
+    meals = page.get_by_role("main").get_by_role("list").filter(has=add)
+    if not meals.count():
+        return []
+    names = [name.strip() for name in meals.first.get_by_role("link").all_inner_texts()]
+    return [name for name in names if name and name != "Add a meal"]
