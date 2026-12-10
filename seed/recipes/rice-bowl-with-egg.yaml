@@ -1,0 +1,38 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: rice-bowl-with-egg
+title: Rice bowl with hard-cooked egg
+kind: dish
+summary: Steamed rice topped with a halved hard-cooked egg and soy sauce.
+yield: {amount: 2, unit: count}
+storage_rule: leftovers-with-hard-cooked-egg
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: []
+  category: [bowl]
+ingredients:
+  - {ingredient: egg-large, amount: 2, unit: count}
+  - {ingredient: water, amount: 1000, unit: mL}
+  - {ingredient: soy-sauce, amount: 15, unit: mL}
+components:
+  - {recipe: steamed-white-rice, amount: 300, unit: g}
+steps:
+  - id: boil-eggs
+    text: Cover the eggs with water, bring to a boil, then simmer for 10 minutes.
+    active_minutes: 3
+    hands_off_minutes: 20
+    after: []
+  - id: cool-eggs
+    text: Cool the eggs in cold water, then peel and halve them.
+    active_minutes: 3
+    hands_off_minutes: 5
+    after: [boil-eggs]
+  - id: assemble
+    text: Divide the rice between two bowls, top with the eggs, and drizzle with soy sauce.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [cool-eggs]
+provenance:
+  source: original
+  author: Callie team
+  notes: Sample record for the seed format; not kitchen-tested.
+reviewed: true

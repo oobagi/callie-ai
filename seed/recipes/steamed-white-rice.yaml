@@ -1,0 +1,42 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: steamed-white-rice
+title: Steamed white rice
+kind: component
+summary: Plain long-grain rice for bowls and sides.
+yield: {amount: 1000, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: cooked-leftovers
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: []
+  category: [grain, side]
+ingredients:
+  - {ingredient: white-rice-long-grain-raw, amount: 330, unit: g}
+  - {ingredient: water, amount: 700, unit: mL}
+components: []
+steps:
+  - id: rinse
+    text: Rinse the rice in a sieve until the water runs mostly clear.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: simmer
+    text: Bring the rice and water to a boil, cover, and simmer on low until the water is absorbed.
+    active_minutes: 2
+    hands_off_minutes: 18
+    after: [rinse]
+  - id: rest
+    text: Take off the heat and rest, covered, then fluff with a fork.
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: [simmer]
+  - id: cool
+    text: Spread on a tray to cool, then cover and refrigerate within 2 hours.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [rest]
+provenance:
+  source: original
+  author: Callie team
+  notes: Sample record for the seed format. Yield matches the docs/nutrition.md example; not kitchen-tested.
+reviewed: true

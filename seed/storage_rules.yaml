@@ -1,0 +1,268 @@
+# Storage rules referenced by recipes. Format: docs/recipes.md#seed-format
+# Days use the low end of the source's range. Months count as 30 days, weeks as 7.
+# freezer_days: null means don't freeze. A rule that mixes foods takes the shortest fridge time
+# and the shortest freezer time, and null if any source says not to freeze.
+# FoodKeeper quotes are the product's fields from the USDA FoodKeeper data file, by product ID.
+
+storage_rules:
+  - slug: cooked-leftovers
+    food_type: Cooked leftovers
+    fridge_days: 3
+    freezer_days: 90
+    reheat_note: Reheat to 165 °F, covered.
+    sources:
+      - title: "USDA FSIS: Leftovers and Food Safety"
+        url: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
+        says: "Leftovers can be kept in the refrigerator for 3 to 4 days or frozen for 3 to 4 months. When reheating leftovers, be sure they reach 165° F as measured with a food thermometer."
+    reviewed: true
+
+  - slug: hard-cooked-eggs
+    food_type: Hard-cooked eggs
+    fridge_days: 7
+    freezer_days: null
+    reheat_note: Serve cold.
+    sources:
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Hard-cooked eggs: 1 week (refrigerator); Do not freeze (freezer)."
+      - title: "USDA FoodKeeper data, product 23: Eggs, hard boiled cooked"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Eggs (hard boiled cooked): Refrigerate 1-1 Weeks; Freeze Not Recommended."
+    reviewed: true
+
+  - slug: leftovers-with-hard-cooked-egg
+    food_type: Cooked leftovers with hard-cooked egg
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Reheat to 165 °F, covered. Add the egg after reheating.
+    sources:
+      - title: "USDA FSIS: Leftovers and Food Safety"
+        url: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
+        says: "Leftovers can be kept in the refrigerator for 3 to 4 days or frozen for 3 to 4 months. When reheating leftovers, be sure they reach 165° F as measured with a food thermometer."
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Hard-cooked eggs: 1 week (refrigerator); Do not freeze (freezer)."
+    reviewed: true
+
+  - slug: cooked-rice
+    food_type: Cooked rice
+    fridge_days: 4
+    freezer_days: 180
+    reheat_note: Reheat to 165 °F, covered.
+    sources:
+      - title: "USDA FoodKeeper data, product 178: Cooked rice"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cooked rice: Refrigerate 4-6 Days; Freeze 6-6 Months."
+    reviewed: true
+
+  - slug: cooked-quinoa
+    food_type: Cooked quinoa
+    fridge_days: 6
+    freezer_days: 180
+    reheat_note: Serve cold or reheat to 165 °F, covered.
+    sources:
+      - title: "USDA FoodKeeper data, product 426: Quinoa, cooked"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Quinoa (cooked): Refrigerate 6-7 Days; Freeze 6-12 Months."
+    reviewed: true
+
+  - slug: cooked-pasta
+    food_type: Cooked pasta
+    fridge_days: 3
+    freezer_days: 30
+    reheat_note: Reheat to 165 °F, covered.
+    sources:
+      - title: "USDA FoodKeeper data, product 177: Cooked pasta"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cooked pasta: Refrigerate 3-5 Days; Freeze 1-2 Months."
+    reviewed: true
+
+  - slug: cooked-poultry
+    food_type: Cooked poultry
+    fridge_days: 3
+    freezer_days: 120
+    reheat_note: Reheat to 165 °F, covered.
+    sources:
+      - title: "USDA FoodKeeper data, product 135: Cooked poultry dishes"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cooked poultry dishes: Refrigerate 3-4 Days; Freeze 4-6 Months."
+    reviewed: true
+
+  - slug: leftovers-with-meat
+    food_type: Cooked dishes with meat, fish, poultry, or egg
+    fridge_days: 3
+    freezer_days: 60
+    reheat_note: Reheat to 165 °F, covered.
+    sources:
+      - title: "USDA FoodKeeper data, product 173: Leftovers, with meat, fish, poultry, or egg"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Leftovers (with meat, fish, poultry, or egg): Refrigerate 3-4 Days; Freeze 2-3 Months."
+    reviewed: true
+
+  - slug: leftovers-without-meat
+    food_type: Cooked dishes without meat, fish, poultry, or egg
+    fridge_days: 3
+    freezer_days: 30
+    reheat_note: Reheat to 165 °F, covered.
+    sources:
+      - title: "USDA FoodKeeper data, product 174: Leftovers, without meat, fish, poultry, or egg"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Leftovers (without meat, fish, poultry, or egg (such as cooked vegitables, rice, or potatoes)): Refrigerate 3-4 Days; Freeze 1-2 Months."
+    reviewed: true
+
+  - slug: soups-and-stews
+    food_type: Soups, stews, and chili
+    fridge_days: 3
+    freezer_days: 60
+    reheat_note: Reheat to a rolling boil.
+    sources:
+      - title: "USDA FoodKeeper data, product 193: Soup, stews"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Soup, stews: Refrigerate 3-4 Days; Freeze 2-3 Months."
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Soups and stews, vegetable or meat added: 3 to 4 days (refrigerator); 2 to 3 months (freezer)."
+      - title: "USDA FSIS: Leftovers and Food Safety"
+        url: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
+        says: "Reheat sauces, soups and gravies by bringing them to a rolling boil."
+    reviewed: true
+
+  - slug: casseroles-with-eggs
+    food_type: Baked egg dishes and casseroles with eggs
+    fridge_days: 3
+    freezer_days: 60
+    reheat_note: Reheat to 165 °F, covered.
+    sources:
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Casseroles with eggs: After baking, 3 to 4 days (refrigerator); After baking, 2 to 3 months (freezer)."
+    reviewed: true
+
+  - slug: deli-salads
+    food_type: Egg, chicken, tuna, and pasta salads
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Serve cold.
+    sources:
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Salad: Egg, chicken, ham, tuna, and macaroni salads: 3 to 4 days (refrigerator); Does not freeze well (freezer)."
+      - title: "USDA FoodKeeper data, product 190: Egg salad"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Egg salad: Refrigerate 3-4 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 417: Seafood salads"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Seafood salads ((tuna salad, shrimp salad, salmon salad, mixed seafood salad, etc.)): Refrigerate 3-4 Days; Freeze Not Recommended."
+    reviewed: true
+
+  - slug: guacamole
+    food_type: Guacamole with raw vegetables
+    fridge_days: 3
+    freezer_days: 90
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 180: Guacamole"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Guacamole: Refrigerate 3-4 Days; Freeze 3-4 Months."
+      - title: "USDA FoodKeeper data, product 279: Carrots, parsnips"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Carrots, parsnips: Refrigerate from date of purchase 2-3 Weeks; Freeze from date of purchase 10-12 Months."
+    reviewed: true
+
+  - slug: fresh-salsa
+    food_type: Fresh homemade salsa
+    fridge_days: 5
+    freezer_days: 360
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 645: Salsa, homemade, fresh"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Salsa (homemade, fresh): Refrigerate 5-7 Days; Freeze 12-12 Months."
+    reviewed: true
+
+  - slug: homemade-applesauce
+    food_type: Homemade applesauce
+    fridge_days: 21
+    freezer_days: 240
+    reheat_note: Serve cold or warm.
+    sources:
+      - title: "USDA FoodKeeper data, product 562: Applesauce, homemade"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Applesauce (homemade): Refrigerate 3-3 Weeks; Freeze 8-12 Months."
+    reviewed: true
+
+  - slug: roasted-nuts
+    food_type: Roasted nuts
+    fridge_days: 28
+    freezer_days: 300
+    reheat_note: Serve at room temperature.
+    sources:
+      - title: "USDA FoodKeeper data, product 616: Roasted nuts (peanuts, cashews, almonds)"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Roasted nuts (peanuts, cashews, almonds): Refrigerate after opening 4-4 Weeks."
+      - title: "USDA FoodKeeper data, product 438: Almonds, no shell"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Almonds (no shell): Refrigerate from date of purchase 8-8 Months; Freeze from date of purchase 10-10 Months."
+    reviewed: true
+
+  - slug: yogurt-with-berries
+    food_type: Yogurt with fresh berries
+    fridge_days: 7
+    freezer_days: 30
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 33: Yogurt"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Yogurt: Refrigerate from date of purchase 1-2 Weeks; Freeze 1-2 Months."
+      - title: "USDA FoodKeeper data, product 254: Blueberries"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Blueberries: Refrigerate from date of purchase 1-2 Weeks; Freeze 8-12 Months."
+    reviewed: true
+
+  - slug: deli-meat-roll-ups
+    food_type: Deli meat and cheese roll-ups
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 514: Turkey, pre-packaged luncheon/deli meat"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Turkey (pre-packaged, luncheon/deli meat): Refrigerate from date of purchase 2-2 Weeks; Refrigerate after opening 3-5 Days; Freeze from date of purchase 1-2 Months. Freezing not recommended."
+      - title: "USDA FoodKeeper data, product 3: Cheese, hard"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cheese (hard such as cheddar, swiss, block parmesan): Refrigerate after opening 3-4 Weeks; Freeze from date of purchase 6-6 Months."
+      - title: "USDA FoodKeeper data, product 291: Lettuce, leaf, spinach"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Lettuce (leaf, spinach): Refrigerate from date of purchase 3-7 Days; Freeze Not Recommended."
+    reviewed: true
+
+  - slug: cheese-crackers-grapes
+    food_type: Cheese, crackers, and grapes
+    fridge_days: 7
+    freezer_days: 30
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 3: Cheese, hard"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cheese (hard such as cheddar, swiss, block parmesan): Refrigerate after opening 3-4 Weeks; Freeze from date of purchase 6-6 Months."
+      - title: "USDA FoodKeeper data, product 377: Crackers"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Crackers: Refrigerate after opening 3-4 Months; Freeze 3-4 Months."
+      - title: "USDA FoodKeeper data, product 261: Grapes"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Grapes: Refrigerate from date of purchase 1-1 Weeks; Freeze 1-1 Months. Freezing guidance applies to whole grapes."
+    reviewed: true
+
+  - slug: homemade-vinaigrette
+    food_type: Homemade vinaigrette
+    fridge_days: 14
+    freezer_days: null
+    reheat_note: Shake before serving.
+    sources:
+      - title: "USDA FoodKeeper data, product 624: Salad dressing, vinaigrette, homemade"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Salad dressing (vinaigrette,homemade): Refrigerate 2-3 Weeks."
+      - title: "USDA FoodKeeper data, product 625: Salad dressing, vinaigrette"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Salad dressing (vinaigrette): Refrigerate after opening 4-4 Weeks. Freezing not recommended."
+    reviewed: true

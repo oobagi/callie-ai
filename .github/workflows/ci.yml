@@ -32,14 +32,26 @@ jobs:
           --health-interval 2s --health-timeout 3s --health-retries 15
     env:
       DATABASE_URL: postgres://callie:callie@localhost:5432/callie
+      SECRET_KEY: ci-only-not-secret
+      AI_MODEL: test
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.3
       - run: uv venv --python-preference only-managed .venv && uv pip sync --python .venv/bin/python requirements-dev.txt
       - run: make check
       - name: Django checks and tests
-        if: hashFiles('manage.py') != ''
         run: |
           .venv/bin/python manage.py check
           .venv/bin/python manage.py makemigrations --check --dry-run
           .venv/bin/pytest
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the production image for linux/amd64
+        run: docker build --platform linux/amd64 --build-arg GIT_SHA=${{ github.sha }} -t callie:ci .
+      - name: Smoke test (healthz 200, then 503 with the database stopped)
+        run: deploy/smoke-test.sh callie:ci
+      - name: Image size
+        run: docker image ls callie:ci --format '{{.Size}}'

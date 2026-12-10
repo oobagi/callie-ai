@@ -1,0 +1,31 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: hard-cooked-eggs
+title: Hard-cooked eggs
+kind: snack
+summary: Six peeled hard-cooked eggs, one per snack.
+yield: {amount: 6, unit: count}
+storage_rule: hard-cooked-eggs
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: []
+  category: [protein]
+ingredients:
+  - {ingredient: egg-large, amount: 6, unit: count}
+  - {ingredient: water, amount: 1500, unit: mL}
+components: []
+steps:
+  - id: boil
+    text: Cover the eggs with water, bring to a boil, then simmer for 10 minutes.
+    active_minutes: 3
+    hands_off_minutes: 20
+    after: []
+  - id: cool
+    text: Cool the eggs in cold water, then peel.
+    active_minutes: 5
+    hands_off_minutes: 5
+    after: [boil]
+provenance:
+  source: original
+  author: Callie team
+  notes: Sample record for the seed format; not kitchen-tested.
+reviewed: true

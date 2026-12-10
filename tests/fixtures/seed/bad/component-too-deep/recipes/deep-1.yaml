@@ -1,0 +1,16 @@
+slug: deep-1
+title: Bad sample
+kind: component
+summary: Bad sample.
+yield: {amount: 100, unit: g}
+serving_amount: {amount: 50, unit: g}
+storage_rule: leftovers
+equipment: []
+tags: {cuisine: [], category: []}
+ingredients:
+  - {ingredient: rice, amount: 10, unit: g}
+components: [{recipe: deep-2, amount: 10, unit: g}]
+steps:
+  - {id: cook, text: Cook., active_minutes: 1, hands_off_minutes: 0, after: []}
+provenance: {source: original}
+reviewed: false

@@ -1,0 +1,2 @@
+storage_rules:
+  - {slug: leftovers, food_type: Leftovers, fridge_days: 3, freezer_days: 90, reheat_note: Reheat., sources: [], reviewed: true}

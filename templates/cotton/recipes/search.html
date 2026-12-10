@@ -1,0 +1,9 @@
+{% comment %}
+Recipes search box. Page-local until the shared Search Field (#112) lands.
+  name, label   required; label is the accessible name and placeholder
+{% endcomment %}
+<c-vars name label value="" />
+<div class="search-field" role="presentation">
+  <i class="bi bi-search search-field__icon" aria-hidden="true"></i>
+  <input class="search-field__input" type="search" name="{{ name }}" value="{{ value }}" placeholder="{{ label }}" aria-label="{{ label }}" autocomplete="off">
+</div>

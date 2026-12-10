@@ -1,0 +1,3 @@
+ingredients:
+
+  - {slug: salt, name: Salt, aliases: [], category: minerals, dimension: mass, exclusion_tags: [], provenance: {source: Callie team}, reviewed: false}

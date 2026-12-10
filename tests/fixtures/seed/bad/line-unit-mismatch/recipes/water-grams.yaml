@@ -1,0 +1,15 @@
+slug: water-grams
+title: Bad sample
+kind: dish
+summary: Bad sample.
+yield: {amount: 2, unit: count}
+storage_rule: leftovers
+equipment: [stovetop]
+tags: {cuisine: [], category: []}
+ingredients:
+  - {ingredient: water, amount: 100, unit: g}
+components: []
+steps:
+  - {id: cook, text: Cook., active_minutes: 1, hands_off_minutes: 0, after: []}
+provenance: {source: original}
+reviewed: false

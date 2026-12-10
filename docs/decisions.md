@@ -74,7 +74,6 @@ Recorded Dec 9 for #46. Jaden chose Standard over Full on Dec 9. Details and cos
 
 | Item | Needed by |
 | --- | --- |
-| Seed YAML schema and ingredient vocabulary | [Agent queue](plan.md#agent-queue), order 1 |
 | Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Our checklist](plan.md#our-checklist) |
 | Write the `/server_info/` redaction rationale in `docs/deploy.md` and the README | #50, #51 |
 | Presentation slot and format, if any (deliverables and demo video are due Dec 11) | [Team plan](plan.md#deadlines) |

@@ -1,0 +1,37 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: salted-edamame
+title: Salted edamame
+kind: snack
+summary: Shelled edamame boiled and tossed with salt.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [japanese]
+  category: [legume, protein]
+ingredients:
+  - {ingredient: edamame-shelled-frozen, amount: 450, unit: g}
+  - {ingredient: water, amount: 2000, unit: mL}
+  - {ingredient: salt, amount: 8, unit: g}
+components: []
+steps:
+  - id: boil-water
+    text: Bring the water to a boil.
+    active_minutes: 1
+    hands_off_minutes: 12
+    after: []
+  - id: cook
+    text: Add the edamame and cook until tender.
+    active_minutes: 1
+    hands_off_minutes: 4
+    after: [boil-water]
+  - id: season
+    text: Drain, rinse with cold water, and toss with the salt.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [cook]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

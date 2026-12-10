@@ -1,0 +1,40 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: mediterranean-chicken-quinoa-bowl
+title: Mediterranean chicken quinoa bowl
+kind: dish
+summary: Quinoa, roasted chicken, and vegetables with feta, cucumber, and lemon dressing.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: []
+tags:
+  cuisine: [mediterranean]
+  category: [bowl]
+ingredients:
+  - {ingredient: feta-cheese, amount: 120, unit: g}
+  - {ingredient: cucumber, amount: 300, unit: g}
+components:
+  - {recipe: cooked-quinoa, amount: 600, unit: g}
+  - {recipe: roasted-chicken-thighs, amount: 600, unit: g}
+  - {recipe: sheet-pan-roasted-vegetables, amount: 600, unit: g}
+  - {recipe: lemon-herb-vinaigrette, amount: 120, unit: mL}
+steps:
+  - id: cucumber
+    text: Dice the cucumber and crumble the feta.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: chicken
+    text: Slice the chicken.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Divide the quinoa, chicken, vegetables, cucumber, and feta among four containers. Pack the dressing on the side.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [cucumber, chicken]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

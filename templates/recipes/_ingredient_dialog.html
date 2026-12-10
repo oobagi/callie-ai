@@ -1,0 +1,7 @@
+<c-dialog id="ingredient-{{ ingredient.pk }}" title="Edit ingredient">
+  {% include "recipes/_ingredient_form.html" with back=request.get_full_path %}
+  <c-slot name="actions">
+    <c-button variant="ghost" size="md" data-bs-dismiss="modal">Cancel</c-button>
+    <c-button variant="primary" size="md" type="submit" form="ingredient-form-{{ ingredient.pk }}">Save</c-button>
+  </c-slot>
+</c-dialog>

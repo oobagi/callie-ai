@@ -1,0 +1,31 @@
+{% comment %}
+A text field with a visible label, an optional hint, and an error slot.
+  name, label   required, unless `field` is given
+  field         a bound form field (:field="form.email"); fills name, id, label, type, value,
+                hint (help_text), errors, `required`, and widget attrs such as maxlength.
+                Plain parameters still win. Password widgets never echo the value.
+  type          defaults to the field's widget type, else "text"
+  id            defaults to "id_<name>"
+  error         message under the field; also marks the field invalid
+  hint          helper text under the field
+  multiline     renders a textarea
+Other attributes (type, value, placeholder, autocomplete, required) go to the field.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+Write placeholder="{{ value }}" instead.
+{% endcomment %}
+<c-vars name label="" id="" error="" hint="" value="" type="" :multiline="False" field="" class="" />
+{% firstof name field.html_name as field_name %}
+{% firstof id field.id_for_label "id_"|add:field_name as field_id %}
+{% firstof label field.label as field_label %}
+{% firstof hint field.help_text as field_hint %}
+{% firstof type field.field.widget.input_type "text" as field_type %}
+<div class="field {{ class }}">
+  <label class="form-label" for="{{ field_id }}">{{ field_label }}</label>
+  {% if multiline %}
+    <textarea class="form-control{% if error or field.errors %} is-invalid{% endif %}" id="{{ field_id }}" name="{{ field_name }}" aria-describedby="{{ field_id }}_error{% if field_hint %} {{ field_id }}_hint{% endif %}"{% if error or field.errors %} aria-invalid="true"{% endif %}{% if field %}{% include "cotton/field_attrs.html" %}{% endif %} {{ attrs }}>{% if value != "" %}{{ value }}{% elif field and field.value is not None %}{{ field.value|stringformat:"s" }}{% endif %}</textarea>
+  {% else %}
+    <input class="form-control{% if error or field.errors %} is-invalid{% endif %}" type="{{ field_type }}" id="{{ field_id }}" name="{{ field_name }}"{% if value != "" %} value="{{ value }}"{% elif field_type == "password" and not field.field.widget.render_value %}{% elif field and field.value is not None and field.value != "" %} value="{{ field.value|stringformat:"s" }}"{% endif %} aria-describedby="{{ field_id }}_error{% if field_hint %} {{ field_id }}_hint{% endif %}"{% if error or field.errors %} aria-invalid="true"{% endif %}{% if field %}{% include "cotton/field_attrs.html" %}{% endif %} {{ attrs }}>
+  {% endif %}
+  {% if field_hint %}<div class="form-text" id="{{ field_id }}_hint">{{ field_hint }}</div>{% endif %}
+  <div class="invalid-feedback" id="{{ field_id }}_error" role="alert">{% if error %}{{ error }}{% else %}{{ field.errors|join:" " }}{% endif %}</div>
+</div>

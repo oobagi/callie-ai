@@ -92,6 +92,8 @@ genai-prices==0.2.0
     # via
     #   -c requirements.txt
     #   pydantic-ai-slim
+greenlet==3.5.6
+    # via playwright
 griffelib==2.4.1
     # via
     #   -c requirements.txt
@@ -155,6 +157,8 @@ packaging==26.3
     #   virtualenv
 platformdirs==4.14.0
     # via virtualenv
+playwright==1.65.3
+    # via -r requirements-dev.in
 pluggy==1.7.0
     # via pytest
 pre-commit==4.7.0
@@ -210,8 +214,11 @@ python-dateutil==3.0.0
     #   procrastinate
 python-discovery==1.6.7
     # via virtualenv
-pyyaml==6.0.3
-    # via pre-commit
+pyyaml==6.0.4
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
+    #   pre-commit
 regex==2026.9.29
     # via
     #   -c requirements.txt

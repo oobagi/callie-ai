@@ -1,0 +1,11 @@
+ingredients:
+
+  - slug: salt
+    name: Salt
+    aliases: []
+    category: spices-seasonings
+    dimension: mass
+    exclusion_tags: []
+    nutrients: {data_type: sr_legacy, fdc_description: Salt, per: 100 g, kcal: 0, carbs_g: 0, protein_g: 0, fat_g: 0}
+    provenance: {source: Callie team}
+    reviewed: false

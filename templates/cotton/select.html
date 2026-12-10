@@ -1,0 +1,20 @@
+{% comment %}
+A select with the same label, hint, and error slot as the input. Put <option> tags inside.
+  field   a bound form field (:field="form.units"); fills name, id, label, hint, errors,
+          `required`, and `multiple` for multiple-choice fields, and renders its choices with
+          the current ones selected when the slot is empty. Plain parameters still win.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars name label="" id="" error="" hint="" field="" class="" />
+{% firstof name field.html_name as field_name %}
+{% firstof id field.id_for_label "id_"|add:field_name as field_id %}
+{% firstof label field.label as field_label %}
+{% firstof hint field.help_text as field_hint %}
+<div class="field {{ class }}">
+  <label class="form-label" for="{{ field_id }}">{{ field_label }}</label>
+  <select class="form-select{% if error or field.errors %} is-invalid{% endif %}" id="{{ field_id }}" name="{{ field_name }}" aria-describedby="{{ field_id }}_error{% if field_hint %} {{ field_id }}_hint{% endif %}"{% if error or field.errors %} aria-invalid="true"{% endif %}{% if field.field.widget.allow_multiple_selected and "multiple" not in attrs %} multiple{% endif %}{% if field %}{% include "cotton/field_attrs.html" %}{% endif %} {{ attrs }}>
+    {% if slot.strip %}{{ slot }}{% elif field %}{% for option in field.subwidgets %}<option value="{{ option.data.value|stringformat:'s' }}"{% if option.data.selected %} selected{% endif %}>{{ option.choice_label }}</option>{% endfor %}{% endif %}
+  </select>
+  {% if field_hint %}<div class="form-text" id="{{ field_id }}_hint">{{ field_hint }}</div>{% endif %}
+  <div class="invalid-feedback" id="{{ field_id }}_error" role="alert">{% if error %}{{ error }}{% else %}{{ field.errors|join:" " }}{% endif %}</div>
+</div>
