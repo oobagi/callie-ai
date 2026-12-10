@@ -1,0 +1,10 @@
+{% comment %}
+Ingredient Tip (Penpot "Ingredient Tip"): an ingredient word in step text that shows its amount
+in a popover when pressed. The popover sits in the top layer, so opening it never moves the page;
+static/js/popover_tip.js places it over the word.
+  id    unique id for the popover
+  tip   an object with `name` and `amount`
+The slot is the word as it reads in the step.
+{% endcomment %}
+<c-vars id tip />
+<button type="button" class="ingredient-word" popovertarget="{{ id }}" aria-expanded="false">{{ slot }}</button><span class="ingredient-tip" id="{{ id }}" popover role="tooltip"><span class="ingredient-tip__name">{{ tip.name }}</span><span class="ingredient-tip__amount">{{ tip.amount }}</span></span>

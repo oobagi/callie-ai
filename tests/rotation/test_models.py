@@ -65,9 +65,18 @@ def test_one_rotation_per_household(rotation, home):
     assert Household.objects.get(pk=home.pk).rotation == rotation
 
 
-def test_rotation_has_only_switch_and_start(rotation):
+def test_rotation_has_only_switch_start_and_anchor(rotation):
     fields = {f.name for f in Rotation._meta.concrete_fields}
-    assert fields == {"id", "household", "is_on", "started_on", "created_at", "updated_at"}
+    assert fields == {
+        "id",
+        "household",
+        "is_on",
+        "started_on",
+        "anchor_week",
+        "anchor_position",
+        "created_at",
+        "updated_at",
+    }
 
 
 def test_started_on_is_a_monday(home):

@@ -10,7 +10,8 @@
 {% endblock %}
 {% block dock %}<c-ask-dock placeholder="Ask Callie about this dish..." desktop_placeholder="Ask Callie about this recipe..." />{% endblock %}
 {% block main_class %}page--narrow{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}">{% endblock %}
+{% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
 {% block content %}
   {% include "recipes/_breadcrumb.html" with current=version.title %}
   <header class="recipe-header">
@@ -156,6 +157,7 @@
   </section>
 {% endblock %}
 {% block overlays %}
+  {% include "planning/place/_dialog.html" %}
   {% for ingredient, form in ingredient_dialogs %}
     {% include "recipes/_ingredient_dialog.html" %}
   {% endfor %}

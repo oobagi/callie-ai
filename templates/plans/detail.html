@@ -11,7 +11,7 @@ _groceries.html, _side.html, and _history.html.
 {% block topbar_subtitle %}{% if template.is_draft %}Draft · {% endif %}{{ template.days }} day{{ template.days|pluralize }}{% endblock %}
 {% block topbar_actions %}{% include "plans/_actions.html" with place="bar" %}{% endblock %}
 {% block dock %}<c-ask-dock placeholder="Ask Callie about this plan..." desktop_placeholder="Ask Callie to change this plan..." />{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}">{% endblock %}
 {% block messages %}{% include "plans/_toasts.html" %}{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -32,7 +32,8 @@ _groceries.html, _side.html, and _history.html.
     <div class="plan-header__actions">{% include "plans/_actions.html" with place="header" %}</div>
   </header>
   {% if not template.is_draft and not template.is_archived %}
-    <c-button variant="primary" size="md" icon="calendar-plus" href="{% url 'planning:plan_place' template.pk %}" class="plan-place-phone">Place</c-button>
+    {% url 'planning:plan_place' template.pk as place_url %}
+    <c-button variant="primary" size="md" icon="calendar-plus" href="{{ place_url }}?next={{ request.path|urlencode }}" hx-get="{{ place_url }}?next={{ request.path|urlencode }}" hx-target="#place-dialog-body" hx-push-url="false" class="plan-place-phone">Place</c-button>
   {% endif %}
 
   <c-segmented-tabs label="Plan sections" class="plan-tabs" data-plan-tabs="">
@@ -53,5 +54,5 @@ _groceries.html, _side.html, and _history.html.
     </aside>
   </div>
 {% endblock %}
-{% block overlays %}{% include "plans/_popups.html" %}{% endblock %}
+{% block overlays %}{% include "plans/_popups.html" %}{% include "planning/place/_dialog.html" %}{% endblock %}
 {% block extra_js %}<script src="{% static 'js/plans.js' %}" defer></script>{% endblock %}
