@@ -297,4 +297,5 @@ def _create_version(
     for step in row["steps"]:
         if step["after"]:
             steps[step["id"]].after.set([steps[key] for key in step["after"]])
+    version.seal()
     return version

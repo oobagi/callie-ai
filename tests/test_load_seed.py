@@ -233,6 +233,16 @@ def test_changed_recipe_gets_a_new_version_and_old_stays(tmp_path):
     assert bowl.versions.count() == 2
 
 
+def test_every_loaded_version_is_sealed(tmp_path):
+    root = copy_seed(tmp_path)
+    run(root)
+    edit_recipe(root, "steamed-white-rice", lambda d: d.update(summary="Fluffy rice."))
+    run(root)
+
+    assert RecipeVersion.objects.count() == 5
+    assert not RecipeVersion.objects.filter(sealed=False).exists()
+
+
 def test_changed_component_versions_its_parents(tmp_path):
     root = copy_seed(tmp_path)
     run(root)
