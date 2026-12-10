@@ -1,14 +1,20 @@
 """Account services. Views, Callie's tools, and connected agents all call these."""
 
+import datetime
+import secrets
+
 from allauth.account.models import EmailAddress
 from allauth.utils import generate_unique_username
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.core import signing
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from catalog.models import Equipment, OwnedEquipment
+from planning.services.batches import PlanValidationError
 
 from .models import ONBOARDING_DONE, Household, HouseholdMember
 from .onboarding import OnboardingAnswers, Step, Theme
@@ -173,6 +179,7 @@ def save_settings(household, answers: OnboardingAnswers, keys, member_ids=None):
         _set_equipment(household, answers.equipment)
     if PEOPLE in keys:
         _save_people(household, answers.people, member_ids or [])
+        rebuild_open_plans(household)
     return household
 
 
@@ -205,43 +212,119 @@ def remove_member(household, member_id) -> HouseholdMember:
     if member.is_owner:
         raise ValidationError("You can't remove your own profile.", code="owner")
     member.delete()
+    try:
+        rebuild_open_plans(household)
+    except PlanValidationError as error:  # some meal had only this person; roll back
+        raise ValidationError(
+            f"{member.name} is the only eater on some meals. Change those meals first.",
+            code="only_eater",
+        ) from error
     return member
+
+
+def rebuild_open_plans(household) -> None:
+    """Rebuild prep and shopping for dated plans that haven't ended yet.
+
+    Eaters and portion sizes set servings, so a change to people moves batch amounts. Plans
+    whose dates have all passed keep what was cooked. Raises `PlanValidationError`.
+    """
+    from planning.models import PlanState
+    from planning.services.prep import rebuild_prep
+    from planning.services.shopping import rebuild_shopping
+    from rotation.services.weeks import household_today
+
+    today = household_today(household)
+    plans = household.meal_plans.filter(state=PlanState.UPCOMING).order_by("start_date", "pk")
+    for plan in plans:
+        if plan.end_date >= today:
+            rebuild_prep(plan)
+            rebuild_shopping(plan)
 
 
 def set_theme(household, theme: Theme) -> None:
     Household.objects.filter(pk=household.pk).update(theme=Theme(theme))
 
 
-def pending_email(user) -> EmailAddress | None:
-    """The address the user asked to change to and hasn't confirmed yet."""
-    return (
-        EmailAddress.objects.filter(user=user, primary=False, verified=False).order_by("pk").last()
-    )
+EMAIL_CHANGE_DAYS = 3
+_EMAIL_CHANGE_SALT = "accounts.email-change"
 
 
-@transaction.atomic
-def start_email_change(request, user, email: str) -> EmailAddress:
-    """Send a confirmation link to `email`. The login email changes once it's opened
-    (`finish_email_change`); until then the current one keeps working. A newer request
-    replaces an older pending one."""
-    EmailAddress.objects.filter(user=user, primary=False).exclude(email__iexact=email).delete()
-    return EmailAddress.objects.add_email(request, user, email, confirm=True)
+def _email_change_key(user) -> str:
+    return f"email-change:{user.pk}"
 
 
-def finish_email_change(email_address: EmailAddress) -> bool:
-    """Make a newly confirmed address the user's login email and drop the old one.
+def pending_email(user) -> str | None:
+    """The address the user asked to change to and hasn't confirmed yet.
 
-    Runs on allauth's `email_confirmed` signal. An address another account already uses is
-    dropped instead, without saying whose it is.
+    It lives in the cache, not in allauth's EmailAddress table, so it can't be used to log in
+    or reset the password until the link in that inbox is opened.
     """
-    if email_address.primary:
+    pending = cache.get(_email_change_key(user))
+    return pending["email"] if pending else None
+
+
+def start_email_change(user, email: str) -> str:
+    """Hold `email` as the user's pending login email and return the token for its link.
+
+    A newer request replaces an older one, so only the latest link works.
+    """
+    nonce = secrets.token_urlsafe(8)
+    cache.set(
+        _email_change_key(user),
+        {"email": email, "nonce": nonce},
+        timeout=EMAIL_CHANGE_DAYS * 24 * 60 * 60,
+    )
+    return email_change_token(user)
+
+
+def email_change_token(user) -> str | None:
+    """The token for the pending change's link, or None when nothing is pending."""
+    pending = cache.get(_email_change_key(user))
+    if not pending:
+        return None
+    payload = {"user": user.pk, "email": pending["email"], "nonce": pending["nonce"]}
+    return signing.dumps(payload, salt=_EMAIL_CHANGE_SALT)
+
+
+def read_email_change(token: str):
+    """The (user, new email) a link is for, or None if it's bad, old, or replaced."""
+    try:
+        data = signing.loads(
+            token, salt=_EMAIL_CHANGE_SALT, max_age=datetime.timedelta(days=EMAIL_CHANGE_DAYS)
+        )
+    except signing.BadSignature:
+        return None
+    user = get_user_model().objects.filter(pk=data.get("user"), is_active=True).first()
+    if user is None:
+        return None
+    pending = cache.get(_email_change_key(user))
+    if not pending or (pending["email"], pending["nonce"]) != (data["email"], data["nonce"]):
+        return None
+    return user, data["email"]
+
+
+def finish_email_change(token: str) -> bool:
+    """Make the link's address the user's login email and drop the old one.
+
+    False when the link is bad, old, replaced, or the address now belongs to another account
+    (without saying whose).
+    """
+    found = read_email_change(token)
+    if found is None:
         return False
-    user = email_address.user
+    user, email = found
     User = get_user_model()
     with transaction.atomic():
-        if User.objects.filter(email__iexact=email_address.email).exclude(pk=user.pk).exists():
-            email_address.delete()
+        user = User.objects.select_for_update().get(pk=user.pk)
+        taken = (
+            User.objects.filter(email__iexact=email).exclude(pk=user.pk).exists()
+            or EmailAddress.objects.filter(email__iexact=email).exclude(user=user).exists()
+        )
+        cache.delete(_email_change_key(user))
+        if taken:
             return False
-        email_address.set_as_primary()
-        EmailAddress.objects.filter(user=user).exclude(pk=email_address.pk).delete()
+        user.email = email
+        user.save(update_fields=["email"])
+        EmailAddress.objects.filter(user=user).delete()
+        EmailAddress.objects.create(user=user, email=email, primary=True, verified=True)
     return True

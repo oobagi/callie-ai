@@ -632,7 +632,7 @@ class PersonForm(StepForm):
 
     `index` is the person's place in `answers.people`, or None to add a person. Their rules add
     to the household's and never remove one. Nothing picked for allergens means "same as
-    everyone"; "No allergies" is an explicit none.
+    everyone"; "None known" is an explicit none.
     """
 
     step = Step.PEOPLE
@@ -691,7 +691,7 @@ class PersonForm(StepForm):
         )
         none = bool(data.get("none"))
         if none and allergens:
-            self.errors["allergens"] = "Pick No allergies or choose allergens, not both."
+            self.errors["allergens"] = "Pick None known or choose allergens, not both."
         dislikes = [
             n for n, _ in _merge_names([*data.getlist("dislikes"), data.get("dislike_new", "")], [])
         ]

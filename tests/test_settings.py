@@ -1,9 +1,11 @@
 """Settings (#58): every section saves with onboarding's rules, scoped to the household."""
 
+import datetime
 import re
 from decimal import Decimal
 
 import pytest
+from allauth.account.forms import ResetPasswordForm
 from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -15,7 +17,9 @@ from accounts.models import Household, HouseholdMember
 from accounts.onboarding import OnboardingAnswers, Step
 from accounts.services import create_account, household_answers, save_settings
 from catalog.models import Equipment, OwnedEquipment
-from tests.helpers import sample_plan
+from planning.services.prep import rebuild_prep
+from planning.services.shopping import rebuild_shopping
+from tests.helpers import SAMPLE_SUNDAY, sample_plan
 
 PASSWORD = "plum-kettle-49"
 pytestmark = pytest.mark.django_db
@@ -434,6 +438,7 @@ def test_person_page_validates_like_onboarding(client, ava):
         {"name": "Ava", "portion": "1", "none": "1", "allergens": ["Fish"]},
     )
     assert response.status_code == 400
+    assert "Pick None known or choose allergens, not both." in response.content.decode()
     ava.refresh_from_db()
     assert ava.name == "Ava"
 
@@ -475,13 +480,56 @@ def test_remove_needs_post(client, ava):
     assert client.get(f"/settings/people/{ava.pk}/remove/").status_code == 405
 
 
-def test_removed_person_drops_off_meals():
+def _built_sample(monkeypatch, today):
+    """The sample plan with prep and shopping built, seen from `today`."""
     sp = sample_plan()
+    rebuild_prep(sp.plan)
+    rebuild_shopping(sp.plan)
+    monkeypatch.setattr("rotation.services.weeks.household_today", lambda household: today)
     client = Client()
     client.force_login(sp.household.owner)
+    return sp, client
+
+
+def test_removed_person_comes_off_meals_and_prep_shrinks(monkeypatch):
+    sp, client = _built_sample(monkeypatch, SAMPLE_SUNDAY)  # plan is current
     lily = sp.members["lily"]
+    rice_line = sp.plan.shopping_items.get(ingredient=sp.raw_rice).amount
+    assert sp.rice_batch().amount == Decimal(1000)
     client.post(f"/settings/people/{lily.pk}/remove/")
     assert not sp.plan.meals.filter(eaters=lily.pk).exists()
+    assert sp.rice_batch().amount == Decimal(900)  # her half serving of 200 g
+    assert sp.plan.shopping_items.get(ingredient=sp.raw_rice).amount < rice_line
+
+
+def test_portion_change_rebuilds_prep_and_shopping(monkeypatch):
+    sp, client = _built_sample(monkeypatch, SAMPLE_SUNDAY - datetime.timedelta(days=3))
+    rice_line = sp.plan.shopping_items.get(ingredient=sp.raw_rice).amount
+    # Lily goes from half a serving to a full one.
+    response = client.post(
+        "/settings/people/", {"portion-0": "1", "portion-1": "1½", "portion-2": "1"}
+    )
+    assert response.status_code == 302
+    assert sp.rice_batch().amount == Decimal(1100)
+    assert sp.plan.shopping_items.get(ingredient=sp.raw_rice).amount > rice_line
+
+
+def test_ended_plans_keep_their_prep(monkeypatch):
+    later = SAMPLE_SUNDAY + datetime.timedelta(days=30)
+    sp, client = _built_sample(monkeypatch, later)
+    assert sp.plan.end_date < later
+    client.post(f"/settings/people/{sp.members['lily'].pk}/remove/")
+    assert sp.rice_batch().amount == Decimal(1000)
+
+
+def test_removing_a_meals_only_eater_changes_nothing(monkeypatch):
+    sp, client = _built_sample(monkeypatch, SAMPLE_SUNDAY)
+    lily = sp.members["lily"]
+    sp.meals["rice_600"].eaters.set([lily])
+    rebuild_prep(sp.plan)
+    response = client.post(f"/settings/people/{lily.pk}/remove/", follow=True)
+    assert "only eater on some meals" in toasts(response)[0]
+    assert sp.household.members.filter(pk=lily.pk).exists()
 
 
 # --- Saving is all or nothing -------------------------------------------------------------------
@@ -517,14 +565,16 @@ def test_save_settings_never_touches_another_households_people(household, other)
 
 
 def confirm_link(message):
-    link = re.search(r"https?://testserver(/accounts/confirm-email/[^/\s]+/)", message.body)
+    link = re.search(r"https?://testserver(/settings/email/confirm/[^/\s]+/)", message.body)
     return link.group(1)
 
 
+def change_email(client, email="jaden.new@example.com"):
+    return client.post("/settings/email/", {"email": email, "password": PASSWORD})
+
+
 def test_email_change_waits_for_the_link(client, user):
-    response = client.post(
-        "/settings/email/", {"email": "Jaden.New@example.com", "password": PASSWORD}
-    )
+    response = change_email(client, "Jaden.New@example.com")
     assert response["Location"] == "/settings/email/sent/"
     page = client.get("/settings/email/sent/").content.decode()
     assert "We sent a link to jaden.new@example.com" in page
@@ -533,12 +583,46 @@ def test_email_change_waits_for_the_link(client, user):
 
     [message] = mail.outbox
     assert message.to == ["jaden.new@example.com"]
+    assert "Confirm new email" in client.get(confirm_link(message)).content.decode()
+    user.refresh_from_db()
+    assert user.email == "jaden@example.com"  # opening the link alone changes nothing
     client.post(confirm_link(message))
     user.refresh_from_db()
     assert user.email == "jaden.new@example.com"
     assert list(EmailAddress.objects.filter(user=user).values_list("email", "primary")) == [
         ("jaden.new@example.com", True)
     ]
+    assert client.get(confirm_link(message)).status_code == 400  # used once
+
+
+def test_link_works_without_logging_in(client, user):
+    change_email(client)
+    response = Client().post(confirm_link(mail.outbox[0]))
+    assert response["Location"] == "/login/"
+    user.refresh_from_db()
+    assert user.email == "jaden.new@example.com"
+
+
+def test_pending_email_cant_log_in_or_reset(client, user):
+    change_email(client)
+    assert not EmailAddress.objects.filter(email__iexact="jaden.new@example.com").exists()
+    reset = ResetPasswordForm(data={"email": "jaden.new@example.com"})
+    assert reset.is_valid()  # allauth never says whether an address has an account
+    assert reset.users == []
+    assert not Client().login(username="jaden.new@example.com", password=PASSWORD)
+    response = Client().post("/login/", {"login": "jaden.new@example.com", "password": PASSWORD})
+    assert response.status_code == 200  # the form again, not a redirect in
+    assert Client().login(username="jaden@example.com", password=PASSWORD)
+
+
+def test_a_newer_change_replaces_the_older_link(client, user):
+    change_email(client, "first@example.com")
+    change_email(client, "second@example.com")
+    first, second = mail.outbox
+    assert client.post(confirm_link(first)).status_code == 400
+    client.post(confirm_link(second))
+    user.refresh_from_db()
+    assert user.email == "second@example.com"
 
 
 def test_email_change_needs_the_current_password(client, user):
@@ -549,21 +633,40 @@ def test_email_change_needs_the_current_password(client, user):
 
 
 def test_email_taken_by_another_account_never_moves(client, user, other):
-    client.post("/settings/email/", {"email": "other@example.com", "password": PASSWORD})
+    change_email(client, "other@example.com")
     client.post(confirm_link(mail.outbox[0]))
     user.refresh_from_db()
     assert user.email == "jaden@example.com"
     assert get_user_model().objects.get(pk=other.pk).email == "other@example.com"
 
 
-def test_resend_link(client, user):
-    client.post("/settings/email/", {"email": "new@example.com", "password": PASSWORD})
-    client.post("/settings/email/sent/")
-    assert len(mail.outbox) == 2
+def test_resend_waits_a_few_minutes(client, user):
+    change_email(client)
+    for _ in range(10):
+        response = client.post("/settings/email/sent/", follow=True)
+    assert len(mail.outbox) == 1
+    assert "Link already sent. Wait a few minutes before sending another." in toasts(response)
 
 
 def test_email_sent_without_a_pending_change_goes_back(client):
     assert client.get("/settings/email/sent/")["Location"] == "/settings/email/"
+
+
+def test_email_form_limits_password_guesses(client, user):
+    for _ in range(5):
+        client.post("/settings/email/", {"email": "new@example.com", "password": "nope"})
+    response = change_email(client)
+    assert response.status_code == 429
+    assert not mail.outbox
+
+
+def test_password_form_limits_guesses(client, user):
+    wrong = {"oldpassword": "wrong", "password1": "new-plum-kettle-50", "password2": "x"}
+    for _ in range(5):
+        client.post("/settings/password/", wrong)
+    response = client.post("/settings/password/", wrong)
+    assert response.status_code == 429
+    assert "Too many tries. Wait a minute and try again." in toasts(response)
 
 
 def test_password_change_keeps_you_signed_in(client, user):

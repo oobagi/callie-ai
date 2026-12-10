@@ -44,7 +44,7 @@
   <div class="settings-fieldset">
     <fieldset class="chip-group" data-panel="person"{% if errors.allergens %} aria-describedby="allergens_error"{% endif %}>
       <legend class="form-label">Allergens and exclusions</legend>
-      <c-chip name="none" value="1" selected="{% if values.none %}1{% endif %}" data-none-chip>No allergies</c-chip>
+      <c-chip name="none" value="1" selected="{% if values.none %}1{% endif %}" data-none-chip>None known</c-chip>
       {% for name in values.allergens %}
         <c-chip name="allergens" value="{{ name }}" selected="1" class="chip--coral" data-allergen-chip>{{ name }}</c-chip>
       {% endfor %}

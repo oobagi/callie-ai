@@ -6,7 +6,10 @@ match onboarding, then saves only that page's answers in one transaction (`save_
 
 from dataclasses import dataclass
 
+from allauth.account.adapter import get_adapter
 from allauth.account.forms import ChangePasswordForm
+from allauth.core import ratelimit
+from allauth.utils import build_absolute_uri
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -50,8 +53,11 @@ from .onboarding import Theme, Units
 from .scoping import get_household
 from .services import (
     PEOPLE,
+    email_change_token,
+    finish_email_change,
     household_answers,
     pending_email,
+    read_email_change,
     remove_member,
     save_settings,
     set_theme,
@@ -426,23 +432,49 @@ def settings_person_remove(request, member_id):
 # --- Account ------------------------------------------------------------------------------------
 
 
+TOO_MANY_TRIES = "Too many tries. Wait a minute and try again."
+WAIT_TO_RESEND = "Link already sent. Wait a few minutes before sending another."
+
+
+def _send_email_change_link(request, email: str) -> bool:
+    """Email the pending change's link, at most once every few minutes per address (allauth's
+    own confirm_email limit). False when the limit is hit and nothing was sent."""
+    if not ratelimit.consume(request, action="confirm_email", key=email.lower()):
+        return False
+    token = email_change_token(request.user)
+    url = build_absolute_uri(request, reverse("accounts:settings_email_confirm", args=[token]))
+    get_adapter(request).send_mail(
+        "account/email/email_change", email, {"user": request.user, "confirm_url": url}
+    )
+    return True
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def settings_email(request):
     form = EmailChangeForm(request.POST or None, user=request.user)
-    if request.method == "POST" and form.is_valid():
-        start_email_change(request, request.user, form.cleaned_data["email"])
-        return redirect("accounts:settings_email_sent")
+    if request.method == "POST":
+        if not ratelimit.consume(request, action="change_password", user=request.user):
+            messages.error(request, TOO_MANY_TRIES)
+            return _page(request, "settings/email.html", _email_context(form), 429)
+        if form.is_valid():
+            email = form.cleaned_data["email"]
+            if email == pending_email(request.user):  # same address again: keep its link
+                if not _send_email_change_link(request, email):
+                    messages.error(request, WAIT_TO_RESEND)
+                return redirect("accounts:settings_email_sent")
+            start_email_change(request.user, email)
+            _send_email_change_link(request, email)
+            return redirect("accounts:settings_email_sent")
     if form.errors:
         name = "New email" if "email" in form.errors else "Current password"
         messages.error(request, f"Couldn't save. Check {name}.")
     status = 400 if form.errors else 200
-    return _page(
-        request,
-        "settings/email.html",
-        {"title": "Email", "heading": "Change email", "form": form},
-        status,
-    )
+    return _page(request, "settings/email.html", _email_context(form), status)
+
+
+def _email_context(form):
+    return {"title": "Email", "heading": "Change email", "form": form}
 
 
 @login_required
@@ -453,16 +485,40 @@ def settings_email_sent(request):
     if pending is None:
         return redirect("accounts:settings_email")
     if request.method == "POST":
-        pending.send_confirmation(request)
-        messages.success(request, "Link sent again")
+        if _send_email_change_link(request, pending):
+            messages.success(request, "Link sent again")
+        else:
+            messages.error(request, WAIT_TO_RESEND)
         return redirect(request.path)
     return _page(request, "settings/email_sent.html", {"title": "Email", "pending": pending})
+
+
+@require_http_methods(["GET", "POST"])
+def settings_email_confirm(request, token):
+    """The link in the new inbox. GET shows a button so mail scanners can't confirm; POST
+    switches the login email. Works without logging in: the signed link is the proof."""
+    found = read_email_change(token)
+    if request.method == "POST" and found is not None:
+        if finish_email_change(token):
+            messages.success(request, "Email changed")
+            if request.user.is_authenticated:
+                return redirect("accounts:settings")
+            return redirect("account_login")
+        found = None
+    context = {"title": "Email", "email": found[1] if found else None}
+    return render(request, "settings/email_confirm.html", context, status=200 if found else 400)
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
 def settings_password(request):
     form = ChangePasswordForm(user=request.user, data=request.POST or None)
+    if request.method == "POST" and not ratelimit.consume(
+        request, action="change_password", user=request.user
+    ):
+        messages.error(request, TOO_MANY_TRIES)
+        context = {"title": "Password", "heading": "Change password", "form": form}
+        return _page(request, "settings/password.html", context, 429)
     if request.method == "POST" and form.is_valid():
         form.save()
         update_session_auth_hash(request, request.user)

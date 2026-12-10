@@ -16,7 +16,7 @@
     <header class="settings-header"><h1 class="t-large-title settings-page__title">Change email</h1></header>
     <section class="settings-sent" aria-labelledby="sent-title">
       <h2 class="settings-sent__title" id="sent-title"><c-icon name="mail-check" />Check your inbox</h2>
-      <p>We sent a link to {{ pending.email }}. Open it to finish. Until then, log in with {{ user.email }}.</p>
+      <p>We sent a link to {{ pending }}. Open it to finish. Until then, log in with {{ user.email }}.</p>
     </section>
     <form method="post" class="settings-actions">
       {% csrf_token %}

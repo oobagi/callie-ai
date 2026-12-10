@@ -1,6 +1,6 @@
 {% comment %}Confirm removing one person: `name` and `member_id`.{% endcomment %}
 <c-dialog id="remove-person-{{ member_id }}" title="Remove {{ name }}?" sheet class="settings-dialog">
-  {{ name }} is dropped from future meals and their portions.
+  {{ name }} comes off every meal. Prep and shopping for plans that haven't ended are updated.
   <c-slot name="actions">
     <button type="button" class="btn btn-secondary btn-md" data-bs-dismiss="modal">Cancel</button>
     <form method="post" action="{% url 'accounts:settings_person_remove' member_id %}" class="settings-dialog__form">

@@ -25,6 +25,11 @@ urlpatterns = [
     ),
     path("settings/email/", settings_views.settings_email, name="settings_email"),
     path("settings/email/sent/", settings_views.settings_email_sent, name="settings_email_sent"),
+    path(
+        "settings/email/confirm/<str:token>/",
+        settings_views.settings_email_confirm,
+        name="settings_email_confirm",
+    ),
     path("settings/password/", settings_views.settings_password, name="settings_password"),
     path("settings/<slug:section>/", settings_views.settings_section, name="settings_section"),
     path("dev/components/", views.ComponentsView.as_view(), name="components"),
