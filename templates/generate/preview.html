@@ -30,7 +30,7 @@ _rotation_action.html.
   <header class="plan-header preview-header">
     <div class="plan-header__text">
       <h1 class="plan-header__title">{{ template.name|default:"New plan" }}</h1>
-      <p class="preview-header__summary">{{ dates_label }} <span class="preview-badge"><i class="bi bi-pencil-square" aria-hidden="true"></i>Draft</span></p>
+      <p class="preview-header__summary">{{ dates_label }} <span class="preview-badge"><c-icon name="square-pen" />Draft</span></p>
     </div>
     <div class="plan-header__actions">
       <c-button type="submit" variant="secondary" size="md" form="preview-save">Save</c-button>
@@ -40,7 +40,7 @@ _rotation_action.html.
   </header>
 
   <div class="preview-phone">
-    <p class="preview-phone__summary"><span class="preview-badge"><i class="bi bi-pencil-square" aria-hidden="true"></i>Draft</span>{% if first_cook %} Cook day {{ first_cook }}{% endif %}</p>
+    <p class="preview-phone__summary"><span class="preview-badge"><c-icon name="square-pen" />Draft</span>{% if first_cook %} Cook day {{ first_cook }}{% endif %}</p>
     <c-button type="submit" size="md" form="preview-save" class="preview-phone__save">Save</c-button>
     {% include "generate/_checks.html" with suffix="phone" %}
   </div>
@@ -81,7 +81,7 @@ _rotation_action.html.
         <h2 class="preview-cook__title" id="preview-cook-title">Cook day{{ cook_days|length|pluralize }}</h2>
         {% for cook in cook_days %}
           <div class="preview-cook__card">
-            <i class="bi bi-fire preview-cook__icon" aria-hidden="true"></i>
+            <c-icon name="chef-hat" class="preview-cook__icon" />
             <div class="preview-cook__text">
               <p class="preview-cook__day">{{ cook.label }}</p>
               <p class="preview-cook__body">{{ cook.steps }} prep step{{ cook.steps|pluralize }}, {{ cook.minutes|duration|lower }}.{% if cook.frozen %} {{ cook.frozen }} {{ cook.frozen_verb }} frozen after cooking and thawed the day before.{% endif %}</p>

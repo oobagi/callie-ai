@@ -13,13 +13,13 @@ untouched in every case. Failed and cancelled offer Try again and Edit request.
 {% block content %}
   <div class="generate-state">
     {% if run.state == "discarded" or run.state == "ready" %}
-      <c-empty-state icon="trash3">
+      <c-empty-state icon="trash">
         <c-slot name="title">This draft is gone</c-slot>
         Your saved plans are unchanged.
         <c-slot name="actions"><c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button></c-slot>
       </c-empty-state>
     {% else %}
-      <c-empty-state icon="{% if unavailable %}cloud-slash{% elif run.state == 'cancelled' %}x-circle{% else %}exclamation-triangle{% endif %}">
+      <c-empty-state icon="{% if unavailable %}cloud-off{% elif run.state == 'cancelled' %}circle-x{% else %}triangle-exclamation-point{% endif %}">
         <c-slot name="title">{% if unavailable %}Callie is unavailable right now{% elif run.state == "cancelled" %}You cancelled this plan{% else %}Callie couldn't finish this plan{% endif %}</c-slot>
         {% if unavailable %}Nothing changed, so try again in a minute or edit a plan yourself.{% elif run.state == "cancelled" %}Nothing was saved and your plans are unchanged.{% else %}{{ run.error|default:"Nothing was saved." }} Your plans are unchanged.{% endif %}
         <c-slot name="actions">

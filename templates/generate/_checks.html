@@ -5,9 +5,9 @@ Shown above the tabs on phones (suffix "phone") and beside the cook day on deskt
 {% if checks %}
   <details class="preview-checks preview-checks--{{ suffix }}">
     <summary class="preview-checks__summary">
-      <i class="bi bi-exclamation-triangle preview-checks__icon" aria-hidden="true"></i>
+      <c-icon name="triangle-exclamation-point" class="preview-checks__icon" />
       <span class="preview-checks__count">{{ checks|length }} thing{{ checks|length|pluralize }} to check</span>
-      <i class="bi bi-chevron-down preview-checks__chevron" aria-hidden="true"></i>
+      <c-icon name="chevron-down" class="preview-checks__chevron" />
     </summary>
     <ul class="preview-checks__list" role="list">
       {% for check in checks %}

@@ -32,14 +32,14 @@ New plan (#36): notes, then Dates, Meals, Cook day, and Eating, each in its own 
     <input type="hidden" name="start" id="id_start" value="{{ view.start|date:'Y-m-d' }}" data-generate-start>
     <input type="hidden" name="days" id="id_days" value="{{ view.days }}" data-generate-days>
     <ul class="list-card generate-settings" role="list">
-      <c-generate.setting-row name="dates" icon="calendar3" label="Dates" error="{{ view.form.start.errors|join:' ' }}{{ view.form.days.errors|join:' ' }}">{{ view.dates_label }}</c-generate.setting-row>
-      <c-generate.setting-row name="meals" icon="fork-knife" label="Meals" error="{{ view.form.meals.errors|join:' ' }}">{{ view.meals_label }}</c-generate.setting-row>
-      <c-generate.setting-row name="cook" icon="fire" label="Cook day" error="{{ view.form.cook_days.errors|join:' ' }}">{{ view.cook_label }}</c-generate.setting-row>
-      <c-generate.setting-row name="eaters" icon="people" label="Eating" error="{{ view.form.eaters.errors|join:' ' }}">{{ view.eaters_label }}</c-generate.setting-row>
+      <c-generate.setting-row name="dates" icon="calendar-days" label="Dates" error="{{ view.form.start.errors|join:' ' }}{{ view.form.days.errors|join:' ' }}">{{ view.dates_label }}</c-generate.setting-row>
+      <c-generate.setting-row name="meals" icon="utensils" label="Meals" error="{{ view.form.meals.errors|join:' ' }}">{{ view.meals_label }}</c-generate.setting-row>
+      <c-generate.setting-row name="cook" icon="chef-hat" label="Cook day" error="{{ view.form.cook_days.errors|join:' ' }}">{{ view.cook_label }}</c-generate.setting-row>
+      <c-generate.setting-row name="eaters" icon="users" label="Eating" error="{{ view.form.eaters.errors|join:' ' }}">{{ view.eaters_label }}</c-generate.setting-row>
     </ul>
     <div class="generate-footer">
       <p class="generate-footer__note">Uses 1 plan. You'll have {{ plans_left }} of {{ plans_per_week }} left this week.</p>
-      <c-button type="submit" size="md" icon="stars" class="generate-footer__submit">Generate plan</c-button>
+      <c-button type="submit" size="md" icon="sparkles" class="generate-footer__submit">Generate plan</c-button>
     </div>
   </form>
 {% endblock %}
