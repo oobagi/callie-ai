@@ -1594,27 +1594,6 @@ a.segmented__option:hover span {
   padding-left: var(--label-indent-segmented);
 }
 
-/* ---------- Section Header ---------- */
-
-.section-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-md);
-  margin-bottom: var(--space-md);
-}
-
-.section-header__title {
-  margin: 0;
-  font-size: var(--text-title-2);
-  line-height: var(--leading-title-2);
-  font-weight: 700;
-}
-
-.section-header__action {
-  flex: none;
-}
-
 /* ---------- Date Navigator ---------- */
 
 /* The pill look (Planner and Nutrition headers). The Place panel styles its own week row. */
@@ -2584,6 +2563,304 @@ html:not(.js) .ask-dock__shortcut {
   }
 }
 
+/* ---------- Callie Prompt ---------- */
+
+.callie-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-row);
+}
+
+/* The PNG has more transparent margin than Penpot's mascot, so the art is scaled up from the top
+   to match the frame's 56 px Callie. A transform never moves the bubble. */
+.callie-prompt__mascot {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+  transform: scale(1.125);
+  transform-origin: 50% 0;
+}
+
+.callie-prompt__bubble {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+/* The bubble's tail points at Callie. */
+.callie-prompt__bubble::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  left: -0.4375rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-left: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+.callie-prompt__title {
+  margin: 0;
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: var(--weight-title-3);
+}
+
+.callie-prompt__body {
+  margin: var(--space-xxs) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.callie-prompt--lg {
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-xl);
+  max-width: 19.5rem;
+  text-align: center;
+}
+
+/* 160 wide shows the frame's 128 px Callie; height follows the image's own ratio. */
+.callie-prompt--lg .callie-prompt__mascot {
+  width: 10rem;
+  height: auto;
+  transform: none;
+}
+
+.callie-prompt--lg .callie-prompt__bubble {
+  padding: var(--space-md) var(--space-row);
+}
+
+.callie-prompt--lg .callie-prompt__bubble::before {
+  top: auto;
+  bottom: -0.4375rem;
+  left: calc(50% - 0.375rem);
+  transform: rotate(-45deg);
+}
+
+@media (min-width: 768px) {
+  .callie-prompt--lg {
+    max-width: 24.5rem;
+  }
+}
+
+/* ---------- Section Header ---------- */
+
+/* Bold title over a section's card, optional summary under it, optional action on the right,
+   bottom-aligned with the title. 12 px to the card below. */
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.section-header__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.section-header__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.section-header__summary {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.section-header__action {
+  flex: none;
+}
+
+/* ---------- Settings Row ---------- */
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 3.25rem;
+  padding: var(--space-md) var(--space-lg);
+  color: inherit;
+  text-decoration: none;
+}
+
+a.settings-row:hover {
+  background: var(--surface-pressed);
+}
+
+a.settings-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -0.25rem;
+}
+
+.settings-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-row__label {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.settings-row__value {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+/* Stacked (Review): 16 px all round, about 75 px for a one-line value as in Penpot. */
+.settings-row--stacked {
+  padding: var(--space-lg);
+}
+
+/* Inline (Settings): label left in semibold, value right in gray. */
+.settings-row--inline .settings-row__text {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-md);
+}
+
+.settings-row--inline .settings-row__label {
+  color: var(--text-primary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+}
+
+.settings-row--inline .settings-row__value {
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  text-align: end;
+}
+
+.settings-row__warning {
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+}
+
+.settings-row__warning .icon {
+  color: var(--warning);
+}
+
+.settings-row__chevron {
+  color: var(--text-secondary);
+}
+
+/* ---------- Status Pill ---------- */
+
+/* 26 px: 4 px top and bottom, 12 px sides, 8 px between the icon and the text. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 1.625rem;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill .icon {
+  font-size: 0.875rem;
+}
+
+.status-pill--yellow {
+  background: var(--warning-muted);
+  color: var(--text-primary);
+}
+
+.status-pill--green {
+  background: var(--primary-muted);
+  color: var(--accent-text);
+}
+
+.status-pill--red {
+  background: var(--error-muted);
+  color: var(--error);
+}
+
+/* ---------- Recipe Thumbnail ---------- */
+
+/* The photo, or a tile tinted by the recipe's kind while recipes have none (as in #148). */
+.recipe-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--primary-muted);
+  color: var(--accent-text);
+  font-size: var(--icon-standard);
+}
+
+.recipe-thumb--component {
+  background: var(--warning-muted);
+  color: var(--text-primary);
+}
+
+.recipe-thumb--snack {
+  background: var(--card-muted);
+  color: var(--text-primary);
+}
+
+.recipe-thumb--row {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-lg);
+}
+
+.recipe-thumb--sm {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--icon-small);
+}
+
+.recipe-thumb--tile {
+  width: 100%;
+  height: 100%;
+  font-size: var(--icon-large);
+}
+
+.recipe-thumb__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* ---------- Empty and error states ---------- */
 
 .state {
@@ -3068,39 +3345,6 @@ html:not(.js) .ask-dock__shortcut {
 }
 
 /* ---------- Plan pieces (Saved plans, Plan, Prep) ---------- */
-
-/* Recipe thumbnail: the fallback tile until recipes carry photos. */
-.recipe-thumb {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  background: var(--primary-muted);
-  color: var(--accent-text);
-  font-size: var(--icon-standard);
-}
-
-.recipe-thumb--component {
-  background: var(--warning-muted);
-  color: var(--text-primary);
-}
-
-.recipe-thumb--snack {
-  background: var(--card-muted);
-  color: var(--text-primary);
-}
-
-.recipe-thumb--row {
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: var(--radius-lg);
-}
-
-.recipe-thumb--tile {
-  width: 100%;
-  height: 100%;
-  font-size: var(--icon-large);
-}
 
 /* A bordered list card with faint row lines. */
 .list-card {

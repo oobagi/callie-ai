@@ -18,10 +18,10 @@
     <h1 class="recipe-header__title">{{ version.title }}</h1>
     {% if version.summary %}<p class="recipe-header__summary">{{ version.summary }}</p>{% endif %}
     <ul class="recipe-facts" role="list">
-      {% if total_minutes %}<li class="tag"><c-icon name="timer" />{{ total_minutes }} min</li>{% endif %}
-      {% if hands_off_minutes %}<li class="tag"><c-icon name="hourglass" />{{ hands_off_minutes }} min hands-off</li>{% endif %}
-      {% if rule.can_freeze %}<li class="tag"><c-icon name="snowflake" />Freezes</li>{% endif %}
-      {% if version.household_id %}<li class="tag tag--accent"><c-icon name="user" />Your copy</li>{% endif %}
+      {% if total_minutes %}<c-status-pill as="li" icon="timer">{{ total_minutes }} min</c-status-pill>{% endif %}
+      {% if hands_off_minutes %}<c-status-pill as="li" icon="hourglass">{{ hands_off_minutes }} min hands-off</c-status-pill>{% endif %}
+      {% if rule.can_freeze %}<c-status-pill as="li" icon="snowflake">Freezes</c-status-pill>{% endif %}
+      {% if version.household_id %}<c-status-pill as="li" tone="green" icon="user">Your copy</c-status-pill>{% endif %}
     </ul>
   </header>
 
@@ -30,7 +30,7 @@
   <c-nutrition.macro-bar :macros="nutrition" />
 
   <section class="recipe-section" aria-labelledby="ingredients-title">
-    <h2 class="recipe-section__title" id="ingredients-title">Ingredients</h2>
+    <c-section-header title="Ingredients" id="ingredients-title" />
     <div class="recipe-panel">
       <table class="amount-table">
         <thead>
@@ -64,7 +64,7 @@
 
   {% if component_rows %}
     <section class="recipe-section" aria-labelledby="components-title">
-      <h2 class="recipe-section__title" id="components-title">Made ahead</h2>
+      <c-section-header title="Made ahead" id="components-title" />
       <div class="recipe-panel">
         <table class="amount-table">
           <thead>
@@ -90,7 +90,7 @@
 
   {% if equipment %}
     <section class="recipe-section" aria-labelledby="equipment-title">
-      <h2 class="recipe-section__title" id="equipment-title">Equipment</h2>
+      <c-section-header title="Equipment" id="equipment-title" />
       <ul class="recipe-panel equipment-list" role="list">
         {% for item, missing in equipment %}
           <li class="equipment-item{% if missing %} is-missing{% endif %}">
@@ -104,7 +104,7 @@
   {% endif %}
 
   <section class="recipe-section" aria-labelledby="steps-title">
-    <h2 class="recipe-section__title" id="steps-title">Steps</h2>
+    <c-section-header title="Steps" id="steps-title" />
     <ol class="recipe-panel step-list">
       {% for step in steps %}
         <li class="step">
@@ -123,7 +123,7 @@
   </section>
 
   <section class="recipe-section" aria-labelledby="storage-title">
-    <h2 class="recipe-section__title" id="storage-title">Storage</h2>
+    <c-section-header title="Storage" id="storage-title" />
     <div class="recipe-panel">
       <dl class="storage-list">
         <div class="storage-row"><dt><c-icon name="refrigerator" />Fridge</dt><dd>{{ rule.fridge_days|keeps_for }}</dd></div>
@@ -137,7 +137,7 @@
   </section>
 
   <section class="recipe-section" aria-labelledby="uses-title">
-    <h2 class="recipe-section__title" id="uses-title">Upcoming uses</h2>
+    <c-section-header title="Upcoming uses" id="uses-title" />
     {% if meals or rotation %}
       <ul class="recipe-panel use-list" role="list">
         {% for meal in meals %}

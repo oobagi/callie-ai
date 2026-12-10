@@ -2,9 +2,13 @@
 A recipe's picture (Penpot "Recipe thumbnail"). Recipes have no photos yet, so this shows the
 fallback tile for the recipe's kind; swap in the photo here once recipes carry one.
   version   a RecipeVersion
-  size      tile (fills its box, for card mosaics) | row (52 px, list rows)
+  kind      dish | component | snack, when there is no version at hand
+  src       photo URL; empty shows the fallback tile
+  size      tile (fills its box, for cards and mosaics) | row (52 px, list rows) | sm (36 px,
+            calendar chips)
 {% endcomment %}
-<c-vars version size="row" class="" />
-<span class="recipe-thumb recipe-thumb--{{ size }} recipe-thumb--{{ version.recipe.kind }} {{ class }}" aria-hidden="true">
-  {% if version.recipe.kind == 'component' %}<c-icon name="layers" />{% elif version.recipe.kind == 'snack' %}<c-icon name="coffee" />{% else %}<c-icon name="egg-fried" />{% endif %}
+<c-vars version="" kind="" src="" size="row" class="" />
+{% firstof kind version.recipe.kind "dish" as recipe_kind %}
+<span class="recipe-thumb recipe-thumb--{{ size }} recipe-thumb--{{ recipe_kind }} {{ class }}" aria-hidden="true">
+  {% if src %}<img class="recipe-thumb__img" src="{{ src }}" alt="" loading="lazy">{% else %}<c-icon name="{% if recipe_kind == 'component' %}layers{% elif recipe_kind == 'snack' %}coffee{% else %}egg-fried{% endif %}" />{% endif %}
 </span>
