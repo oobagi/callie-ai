@@ -1,0 +1,27 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}Do you follow any eating patterns?{% endblock %}
+{% block prompt_body %}Must is never broken. Prefer can bend.{% endblock %}
+{% block fields %}
+  <fieldset class="chip-group" aria-describedby="diet_error">
+    <legend class="visually-hidden">Eating patterns</legend>
+    {% for option in values.options %}
+      <c-chip name="diet" value="{{ option.name }}" selected="{% if option.selected %}1{% endif %}" class="chip--{{ option.tone }}" data-strict-toggle="{{ forloop.counter0 }}">{{ option.name }}</c-chip>
+    {% endfor %}
+    <c-onboarding.chip-add name="diet_new" action="add-diet" label="Add an eating pattern" placeholder="Like keto" />
+  </fieldset>
+  <c-onboarding.field-error id="diet_error" message="{{ errors.diet }}" />
+  <div class="strict-list" data-strict-list>
+    <p class="form-label">How strict?</p>
+    <ul class="list-card">
+      {% for option in values.options %}
+        <li class="list-card__row strict-row" data-strict-row="{{ forloop.counter0 }}"{% if not option.selected %} data-unselected{% endif %}>
+          <span class="strict-row__name" id="strict-label-{{ forloop.counter0 }}">{{ option.name }}</span>
+          <div class="segmented segmented--compact" role="radiogroup" aria-labelledby="strict-label-{{ forloop.counter0 }}">
+            <label class="segmented__option"><input type="radio" name="strict-{{ option.name }}" value="must"{% if option.firm %} checked{% endif %}><span>Must</span></label>
+            <label class="segmented__option"><input type="radio" name="strict-{{ option.name }}" value="prefer"{% if not option.firm %} checked{% endif %}><span>Prefer</span></label>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}

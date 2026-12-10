@@ -1,18 +1,15 @@
-{% extends "base.html" %}
-{% load django_bootstrap5 %}
-{% block title %}Create your account{% endblock %}
-{% block content %}
-<div class="mx-auto" style="max-width: 28rem">
-  <h1 class="h3 mb-2 text-center">Create your account</h1>
-  <p class="text-body-secondary text-center mb-4">We'll save your household setup to it.</p>
-  <form method="post" action="{% url 'account_signup' %}" novalidate>
-    {% csrf_token %}
-    <c-form-error-summary :form="form" />
-    {% bootstrap_field form.name label="Name" show_help=False %}
-    {% bootstrap_field form.email label="Email" show_help=False %}
-    <c-password-field :field="form.password" label="Password" autocomplete="new-password" hint="At least 8 characters." />
-    <button type="submit" class="btn btn-primary w-100">Create account</button>
-  </form>
-  <p class="mt-4 text-center">Already have an account? <a href="{% url 'account_login' %}">Log in</a></p>
-</div>
+{% extends "onboarding/base.html" %}
+{% block title %}Create account{% endblock %}
+{% block prompt_title %}Last step: save your plan.{% endblock %}
+{% block prompt_body %}Create an account so your answers are kept.{% endblock %}
+{% block fields %}
+  <c-form-error-summary :form="form" />
+  <c-input name="name" label="Your name" value="{{ form.name.value|default:'' }}" autocomplete="name" maxlength="150" error="{{ form.name.errors|join:' ' }}" />
+  <c-input name="email" type="email" label="Email" value="{{ form.email.value|default:'' }}" autocomplete="email" error="{{ form.email.errors|join:' ' }}" />
+  <c-password-field :field="form.password" label="Password" autocomplete="new-password" hint="At least 8 characters." />
+{% endblock %}
+{% block footer_actions %}
+  <c-onboarding.footer label="Create account">
+    <c-slot name="secondary"><a class="btn btn-ghost btn-md onboarding-footer__skip" href="{% url 'account_login' %}">I already have an account</a></c-slot>
+  </c-onboarding.footer>
 {% endblock %}

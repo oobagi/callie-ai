@@ -1,0 +1,42 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}Here's what I have. Look right?{% endblock %}
+{% block prompt_body %}{% if flagged %}{{ flagged|length|pluralize:"One thing needs,Some things need" }} a look: {{ flagged|join:", "|lower }}.{% else %}Tap any row to change it.{% endif %}{% endblock %}
+{% block fields %}
+  {% for title, rows in groups %}
+    <section class="review-group" aria-labelledby="review-{{ forloop.counter }}">
+      <h2 class="review-group__title" id="review-{{ forloop.counter }}">{{ title }}</h2>
+      <ul class="list-card">
+        {% for step, label, value, warnings in rows %}
+          <li>
+            <a class="list-card__row review-row{% if warnings %} has-warning{% endif %}" href="{% url 'accounts:onboarding_step' step %}?return=review">
+              <span class="review-row__text">
+                <span class="review-row__label">{{ label }}</span>
+                <span class="review-row__value">{{ value }}</span>
+                {% for warning in warnings %}
+                  <span class="review-row__warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ warning }}</span>
+                {% endfor %}
+              </span>
+              <i class="bi bi-chevron-right review-row__chevron" aria-hidden="true"></i>
+              <span class="visually-hidden">Edit {{ label|lower }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+  <section class="review-group" aria-labelledby="review-rules">
+    <h2 class="review-group__title" id="review-rules">What each person never eats</h2>
+    <p class="t-footnote t-secondary">Everyone's rules plus each person's own. Must diets count too.</p>
+    <ul class="list-card">
+      {% for person in restrictions %}
+        <li class="list-card__row review-row">
+          <span class="review-row__text">
+            <span class="review-row__label">{{ person.name }}</span>
+            <span class="review-row__value">{{ person.rules|join:" · "|default:"Nothing firm" }}</span>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}
+{% block footer_actions %}<c-onboarding.footer label="Looks good" />{% endblock %}
