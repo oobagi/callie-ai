@@ -26,7 +26,7 @@ here. Text from the user and the model is escaped. `notice` says why an answer d
         {% for question in turn.confirmation.questions %}{{ question }}{% if not forloop.last %} {% endif %}{% endfor %}
       </c-chat.confirm-card>
     {% endif %}
-    {% if notice %}<c-alert tone="error">{{ notice }}</c-alert>{% endif %}
+    {% if notice %}<c-alert tone="error">{{ notice }}{% if notice_url %} <a href="{{ notice_url }}">Open Settings</a>{% endif %}</c-alert>{% endif %}
     {% if turn.state == "failed" %}
       <c-alert tone="error" title="Callie stopped{% if turn.changes %} after {{ turn.changes|length }} change{{ turn.changes|length|pluralize }}{% endif %}">{{ turn.error|default:"Something went wrong. Nothing else changed." }}</c-alert>
     {% elif turn.state == "cancelled" %}
