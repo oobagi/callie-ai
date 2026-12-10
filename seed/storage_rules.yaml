@@ -1,0 +1,40 @@
+# Storage rules referenced by recipes. Format: docs/recipes.md#seed-format
+# Days use the low end of the source's range. Months count as 30 days.
+# freezer_days: null means don't freeze.
+
+storage_rules:
+  - slug: cooked-leftovers
+    food_type: Cooked leftovers
+    fridge_days: 3
+    freezer_days: 90
+    reheat_note: Reheat to 165 °F, covered.
+    sources:
+      - title: "USDA FSIS: Leftovers and Food Safety"
+        url: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
+        says: "Leftovers 3 to 4 days in the refrigerator, 3 to 4 months frozen. Reheat to 165 °F."
+    reviewed: false
+
+  - slug: hard-cooked-eggs
+    food_type: Hard-cooked eggs
+    fridge_days: 7
+    freezer_days: null
+    reheat_note: Serve cold.
+    sources:
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Hard-cooked eggs: 1 week in the refrigerator. Do not freeze."
+    reviewed: false
+
+  - slug: leftovers-with-hard-cooked-egg
+    food_type: Cooked leftovers with hard-cooked egg
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Reheat to 165 °F, covered. Add the egg after reheating.
+    sources:
+      - title: "USDA FSIS: Leftovers and Food Safety"
+        url: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
+        says: "Leftovers 3 to 4 days in the refrigerator. Reheat to 165 °F."
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Hard-cooked eggs: do not freeze."
+    reviewed: false
