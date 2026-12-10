@@ -1,0 +1,9 @@
+{% comment %}
+Segmented Tabs: a pill track of radio options; the picked one shows as a white pill.
+  label     accessible name for the group (required)
+  compact   sizes to its options instead of filling the row
+The slot holds <c-segmented-tab> options.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars label="" :compact="False" class="" />
+<div class="segmented{% if compact %} segmented--compact{% endif %} {{ class }}" role="radiogroup" aria-label="{{ label }}" {{ attrs }}>{{ slot }}</div>

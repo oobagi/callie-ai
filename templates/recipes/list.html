@@ -12,7 +12,7 @@
   <form class="recipes-toolbar" method="get" action="{% url 'catalog:recipes' %}" role="search"
         hx-get="{% url 'catalog:recipes' %}" hx-target="#recipe-results" hx-swap="outerHTML"
         hx-push-url="true" hx-trigger="input delay:300ms, submit">
-    <c-recipes.search name="q" :value="query" label="Search recipes" />
+    <c-search-field name="q" value="{{ query }}" label="Search recipes" />
     <fieldset class="recipes-filters">
       <legend class="visually-hidden">Show</legend>
       {% for value, label, icon in filters %}

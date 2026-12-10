@@ -10,11 +10,9 @@
 :root,
 [data-bs-theme="light"],
 [data-bs-theme="dark"] {
-  --sidebar-width: 5.5rem;
   --top-bar-height: 3.75rem;
   --focus-ring: 2px solid var(--accent-text);
   --focus-ring-offset: 0.25rem;
-  --divider: var(--card-muted);
 
   --bs-body-bg: var(--background);
   --bs-body-color: var(--text-primary);
@@ -215,7 +213,7 @@ main:focus {
 
 /* Signed-in pages keep room for the Ask Callie dock at the bottom. */
 .app .page {
-  padding-top: var(--space-sm);
+  padding-top: var(--space-lg);
   padding-bottom: var(--page-bottom);
 }
 
@@ -240,7 +238,7 @@ main:focus {
   }
 
   .app .page {
-    padding-top: var(--space-xxxl);
+    padding-top: var(--space-xxl);
   }
 }
 
@@ -328,6 +326,7 @@ main:focus {
     align-items: center;
     gap: var(--space-xl);
     padding: var(--space-lg) var(--space-sm);
+    border-right: 1px solid var(--border);
     background: var(--background);
   }
 }
@@ -413,6 +412,42 @@ main:focus {
 .sidebar .account-menu {
   display: flex;
   justify-content: center;
+}
+
+/* Account Menu: wider and rounder than a plain Menu, with the name on top. */
+.account-menu .dropdown-menu {
+  --bs-dropdown-min-width: 16.25rem;
+  --bs-dropdown-padding-x: var(--space-sm);
+  --bs-dropdown-padding-y: var(--space-sm);
+  --bs-dropdown-border-radius: var(--radius-xl);
+}
+
+.account-menu__header {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-md);
+}
+
+.account-menu__name {
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu__household {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.account-menu__divider {
+  height: 0;
+  margin: var(--space-xs) var(--space-sm);
+  border-top: 1px solid var(--divider);
 }
 
 .sidebar .dropdown-menu {
@@ -580,7 +615,7 @@ main:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
+  gap: var(--space-xl);
   width: 100%;
   min-height: 4.25rem;
   padding: 0 var(--screen-horizontal-padding);
@@ -614,11 +649,13 @@ main:focus {
   }
 }
 
+/* Site Footer: a muted rounded panel at the bottom of signed-out pages. */
 .site-footer {
   flex: none;
-  color: var(--text-secondary);
-  font-size: var(--text-footnote);
-  line-height: var(--leading-footnote);
+  width: 100%;
+  max-width: calc(var(--page-width-wide) + 2 * var(--screen-horizontal-padding));
+  margin-inline: auto;
+  padding: 0 var(--screen-horizontal-padding) var(--space-xl);
 }
 
 .site-footer__inner {
@@ -627,10 +664,18 @@ main:focus {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md) var(--space-xl);
-  width: 100%;
-  max-width: calc(var(--page-width-wide) + 2 * var(--space-xl));
-  margin-inline: auto;
-  padding: var(--space-xl) var(--screen-horizontal-padding);
+  padding: var(--space-xl) var(--space-xxl);
+  border-radius: var(--radius-xl);
+  background: var(--card-muted);
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.site-footer__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
 .site-footer__links {
@@ -651,7 +696,8 @@ main:focus {
 }
 
 @media (min-width: 992px) {
-  .site-footer__inner {
+  .site-footer {
+    max-width: calc(var(--page-width-wide) + 2 * var(--space-xl));
     padding-inline: var(--space-xl);
   }
 }
@@ -973,6 +1019,121 @@ textarea.form-control {
   display: none;
 }
 
+/* Password Field: the eye button sits inside the pill on the right. */
+
+.password-field__control {
+  position: relative;
+}
+
+.password-field__control .form-control,
+.password-field__control .form-control.is-invalid {
+  padding-right: calc(var(--space-sm) + 2.5rem + var(--space-xs));
+}
+
+.password-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--icon-emphasis);
+  transform: translateY(-50%);
+}
+
+.password-field__toggle:hover {
+  background: var(--card-muted);
+  color: var(--text-primary);
+}
+
+/* Form Error Summary */
+
+.form-error-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px solid var(--error);
+  border-radius: var(--radius-xl);
+  background: var(--error-muted);
+  color: var(--text-primary);
+}
+
+.form-error-summary__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 500;
+}
+
+.form-error-summary__title .bi {
+  color: var(--error);
+  font-size: var(--icon-emphasis);
+  line-height: 1;
+}
+
+.form-error-summary__list {
+  margin: 0;
+  padding-left: var(--space-xl);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.form-error-summary__list a {
+  color: inherit;
+}
+
+/* Search Field */
+
+.search-field {
+  position: relative;
+  width: 100%;
+  max-width: 22.5rem;
+}
+
+.search-field__icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-md);
+  color: var(--text-secondary);
+  font-size: var(--icon-small);
+  line-height: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search-field__input {
+  width: 100%;
+  height: var(--button-height-xs);
+  padding: 0 var(--space-md) 0 calc(var(--space-md) + var(--icon-small) + var(--space-sm));
+  border: var(--input-border-width) solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.search-field__input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.search-field__input:focus {
+  outline: none;
+  border-color: var(--border-focused);
+  box-shadow: inset 0 0 0 1px var(--border-focused);
+}
+
 /* Checkbox and radio */
 
 .form-check {
@@ -1084,6 +1245,158 @@ textarea.form-control {
 .chip:has(.chip__input:disabled) {
   opacity: var(--button-disabled-opacity);
   cursor: default;
+}
+
+/* ---------- Segmented Tabs ---------- */
+
+/* Radios in a pill track: the picked one is a white pill; thin lines split the others. */
+.segmented {
+  display: flex;
+  padding: var(--space-xs);
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+}
+
+.segmented__option {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.segmented__option + .segmented__option::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: var(--space-lg);
+  background: var(--segment-divider);
+  transform: translateY(-50%);
+}
+
+.segmented__option:has(input:checked)::before,
+.segmented__option:has(input:checked) + .segmented__option::before {
+  opacity: 0;
+}
+
+.segmented__option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented__option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: var(--space-xs) var(--space-lg);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.segmented__option input:checked + span {
+  background: var(--surface);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.segmented__option input:focus-visible + span {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.segmented--compact {
+  flex: none;
+  align-self: flex-start;
+}
+
+.segmented--compact .segmented__option span {
+  min-width: 4.5rem;
+}
+
+/* ---------- Number Stepper ---------- */
+
+.stepper {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--input-height);
+  padding: var(--space-sm);
+  border: var(--input-border-width) solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+.stepper.is-invalid {
+  border-color: var(--error);
+}
+
+.stepper__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+  color: var(--text-primary);
+  font-size: var(--icon-emphasis);
+}
+
+.stepper__button:hover {
+  background: var(--card-muted);
+}
+
+.stepper__button:disabled {
+  opacity: var(--button-disabled-opacity);
+}
+
+.stepper__input {
+  width: 3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: 600;
+  text-align: center;
+  appearance: textfield;
+}
+
+.stepper__input::-webkit-inner-spin-button,
+.stepper__input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.stepper__input:focus-visible {
+  outline: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* Without the script the step buttons do nothing, so only the typed field shows. */
+.stepper:not(.is-enhanced) [data-stepper-down],
+.stepper:not(.is-enhanced) [data-stepper-up] {
+  display: none;
 }
 
 /* ---------- Selection row ---------- */
@@ -1227,6 +1540,14 @@ textarea.form-control {
   line-height: 1;
 }
 
+.banner--success .banner__icon {
+  color: var(--accent-text);
+}
+
+.banner--error .banner__icon {
+  color: var(--error);
+}
+
 .banner__text {
   flex: 1;
   min-width: 0;
@@ -1278,20 +1599,21 @@ textarea.form-control {
   }
 }
 
+/* Toast: a dark pill with one line and an optional action (Undo). */
 .toast {
-  --bs-toast-max-width: 26rem;
-  --bs-toast-padding-x: var(--space-lg);
-  --bs-toast-padding-y: var(--space-md);
-  --bs-toast-bg: var(--surface);
-  --bs-toast-color: var(--text-primary);
-  --bs-toast-border-color: var(--border);
-  --bs-toast-border-radius: var(--radius-xl);
-  --bs-toast-box-shadow: var(--shadow-md);
-  --bs-toast-font-size: var(--text-subhead);
+  --bs-toast-max-width: 30rem;
+  --bs-toast-bg: var(--text-primary);
+  --bs-toast-color: var(--text-inverse);
+  --bs-toast-border-width: 0;
+  --bs-toast-border-radius: var(--radius-full);
+  --bs-toast-box-shadow: none;
+  --bs-toast-font-size: var(--text-body);
+  width: auto;
+  min-height: 3.75rem;
   align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
-  line-height: var(--leading-subhead);
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-row);
+  line-height: var(--leading-body);
   pointer-events: auto;
 }
 
@@ -1304,48 +1626,13 @@ textarea.form-control {
   transition: opacity var(--motion-enter-duration) var(--motion-enter-easing);
 }
 
-.toast__icon {
-  flex: none;
-  color: var(--text-secondary);
-  font-size: var(--icon-emphasis);
-  line-height: 1;
-}
-
-.toast--success .toast__icon {
-  color: var(--success);
-}
-
-.toast--warning .toast__icon {
-  color: var(--warning);
-}
-
-.toast--error .toast__icon {
-  color: var(--error);
-}
-
 .toast__text {
   flex: 1;
   min-width: 0;
 }
 
-.toast__close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.toast__action {
   flex: none;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: none;
-  color: var(--text-secondary);
-  font-size: var(--text-footnote);
-}
-
-.toast__close:hover {
-  background: var(--card-muted);
-  color: var(--text-primary);
 }
 
 /* ---------- Dialog ---------- */
@@ -1369,7 +1656,7 @@ textarea.form-control {
   --bs-modal-border-color: var(--border);
   --bs-modal-border-width: 1px;
   --bs-modal-border-radius: var(--radius-xl);
-  --bs-modal-box-shadow: var(--shadow-md);
+  --bs-modal-box-shadow: var(--shadow-dialog);
 }
 
 .dialog.fade .modal-dialog {
@@ -1388,7 +1675,7 @@ textarea.form-control {
 .dialog .modal-content {
   gap: var(--space-lg);
   padding: var(--space-xxl);
-  box-shadow: 0 0.5rem 2rem var(--shadow-md-color);
+  box-shadow: var(--shadow-dialog);
 }
 
 .dialog__header,
@@ -1432,7 +1719,7 @@ textarea.form-control {
   --bs-offcanvas-bg: var(--surface);
   --bs-offcanvas-color: var(--text-primary);
   --bs-offcanvas-border-width: 0;
-  --bs-offcanvas-box-shadow: var(--shadow-md);
+  --bs-offcanvas-box-shadow: var(--shadow-sheet);
   --bs-offcanvas-transition: transform var(--motion-panel-duration) var(--motion-panel-easing);
   display: flex;
   flex-direction: column;

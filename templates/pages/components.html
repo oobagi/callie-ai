@@ -63,6 +63,19 @@
       <c-checkbox :field="form.agree" />
     </section>
 
+    <section class="stack" aria-labelledby="sg-more-fields">
+      <h2 class="t-title-2 t-bold" id="sg-more-fields">Search, tabs, stepper, password</h2>
+      <c-search-field name="q" label="Search recipes" />
+      <c-segmented-tabs label="View" compact>
+        <c-segmented-tab name="view" value="today" checked>Today</c-segmented-tab>
+        <c-segmented-tab name="view" value="calendar">Calendar</c-segmented-tab>
+        <c-segmented-tab name="view" value="saved">Saved plans</c-segmented-tab>
+      </c-segmented-tabs>
+      <c-number-stepper name="portion" value="1.5" label="Portion size" min="0.25" max="5" step="0.25" />
+      <c-password-field :field="form.password" hint="At least 8 characters." />
+      <c-form-error-summary :form="form" title="Fix 2 fields to continue" />
+    </section>
+
     <section class="stack" aria-labelledby="sg-chips">
       <h2 class="t-title-2 t-bold" id="sg-chips">Chips</h2>
       <div class="cluster">
@@ -108,6 +121,19 @@
         </c-menu>
         <c-button variant="secondary" size="md" id="sg-toast-button">Show toast</c-button>
       </div>
+      <div class="cluster">
+        <ul class="dropdown-menu show position-static" aria-label="Menu preview">
+          <c-menu-item icon="bookmark">Save to library</c-menu-item>
+          <c-menu-item icon="clock-history">History</c-menu-item>
+          <c-menu-item icon="trash" danger>Remove</c-menu-item>
+        </ul>
+      </div>
+      <div class="cluster">
+        <div class="toast toast--info show position-static" role="status" aria-atomic="true">
+          <div class="toast__text">Deleted Shrimp fried rice</div>
+          <div class="toast__action"><c-button variant="primary" size="xs">Undo</c-button></div>
+        </div>
+      </div>
     </section>
   </div>
 {% endblock %}
@@ -119,13 +145,13 @@
     It comes off your calendar. Your saved copy stays in the library.
     <c-slot name="actions">
       <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
-      <c-button variant="primary" size="md" data-bs-dismiss="modal">Remove</c-button>
+      <c-button variant="danger" size="md" data-bs-dismiss="modal">Remove</c-button>
     </c-slot>
   </c-dialog>
   <c-sheet id="sg-sheet" title="Remove this plan?">
     It comes off your calendar. Your saved copy stays in the library.
     <c-slot name="actions">
-      <c-button variant="primary" size="md" data-bs-dismiss="offcanvas">Remove</c-button>
+      <c-button variant="danger" size="md" data-bs-dismiss="offcanvas">Remove</c-button>
       <c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Cancel</c-button>
     </c-slot>
   </c-sheet>
