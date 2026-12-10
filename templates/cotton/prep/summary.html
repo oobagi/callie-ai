@@ -1,0 +1,16 @@
+{% comment %}
+Prep Summary (Penpot "Prep Summary"): steps done, a progress bar, and the day's active and
+hands-off time. The check view swaps this card in place after each check; it keeps its size.
+  page   a planning.prep_page.PrepPage
+{% endcomment %}
+<c-vars page />
+<section class="prep-summary" id="prep-summary" aria-labelledby="prep-summary-title">
+  <h2 class="prep-summary__title" id="prep-summary-title" aria-live="polite">{{ page.done_count }} of {{ page.total }} done</h2>
+  <div class="prep-summary__bar" role="progressbar" aria-labelledby="prep-summary-title" aria-valuemin="0" aria-valuemax="{{ page.total }}" aria-valuenow="{{ page.done_count }}">
+    <span class="prep-summary__fill" style="width: {{ page.percent }}%"></span>
+  </div>
+  <dl class="prep-summary__times">
+    <div class="prep-summary__time"><dt>Active</dt><dd>{{ page.active }}</dd></div>
+    <div class="prep-summary__time"><dt>Hands-off</dt><dd>{{ page.hands_off }}</dd></div>
+  </dl>
+</section>

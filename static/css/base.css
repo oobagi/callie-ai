@@ -316,6 +316,12 @@ main:focus {
   font-weight: 600;
 }
 
+/* Separators stay muted and regular next to the current page (Penpot breadcrumb). */
+.breadcrumbs [aria-current="page"]::before {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
 /* Phones show a back button in the top bar instead. */
 @media (max-width: 991.98px) {
   .breadcrumbs {
@@ -2945,4 +2951,83 @@ html:not(.js) .ask-dock__shortcut {
 
 .equipment-tile--missing .equipment-tile__name {
   color: var(--text-secondary);
+}
+
+/* ---------- Ingredient Tip ---------- */
+
+/* An ingredient word inside step text: green and semibold, underlined on desktop only (as in
+   Penpot's phone and desktop frames). Pressed, it gets a tint. */
+.ingredient-word {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25rem;
+  cursor: pointer;
+}
+
+@media (min-width: 992px) {
+  .ingredient-word {
+    text-decoration: underline;
+  }
+}
+
+.ingredient-word[aria-expanded="true"],
+.ingredient-word[aria-expanded="true"]:focus-visible {
+  background: var(--primary-muted);
+  box-shadow: 0 0 0 var(--space-xs) var(--primary-muted);
+  text-decoration: none;
+}
+
+.ingredient-word:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* The popover: placed by static/js/popover_tip.js. */
+.ingredient-tip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: var(--space-lg);
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.ingredient-tip:popover-open {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.ingredient-tip__name {
+  font-weight: 600;
+}
+
+.ingredient-tip__amount {
+  color: var(--text-secondary);
+}
+
+.ingredient-tip--list:popover-open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+.ingredient-tip__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-lg);
 }

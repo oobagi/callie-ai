@@ -1,6 +1,7 @@
 {% comment %}
 Mobile Meal Row (Penpot "Mobile Meal Row"): one meal in a day's list, on phone and desktop.
-Thaw and warning pills sit on the right, then the meal's menu (#37 adds its actions).
+Thaw, clash, and warning pills sit on the right, then the meal's menu (#37 adds its actions).
+Clash and warning pills open the Meal popup (#60).
   item   a planning.views.MealItem; the phone hides the row Up next already shows
 {% endcomment %}
 <c-vars item />
@@ -12,7 +13,16 @@ Thaw and warning pills sit on the right, then the meal's menu (#37 adds its acti
     {% if item.eaters %}<span class="meal-row__eaters"><c-icon name="user" />{{ item.eaters }}</span>{% endif %}
   </div>
   {% if item.meal.is_frozen %}<span class="pill pill--thaw"><c-icon name="snowflake" />Thaw</span>{% endif %}
-  {% for warning in item.warnings %}<span class="pill pill--warning" title="{{ warning.text }}"><c-icon name="triangle-exclamation-point" />{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span></span>{% endfor %}
+  {% if item.clash %}
+    <c-planner.meal-popup :item="item" align="end" class="meal-row__popup">
+      <c-slot name="trigger"><button type="button" class="pill pill--clash" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><c-icon name="layers" />Clash<span class="visually-hidden">: two meals in this slot</span></button></c-slot>
+    </c-planner.meal-popup>
+  {% endif %}
+  {% for warning in item.warnings %}
+    <c-planner.meal-popup :item="item" :warning="warning" align="end" class="meal-row__popup">
+      <c-slot name="trigger"><button type="button" class="pill pill--warning" title="{{ warning.text }}" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><c-icon name="triangle-exclamation-point" />{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span></button></c-slot>
+    </c-planner.meal-popup>
+  {% endfor %}
   <c-menu align="end" label="{{ item.title }}" class="meal-row__menu">
     <c-slot name="trigger"><button type="button" class="meal-row__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><c-icon name="ellipsis" /><span class="visually-hidden">More for {{ item.title }}</span></button></c-slot>
     <c-menu-item href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}" icon="book-open">Open recipe</c-menu-item>
