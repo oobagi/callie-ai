@@ -20,5 +20,78 @@ cover the [course requirements](assignment.md#requirement-map) and the main flow
 | 11 | **Own agent:** connect an MCP client by logging in to Callie, read the week's plan, and change a meal; the change shows in History under the agent's name and Undo restores it. Revoke it in Settings and the next call fails. | [AI](ai.md#mcp-server) |
 | 12 | **Deployment:** two app servers behind the load balancer over HTTPS; `/server_info/` shows non-secret config; after a redeploy, accounts, plans, progress, and rotation results are intact. | [Architecture](architecture.md#deployment) |
 
+## Running them
+
+Browser scripts live in `tests/acceptance/`, one file per scenario. Plain `pytest` and CI skip
+them. Each test makes its own throwaway accounts (`callie+accept-<time>-<n>@example.com`).
+
+```sh
+ACCEPTANCE=1 .venv/bin/pytest tests/acceptance          # local live server, AI_MODEL=test
+.venv/bin/pytest tests/acceptance --base-url=https://callie-web-704484046063.us-central1.run.app
+```
+
+- `ACCEPTANCE_BASE_URL` works in place of `--base-url`. `--headed` shows the browser.
+- Tests for pages not on main yet are `xfail` with "waits on #N" and turn green as those PRs
+  merge. For the final hosted run set `ACCEPTANCE_STRICT=1` so a failure reads as a failure.
+- Tests marked `costly` (several real AI runs) skip on the live site unless
+  `ACCEPTANCE_COSTLY=1`. Tests marked `hosted_only` need a real model and skip locally.
+- Locally the tests play the worker: they run queued AI jobs and the daily rotation task
+  in-process.
+
+## Hosted run
+
+What a script can't do on the live site. `SITE` is
+`https://callie-web-704484046063.us-central1.run.app`.
+
+1. **Accounts:** the scripts cover About, join, log out, log in, and the generic reset answer. The
+   emailed reset uses the team test inbox: follow [Check a live reset](deploy.md#check-a-live-reset).
+2. **Onboarding:** fully scripted.
+3. **Generate:** scripted. The allergy and equipment checks read the database, so they run
+   locally only; on the live site, open the saved plan and confirm no meal lists peanuts or needs
+   equipment the household lacks.
+4. **Math:** scripted. Confirm by eye that the rice prep step says "Feeds 2 meals" or more.
+5. **Edit:** manual eaters, Undo, History, and the exclusion badge are scripted. The Callie
+   steps ("make Tuesday vegetarian", "undo that", removing a dated plan) run only with
+   `--base-url` and need a real model on the site.
+6. **Calendar:** scripted.
+7. **Shopping:** scripted except the exact [cook-day example](shopping.md#checks-edits-and-recalculation),
+   which needs rice cooked on two cook days. Unit tests in `tests/sample_plan/` cover it; on the
+   live site, check by hand if the generated plan has rice on both days.
+8. **Prep:** checks and thaw steps are scripted. For "can't be frozen", edit a meal that can't be
+   frozen (a salad) onto a day past its fridge life on the plan page and look for "Add a cook day".
+9. **Rotation:** the page steps are scripted. Run the daily task twice; the second run prints `0`:
+
+   ```sh
+   scripts/prod-manage.sh shell -c "from rotation.services.placement import place_rotation_weeks as p; print(len(p()))"
+   ```
+
+   The "New plan from Callie" row needs a day for its draft: after the task runs, open
+   `SITE/rotation/` and confirm "Draft waiting" until you approve it.
+10. **Ownership and limits:** scripted. The 6th-plan check spends 5 real generations; run it with
+    `ACCEPTANCE_COSTLY=1` or by hand.
+11. **Own agent:** the scripts cover registration, the Connect agent page, the token, and
+    `tools/list`. With a real client:
+
+    ```sh
+    claude mcp add --transport http callie SITE/mcp
+    ```
+
+    Log in when it asks, ask it to read this week's plan, then to change one meal's servings.
+    Open the plan's History: the change shows under the agent's name, and Undo restores it.
+    Revoke the agent in `SITE/settings/`; the next call fails with 401.
+12. **Deployment:** `/server_info/` and HTTPS are scripted. The two-instance check reads
+    `instance` from `/server_info/` until it sees two; on Dec 10 every instance said
+    `localhost`, so it fails until each instance gets its own name. Until then, check by hand that
+    `minScale` is 2:
+
+    ```sh
+    CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud run services describe callie-web \
+      --region=us-central1 --format='value(spec.template.metadata.annotations)' | grep -o 'minScale[^;]*'
+    ```
+
+    Before a redeploy, make an account, place a
+    plan, check two prep steps and a shopping line, and add a rotation row. After
+    `scripts/deploy.sh`, log in and confirm all of it is still there.
+
 AI provider comparison uses its own fixture set: [AI](ai.md#provider-evaluation).
 Course submission checks: [Assignment](assignment.md#final-deliverables).
