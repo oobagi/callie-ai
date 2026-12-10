@@ -1,0 +1,1 @@
+{% with count=cards|length %}{% if count %}{{ count }} recipe{{ count|pluralize }}{% elif query %}No recipes match “{{ query }}”{% else %}No recipes{% endif %}{% endwith %}

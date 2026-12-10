@@ -10,9 +10,11 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from django.views.decorators.vary import vary_on_headers
 
 from accounts.scoping import get_household
 from catalog.forms import (
+    IngredientChoices,
     IngredientEditForm,
     IngredientFormSet,
     RecipeForm,
@@ -39,6 +41,7 @@ def _page(section_title, **context):
     return {"nav_section": "recipes", "page_title": section_title, **context}
 
 
+@vary_on_headers("HX-Request", "HX-Target")
 @login_required
 def recipe_list(request):
     household = get_household(request)
@@ -156,7 +159,7 @@ def recipe_detail(request, pk):
 def _edit_forms(request, household, version, *, new=False):
     is_component = version is not None and version.recipe.kind == RecipeKind.COMPONENT
     units = household.units
-    form_kwargs = {"household": household}
+    form_kwargs = {"ingredients": IngredientChoices(household)}
     if request.method == "POST":
         recipe_form = RecipeForm(request.POST, show_servings=not is_component, new=new)
         ingredients = IngredientFormSet(request.POST, prefix="ing", form_kwargs=form_kwargs)
@@ -168,7 +171,10 @@ def _edit_forms(request, household, version, *, new=False):
     else:
         lines, _, step_rows = service.version_lines(version)
         recipe_form = RecipeForm(
-            initial={"title": version.title, "servings": int(version.yield_amount)},
+            initial={
+                "title": version.title,
+                "servings": format(version.yield_amount.normalize(), "f"),
+            },
             show_servings=not is_component,
         )
         ingredients = IngredientFormSet(
@@ -282,12 +288,10 @@ def ingredient_edit(request, pk):
         form = _ingredient_form(ingredient, request.POST)
         if form.is_valid():
             try:
-                service.rename_household_ingredient(
-                    household, ingredient, form.cleaned_data["name"]
-                )
-                service.retag_household_ingredient(
+                service.update_household_ingredient(
                     household,
                     ingredient,
+                    form.cleaned_data["name"],
                     form.cleaned_data["exclusion_tags"],
                     category=form.cleaned_data["category"],
                 )

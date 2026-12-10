@@ -8,10 +8,12 @@ new household-private version and seal it (docs/recipes.md#versions-and-edits).
 from __future__ import annotations
 
 import datetime
+import functools
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F, Max, Q
 from django.http import Http404
@@ -107,6 +109,19 @@ class RecipeEditError(ValueError):
     pass
 
 
+def _edit_errors(func):
+    """Model validation that slips past the form becomes a RecipeEditError the page shows."""
+
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            return func(*args, **kwargs)
+        except ValidationError as error:
+            raise RecipeEditError(" ".join(error.messages)) from error
+
+    return wrapper
+
+
 # Reads
 
 
@@ -193,18 +208,14 @@ def recipe_list(household: Household, filters: RecipeFilters | None = None) -> l
 
 
 def get_recipe(household: Household, pk) -> tuple[Recipe, RecipeVersion]:
-    """The recipe and its newest version for this household, or 404."""
+    """The recipe and the version this household uses now (`current_version_for`), or 404."""
     try:
         recipe = visible_recipes(household).get(pk=pk)
     except Recipe.DoesNotExist, ValueError, TypeError:
         raise Http404 from None
-    version = (
-        RecipeVersion.objects.visible_to(household)
-        .filter(recipe=recipe, sealed=True)
-        .select_related("recipe", "storage_rule")
-        .order_by(F("household").desc(nulls_last=True), "-number")
-        .first()
-    )
+    version = recipe.current_version_for(household)
+    if version is not None and not version.sealed:
+        version = None
     if version is None:
         raise Http404
     return recipe, version
@@ -256,19 +267,27 @@ def upcoming_meals(household: Household, recipe: Recipe, today: datetime.date, l
 
 
 def rotation_weeks(household: Household, recipe: Recipe, today: datetime.date):
-    """Rotation rows whose saved plan uses this recipe, each with its next week (#41)."""
+    """Rotation rows whose saved plan uses this recipe, each with its next week (#41).
+
+    A fixed number of queries however many rows the rotation has.
+    """
+    from planning.models import PlanTemplate, TemplateMeal
     from rotation.models import Rotation
     from rotation.services.weeks import row_weeks
 
     rotation = Rotation.objects.filter(household=household).first()
     if rotation is None:
         return []
-    return [
-        row
-        for row in row_weeks(rotation, today)
-        if row.entry.template_id
-        and row.entry.template.meals.filter(recipe_version__recipe=recipe).exists()
-    ]
+    using = set(
+        TemplateMeal.objects.filter(
+            template__household=household, recipe_version__recipe=recipe
+        ).values_list("template_id", flat=True)
+    )
+    rows = [row for row in row_weeks(rotation, today) if row.entry.template_id in using]
+    templates = PlanTemplate.objects.in_bulk({row.entry.template_id for row in rows})
+    for row in rows:
+        row.entry.template = templates[row.entry.template_id]
+    return rows
 
 
 # Writes
@@ -286,6 +305,8 @@ def toggle_favorite(household: Household, recipe: Recipe) -> bool:
 
 
 AMOUNT_STEP = Decimal("0.001")
+# RecipeIngredient.amount holds 12 digits with 3 decimals, so a batch line stays under 10**9.
+MAX_BATCH_AMOUNT = Decimal(10) ** 9
 
 
 def _rounded(changes: RecipeChanges) -> RecipeChanges:
@@ -308,6 +329,8 @@ def _check_ingredients(household: Household, lines: Iterable[IngredientLine]) ->
             raise Http404
         if line.amount <= 0:
             raise RecipeEditError(f"{line.ingredient.name} needs an amount above zero.")
+        if line.amount >= MAX_BATCH_AMOUNT:
+            raise RecipeEditError(f"{line.ingredient.name} is more than a batch can hold.")
 
 
 def _validate_changes(changes: RecipeChanges) -> None:
@@ -378,6 +401,7 @@ def _write_lines(new: RecipeVersion, changes: RecipeChanges, components, old_ste
 
 
 @transaction.atomic
+@_edit_errors
 def create_private_version(
     household: Household, version: RecipeVersion, changes: RecipeChanges
 ) -> RecipeVersion:
@@ -442,6 +466,7 @@ def _unique_slug(household: Household, title: str) -> str:
 
 
 @transaction.atomic
+@_edit_errors
 def create_household_recipe(household: Household, changes: RecipeChanges) -> RecipeVersion:
     """A new dish written by the household, private to it, with its first sealed version."""
     changes = _rounded(changes)
@@ -485,6 +510,15 @@ def rename_household_ingredient(household: Household, ingredient: Ingredient, na
     return ingredient
 
 
+@transaction.atomic
+def update_household_ingredient(
+    household: Household, ingredient: Ingredient, name: str, exclusion_tags, category=None
+):
+    """Rename and retag together: both save, or neither does."""
+    rename_household_ingredient(household, ingredient, name)
+    return retag_household_ingredient(household, ingredient, exclusion_tags, category=category)
+
+
 def retag_household_ingredient(
     household: Household, ingredient: Ingredient, exclusion_tags: Iterable[str], category=None
 ):
@@ -523,6 +557,7 @@ __all__ = [
     "rotation_weeks",
     "retag_household_ingredient",
     "toggle_favorite",
+    "update_household_ingredient",
     "upcoming_meals",
     "usable_ingredients",
     "version_lines",
