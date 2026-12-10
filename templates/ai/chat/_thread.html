@@ -1,0 +1,8 @@
+{% comment %}The Callie panel's thread: the chat's recent turns, or the first-open hello.{% endcomment %}
+<div class="callie__turns" id="callie-turns" aria-live="polite">
+  {% for turn in turns %}
+    {% include "ai/chat/_turn.html" %}
+  {% empty %}
+    <c-chat.empty />
+  {% endfor %}
+</div>

@@ -1,0 +1,14 @@
+{% load static %}
+{% comment %}
+First open: the mascot, a hello, and a few things to ask. A suggestion sends its words.
+{% endcomment %}
+<c-vars class="" />
+<div class="chat-empty {{ class }}" id="callie-empty" {{ attrs }}>
+  <img class="chat-empty__mascot" src="{% static 'img/callie-tight.png' %}" width="58" height="50" alt="">
+  <p class="chat-empty__title">Hi, I'm Callie.</p>
+  <div class="chat-empty__suggestions">
+    <button type="button" class="chat-empty__suggestion" data-callie-suggest>What's for dinner tonight?</button>
+    <button type="button" class="chat-empty__suggestion" data-callie-suggest>Swap Thursday's dinner</button>
+    <button type="button" class="chat-empty__suggestion" data-callie-suggest>Make next week lighter</button>
+  </div>
+</div>

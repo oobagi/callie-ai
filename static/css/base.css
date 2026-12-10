@@ -1847,9 +1847,10 @@ html:not(.js) .stepper [data-stepper-up] {
   pointer-events: auto;
 }
 
+/* The mascot art, trimmed to its edges (callie-tight.png), as Penpot draws it. */
 .ask-dock__mascot {
   flex: none;
-  width: 2.5rem;
+  width: 2.25rem;
   height: auto;
 }
 
