@@ -84,15 +84,10 @@ Open the repo on GitHub, then **Code**, **Codespaces**, **Create codespace on ma
 boot installs uv, copies `.env.example` to `.env`, and runs `make setup`. Every start runs
 `make db`. No secrets are needed.
 
-Codespaces serves port 8000 at an `https://<codespace>-8000.app.github.dev` address. Set these
-two lines in `.env` before the first run:
+Codespaces serves port 8000 at an `https://<codespace>-8000.app.github.dev` address. The dev
+container already allows that address and its form posts, so `.env` needs no edits.
 
-```sh
-ALLOWED_HOSTS=localhost,127.0.0.1,.app.github.dev
-CSRF_TRUSTED_ORIGINS=https://*.app.github.dev
-```
-
-Then, in the terminal, run the same commands as locally from `make check` on. When `make run`
+In the terminal, run the same commands as locally from `make check` on. When `make run`
 starts, Codespaces opens the forwarded port 8000 in the browser; the **Ports** tab has the link
 too.
 

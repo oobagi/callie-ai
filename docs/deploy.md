@@ -65,7 +65,7 @@ List prices for `us-central1`, checked Dec 9, 2026 ([Sources](#sources)). One da
 ## First-time setup
 
 Hold the `cloud` lock. The orchestrator already enabled the APIs and created the budget, the
-`callie` registry, the `callie-app` service account and its roles, and the three secrets. Then:
+`callie` registry, the `callie-app` service account and its roles, and the three bound secrets. Then:
 
 ```sh
 deploy/gcloud/provision.sh
@@ -180,7 +180,7 @@ After a deploy, with the team test inbox:
 
 ## Secrets
 
-All three live only in Secret Manager in the project. Values never go in the repo, the image,
+All four live only in Secret Manager in the project. Values never go in the repo, the image,
 instance metadata, a command line, or logs.
 
 | Secret | Read as | Used by |
@@ -188,6 +188,7 @@ instance metadata, a command line, or logs.
 | `callie-secret-key` | `SECRET_KEY` | web, migrate job, worker |
 | `callie-db-password` | `PGPASSWORD`; also the `callie` database user's password | web, migrate job, worker |
 | `callie-resend-api-key` | `RESEND_API_KEY` | web, migrate job, worker |
+| `callie-anthropic-api-key` | not bound | nothing yet; kept for the live provider eval (#32), which needs Jaden's yes |
 
 Cloud Run reads `latest` when an instance starts; the worker reads `latest` each time its
 service starts. To rotate one, with the `cloud` lock:
@@ -206,10 +207,11 @@ service starts. To rotate one, with the `cloud` lock:
    deploy/gcloud/provision.sh --reset-db-password
    ```
 
-4. Run `scripts/deploy.sh`. It makes a new revision, which reads the new version, and restarts
+4. Run `scripts/deploy.sh --sha <live sha>`, with the SHA `/server_info/` shows. It skips the
+   build and makes a new revision, which reads the new version, and restarts
    the worker, which does too.
 5. Disable the old version once the site works:
-   `gcloud secrets versions disable <version> --secret=<secret>`.
+   `CLOUDSDK_ACTIVE_CONFIG_NAME=csci565 gcloud secrets versions disable <version> --secret=<secret>`.
 
 A new `callie-secret-key` signs everyone out and voids open reset links.
 
@@ -286,6 +288,7 @@ gcloud artifacts repositories delete callie --location=us-central1
 gcloud secrets delete callie-secret-key
 gcloud secrets delete callie-db-password
 gcloud secrets delete callie-resend-api-key
+gcloud secrets delete callie-anthropic-api-key
 gcloud iam service-accounts delete callie-app@csci565-jwatson2-f26.iam.gserviceaccount.com
 ```
 
