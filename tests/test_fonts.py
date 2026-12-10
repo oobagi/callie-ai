@@ -24,11 +24,12 @@ def test_font_file_and_license_ship_with_the_app():
     assert "SIL Open Font License" in (ROOT / "static/fonts/LICENSE-inter.txt").read_text()
 
 
-def test_inter_face_is_local_swappable_and_covers_the_token_weights():
+def test_inter_face_is_local_optional_and_covers_the_token_weights():
     (face,) = font_faces()["Inter"]
     assert f'url("../{FONT}")' in face
     assert "font-weight: 400 800;" in face
-    assert re.search(r"font-display:\s*(swap|optional);", face)
+    # optional, not swap: a late font never swaps in and reflows the page.
+    assert re.search(r"font-display:\s*optional;", face)
 
 
 def test_fallback_faces_are_metric_matched_for_regular_and_bold():
