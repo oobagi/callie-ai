@@ -4,7 +4,7 @@
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{{ planner_url }}" />{% endblock %}
 {% block topbar_title %}Prep{% endblock %}
 {% block topbar_subtitle %}{{ date_label }}{% endblock %}
-{% block dock %}{% if page.rows and not page.done %}<c-ask-dock placeholder="Ask Callie about a step..." />{% else %}<c-ask-dock placeholder="Ask Callie..." />{% endif %}{% endblock %}
+{% block dock %}{% if page.rows and not page.done or reviewing %}<c-ask-dock placeholder="Ask Callie about a step..." />{% else %}<c-ask-dock placeholder="Ask Callie..." />{% endif %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/prep.css' %}">{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Breadcrumb">
