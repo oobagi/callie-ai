@@ -182,7 +182,7 @@
       "use": "Small labels on calendars and plan previews; compact calendar chips use the size without caps"
     }
   },
-  "fontFamily": "Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+  "fontFamily": "Inter, \"Inter Fallback\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
   "shadows": {
     "none": "none",
     "sm": "0 2px 8px rgba(0,0,0,0.06)",
