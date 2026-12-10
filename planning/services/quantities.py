@@ -257,24 +257,31 @@ _VULGAR_FRACTIONS = {
 }
 
 
+def _fraction(part: str) -> Decimal:
+    top, _, bottom = part.partition("/")
+    numerator, denominator = _to_decimal(top), _to_decimal(bottom)
+    if denominator == 0:
+        raise QuantityError(f"Not an amount: {part!r}")
+    return numerator / denominator
+
+
 def _parse_number(text: str) -> Decimal:
-    """ "2", "0.5", "1/4", "1 1/2", or "1½" as a Decimal."""
+    """ "2", "0.5", "1/4", "1 1/2", or "1½" as a Decimal.
+
+    Two parts are allowed only as a whole number then a fraction, so "1 2" is an error, not 3.
+    """
     for glyph, fraction in _VULGAR_FRACTIONS.items():
         text = text.replace(glyph, f" {fraction}")
-    total = Decimal(0)
     parts = text.split()
     if not parts:
         raise QuantityError("Enter an amount.")
-    for part in parts:
-        if "/" in part:
-            top, _, bottom = part.partition("/")
-            numerator, denominator = _to_decimal(top), _to_decimal(bottom)
-            if denominator == 0:
-                raise QuantityError(f"Not an amount: {part!r}")
-            total += numerator / denominator
-        else:
-            total += _to_decimal(part)
-    return total
+    if len(parts) == 1:
+        part = parts[0]
+        return _fraction(part) if "/" in part else _to_decimal(part)
+    whole, fraction = parts if len(parts) == 2 else ("", "")
+    if not (whole.isascii() and whole.isdigit()) or "/" not in fraction:
+        raise QuantityError(f"Not an amount: {text.strip()!r}")
+    return Decimal(whole) + _fraction(fraction)
 
 
 def parse_quantity(text: str, dimension: str) -> Quantity:

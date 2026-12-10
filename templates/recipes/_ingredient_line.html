@@ -4,7 +4,7 @@
     {{ form.ingredient }}
     <label class="visually-hidden" for="{{ form.amount.auto_id }}">Amount</label>
     {{ form.amount }}
-    {{ form.exact }}{{ form.shown }}
+    {{ form.exact }}{{ form.shown }}{{ form.original }}
   </div>
   <span class="visually-hidden">{{ form.DELETE }}</span>
   <button type="button" class="line__remove" data-formset-remove aria-label="Remove ingredient"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
