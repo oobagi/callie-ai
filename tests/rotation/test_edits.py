@@ -8,11 +8,19 @@ from django.contrib.auth import get_user_model
 from django.db import connection
 
 from accounts.models import Household
-from planning.models import MealPlan, PlanChange, PlanState, PlanTemplate, PrepTask
+from planning.models import (
+    MealPlan,
+    PlanChange,
+    PlanState,
+    PlanTemplate,
+    PrepTask,
+    TemplateMeal,
+)
 from planning.services.edits import Actor, EditError
 from planning.services.library import InRotation, archive_template, saved_plans
 from rotation.models import Rotation, RotationEntry, RotationRun, RunResult
 from rotation.services.edits import (
+    PLACE_LATER,
     OnPlanner,
     add_to_rotation,
     move_entry,
@@ -163,6 +171,13 @@ def test_weeks_that_cant_be_skipped(sp, week, message):
     assert not rotation.runs.exists()
 
 
+def test_a_rotation_never_turned_on_cant_skip(sp):
+    rotation = rotate(sp, sp.template, started_on=None, is_on=False)
+    with pytest.raises(EditError, match="Turn on your rotation"):
+        skip_week(rotation, STARTED, today=EARLY)
+    assert not rotation.runs.exists()
+
+
 def test_a_week_that_ended_cant_be_skipped(sp):
     rotation = rotate(sp, sp.template)
     with pytest.raises(EditError, match="That week is over."):
@@ -262,7 +277,7 @@ def test_off_places_nothing_new(sp):
 
 def test_turning_on_the_first_time_starts_with_next_mondays_week(sp):
     rotation = rotate(sp, sp.template, started_on=None, is_on=False)
-    rotation = turn_on(rotation, today=D(2026, 12, 16))  # a Wednesday
+    rotation = turn_on(rotation, today=D(2026, 12, 16)).rotation  # a Wednesday
     assert (rotation.is_on, rotation.started_on) == (True, STARTED)
     # Next Monday's week is due now, so it lands right away.
     assert runs(rotation) == [(STARTED, RunResult.PLACED, False, sp.template.name)]
@@ -272,7 +287,7 @@ def test_turning_on_late_sunday_lands_mondays_week(sp, monkeypatch):
     rotation = rotate(sp, sp.template, started_on=None, is_on=False)
     # 23:30 Sunday Dec 20 in Los Angeles; already Monday in UTC.
     monkeypatch.setattr("rotation.services.weeks.timezone.now", lambda: at("2026-12-21T07:30:00"))
-    rotation = turn_on(rotation)
+    rotation = turn_on(rotation).rotation
     assert rotation.started_on == STARTED
     assert runs(rotation) == [(STARTED, RunResult.PLACED, False, sp.template.name)]
     # The hourly task at 00:07 Monday leaves it alone instead of marking it missed.
@@ -287,7 +302,7 @@ def test_turning_on_uses_the_households_own_date(sp, monkeypatch):
     rotation = rotate(sp, sp.template, started_on=None, is_on=False)
     # The same instant is Monday Dec 21 in Auckland, so its first week is Dec 28.
     monkeypatch.setattr("rotation.services.weeks.timezone.now", lambda: at("2026-12-21T07:30:00"))
-    rotation = turn_on(rotation)
+    rotation = turn_on(rotation).rotation
     assert rotation.started_on == STARTED + WEEK
     assert runs(rotation) == [(STARTED + WEEK, RunResult.PLACED, False, sp.template.name)]
 
@@ -297,7 +312,7 @@ def test_turning_on_again_keeps_the_start_and_skips_the_weeks_it_was_off(sp):
     turn_on(rotation, today=DUE)
     turn_off(rotation)
 
-    rotation = turn_on(rotation, today=D(2027, 1, 13))  # Wednesday, three weeks later
+    rotation = turn_on(rotation, today=D(2027, 1, 13)).rotation  # Wednesday, 3 weeks later
 
     assert rotation.started_on == STARTED
     name = sp.template.name
@@ -315,6 +330,31 @@ def test_turning_on_twice_does_nothing_more(sp):
     turn_on(rotation, today=DUE)
     turn_on(rotation, today=DUE)
     assert rotation.runs.count() == 1
+
+
+def test_turning_on_reports_a_week_it_couldnt_place(sp):
+    rotation = rotate(sp, sp.template, started_on=None, is_on=False)
+    PlanTemplate.objects.filter(pk=sp.template.pk).update(is_draft=True)
+    placed = turn_on(rotation, today=DUE)
+    assert placed.failed and placed.error == ""
+    assert [run.result for run in placed.runs] == [RunResult.FAILED]
+    assert placed.rotation.is_on
+
+
+def test_turning_on_reports_placing_that_stopped(sp, monkeypatch):
+    rotation = rotate(sp, sp.template, started_on=None, is_on=False)
+
+    def boom(rotation, today):
+        raise RuntimeError("lost the lock")
+
+    monkeypatch.setattr("rotation.services.edits.place_due_weeks", boom)
+    placed = turn_on(rotation, today=DUE)
+    assert placed.failed and placed.error == PLACE_LATER and placed.runs == []
+    rotation.refresh_from_db()
+    assert rotation.is_on and rotation.started_on == STARTED  # stays on; the task catches up
+    monkeypatch.undo()
+    [run] = place_rotation_weeks(at("2026-12-14T20:00:00"))
+    assert (run.week_start, run.result) == (STARTED, RunResult.PLACED)
 
 
 def test_the_switch_is_disabled_while_the_list_is_empty(sp):
@@ -346,7 +386,7 @@ def test_add_a_saved_plan_at_the_end_and_get_its_week(sp):
     assert row.entry.template == c and row.week_start == STARTED + 2 * WEEK  # Jan 4: row 3 of 3
 
 
-def test_add_skips_a_week_that_landed_for_another_row(sp):
+def test_a_row_added_at_the_end_lands_after_the_rows_ahead_of_it(sp):
     a, b = saved(sp, "A"), saved(sp, "B")
     rotation = rotate(sp, a)
     place_due_weeks(rotation, STARTED)  # Dec 21 (this week) and Dec 28 both land with A
@@ -354,12 +394,12 @@ def test_add_skips_a_week_that_landed_for_another_row(sp):
 
     row = add_to_rotation(sp.household, template=b, today=STARTED)
 
-    # Week 1 (Dec 28) would be B's, but A already landed there; B's next week is a cycle later.
-    assert row.week_start == STARTED + 3 * WEEK
-    [placed] = place_due_weeks(rotation, STARTED + WEEK)  # Jan 4: week 2 uses row 2 mod 2 = A
-    assert placed.entry.template == a
-    [placed] = place_due_weeks(rotation, STARTED + 2 * WEEK)
+    # The first open week (Jan 4) takes the row after A, the latest landed: B.
+    assert row.week_start == STARTED + 2 * WEEK
+    [placed] = place_due_weeks(rotation, STARTED + WEEK)
     assert (placed.week_start, placed.entry.template) == (row.week_start, b)
+    [placed] = place_due_weeks(rotation, STARTED + 2 * WEEK)
+    assert placed.entry.template == a
 
 
 def test_add_to_a_household_without_a_rotation(sp):
@@ -385,7 +425,7 @@ def test_a_recipe_added_becomes_a_hidden_one_day_plan(sp):
     assert set(meal.eaters.all()) == set(sp.household.members.all())
     assert template.pk not in {p.template.pk for p in saved_plans(sp.household, today=EARLY)}
 
-    rotation = turn_on(row.entry.rotation, today=DUE)
+    rotation = turn_on(row.entry.rotation, today=DUE).rotation
     [run] = rotation.runs.all()
     assert (run.result, run.meal_plan.days, run.meal_plan.start_date) == (
         RunResult.PLACED,
@@ -557,6 +597,151 @@ def test_a_moved_row_keeps_its_landed_week(sp):
     assert (rows["A"].week_start, rows["A"].run) == (STARTED, landed)
     # B's week 0 landed for A, so B's next week is week 2.
     assert (rows["B"].week_start, rows["B"].run) == (STARTED + 2 * WEEK, None)
+
+
+# Later weeks move up at any point in the cycle
+
+
+def one_day(sp, name):
+    """A 1-day saved plan with one dinner: quick to place many times."""
+    template = PlanTemplate.objects.create(household=sp.household, name=name, days=1, cook_days=[0])
+    meal = TemplateMeal.objects.create(
+        template=template,
+        recipe_version=sp.versions["black-bean-quesadillas"],
+        day=0,
+        slot="dinner",
+        slot_index=0,
+    )
+    meal.eaters.set(sp.household.members.all())
+    return template
+
+
+def mondays(first, count):
+    return [first + WEEK * k for k in range(count)]
+
+
+def week_rows(rotation, after=None):
+    """(week, row name) for each placed week, after `after` if given."""
+    rows = rotation.runs.order_by("week_start").select_related("entry__template")
+    if after is not None:
+        rows = rows.filter(week_start__gt=after)
+    return [(run.week_start, run.entry.template.name if run.entry else None) for run in rows]
+
+
+def test_removing_a_row_mid_cycle_moves_later_weeks_up(sp):
+    # The review's case: A, B, C, D from Dec 21, placed through Jan 25 (Jan 18 A, Jan 25 B).
+    rows = {name: one_day(sp, name) for name in "ABCD"}
+    rotation = rotate(sp, *rows.values())
+    for day in mondays(DUE, 6):  # Dec 14 to Jan 18
+        place_due_weeks(rotation, day)
+    landed = week_rows(rotation)
+    assert landed[-2:] == [(D(2027, 1, 18), "A"), (D(2027, 1, 25), "B")]
+
+    remove_entry(rotation.entries.get(template=rows["A"]), today=D(2027, 1, 18))
+
+    for day in mondays(D(2027, 1, 25), 4):
+        place_due_weeks(rotation, day)
+    assert week_rows(rotation, after=D(2027, 1, 25)) == [
+        (D(2027, 2, 1), "C"),
+        (D(2027, 2, 8), "D"),
+        (D(2027, 2, 15), "B"),
+        (D(2027, 2, 22), "C"),
+    ]
+    assert week_rows(rotation)[: len(landed)] == [
+        (week, None if name == "A" else name) for week, name in landed
+    ]  # landed weeks keep their plans; A's lose the row link
+
+
+def expected(before, after, last):
+    """The rule: the first open week takes the row after the latest landed one, in the new
+    order (if that row is gone, the next one still there in the old order)."""
+    if last is None:
+        start = 0
+    elif last in after:
+        start = after.index(last) + 1
+    else:
+        i = before.index(last)
+        start = after.index(next(r for r in before[i + 1 :] + before[:i] if r in after))
+    return [after[(start + k) % len(after)] for k in range(2 * len(after))]
+
+
+EDITS = [
+    ("remove", "A"),
+    ("remove", "C"),
+    ("remove", "D"),
+    ("add", "E"),
+    ("move", "D", 0),
+    ("move", "A", 3),
+    ("move", "B", 2),
+]
+
+
+@pytest.mark.parametrize("landed_weeks", [0, 1, 2, 3, 5])
+@pytest.mark.parametrize("edit", EDITS, ids=lambda e: "-".join(map(str, e)))
+def test_edits_at_any_point_follow_on_from_the_latest_landed_week(sp, landed_weeks, edit):
+    rows = {name: one_day(sp, name) for name in "ABCDE"}
+    rotation = rotate(sp, *(rows[name] for name in "ABCD"))
+    days = mondays(DUE, landed_weeks)
+    for day in days:
+        place_due_weeks(rotation, day)
+    today = days[-1] if days else EARLY
+    landed = week_rows(rotation)
+    before = list("ABCD")
+
+    if edit[0] == "remove":
+        remove_entry(rotation.entries.get(template=rows[edit[1]]), today=today)
+        after = [r for r in before if r != edit[1]]
+    elif edit[0] == "add":
+        add_to_rotation(sp.household, template=rows[edit[1]], today=today)
+        after = [*before, edit[1]]
+    else:
+        move_entry(rotation.entries.get(template=rows[edit[1]]), edit[2], today=today)
+        after = [r for r in before if r != edit[1]]
+        after.insert(edit[2], edit[1])
+    assert [e.template.name for e in rotation.entries.order_by("position")] == after
+    rotation.refresh_from_db()
+
+    last = landed[-1][1] if landed else None
+    want = expected(before, after, last)
+    # Each row's next open week on the Rotation page is where placement puts it.
+    shown = {row.entry.template.name: row.next_open for row in row_weeks(rotation, today)}
+    first_open = landed[-1][0] + WEEK if landed else STARTED
+    for k, name in enumerate(want[: len(after)]):
+        assert shown[name] == first_open + WEEK * k
+
+    for day in mondays(first_open - WEEK, len(want)):
+        place_due_weeks(rotation, max(day, DUE))
+    placed = week_rows(rotation, after=landed[-1][0] if landed else None)
+    assert [name for _, name in placed] == want
+    assert [week for week, _ in placed] == mondays(first_open, len(want))
+    removed = edit[1] if edit[0] == "remove" else None
+    assert week_rows(rotation)[: len(landed)] == [
+        (week, None if name == removed else name) for week, name in landed
+    ]
+
+
+def test_saved_plans_next_use_matches_placement_after_a_reorder(sp):
+    # The review's case: skip A's Dec 21, then move A to spot 1 (B, A, C).
+    a, b, c = one_day(sp, "A"), one_day(sp, "B"), one_day(sp, "C")
+    rotation = rotate(sp, a, b, c)
+    skip_week(rotation, STARTED, today=DUE)
+    move_entry(rotation.entries.get(template=a), 1, today=DUE)
+
+    uses = {p.template.name: p.next_use for p in saved_plans(sp.household, today=DUE)}
+
+    for day in mondays(DUE, 6):
+        place_due_weeks(rotation, day)
+    first = {}
+    for week, name in week_rows(rotation, after=STARTED):
+        first.setdefault(name, week)
+    for name in "ABC":
+        assert (uses[name].where, uses[name].start) == ("rotation", first[name]), name
+    # The skipped week counts as A's; the row after A in the new order (C) goes next.
+    assert week_rows(rotation, after=STARTED)[:3] == [
+        (STARTED + WEEK, "C"),
+        (STARTED + 2 * WEEK, "B"),
+        (STARTED + 3 * WEEK, "A"),
+    ]
 
 
 # Races
