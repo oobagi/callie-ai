@@ -16,9 +16,8 @@ password = sys.stdin.read()
 if not token or not password:
     sys.exit("missing token or password on stdin")
 
-base = (
-    f"https://sqladmin.googleapis.com/v1/projects/{project}/instances/{instance}/users"
-)
+api = "https://sqladmin.googleapis.com/v1"
+base = f"{api}/projects/{project}/instances/{instance}/users"
 body = json.dumps({"name": user, "password": password}).encode()
 if action == "create":
     request = urllib.request.Request(base, data=body, method="POST")
