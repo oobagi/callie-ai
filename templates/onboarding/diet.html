@@ -16,10 +16,10 @@
       {% for option in values.options %}
         <li class="list-card__row strict-row" data-strict-row="{{ forloop.counter0 }}"{% if not option.selected %} data-unselected{% endif %}>
           <span class="strict-row__name" id="strict-label-{{ forloop.counter0 }}">{{ option.name }}</span>
-          <div class="segmented segmented--compact" role="radiogroup" aria-labelledby="strict-label-{{ forloop.counter0 }}">
-            <label class="segmented__option"><input type="radio" name="strict-{{ option.name }}" value="must"{% if option.firm %} checked{% endif %}><span>Must</span></label>
-            <label class="segmented__option"><input type="radio" name="strict-{{ option.name }}" value="prefer"{% if not option.firm %} checked{% endif %}><span>Prefer</span></label>
-          </div>
+          <c-segmented-tabs labelledby="strict-label-{{ forloop.counter0 }}" compact>
+            <c-segmented-tab name="strict-{{ option.name }}" value="must" checked="{% if option.firm %}1{% endif %}">Must</c-segmented-tab>
+            <c-segmented-tab name="strict-{{ option.name }}" value="prefer" checked="{% if not option.firm %}1{% endif %}">Prefer</c-segmented-tab>
+          </c-segmented-tabs>
         </li>
       {% endfor %}
     </ul>
