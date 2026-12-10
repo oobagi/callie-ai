@@ -147,7 +147,7 @@
   margin-bottom: var(--space-xl);
 }
 
-.nutrition-header__title {
+.nutrition-header h1 {
   margin: 0;
   font-size: var(--text-large-title);
   line-height: var(--leading-large-title);
@@ -202,7 +202,7 @@
     align-items: center;
   }
 
-  .nutrition-header__title {
+  .nutrition-header h1 {
     display: none;
   }
 }
