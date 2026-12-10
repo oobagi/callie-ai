@@ -2,7 +2,8 @@
 A centered popup over a scrim, for desktop. Open it with
 data-bs-toggle="modal" data-bs-target="#<id>".
   id, title   required
-  actions     named slot for the buttons, last one primary
+  actions     named slot for the buttons, last one primary; include a Cancel that
+              has data-bs-dismiss="modal"
 {% endcomment %}
 <c-vars id title="" class="" />
 <div class="modal fade dialog {{ class }}" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}_title" aria-hidden="true" {{ attrs }}>
@@ -10,7 +11,6 @@ data-bs-toggle="modal" data-bs-target="#<id>".
     <div class="modal-content">
       <div class="dialog__header">
         <h2 class="dialog__title" id="{{ id }}_title">{{ title }}</h2>
-        <button type="button" class="btn btn-ghost btn-sm btn-icon" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
       </div>
       <div class="dialog__body">{{ slot }}</div>
       {% if actions %}<div class="dialog__actions">{{ actions }}</div>{% endif %}

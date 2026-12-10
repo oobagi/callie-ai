@@ -1,5 +1,5 @@
 {% comment %}
-Signed-out top bar: logo, About, Log in, Get started.
+Signed-out top bar: logo, Log in, Get started. About is in the footer.
 /login/ and /join/ are the paths in docs/accounts.md; #5 and #33 add the pages.
 {% endcomment %}
 <header class="navbar-site">
@@ -9,8 +9,7 @@ Signed-out top bar: logo, About, Log in, Get started.
       <span class="brand__name">Callie AI</span>
     </a>
     <nav class="navbar-site__links" aria-label="Site">
-      <c-button variant="ghost" size="sm" href="{% url 'accounts:about' %}" class="navbar-site__about">About</c-button>
-      <c-button variant="secondary" size="sm" href="/login/">Log in</c-button>
+      <c-button variant="ghost" size="sm" href="/login/">Log in</c-button>
       <c-button variant="primary" size="sm" href="/join/">Get started</c-button>
     </nav>
   </div>

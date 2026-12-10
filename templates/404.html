@@ -1,17 +1,20 @@
 {% extends "base.html" %}
 {% comment %}Also shown for another household's item, so nothing leaks (never a 403).{% endcomment %}
-{% block title %}Page not found{% endblock %}
+{% block title %}Not found{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{% url 'planning:planner' %}" />{% endblock %}
+{% block topbar_title %}Not found{% endblock %}
 {% block content %}
   <div class="state">
-    <span class="state__icon" aria-hidden="true"><i class="bi bi-search"></i></span>
-    <h1 class="state__title">We can't find that page</h1>
-    <p class="state__body">The link may be old, or the page may have been removed. Your plans are safe.</p>
+    <span class="state__icon" aria-hidden="true"><i class="bi bi-file-earmark-x"></i></span>
+    <div class="state__text">
+      <{% if user.is_authenticated %}h2{% else %}h1{% endif %} class="state__title">We couldn't find that page</{% if user.is_authenticated %}h2{% else %}h1{% endif %}>
+      <p class="state__body">The link may be old or wrong.</p>
+    </div>
     <div class="state__actions">
       {% if user.is_authenticated %}
         <c-button variant="primary" size="xs" href="{% url 'planning:planner' %}">Go to Planner</c-button>
       {% else %}
         <c-button variant="primary" size="xs" href="{% url 'accounts:landing' %}">Go home</c-button>
-        <c-button variant="secondary" size="xs" href="/login/">Log in</c-button>
       {% endif %}
     </div>
   </div>

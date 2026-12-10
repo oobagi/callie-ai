@@ -154,7 +154,7 @@ def test_missing_page_uses_404_template(client, db):
     response = client.get("/no-such-page/")
     assert response.status_code == 404
     assert "404.html" in [template.name for template in response.templates]
-    assert "We can't find that page" in response.content.decode()
+    assert "find that page" in response.content.decode()
 
 
 def test_500_template_renders_without_context():

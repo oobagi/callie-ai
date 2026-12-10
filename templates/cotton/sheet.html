@@ -9,7 +9,6 @@ data-bs-toggle="offcanvas" data-bs-target="#<id>".
   <div class="sheet__grabber" aria-hidden="true"></div>
   <div class="sheet__header">
     <h2 class="sheet__title" id="{{ id }}_title">{{ title }}</h2>
-    <button type="button" class="btn btn-ghost btn-sm btn-icon" data-bs-dismiss="offcanvas" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
   </div>
   <div class="sheet__body">{{ slot }}</div>
   {% if actions %}<div class="sheet__actions">{{ actions }}</div>{% endif %}

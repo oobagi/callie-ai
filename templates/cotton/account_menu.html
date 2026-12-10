@@ -14,7 +14,7 @@ Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
   <li>
     <form method="post" action="/logout/">
       {% csrf_token %}
-      <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Log out</span></button>
+      <button type="submit" class="dropdown-item dropdown-item--danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Log out</span></button>
     </form>
   </li>
 </c-menu>
