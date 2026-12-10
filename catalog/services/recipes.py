@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import F, Max, Q
 from django.http import Http404
 from django.utils.text import slugify
 
@@ -116,13 +116,14 @@ def visible_recipes(household: Household):
 
 
 def _latest_versions(household: Household, recipes) -> dict[int, RecipeVersion]:
-    """Newest sealed version per recipe this household can use, keyed by recipe id."""
+    """Current sealed version per recipe for this household, keyed by recipe id: its own newest
+    edit wins over a newer seed version (same rule as `Recipe.current_version_for`)."""
     versions = (
         RecipeVersion.objects.visible_to(household)
         .filter(recipe__in=recipes, sealed=True)
         .select_related("recipe", "storage_rule")
         .prefetch_related("equipment", "steps")
-        .order_by("recipe_id", "-number")
+        .order_by("recipe_id", F("household").desc(nulls_last=True), "-number")
         .distinct("recipe_id")
     )
     return {version.recipe_id: version for version in versions}
@@ -201,7 +202,7 @@ def get_recipe(household: Household, pk) -> tuple[Recipe, RecipeVersion]:
         RecipeVersion.objects.visible_to(household)
         .filter(recipe=recipe, sealed=True)
         .select_related("recipe", "storage_rule")
-        .order_by("-number")
+        .order_by(F("household").desc(nulls_last=True), "-number")
         .first()
     )
     if version is None:
