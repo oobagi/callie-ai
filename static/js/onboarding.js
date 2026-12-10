@@ -82,4 +82,11 @@
       add.click();
     }
   });
+
+  // After a failed Continue, move focus to the first problem so it is announced and in view.
+  var firstError = document.querySelector('[aria-invalid="true"], .onboarding-error');
+  if (firstError) {
+    if (!firstError.matches("input, select, textarea, button")) firstError.tabIndex = -1;
+    firstError.focus();
+  }
 })();
