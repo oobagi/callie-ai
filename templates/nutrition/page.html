@@ -57,7 +57,7 @@ boards, and the Nothing planned, No data, and Not on any meals states.
         {% if is_everyone %}
           <c-nutrition.eater-rows :rows="eater_rows" />
         {% else %}
-          <div class="nutrition-card">
+          <div class="nutrition-card" data-callie-item="average">
             <p class="average-kcal"><span class="average-kcal__number">{{ average.kcal_shown|floatformat:"0g" }}</span> <span class="average-kcal__unit">kcal a day</span></p>
             <c-nutrition.split :split="average_split" :percent="True" />
           </div>
@@ -75,7 +75,7 @@ boards, and the Nothing planned, No data, and Not on any meals states.
             </ul>
             <ol class="day-chart__days" role="list">
               {% for day in chart %}
-                <li class="day-chart__day">
+                <li class="day-chart__day" data-callie-item="day-{{ forloop.counter }}">
                   <div class="day-chart__plot">
                     {% if day.counted %}<span class="day-chart__kcal">{{ day.kcal|floatformat:"0g" }}</span>{% endif %}
                     <div class="day-chart__stack" style="--height: {{ day.height }}" aria-hidden="true">
@@ -94,7 +94,7 @@ boards, and the Nothing planned, No data, and Not on any meals states.
         <c-section-header title="Highest in calories" id="top-title" />
         <ol class="list-card top-list" role="list">
           {% for row in top %}
-            <li class="top-row">
+            <li class="top-row" data-callie-item="top-{{ row.version.pk }}">
               <c-recipe-thumb :version="row.version" class="top-row__thumb" />
               <div class="top-row__text">
                 <a class="top-row__title" href="{% url 'catalog:recipe' row.version.recipe_id %}">{{ row.version.title }}</a>

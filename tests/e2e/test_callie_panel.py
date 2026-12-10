@@ -459,3 +459,65 @@ def test_a_whole_page_swap_checks_the_whole_page_for_edits(planned):
     banner.get_by_role("button", name="Refresh").click()
     expect(page.locator(".meal-list[data-callie-refresh]")).to_be_visible()
     expect(page.get_by_label("Note")).to_have_count(0)
+
+
+def test_a_settings_edit_page_gets_the_banner_and_keeps_its_scripts(settled):
+    """Settings edit pages bind their scripts to the form, so a turn never swaps it: the banner
+    shows even when nothing is typed, and Refresh reloads the page."""
+    expect = sync_api.expect
+    page = settled
+    page.goto(page.base_url + "/settings/household/")
+    page.evaluate("window.notReloaded = true; document.querySelector('form').dataset.first = '1'")
+    changed(page, "household")
+    banner = page.locator("[data-callie-banner]")
+    expect(banner).to_contain_text("Callie changed your settings while you were editing.")
+    banner.get_by_role("button", name="Refresh").click()
+    page.wait_for_function("window.notReloaded === undefined")
+    expect(banner).to_have_count(0)
+
+    # A turn lands on the untouched page; the form keeps working as before.
+    page.evaluate("document.querySelector('form').dataset.first = '1'")
+    changed(page, "household")
+    expect(banner).to_be_visible()
+    assert page.evaluate("document.querySelector('form').dataset.first") == "1"
+    page.get_by_label("Household name").fill("Lake house")
+    page.locator(".breadcrumbs").get_by_role("link", name="Settings").click()
+    expect(page.get_by_role("dialog", name="Discard changes?")).to_be_visible()
+
+
+@pytest.fixture
+def eating(live_server):
+    """A household with a week of rice dinners that has nutrition data, signed in."""
+    from catalog.models import StorageRule
+    from tests.test_nutrition import RICE, fdc, meal, plan
+    from tests.test_recipes import ingredient, make_recipe
+
+    user = onboarded()
+    rule = StorageRule.objects.create(
+        slug="cooked-grains", food_type="Cooked grains", fridge_days=4, freezer_days=60
+    )
+    cooked = ingredient("cooked-white-rice", **fdc(**RICE))
+    rice = make_recipe("rice", rule, title="Rice", lines=[(cooked, "600")], yield_amount="4")[1]
+    week = plan(user.household)
+    meal(week, rice)
+    for page in signed_in(live_server, user.household):
+        page.add_dinner = lambda day: meal(week, rice, day=day)
+        yield page
+
+
+def test_nutrition_updates_and_tints_what_changed(eating):
+    expect = sync_api.expect
+    page = eating
+    page.goto(page.base_url + "/nutrition/?week=2026-11-16")
+    page.evaluate("window.notReloaded = true")
+    tuesday = page.locator('[data-callie-item="day-2"]')
+    expect(tuesday).to_be_visible()
+    page.add_dinner(1)
+    changed(page, "plan")
+    expect(tuesday).to_have_class(re.compile(r"\bcallie-changed\b"))
+    # Monday's dinner and the daily average are the same as before, so they stay plain.
+    for item in ("day-1", "average"):
+        expect(page.locator(f'[data-callie-item="{item}"]')).not_to_have_class(
+            re.compile(r"\bcallie-changed\b")
+        )
+    assert page.evaluate("window.notReloaded") is True

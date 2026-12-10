@@ -12,7 +12,7 @@ A changed form asks before leaving (static/js/settings.js).
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}"><link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
 {% block content %}
   {% url 'accounts:settings' as settings_url %}
-  <div class="settings-page settings-page--form" data-callie-refresh="household account">
+  <div class="settings-page settings-page--form" data-callie-refresh="household account" data-callie-reload>
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
         <li><a href="{{ settings_url }}" data-settings-leave>Settings</a></li>

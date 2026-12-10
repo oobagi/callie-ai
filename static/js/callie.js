@@ -276,7 +276,11 @@
     account: "your account",
     library: "your saved plans",
   };
-  var ITEMS = "[data-callie-item], [data-meal-id], .shop-item, .meal-row, .settings-row, li.step, tbody > tr";
+  var ITEMS = [
+    "[data-callie-item]", "[data-meal-id]", ".shop-item", ".meal-row", ".settings-row", "li.step",
+    "tbody > tr", ".macro-eater", ".recipe-header__title", ".recipe-header__summary", ".macro-bar",
+    ".equipment-item", ".storage-row",
+  ].join(", ");
   var waiting = [];
 
   // A region names the parts it shows, space separated ("household account").
@@ -362,6 +366,16 @@
   function refresh(parts, force) {
     var regions = regionsFor(parts);
     if (!regions.length) return;
+    // A page whose scripts are bound to its form (a Settings edit page) is never swapped in
+    // place: it always gets the banner, and Refresh reloads the page.
+    var bound = regions.filter(function (region) {
+      return region.hasAttribute("data-callie-reload");
+    });
+    if (bound.length) {
+      if (force) location.reload();
+      else showBanner(parts, bound[0]);
+      return;
+    }
     var busy = regions.filter(editing);
     if (!force && busy.length) {
       showBanner(parts, busy[0]);
