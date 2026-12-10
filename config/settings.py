@@ -146,6 +146,8 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
+# Shared CSS, JS, and images live in the root static/ folder.
+STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 # Hashed, compressed files in production; collectstatic runs at image build.

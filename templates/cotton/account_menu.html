@@ -1,0 +1,20 @@
+{% comment %}
+The avatar at the bottom of the sidebar and its menu: Settings, theme, Log out.
+Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
+{% endcomment %}
+<c-vars user />
+<c-menu up label="Account" class="account-menu">
+  <c-slot name="trigger">
+    <button type="button" class="account-menu__trigger" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="Account">
+      <c-avatar :user="user" />
+    </button>
+  </c-slot>
+  <c-menu-item href="{% url 'accounts:settings' %}" icon="gear">Settings</c-menu-item>
+  <c-menu-item icon="moon" data-theme-toggle>Dark mode</c-menu-item>
+  <li>
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="dropdown-item dropdown-item--danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Log out</span></button>
+    </form>
+  </li>
+</c-menu>

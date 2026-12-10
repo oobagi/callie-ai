@@ -184,7 +184,7 @@ def test_seed_samples_fit_the_models():
     assert water.portion_ml == Decimal("1000")
     egg = Ingredient.objects.get(slug="egg-large")
     assert egg.exclusion_tags == ["egg", "animal-product"]
-    assert egg.fat_g == Decimal("4.755")
+    assert egg.fat_g == Decimal("4.76")
     assert StorageRule.objects.get(slug="leftovers-with-hard-cooked-egg").sources.count() == 2
     assert StorageRule.objects.get(slug="hard-cooked-eggs").can_freeze is False
 

@@ -1,0 +1,11 @@
+{% comment %}
+The five sections, in order. `variant` is "rail" (desktop sidebar) or "list" (phone menu).
+{% endcomment %}
+<c-vars variant="rail" current="" />
+<ul class="nav-links nav-links--{{ variant }}">
+  <c-nav-link section="planner" icon="calendar3" href="{% url 'planning:planner' %}" :current="current">Planner</c-nav-link>
+  <c-nav-link section="shopping" icon="basket" href="{% url 'planning:shopping' %}" :current="current">Shopping</c-nav-link>
+  <c-nav-link section="recipes" icon="book" href="{% url 'catalog:recipes' %}" :current="current">Recipes</c-nav-link>
+  <c-nav-link section="rotation" icon="arrow-repeat" href="{% url 'rotation:rotation' %}" :current="current">Rotation</c-nav-link>
+  <c-nav-link section="nutrition" icon="pie-chart" href="{% url 'planning:nutrition' %}" :current="current">Nutrition</c-nav-link>
+</ul>
