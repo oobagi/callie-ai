@@ -282,14 +282,14 @@
 }
 
 .list-card > li + li {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--divider);
 }
 
 .list-card__row {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-lg);
   color: inherit;
   text-decoration: none;
 }
@@ -807,8 +807,8 @@ a.list-card__row:focus-visible {
 }
 
 .review-row__value {
-  font-size: var(--text-callout);
-  line-height: var(--leading-callout);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
 
@@ -828,8 +828,4 @@ a.list-card__row:focus-visible {
 .review-row__chevron {
   flex: none;
   color: var(--text-secondary);
-}
-
-.review-row.has-warning {
-  background: var(--warning-muted);
 }
