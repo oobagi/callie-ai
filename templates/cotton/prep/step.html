@@ -27,7 +27,7 @@ JavaScript the form's Save button posts instead.
       <li class="prep-tag"><i class="bi bi-stopwatch" aria-hidden="true"></i>{{ row.time }}</li>
       {% if row.portions %}
         {% with count=row.portions|length %}
-          <li><button type="button" class="prep-tag prep-tag--feeds" popovertarget="feeds-{{ task.pk|default:forloop.counter }}" aria-expanded="false"><i class="bi bi-fork-knife" aria-hidden="true"></i>Feeds {{ count }} meal{{ count|pluralize }}</button><span class="ingredient-tip ingredient-tip--list" id="feeds-{{ task.pk|default:forloop.counter }}" popover role="tooltip"><span class="visually-hidden">Portions: </span>{% for portion in row.portions %}<span class="ingredient-tip__row"><span class="ingredient-tip__name">{{ portion.label }}</span>{% if portion.amount %}<span class="ingredient-tip__amount">{{ portion.amount }}</span>{% endif %}</span>{% endfor %}</span></li>
+          <li><button type="button" class="prep-tag prep-tag--feeds" popovertarget="feeds-{{ task.pk|default:row.item.step.pk }}" aria-expanded="false"><i class="bi bi-fork-knife" aria-hidden="true"></i>Feeds {{ count }} meal{{ count|pluralize }}</button><span class="ingredient-tip ingredient-tip--list" id="feeds-{{ task.pk|default:row.item.step.pk }}" popover role="tooltip"><span class="visually-hidden">Portions: </span>{% for portion in row.portions %}<span class="ingredient-tip__row"><span class="ingredient-tip__name">{{ portion.label }}</span>{% if portion.amount %}<span class="ingredient-tip__amount">{{ portion.amount }}</span>{% endif %}</span>{% endfor %}</span></li>
         {% endwith %}
       {% endif %}
     </ul>

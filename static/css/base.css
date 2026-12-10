@@ -2955,7 +2955,8 @@ html:not(.js) .ask-dock__shortcut {
 
 /* ---------- Ingredient Tip ---------- */
 
-/* An ingredient word inside step text: green, semibold, underlined. Pressed, it gets a tint. */
+/* An ingredient word inside step text: green and semibold, underlined on desktop only (as in
+   Penpot's phone and desktop frames). Pressed, it gets a tint. */
 .ingredient-word {
   display: inline;
   margin: 0;
@@ -2966,13 +2967,20 @@ html:not(.js) .ask-dock__shortcut {
   color: var(--accent-text);
   font: inherit;
   font-weight: 600;
-  text-decoration: underline;
+  text-decoration: none;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25rem;
   cursor: pointer;
 }
 
-.ingredient-word[aria-expanded="true"] {
+@media (min-width: 992px) {
+  .ingredient-word {
+    text-decoration: underline;
+  }
+}
+
+.ingredient-word[aria-expanded="true"],
+.ingredient-word[aria-expanded="true"]:focus-visible {
   background: var(--primary-muted);
   box-shadow: 0 0 0 var(--space-xs) var(--primary-muted);
   text-decoration: none;
