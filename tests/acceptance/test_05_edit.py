@@ -164,8 +164,11 @@ def test_settings_exclusion_badges_meals(site):
             if any(fishy.search(name) for name in names):
                 expect(row.get_by_role("button", name=warning)).to_be_visible()
                 badged += 1
-            elif any(CLEAN.search(name) for name in names) or site.hosted:
+            elif any(CLEAN.search(name) for name in names):
                 expect(row.get_by_role("button", name=warning)).to_have_count(0)
+                clean += 1
+            elif site.hosted and not row.get_by_role("button", name=warning).count():
+                # Live dishes can hide fish (anchovies in a dressing), so only some must be clean.
                 clean += 1
     assert badged, "no placed fish meal to check"
     assert clean, "no placed meal without fish to compare"
