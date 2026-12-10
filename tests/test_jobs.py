@@ -65,6 +65,9 @@ def test_job_of_a_killed_worker_runs_again():
         )
     retry_stalled_jobs.defer(timestamp=0)
 
+    # The first run resets the stalled job; a worker can finish before it sees the reset job,
+    # so a second start (like the next worker boot) runs it.
+    run_worker()
     run_worker()
 
     assert ProcrastinateJob.objects.get(pk=job_id).status == "succeeded"
