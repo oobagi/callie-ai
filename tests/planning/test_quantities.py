@@ -12,8 +12,10 @@ from planning.services.quantities import (
     DimensionMismatch,
     Quantity,
     QuantityError,
+    display_units,
     format_quantity,
     parse_quantity,
+    split_quantity,
 )
 
 
@@ -239,3 +241,32 @@ def test_formatted_text_parses_back_in_the_same_dimension(units, amount):
     for dimension in (MASS, VOLUME):
         shown = format_quantity(Decimal(amount), dimension, units)
         assert parse_quantity(shown, dimension).dimension == dimension
+
+
+@pytest.mark.parametrize(
+    ("amount", "dimension", "units", "expected"),
+    [
+        ("2.5", COUNT, METRIC, ("2.5", "")),
+        ("1100", MASS, METRIC, ("1.1", "kg")),
+        ("236.5882365", VOLUME, US, ("1", "cups")),
+        ("473.176473", VOLUME, US, ("2", "cups")),
+    ],
+)
+def test_split_quantity_uses_the_unit_tables_symbols(amount, dimension, units, expected):
+    assert split_quantity(Decimal(amount), dimension, units) == expected
+
+
+def test_one_cup_still_formats_singular():
+    assert format_quantity(Decimal("236.5882365"), VOLUME, US) == "1 cup"
+
+
+def test_display_units_lists_the_ladder_smallest_first():
+    assert [symbol for symbol, _ in display_units(VOLUME, US)] == [
+        "tsp",
+        "tbsp",
+        "cups",
+        "qt",
+        "gal",
+    ]
+    assert display_units(MASS, METRIC)[1] == ("kg", Decimal(1000))
+    assert display_units(COUNT, US) == []

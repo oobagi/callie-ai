@@ -56,7 +56,7 @@
       {{ ingredients.management_form }}
       <ul class="recipe-panel line-list" role="list" data-formset-list>
         {% for form in ingredients %}{% include "recipes/_ingredient_line.html" %}{% endfor %}
-        <li class="line-list__add"><button type="button" class="add-row" data-formset-add><i class="bi bi-plus-lg" aria-hidden="true"></i>Add an ingredient</button></li>
+        <li class="line-list__add"><button type="button" class="add-row" data-formset-add><c-icon name="plus" />Add an ingredient</button></li>
       </ul>
       <template data-formset-template>{% with form=ingredients.empty_form %}{% include "recipes/_ingredient_line.html" %}{% endwith %}</template>
     </fieldset>
@@ -66,7 +66,7 @@
       {{ steps.management_form }}
       <ol class="recipe-panel line-list step-rows" data-formset-list>
         {% for form in steps %}{% include "recipes/_step_line.html" %}{% endfor %}
-        <li class="line-list__add"><button type="button" class="add-row" data-formset-add><i class="bi bi-plus-lg" aria-hidden="true"></i>Add a step</button></li>
+        <li class="line-list__add"><button type="button" class="add-row" data-formset-add><c-icon name="plus" />Add a step</button></li>
       </ol>
       <template data-formset-template>{% with form=steps.empty_form %}{% include "recipes/_step_line.html" %}{% endwith %}</template>
     </fieldset>

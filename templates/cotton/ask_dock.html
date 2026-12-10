@@ -1,21 +1,34 @@
 {% load static %}
 {% comment %}
 Ask Callie dock (Penpot "Ask Callie Dock"): the one way into Callie, floating at the bottom of
-every signed-in page on phone and desktop (docs/design.md, docs/experience.md#callie).
+every signed-in page on phone and desktop (docs/design.md, docs/experience.md#callie). The same
+pill is the composer inside the Callie panel.
   section              nav_section; picks Penpot's placeholder for that section
   placeholder          phone text; overrides the section's on detail pages
   desktop_placeholder  desktop text (Penpot words it differently); base.js swaps it in at 992 px
-Sending opens the Callie page with the message in `q`; Cmd+K or Ctrl+K focuses the box (base.js).
-The chat itself is #66.
+  composer             the panel's message box: posts the message with htmx, no ⌘K hint
+Without JS, sending opens the Callie page with the message in `q`. With JS (callie.js), the dock
+opens the Callie panel and sends from there; Cmd+K or Ctrl+K opens it too.
+Both key hints are in the HTML; theme.js marks Macs before first paint and CSS shows one.
 {% endcomment %}
-<c-vars section="" placeholder="" desktop_placeholder="" />
+<c-vars section="" placeholder="" desktop_placeholder="" :composer="False" />
+{% if composer %}
+  <form class="ask-dock ask-dock--composer" method="post" action="{% url 'ai:chat_send' %}" aria-label="Message Callie"
+        hx-post="{% url 'ai:chat_send' %}" hx-target="#callie-turns" hx-swap="beforeend" data-callie-composer>
+    <img class="ask-dock__mascot" src="{% static 'img/callie-tight.png' %}" width="36" height="31" alt="">
+    <input type="hidden" name="context" value="" data-callie-context-input>
+    <input class="ask-dock__input" type="text" name="text" maxlength="2000" autocomplete="off" aria-label="Message Callie" placeholder="Message Callie..." required data-callie-input>
+    <c-button type="submit" variant="primary" size="md" icon="arrow-up" label="Send" class="ask-dock__send" />
+  </form>
+{% else %}
 <div class="ask-dock-slot">
-  <form class="ask-dock" method="get" action="{% url 'ai:callie' %}" aria-label="Ask Callie">
-    <img class="ask-dock__mascot" src="{% static 'img/callie.png' %}" width="40" height="35" alt="">
+  <form class="ask-dock" method="get" action="{% url 'ai:callie' %}" aria-label="Ask Callie" data-callie-dock>
+    <img class="ask-dock__mascot" src="{% static 'img/callie-tight.png' %}" width="36" height="31" alt="">
     <input class="ask-dock__input" type="text" name="q" autocomplete="off" aria-label="Message Callie" data-ask-dock
            placeholder="{% if placeholder %}{{ placeholder }}{% elif section == 'planner' %}Ask Callie to swap a meal...{% elif section == 'shopping' %}Ask Callie about your list...{% elif section == 'recipes' %}Ask Callie for a recipe...{% elif section == 'rotation' %}Ask Callie to skip a week...{% elif section == 'nutrition' %}Ask Callie about nutrition...{% elif section == 'settings' %}Ask Callie about settings...{% else %}Message Callie...{% endif %}"
            data-desktop-placeholder="{% if desktop_placeholder %}{{ desktop_placeholder }}{% elif placeholder %}{{ placeholder }}{% elif section == 'planner' %}Ask Callie to change this week...{% elif section == 'shopping' %}Ask Callie to add or swap items...{% elif section == 'recipes' %}Ask Callie for a recipe idea...{% elif section == 'rotation' %}Ask Callie about your rotation...{% elif section == 'nutrition' %}Ask Callie about your nutrition...{% elif section == 'settings' %}Ask Callie about settings...{% else %}Message Callie...{% endif %}">
-    <kbd class="ask-dock__shortcut" aria-hidden="true">⌘K</kbd>
+    <kbd class="ask-dock__shortcut" aria-hidden="true"><span class="ask-dock__key-mac">⌘K</span><span class="ask-dock__key-other">Ctrl K</span></kbd>
     <c-button type="submit" variant="primary" size="md" icon="arrow-up" label="Send" class="ask-dock__send" />
   </form>
 </div>
+{% endif %}

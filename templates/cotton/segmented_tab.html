@@ -1,8 +1,10 @@
 {% comment %}
 One option in <c-segmented-tabs>. The label text is the slot.
-  name, value   required
+  name, value   required for a radio option
   checked       picked on load; pass checked="{% if ... %}1{% endif %}" from a loop
+  href          makes the option a link instead (the group needs `links`); `checked` marks
+                the current page
 Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
-<c-vars name value :checked="False" />
-<label class="segmented__option"><input type="radio" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %} {{ attrs }}><span>{{ slot }}</span></label>
+<c-vars name="" value="" href="" :checked="False" />
+{% if href %}<a class="segmented__option" href="{{ href }}"{% if checked %} aria-current="page"{% endif %} {{ attrs }}><span>{{ slot }}</span></a>{% else %}<label class="segmented__option"><input type="radio" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %} {{ attrs }}><span>{{ slot }}</span></label>{% endif %}

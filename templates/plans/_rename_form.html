@@ -1,0 +1,4 @@
+<form id="plan-rename-form-{{ suffix }}" method="post" action="{% url 'planning:plan_rename' template.pk %}">
+  {% csrf_token %}
+  <c-input name="name" label="Plan name" id="plan-name-{{ suffix }}" value="{{ template.name }}" maxlength="120" required="" autocomplete="off" />
+</form>

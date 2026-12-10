@@ -113,7 +113,8 @@ def register_runner(*kinds: str) -> Callable[[Runner], Runner]:
 
 
 def _cancel_requested(run_id: int) -> bool:
-    return GenerationRun.objects.filter(pk=run_id, cancel_requested=True).exists()
+    """True once the user cancels, or once the run is gone (its household was deleted)."""
+    return not GenerationRun.objects.filter(pk=run_id, cancel_requested=False).exists()
 
 
 def _owner_problem(run: GenerationRun) -> str:

@@ -1,0 +1,19 @@
+{% comment %}
+Mobile Week Strip (Penpot "Mobile Week Strip"): weekday letters, the plan bar row, dates, and a
+mark per day (a dot for meals, a flame for a cook day). The bar row always keeps its height, so
+the strip is the same with or without a plan.
+  days   planning.views.Day list, Monday first
+  bars   planning.views.PlanBar list
+{% endcomment %}
+<c-vars days bars />
+<nav class="week-strip" aria-label="Days this week">
+  {% for day in days %}<span class="week-strip__weekday{% if day.is_selected %} is-selected{% elif day.is_past %} is-past{% endif %}" style="grid-column: {{ forloop.counter }};" aria-hidden="true">{{ day.date|date:"D"|upper }}</span>{% endfor %}
+  <div class="week-strip__bars">{% for bar in bars %}<c-planner.plan-bar :bar="bar" size="sm" />{% endfor %}</div>
+  {% for day in days %}
+    <a class="week-strip__day{% if day.is_selected %} is-selected{% endif %}{% if day.is_past %} is-past{% endif %}" style="grid-column: {{ forloop.counter }};" href="{{ day.url }}"{% if day.is_selected %} aria-current="date"{% endif %}>
+      <span class="visually-hidden">{{ day.date|date:"l, F j" }}</span>
+      <span class="week-strip__date" aria-hidden="true">{{ day.date.day }}</span>
+      <span class="week-strip__mark" aria-hidden="true">{% if day.cook %}<c-icon name="flame" />{% elif day.meals %}<span class="week-strip__dot"></span>{% endif %}</span>
+    </a>
+  {% endfor %}
+</nav>

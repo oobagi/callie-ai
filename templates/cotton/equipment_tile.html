@@ -1,0 +1,15 @@
+{% comment %}
+Equipment Tile (Penpot "Equipment Tile"): a picture and the name. Missing equipment is dimmed
+and says so to screen readers.
+  tile   an EquipmentTile from planning.views (equipment, image, owned)
+{% endcomment %}
+{% load static %}
+<c-vars tile />
+<li class="equipment-tile{% if not tile.owned %} equipment-tile--missing{% endif %}">
+  {% if tile.image %}
+    <img class="equipment-tile__img" src="{% static tile.image %}" width="64" height="64" alt="">
+  {% else %}
+    <span class="equipment-tile__img equipment-tile__img--icon" aria-hidden="true"><c-icon name="flame" /></span>
+  {% endif %}
+  <span class="equipment-tile__name">{{ tile.equipment.name }}{% if not tile.owned %}<span class="visually-hidden"> (you don't have this)</span>{% endif %}</span>
+</li>

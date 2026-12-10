@@ -180,6 +180,28 @@ def format_quantity(amount: object, dimension: str, units: str = METRIC) -> str:
 
     Counts stay plain numbers in both systems; the caller adds the noun.
     """
+    number, symbol = split_quantity(amount, dimension, units)
+    if symbol == "cups" and Decimal(number) <= 1:
+        symbol = "cup"  # "1 cup", "0.5 cup", like recipe cards
+    return f"{number} {symbol}" if symbol else number
+
+
+def display_units(dimension: str, units: str = METRIC) -> list[tuple[str, Decimal]]:
+    """The units an amount can show in, smallest first, as (symbol, base units per one).
+
+    Empty for counts. Symbols are the ones `split_quantity` returns, like "cups".
+    """
+    _check_units(units)
+    if _check_dimension(dimension) == COUNT:
+        return []
+    return [(unit.symbol, unit.factor) for unit in _TABLE[(dimension, units)]]
+
+
+def split_quantity(amount: object, dimension: str, units: str = METRIC) -> tuple[str, str]:
+    """A stored base amount as the number and unit it displays in: ("2.2", "lb").
+
+    The unit is "" for counts and always a `display_units` symbol, so one cup is ("1", "cups").
+    """
     quantity = amount if isinstance(amount, Quantity) else Quantity(amount, dimension)
     if quantity.dimension != dimension:
         raise DimensionMismatch(f"Quantity is {quantity.dimension}, not {dimension}")
@@ -187,7 +209,7 @@ def format_quantity(amount: object, dimension: str, units: str = METRIC) -> str:
     base = quantity.amount
 
     if dimension == COUNT:
-        return _number(_display_value(_round(base)))
+        return _number(_display_value(_round(base))), ""
 
     ladder = _TABLE[(dimension, units)]
     index = max(i for i, unit in enumerate(ladder) if unit.reached_by(base))
@@ -198,11 +220,7 @@ def format_quantity(amount: object, dimension: str, units: str = METRIC) -> str:
         unit = ladder[index]
         # Show at least the threshold so 15.9 oz reads "1 lb", not "0.99 lb".
         value = max(_round(base / unit.factor), _round(unit.minimum / unit.factor))
-    value = _display_value(value)
-    symbol = ladder[index].symbol
-    if symbol == "cups" and value <= 1:
-        symbol = "cup"  # "1 cup", "0.5 cup", like recipe cards
-    return f"{_number(value)} {symbol}"
+    return _number(_display_value(value)), ladder[index].symbol
 
 
 def _display_value(value: Decimal) -> Decimal:

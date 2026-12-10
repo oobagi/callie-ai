@@ -1,0 +1,8 @@
+{% comment %}
+Recipe thumbnail. Recipes have no photos yet, so this is the muted tile Penpot uses for a meal
+without one ("Eating out"), with the kind's icon.
+  size   sm (36, calendar chips) | md (52, meal rows) | photo (full width, Up next card)
+  kind   the recipe kind: dish | snack | component
+{% endcomment %}
+<c-vars size="md" kind="dish" />
+<span class="meal-thumb meal-thumb--{{ size }}" aria-hidden="true">{% if kind == 'component' %}<c-icon name="layers" />{% elif kind == 'snack' %}<c-icon name="coffee" />{% else %}<c-icon name="egg-fried" />{% endif %}</span>

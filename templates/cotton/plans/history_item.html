@@ -1,0 +1,12 @@
+{% comment %}
+History Item (Penpot "History Item"): who made a change, what changed, and when.
+  row   a HistoryRow from planning.views
+{% endcomment %}
+<c-vars row />
+<li class="history-item">
+  <span class="history-item__icon" aria-hidden="true"><c-icon name="{{ row.icon }}" /></span>
+  <span class="history-item__text">
+    <span class="history-item__summary">{{ row.who }}: {{ row.text }}</span>
+    <span class="history-item__when">{{ row.when }}</span>
+  </span>
+</li>

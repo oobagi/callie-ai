@@ -1,0 +1,27 @@
+<section id="plan-results" class="plan-results" aria-label="Saved plans" aria-live="polite">
+  {% if cards %}
+    <ul class="plan-grid" role="list">
+      {% for card in cards %}
+        <li><c-plans.card :card="card" /></li>
+      {% endfor %}
+    </ul>
+  {% elif query %}
+    <c-empty-state icon="search">
+      <c-slot name="title">No plans match "{{ query }}"</c-slot>
+      Try a different search.
+      <c-slot name="actions"><c-button variant="primary" size="xs" href="{% url 'planning:saved_plans' %}{% if view != 'all' %}?view={{ view }}{% endif %}">Clear search</c-button></c-slot>
+    </c-empty-state>
+  {% elif all_archived %}
+    <c-empty-state icon="archive">
+      <c-slot name="title">No saved plans</c-slot>
+      All your plans are archived.
+      <c-slot name="actions"><c-button variant="secondary" size="xs" href="{% url 'planning:saved_plans' %}?view=archived">Show archived</c-button></c-slot>
+    </c-empty-state>
+  {% else %}
+    <c-empty-state icon="{% if view == 'favorites' %}heart{% elif view == 'in_planner' %}calendar-check{% elif view == 'drafts' %}notebook-text{% elif view == 'archived' %}archive{% else %}notebook-text{% endif %}">
+      <c-slot name="title">{% if view == "favorites" %}No favorite plans{% elif view == "in_planner" %}Nothing in your planner{% elif view == "drafts" %}No drafts{% elif view == "archived" %}No archived plans{% else %}No saved plans{% endif %}</c-slot>
+      {% if view == "favorites" %}Heart a plan to keep it here.{% elif view == "in_planner" %}Place a plan and it shows up here.{% elif view == "drafts" %}New plans wait here until you save or discard them.{% elif view == "archived" %}Plans you archive leave the list but keep their history.{% endif %}
+      <c-slot name="actions"><c-button variant="secondary" size="xs" href="{% url 'planning:saved_plans' %}">Show all plans</c-button></c-slot>
+    </c-empty-state>
+  {% endif %}
+</section>

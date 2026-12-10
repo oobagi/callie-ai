@@ -29,11 +29,11 @@ from catalog.templatetags.recipes import DIMENSION_FOR_UNIT
 from rotation.services.weeks import household_today
 
 FILTERS = [
-    (service.Show.ALL, "All", "grid"),
+    (service.Show.ALL, "All", "layout-grid"),
     (service.Show.FAVORITES, "Favorites", "heart"),
-    (service.Show.MINE, "My recipes", "person"),
-    (service.Show.QUICK, "Under 30 min", "stopwatch"),
-    (service.Show.FREEZES, "Freezes well", "snow"),
+    (service.Show.MINE, "My recipes", "chef-hat"),
+    (service.Show.QUICK, "Under 30 min", "timer"),
+    (service.Show.FREEZES, "Freezes well", "snowflake"),
 ]
 
 
@@ -152,6 +152,13 @@ def recipe_detail(request, pk):
             (ingredient, _ingredient_form(ingredient))
             for ingredient in dict.fromkeys(household_ingredients)
         ],
+        # What a message to Callie from here is about ("make this lighter").
+        callie_context={
+            "page": "recipe",
+            "recipe": recipe.pk,
+            "kind": "recipe",
+            "label": f"Recipe · {version.title}",
+        },
     )
     return render(request, "recipes/detail.html", context)
 

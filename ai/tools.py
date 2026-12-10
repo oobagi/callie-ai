@@ -12,16 +12,22 @@
 - An asks-first tool is registered with `asks_first` and calls `ask(ctx, question)` after its
   checks pass. The first call pauses the turn with that question; the call runs for real only
   when the user confirms, and checks everything again then.
+- A bad call is a `Refusal`: a retry whose message is JSON with an `error` code, a plain
+  `message`, and details such as `current_revision`, so the model can fix the call and retry.
+  `service` runs a service function on Django's thread and turns its errors into refusals.
 - `owned` looks an ID up inside the household; a miss is a retry for the model, never a leak.
+- `chat_tools` are in-app only (turn Undo); MCP never lists them.
 - `StepToolset` wraps the tool sets for a turn: it checks the cancel flag before each call and
   logs every call on the run.
 """
 
+import json
 from dataclasses import dataclass
 from typing import Any
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import transaction
 from django.http import Http404
 from pydantic import BaseModel
@@ -31,8 +37,10 @@ from pydantic_core import to_jsonable_python
 
 from accounts.models import Household
 from accounts.scoping import get_for_household_or_404
+from catalog.services.recipes import RecipeEditError
 from planning.models import ChangeSource
-from planning.services.edits import Actor
+from planning.services.batches import PlanValidationError
+from planning.services.edits import Actor, EditError, NothingToUndo, StaleRevision
 
 from .limits import callie_budget_left, plans_used_this_week, weekly_budget
 from .usage import log_tool_call
@@ -71,7 +79,12 @@ class Step(BaseModel):
     data: dict[str, Any] = {}
 
 
-callie_tools: FunctionToolset[CallieDeps] = FunctionToolset()
+# How many times the model may retry one tool after a refusal.
+TOOL_RETRIES = 3
+
+callie_tools: FunctionToolset[CallieDeps] = FunctionToolset(max_retries=TOOL_RETRIES)
+# In-app only: tools that need the chat, like turn Undo.
+chat_tools: FunctionToolset[CallieDeps] = FunctionToolset(max_retries=TOOL_RETRIES)
 # Only with AI_MODEL=test, so the scripted test turn can pause without keys.
 test_tools: FunctionToolset[CallieDeps] = FunctionToolset()
 
@@ -93,6 +106,71 @@ def ask(ctx: RunContext[CallieDeps], question: str) -> None:
         raise ApprovalRequired(metadata={"question": question})
 
 
+# Refusal codes (docs/ai.md#the-agent).
+NOT_FOUND = "not_found"
+STALE_REVISION = "stale_revision"
+INVALID = "invalid"
+PLAN_ERROR = "plan_error"
+FIRM_EXCLUSION = "firm_exclusion"
+NOTHING_TO_UNDO = "nothing_to_undo"
+
+UNKNOWN_ID = "Nothing with that ID in this household."
+STALE = "The plan changed since you read it. Read it again and retry with its new revision."
+
+
+class BreaksFirmExclusion(Exception):
+    """An edit would break a firm exclusion. It is rolled back; `problems` say why."""
+
+    def __init__(self, problems: list[str]):
+        self.problems = problems
+        super().__init__("; ".join(problems))
+
+
+class Refusal(ModelRetry):
+    """A tool call Python refused. The model gets `error` as JSON and can retry."""
+
+    def __init__(self, code: str, message: str, **details: Any):
+        self.error = {"error": code, "message": message, **details}
+        super().__init__(json.dumps(self.error, default=str))
+
+
+def _refusal(error: Exception) -> Refusal | None:
+    match error:
+        case ObjectDoesNotExist() | Http404():
+            return Refusal(NOT_FOUND, UNKNOWN_ID)
+        case StaleRevision():
+            return Refusal(STALE_REVISION, STALE, current_revision=getattr(error, "current", None))
+        case BreaksFirmExclusion():
+            return Refusal(
+                FIRM_EXCLUSION,
+                "That breaks a firm exclusion, so it wasn't made. The user can still make it by "
+                "hand.",
+                problems=error.problems,
+            )
+        case NothingToUndo():
+            return Refusal(NOTHING_TO_UNDO, str(error))
+        case PlanValidationError():
+            problems = [problem.message for problem in error.errors][:10]
+            return Refusal(PLAN_ERROR, "That would leave the plan with errors.", problems=problems)
+        case EditError() | RecipeEditError():
+            return Refusal(INVALID, str(error))
+        case ValidationError():
+            return Refusal(INVALID, " ".join(error.messages))
+    return None
+
+
+async def service(function, *args, **kwargs):
+    """Run a service function on Django's thread. Its errors become refusals the model can act
+    on; anything else is a real failure."""
+    try:
+        return await sync_to_async(function)(*args, **kwargs)
+    except Exception as error:
+        refusal = _refusal(error)
+        if refusal is None:
+            raise
+        raise refusal from None
+
+
 async def owned(ctx: RunContext[CallieDeps], model_or_queryset, *, via="household", **lookup):
     """The household's object, or a retry telling the model the ID is unknown."""
     try:
@@ -100,7 +178,7 @@ async def owned(ctx: RunContext[CallieDeps], model_or_queryset, *, via="househol
             model_or_queryset, ctx.deps.household, via=via, **lookup
         )
     except Http404:
-        raise ModelRetry("Nothing with that ID in this household.") from None
+        raise Refusal(NOT_FOUND, UNKNOWN_ID) from None
 
 
 class AskSkipped(Exception):
@@ -122,6 +200,9 @@ class StepToolset(WrapperToolset[CallieDeps]):
                 result = await super().call_tool(name, tool_args, ctx, tool)
         except ApprovalRequired as asked:
             await self._log(ctx, name, tool_args, {"asked": (asked.metadata or {}).get("question")})
+            raise
+        except Refusal as refusal:
+            await self._log(ctx, name, tool_args, refusal.error)
             raise
         except ModelRetry as retry:
             await self._log(ctx, name, tool_args, {"error": retry.message})
@@ -168,7 +249,7 @@ def _words(name: str) -> str:
 
 
 def turn_toolsets(test_mode: bool) -> list[AbstractToolset[CallieDeps]]:
-    toolsets = [callie_tools, test_tools] if test_mode else [callie_tools]
+    toolsets = [callie_tools, chat_tools, test_tools] if test_mode else [callie_tools, chat_tools]
     return [StepToolset(toolset) for toolset in toolsets]
 
 
