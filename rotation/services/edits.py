@@ -3,7 +3,8 @@
 
 - A week is one RotationRun, so a skip is a run with `skipped` set. The placement task (#42)
   leaves any week with a run alone, so a skipped week stays skipped on every rerun. Don't skip
-  deletes the skip run and the week lands as usual.
+  deletes the skip run and the week lands as usual. Skipping a Callie week whose AI run is still
+  going cancels that run, so no model call or draft comes after the skip.
 - Edits change only weeks that haven't landed: a decided week (started, placed, or with a Callie
   draft) keeps its run, dated plan, and progress. Week k uses row k mod length until a row edit.
   Each add, remove, or move then re-anchors the rotation from the stored result of the latest
@@ -32,12 +33,14 @@ from django.db import transaction
 from accounts.models import Household
 from ai.models import RunState
 from ai.requests import MAX_PROMPT
+from ai.runs import cancel_run
 from catalog.models import Recipe, RecipeVersion
 from planning.models import MAX_DAYS, ChangeSource, MealSlot, PlanState, PlanTemplate
 from planning.services.batches import ViewMeal
 from planning.services.edits import Actor, EditError
 from planning.services.placement import _hidden_template, _recipe_version, remove_plan
 from rotation.models import Rotation, RotationEntry, RotationRun, RunResult
+from rotation.services.callie import has_approved_plan, has_live_draft, land_approved
 from rotation.services.placement import place_due_weeks
 from rotation.services.weeks import (
     WEEK,
@@ -108,13 +111,18 @@ def _keep_row(rotation: Rotation, run: RotationRun, today: datetime.date) -> Non
     """Don't skip or Try again on a week before the last row edit's anchor: that week's row was
     settled by what it stored, not by the week math (which uses the new order). Move the anchor
     back to that week at that row, so every placement path (now, the hourly task, turning on)
-    lands it there. Later weeks come out the same. Call with the rotation row locked."""
-    if not (run.entry_id and rotation.anchor_week and run.week_start < rotation.anchor_week):
+    lands it there. Later weeks come out the same. Call with the rotation row locked.
+
+    If that week's row was removed, the week takes the anchor's row, the one a removal hands
+    the week after, and later weeks follow on from it, so no row lands twice in a row."""
+    if not (rotation.anchor_week and run.week_start < rotation.anchor_week):
         return
     rows = _rows(rotation)
     position = next((i for i, row in enumerate(rows) if row.pk == run.entry_id), None)
-    if position is None:  # The row is gone: the week math picks, as for any other week.
-        return
+    if position is None:
+        if run.entry_id is not None or run.week_start + WEEK != rotation.anchor_week:
+            return  # The week math picks, as for any other week.
+        position = rotation.anchor_position
     rotation.anchor_week, rotation.anchor_position = run.week_start, position
     rotation.save(update_fields=["anchor_week", "anchor_position", "updated_at"])
     for later in rotation.runs.filter(
@@ -252,7 +260,11 @@ def skip_week(
             raise EditError("That week is over.")
         if start < rotation.started_on:
             raise EditError("The rotation hadn't started that week.")
-        run = rotation.runs.select_related("meal_plan").filter(week_start=start).first()
+        run = (
+            rotation.runs.select_related("meal_plan", "generation_run")
+            .filter(week_start=start)
+            .first()
+        )
         if run is not None and run.skipped:
             return run
         if run is None:
@@ -263,13 +275,16 @@ def skip_week(
             if not confirm:
                 raise OnPlanner(run)
             remove_plan(plan, actor or Actor(household.owner, ChangeSource.MANUAL))
+        ai_run = run.generation_run
+        if ai_run is not None and ai_run.state in (
+            RunState.QUEUED,
+            RunState.RUNNING,
+            RunState.WAITING,
+        ):
+            cancel_run(ai_run)  # a running one stops before its next model call
         run.skipped, run.result, run.reason, run.meal_plan = True, RunResult.SKIPPED, "", None
         run.save()
         return run
-
-
-# AI run states with no draft to keep when a skipped Callie week comes back.
-_NO_DRAFT_STATES = (RunState.FAILED, RunState.CANCELLED, RunState.DISCARDED)
 
 
 def unskip_week(
@@ -279,7 +294,9 @@ def unskip_week(
     week; if it is due now it lands right away. Returns the runs made now.
 
     A Callie week whose draft is still live keeps its run and goes back to draft waiting, so no
-    second AI run starts. Returns no runs then.
+    second AI run starts; returns no runs then. One approved before the skip places its saved
+    plan again and returns its run. Any other Callie week (its run failed, was cancelled, or was
+    discarded) drafts afresh.
 
     A week that started stays skipped (it would land with days already gone). Doing nothing when
     the week isn't skipped keeps a double tap harmless.
@@ -294,7 +311,10 @@ def unskip_week(
         if start <= today:
             raise EditError("This week has started, so it stays skipped.")
         ai_run = run.generation_run
-        if ai_run is not None and ai_run.state not in _NO_DRAFT_STATES:
+        if has_approved_plan(ai_run):
+            land_approved(household, run)
+            return [run]
+        if has_live_draft(ai_run):
             # A Callie week keeps its draft: back to waiting, not a second AI run.
             run.skipped, run.result, run.reason = False, RunResult.DRAFT_WAITING, ""
             run.save(update_fields=["skipped", "result", "reason", "updated_at"])
