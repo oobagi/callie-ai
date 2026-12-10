@@ -7,6 +7,6 @@ Write value="{{ query }}" instead.
 {% endcomment %}
 <c-vars name label value="" class="" />
 <div class="search-field {{ class }}" role="presentation">
-  <i class="bi bi-search search-field__icon" aria-hidden="true"></i>
+  <c-icon name="search" class="search-field__icon" />
   <input class="search-field__input" type="search" name="{{ name }}" value="{{ value }}" placeholder="{{ label }}" aria-label="{{ label }}" autocomplete="off" {{ attrs }}>
 </div>

@@ -7,7 +7,7 @@ to Settings and Log out.
   <div class="nav-menu__header">
     {% load static %}<img src="{% static 'img/callie.png' %}" width="40" height="35" alt="">
     <h2 class="nav-menu__title" id="nav-menu-title">Callie AI</h2>
-    <c-button variant="secondary" size="sm" icon="x-lg" label="Close menu" data-bs-dismiss="offcanvas" />
+    <c-button variant="secondary" size="sm" icon="x" label="Close menu" data-bs-dismiss="offcanvas" />
   </div>
   <nav aria-label="Main">
     <c-nav-links variant="list" :current="current" />
@@ -19,11 +19,11 @@ to Settings and Log out.
         <span class="account-row__name">{% firstof user.get_full_name user.email user.get_username %}</span>
         <span class="account-row__sub">Settings</span>
       </span>
-      <i class="bi bi-chevron-right account-row__chevron" aria-hidden="true"></i>
+      <c-icon name="chevron-right" class="account-row__chevron" />
     </a>
     <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}
-      <c-button type="submit" variant="secondary" size="md" icon="box-arrow-right" class="btn-danger-label w-100">Log out</c-button>
+      <c-button type="submit" variant="secondary" size="md" icon="log-out" class="btn-danger-label w-100">Log out</c-button>
     </form>
   </div>
 </div>

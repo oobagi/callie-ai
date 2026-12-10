@@ -25,7 +25,7 @@ _groceries.html, _side.html, and _history.html.
       <h1 class="plan-header__title">{{ template.name|default:"Plan" }}</h1>
       <p class="plan-header__summary">
         {% if template.is_draft %}<span class="plan-badge plan-badge--draft">Draft</span>{% elif template.is_archived %}<span class="plan-badge">Archived</span>{% endif %}
-        {% if breaks_restrictions %}<span class="plan-badge plan-badge--warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Check diet</span>{% endif %}
+        {% if breaks_restrictions %}<span class="plan-badge plan-badge--warning"><c-icon name="triangle-exclamation-point" />Check diet</span>{% endif %}
         {{ template.days }} day{{ template.days|pluralize }}
       </p>
     </div>

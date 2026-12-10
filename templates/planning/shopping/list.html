@@ -4,7 +4,7 @@ block after each change.
 {% endcomment %}
 <div id="shopping-list" class="shop-list">
   {% if empty %}
-    <c-empty-state icon="basket" title="Nothing to buy yet" class="shop-empty">
+    <c-empty-state icon="shopping-basket" title="Nothing to buy yet" class="shop-empty">
       Put a plan on the calendar and its groceries show up here.
       <c-slot name="actions">
         <c-button variant="primary" size="xs" href="{% url 'planning:planner' %}">Plan a new week</c-button>

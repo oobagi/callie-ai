@@ -11,6 +11,6 @@ from, and who's eating.
     <p class="meal-card__slot">{% if kicker %}{{ kicker }} · {% endif %}{{ item.slot_label }}</p>
     <h2 class="meal-card__title"><a href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}">{{ item.title }}</a></h2>
     {% if item.batch_note or item.meal.is_frozen %}<p class="meal-card__meta">{% if item.meal.is_frozen %}Thaw first{% if item.batch_note %} · {% endif %}{% endif %}{% if item.batch_note %}{% if item.meal.is_frozen %}{{ item.batch_note|lower }}{% else %}{{ item.batch_note }}{% endif %}{% endif %}</p>{% endif %}
-    {% if item.eaters %}<p class="meal-card__eaters"><i class="bi bi-person" aria-hidden="true"></i>{{ item.eaters }}</p>{% endif %}
+    {% if item.eaters %}<p class="meal-card__eaters"><c-icon name="user" />{{ item.eaters }}</p>{% endif %}
   </div>
 </article>

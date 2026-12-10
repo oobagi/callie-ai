@@ -1,3 +1,3 @@
 {% comment %}A field-level error under a group of controls. Empty renders nothing.{% endcomment %}
 <c-vars id="" message="" />
-{% if message %}<p class="onboarding-error" id="{{ id }}" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ message }}</p>{% endif %}
+{% if message %}<p class="onboarding-error" id="{{ id }}" role="alert"><c-icon name="circle-exclamation-point" /> {{ message }}</p>{% endif %}

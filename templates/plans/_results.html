@@ -18,7 +18,7 @@
       <c-slot name="actions"><c-button variant="secondary" size="xs" href="{% url 'planning:saved_plans' %}?view=archived">Show archived</c-button></c-slot>
     </c-empty-state>
   {% else %}
-    <c-empty-state icon="{% if view == 'favorites' %}heart{% elif view == 'in_planner' %}calendar-check{% elif view == 'drafts' %}journal-text{% elif view == 'archived' %}archive{% else %}journal-text{% endif %}">
+    <c-empty-state icon="{% if view == 'favorites' %}heart{% elif view == 'in_planner' %}calendar-check{% elif view == 'drafts' %}notebook-text{% elif view == 'archived' %}archive{% else %}notebook-text{% endif %}">
       <c-slot name="title">{% if view == "favorites" %}No favorite plans{% elif view == "in_planner" %}Nothing in your planner{% elif view == "drafts" %}No drafts{% elif view == "archived" %}No archived plans{% else %}No saved plans{% endif %}</c-slot>
       {% if view == "favorites" %}Heart a plan to keep it here.{% elif view == "in_planner" %}Place a plan and it shows up here.{% elif view == "drafts" %}New plans wait here until you save or discard them.{% elif view == "archived" %}Plans you archive leave the list but keep their history.{% endif %}
       <c-slot name="actions"><c-button variant="secondary" size="xs" href="{% url 'planning:saved_plans' %}">Show all plans</c-button></c-slot>

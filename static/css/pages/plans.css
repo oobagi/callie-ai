@@ -34,7 +34,7 @@
   height: 2.25rem;
 }
 
-.plans-filter .bi {
+.plans-filter .icon {
   font-size: var(--text-subhead);
   line-height: 1;
 }
@@ -316,7 +316,7 @@
 }
 
 /* Unfavorite in the More menu shows the same red heart as the cards. */
-.plan-menu .bi-heart-fill {
+.plan-menu .icon--filled {
   color: var(--macro-proteins);
 }
 

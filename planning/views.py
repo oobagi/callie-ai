@@ -125,7 +125,7 @@ class PlacePlanView(PlaceholderView):
 
 
 FILTERS = [
-    (library.ALL, "All", "grid"),
+    (library.ALL, "All", "layout-grid"),
     (library.FAVORITES, "Favorites", "heart"),
     (library.IN_PLANNER, "In planner", "calendar-check"),
     (library.DRAFTS, "Drafts", "pencil"),
@@ -350,7 +350,7 @@ def _when(moment, household, today):
 
 
 _SOURCES = {
-    ChangeSource.CALLIE: ("Callie", "stars"),
+    ChangeSource.CALLIE: ("Callie", "sparkles"),
     ChangeSource.CONNECTED_AGENT: ("Connected agent", "plug"),
 }
 
@@ -369,7 +369,7 @@ def _person(actor, household, user):
 def _history(template, household, user, today):
     rows = []
     for change in template.changes.select_related("actor"):
-        who, icon = _SOURCES.get(change.source, ("", "person"))
+        who, icon = _SOURCES.get(change.source, ("", "user"))
         if not who:
             who = _person(change.actor, household, user)
         summary = change.summary[:1].lower() + change.summary[1:]
