@@ -4,8 +4,8 @@ Each scenario runs through the same code a user hits: a household made by `creat
 onboarding answers, then `start_run` and `execute_run` for a plan, or `start_turn` and
 `execute_run` for a chat turn on a placed plan. Everything a scenario writes happens inside one
 transaction that is always rolled back, so the eval leaves no rows behind (its queued jobs
-included). Samples for the human review (new recipes, prep sessions, replies) are read before
-the rollback.
+included). Samples for the human review (the meal grid, new recipes, prep sessions, replies) are
+read before the rollback.
 
 A provider is a label with a chat model and a plan model; only the model strings differ.
 `dry_run` runs every provider on the test model, so CI exercises the whole harness without keys.
@@ -273,7 +273,11 @@ def _plan(
     result.library_meals = sum(meal.recipe_version.recipe_id not in made for meal in meals)
     result.recipes_generated = len(made)
     result.new_ingredients = len(run.draft_meta.get("ingredients", []))
-    result.samples = {"recipes": _recipe_samples(made), "prep": _prep_sample(draft)}
+    result.samples = {
+        "meals": _meal_sample(draft),
+        "recipes": _recipe_samples(made),
+        "prep": _prep_sample(draft),
+    }
 
 
 def _first(errors: list[validation.DraftError], code: str) -> str:
@@ -304,6 +308,15 @@ def _recipe_samples(recipe_ids: set[int]) -> list[dict]:
             "steps": [step.text for step in version.steps.all()],
         }
         for version in versions
+    ]
+
+
+def _meal_sample(draft: PlanTemplate) -> list[str]:
+    """Each meal in the draft, in order: day, slot, recipe, servings, and who eats it."""
+    return [
+        f"Day {meal.day + 1} {meal.slot}: {meal.recipe_version.title}, {meal.servings} servings"
+        f" ({', '.join(eater.name for eater in meal.eaters)})"
+        for meal in PlanView.from_template(draft).meals
     ]
 
 

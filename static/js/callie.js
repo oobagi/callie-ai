@@ -404,6 +404,7 @@
           main.innerHTML = newMain.innerHTML;
           htmx.process(main);
           tint(main, whole);
+          document.dispatchEvent(new CustomEvent("callie:refreshed"));
           return;
         }
         Array.prototype.forEach.call(mine, function (region, index) {
@@ -415,6 +416,8 @@
           htmx.process(copy);
           tint(copy, before);
         });
+        // Page scripts that set up on load or an htmx settle set up the new parts again.
+        document.dispatchEvent(new CustomEvent("callie:refreshed"));
       })
       .catch(function () {
         // Leave the page as it is; the user can reload.
