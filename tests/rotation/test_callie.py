@@ -19,7 +19,7 @@ from planning.models import ChangeSource, MealPlan, PlanTemplate
 from planning.services.edits import Actor, EditError
 from rotation.models import RunResult
 from rotation.services.callie import WEEKLY_LIMIT, approve_rotation_draft, sync_callie_weeks
-from rotation.services.edits import add_to_rotation, retry_week, skip_week, turn_off
+from rotation.services.edits import add_to_rotation, retry_week, skip_week, turn_off, unskip_week
 from rotation.services.placement import place_rotation_weeks
 
 from . import test_placement
@@ -256,6 +256,18 @@ def test_a_skipped_week_refuses_approval_and_discards_its_draft(sp):
     run.refresh_from_db()
     assert run.generation_run.state == RunState.DISCARDED
     assert (run.result, run.meal_plan) == (RunResult.SKIPPED, None)
+
+
+def test_dont_skip_on_a_callie_week_keeps_its_draft(sp):
+    run = drafted(sp)
+    skip_week(run.rotation, STARTED, today=DUE)
+    assert unskip_week(run.rotation, STARTED, today=DUE) == []
+
+    run.refresh_from_db()
+    assert (run.result, run.skipped) == (RunResult.DRAFT_WAITING, False)
+    assert GenerationRun.objects.filter(household=sp.household).count() == 1
+    plan = approve_rotation_draft(run, owner(sp), today=DUE)
+    assert plan.start_date == STARTED
 
 
 def test_a_week_turned_off_still_syncs(sp):

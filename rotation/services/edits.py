@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from django.db import transaction
 
 from accounts.models import Household
+from ai.models import RunState
 from ai.requests import MAX_PROMPT
 from catalog.models import Recipe, RecipeVersion
 from planning.models import MAX_DAYS, ChangeSource, MealSlot, PlanState, PlanTemplate
@@ -267,6 +268,10 @@ def skip_week(
         return run
 
 
+# AI run states with no draft to keep when a skipped Callie week comes back.
+_NO_DRAFT_STATES = (RunState.FAILED, RunState.CANCELLED, RunState.DISCARDED)
+
+
 def unskip_week(
     rotation: Rotation, week_start: datetime.date, *, today: datetime.date | None = None
 ) -> list[RotationRun]:
@@ -285,6 +290,12 @@ def unskip_week(
             return []
         if start <= today:
             raise EditError("This week has started, so it stays skipped.")
+        ai_run = run.generation_run
+        if ai_run is not None and ai_run.state not in _NO_DRAFT_STATES:
+            # A Callie week keeps its draft: back to waiting, not a second AI run.
+            run.skipped, run.result, run.reason = False, RunResult.DRAFT_WAITING, ""
+            run.save(update_fields=["skipped", "result", "reason", "updated_at"])
+            return []
         _keep_row(rotation, run, today)
         run.delete()
     return _place_now(rotation, today)[0]
