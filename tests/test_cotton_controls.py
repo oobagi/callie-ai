@@ -222,3 +222,90 @@ def test_account_menu_has_no_theme_toggle(client, user):
     assert "data-theme-toggle" not in menu
     assert "Dark mode" not in menu
     assert "Settings" in menu
+
+
+# Review round 1 on #116
+
+
+class SignInForm(forms.Form):
+    email = forms.EmailField(
+        label="Email", widget=forms.EmailInput(attrs={"autocomplete": "email"})
+    )
+    password = forms.CharField(label="Password", widget=forms.PasswordInput)
+    pin = forms.CharField(label="PIN", widget=forms.PasswordInput(render_value=True))
+    servings = forms.IntegerField(label="Servings", min_value=0, max_value=12)
+    name = forms.CharField(label="Name", min_length=2, max_length=40)
+    diets = forms.MultipleChoiceField(
+        label="Diets", choices=[("veg", "Vegetarian"), ("vegan", "Vegan"), ("gf", "Gluten-free")]
+    )
+    remember = forms.BooleanField(label="Remember me", required=False)
+
+
+def failed_sign_in() -> SignInForm:
+    form = SignInForm(
+        {
+            "email": "cook@example.com",
+            "password": "hunter2",
+            "pin": "1234",
+            "servings": "0",
+            "name": "J",
+            "diets": ["veg", "gf"],
+            "remember": "on",
+        }
+    )
+    assert not form.is_valid()
+    return form
+
+
+def test_password_widget_sets_the_type_and_never_echoes_after_a_failed_submit():
+    html = render('<c-input :field="form.password" />', form=failed_sign_in())
+    assert 'type="password"' in html
+    assert "hunter2" not in html
+    assert "value=" not in html
+
+
+def test_password_widget_with_render_value_keeps_it():
+    html = render('<c-input :field="form.pin" />', form=failed_sign_in())
+    assert 'type="password"' in html
+    assert 'value="1234"' in html
+
+
+def test_input_type_comes_from_the_widget_unless_passed():
+    form = failed_sign_in()
+    assert 'type="email"' in render('<c-input :field="form.email" />', form=form)
+    assert 'type="number"' in render('<c-input :field="form.servings" />', form=form)
+    assert 'type="text"' in render('<c-input :field="form.email" type="text" />', form=form)
+    assert 'type="text"' in render('<c-input name="q" label="Search" />')
+
+
+def test_widget_attrs_carry_over_and_caller_attrs_win():
+    form = failed_sign_in()
+    email = render('<c-input :field="form.email" />', form=form)
+    assert 'maxlength="320"' in email
+    assert 'autocomplete="email"' in email
+    servings = render('<c-input :field="form.servings" />', form=form)
+    assert 'min="0" max="12"' in servings
+    assert 'value="0"' in servings
+    name = render('<c-input :field="form.name" maxlength="10" required />', form=form)
+    assert name.count("maxlength=") == 1
+    assert 'maxlength="10"' in name
+    assert 'minlength="2"' in name
+    assert name.count("required") == 1
+
+
+def test_multiple_choice_select_selects_every_value():
+    html = render('<c-select :field="form.diets" />', form=failed_sign_in())
+    assert 'name="diets" aria-describedby="id_diets_error" multiple required' in html
+    assert '<option value="veg" selected>Vegetarian</option>' in html
+    assert '<option value="vegan">Vegan</option>' in html
+    assert '<option value="gf" selected>Gluten-free</option>' in html
+
+
+def test_checked_false_overrides_the_bound_value():
+    form = failed_sign_in()
+    assert " checked" in render('<c-checkbox :field="form.remember" />', form=form)
+    assert " checked" not in render(
+        '<c-checkbox :field="form.remember" :checked="False" />', form=form
+    )
+    assert " checked" in render('<c-checkbox name="x" checked>X</c-checkbox>')
+    assert " checked" not in render('<c-checkbox name="x">X</c-checkbox>')

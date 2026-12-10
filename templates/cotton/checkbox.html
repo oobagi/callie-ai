@@ -1,18 +1,19 @@
 {% comment %}
 A round checkbox with its label. The label text is the slot.
   field   a bound form field (:field="form.freeze"); fills name, id, checked, label (when the
-          slot is empty), hint, and errors. Plain parameters still win.
+          slot is empty), hint, errors, and `required`. Plain parameters still win, so
+          :checked="False" unchecks a bound field.
   hint    helper text under the label
   error   message under the label; also marks the box invalid
 Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
 {% endcomment %}
-<c-vars name id="" value="on" :checked="False" :disabled="False" hint="" error="" field="" class="" />
+<c-vars name id="" value="on" checked="" :disabled="False" hint="" error="" field="" class="" />
 {% firstof name field.html_name as field_name %}
 {% firstof id field.id_for_label "id_"|add:field_name as field_id %}
 {% firstof hint field.help_text as field_hint %}
 <div class="field field--check {{ class }}">
   <div class="form-check">
-    <input class="form-check-input{% if error or field.errors %} is-invalid{% endif %}" type="checkbox" id="{{ field_id }}" name="{{ field_name }}" value="{{ value }}"{% if checked or field.value %} checked{% endif %}{% if disabled %} disabled{% endif %} aria-describedby="{{ field_id }}_error{% if field_hint %} {{ field_id }}_hint{% endif %}"{% if error or field.errors %} aria-invalid="true"{% endif %}{% if field.field.required %} required{% endif %} {{ attrs }}>
+    <input class="form-check-input{% if error or field.errors %} is-invalid{% endif %}" type="checkbox" id="{{ field_id }}" name="{{ field_name }}" value="{{ value }}"{% if checked == "" %}{% if field.value %} checked{% endif %}{% elif checked %} checked{% endif %}{% if disabled %} disabled{% endif %} aria-describedby="{{ field_id }}_error{% if field_hint %} {{ field_id }}_hint{% endif %}"{% if error or field.errors %} aria-invalid="true"{% endif %}{% if field %}{% include "cotton/field_attrs.html" %}{% endif %} {{ attrs }}>
     <label class="form-check-label" for="{{ field_id }}">{% if slot.strip %}{{ slot }}{% else %}{{ field.label }}{% endif %}</label>
   </div>
   {% if field_hint %}<div class="form-text" id="{{ field_id }}_hint">{{ field_hint }}</div>{% endif %}
