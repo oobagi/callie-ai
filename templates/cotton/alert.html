@@ -7,7 +7,7 @@ Never pass user text through a `:` attribute: extra attributes print in {{ attrs
 {% endcomment %}
 <c-vars tone="info" title="" icon="" class="" />
 <div class="banner banner--{{ tone }} {{ class }}" role="{% if tone == 'error' %}alert{% else %}status{% endif %}" {{ attrs }}>
-  <i class="banner__icon bi bi-{% if icon %}{{ icon }}{% elif tone == 'success' %}check-circle{% elif tone == 'warning' %}hourglass-split{% elif tone == 'error' %}exclamation-circle{% else %}info-circle{% endif %}" aria-hidden="true"></i>
+  <c-icon class="banner__icon" name="{% if icon %}{{ icon }}{% elif tone == 'success' %}circle-check{% elif tone == 'warning' %}hourglass{% elif tone == 'error' %}circle-exclamation-point{% else %}info{% endif %}" />
   <div class="banner__text">
     {% if title %}<p class="banner__title">{{ title }}</p>{% endif %}
     {% if slot %}<p class="banner__body">{{ slot }}</p>{% endif %}

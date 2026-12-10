@@ -164,6 +164,22 @@ p {
   margin: 0;
 }
 
+/* ---------- Icons ---------- */
+
+/* Lucide icons from cotton/icon.html. The SVG carries width and height, so it holds its box before
+   the sprite loads; CSS only sets the size from the surrounding font size. */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.icon--filled {
+  fill: currentColor;
+}
+
 /* ---------- Focus ---------- */
 
 :focus-visible {
@@ -780,17 +796,17 @@ main:focus {
   flex: none;
 }
 
-.btn .bi {
+.btn .icon {
   font-size: var(--icon-standard);
   line-height: 1;
 }
 
 /* The 40 px round icon buttons (top bar, menus) draw a 20 px glyph, as in Penpot. */
-.btn-sm.btn-icon .bi {
+.btn-sm.btn-icon .icon {
   font-size: var(--icon-emphasis);
 }
 
-.btn-xs .bi {
+.btn-xs .icon {
   font-size: var(--icon-small);
 }
 
@@ -1038,22 +1054,49 @@ textarea.form-control {
   display: none;
 }
 
-/* Password Field: the eye button sits inside the pill on the right. */
+/* Password Field: the wrapper is the field (border, radius, focus ring) and lays out a flex row:
+   a borderless input that grows, then the eye button as a fixed 40 px item. */
 
 .password-field__control {
-  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--input-height);
+  padding-right: var(--space-sm);
+  border: var(--input-border-width) solid var(--border);
+  border-radius: var(--input-radius);
+  background-color: var(--surface);
 }
 
-.password-field__control .form-control,
-.password-field__control .form-control.is-invalid {
-  padding-right: calc(var(--space-sm) + 2.5rem + var(--space-xs));
+.password-field__control:focus-within {
+  border-color: var(--border-focused);
+  box-shadow: inset 0 0 0 1px var(--border-focused);
+}
+
+.password-field__control.is-invalid {
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+
+.password-field__input {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--input-radius);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.password-field__input:focus {
+  outline: 0;
 }
 
 .password-field__toggle {
-  position: absolute;
-  top: 50%;
-  right: var(--space-sm);
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 2.5rem;
@@ -1064,7 +1107,12 @@ textarea.form-control {
   background: none;
   color: var(--text-secondary);
   font-size: var(--icon-emphasis);
-  transform: translateY(-50%);
+}
+
+/* Both eyes are in the server HTML; aria-pressed picks one, so the button never changes size. */
+.password-field__toggle[aria-pressed="true"] .password-field__show,
+.password-field__toggle:not([aria-pressed="true"]) .password-field__hide {
+  display: none;
 }
 
 .password-field__toggle:hover {
@@ -1094,7 +1142,7 @@ textarea.form-control {
   font-weight: 600;
 }
 
-.form-error-summary__title .bi {
+.form-error-summary__title .icon {
   color: var(--error);
   font-size: var(--icon-emphasis);
   line-height: 1;
@@ -1121,47 +1169,51 @@ textarea.form-control {
   text-decoration: underline;
 }
 
-/* Search Field */
+/* Search Field: a flex row pill, the icon then an input that grows. */
 
 .search-field {
-  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   width: 100%;
   max-width: 22.5rem;
-}
-
-.search-field__icon {
-  position: absolute;
-  top: 50%;
-  left: var(--space-md);
-  color: var(--text-secondary);
-  /* Penpot draws the glyph at 14 px, smaller than the 18 px small icon. */
-  font-size: 0.875rem;
-  line-height: 1;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.search-field__input {
-  width: 100%;
   height: var(--button-height-xs);
-  padding: 0 var(--space-md) 0 calc(var(--space-md) + var(--icon-small) + var(--space-sm));
+  padding: 0 var(--space-md);
   border: var(--input-border-width) solid var(--border);
   border-radius: var(--radius-full);
   background: var(--surface);
+}
+
+.search-field:focus-within {
+  border-color: var(--border-focused);
+  box-shadow: inset 0 0 0 1px var(--border-focused);
+}
+
+.search-field__icon {
+  color: var(--text-secondary);
+  /* Penpot draws the glyph at 14 px, smaller than the 18 px small icon. */
+  font-size: 0.875rem;
+}
+
+.search-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--text-primary);
   font-size: var(--text-subhead);
   line-height: var(--leading-subhead);
 }
 
+.search-field__input:focus {
+  outline: 0;
+}
+
 .search-field__input::placeholder {
   color: var(--text-secondary);
   opacity: 1;
-}
-
-.search-field__input:focus {
-  outline: none;
-  border-color: var(--border-focused);
-  box-shadow: inset 0 0 0 1px var(--border-focused);
 }
 
 /* Checkbox and radio */
@@ -1428,9 +1480,10 @@ textarea.form-control {
   border-radius: var(--radius-sm);
 }
 
-/* Without the script the step buttons do nothing, so only the typed field shows. */
-.stepper:not(.is-enhanced) [data-stepper-down],
-.stepper:not(.is-enhanced) [data-stepper-up] {
+/* Without the script the step buttons do nothing, so only the typed field shows. Keyed on the
+   <html> "js" class from theme.js so the buttons are in place at first paint. */
+html:not(.js) .stepper [data-stepper-down],
+html:not(.js) .stepper [data-stepper-up] {
   display: none;
 }
 
@@ -1666,14 +1719,17 @@ textarea.form-control {
   outline: none;
 }
 
-.ask-dock:has(.ask-dock__input:focus) {
+.ask-dock:focus-within {
   border-color: var(--border-focused);
   box-shadow: var(--shadow-md), inset 0 0 0 1px var(--border-focused);
 }
 
+/* Fixed width: base.js swaps "⌘K" for "Ctrl K" off Mac, and the input must not move. */
 .ask-dock__shortcut {
   display: none;
   flex: none;
+  width: 3.25rem;
+  text-align: center;
   padding: var(--space-xxs) var(--space-xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1932,7 +1988,7 @@ textarea.form-control {
   font-weight: 400;
 }
 
-.dropdown-item .bi {
+.dropdown-item .icon {
   font-size: var(--icon-emphasis);
   line-height: 1;
 }

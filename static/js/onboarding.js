@@ -15,7 +15,6 @@
   // Allergen tabs: one panel at a time.
   var tabs = document.querySelector("[data-tabs]");
   if (tabs) {
-    document.body.classList.add("js-tabs");
     tabs.addEventListener("change", function (event) {
       document.querySelectorAll("[data-panel]").forEach(function (panel) {
         panel.classList.toggle("is-active", panel.dataset.panel === event.target.value);

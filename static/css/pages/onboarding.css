@@ -525,7 +525,7 @@ a.list-card__row:focus-visible {
   text-decoration: line-through;
 }
 
-.chip--removable .bi {
+.chip--removable .icon {
   color: var(--text-secondary);
 }
 
@@ -628,12 +628,13 @@ a.list-card__row:focus-visible {
   flex-basis: 100%;
 }
 
-/* With the script, only the chosen person's panel shows and the tabs name it. */
-.js-tabs .allergen-panel:not(.is-active) {
+/* With the script, only the chosen person's panel shows and the tabs name it. Keyed on the <html>
+   "js" class from theme.js so the other panels never paint and then vanish. */
+.js .allergen-panel:not(.is-active) {
   display: none;
 }
 
-.js-tabs .allergen-panel__legend {
+.js .allergen-panel__legend {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -820,7 +821,7 @@ a.list-card__row:focus-visible {
   font-weight: 600;
 }
 
-.review-row__warning .bi {
+.review-row__warning .icon {
   color: var(--warning);
 }
 

@@ -2,12 +2,12 @@
 {% load static %}
 {% block title %}Recipes{% endblock %}
 {% block topbar_title %}Recipes{% endblock %}
-{% block topbar_actions %}<c-button variant="secondary" size="sm" icon="plus-lg" label="New recipe" href="{% url 'catalog:recipe_new' %}" />{% endblock %}
+{% block topbar_actions %}<c-button variant="secondary" size="sm" icon="plus" label="New recipe" href="{% url 'catalog:recipe_new' %}" />{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}">{% endblock %}
 {% block content %}
   <header class="page-header page-header--desktop">
     <h1>Recipes</h1>
-    <c-button variant="primary" size="md" icon="plus-lg" href="{% url 'catalog:recipe_new' %}">New recipe</c-button>
+    <c-button variant="primary" size="md" icon="plus" href="{% url 'catalog:recipe_new' %}">New recipe</c-button>
   </header>
   <form class="recipes-toolbar" method="get" action="{% url 'catalog:recipes' %}" role="search"
         hx-get="{% url 'catalog:recipes' %}" hx-target="#recipe-results" hx-swap="outerHTML"
@@ -18,7 +18,7 @@
       {% for value, label, icon in filters %}
         <label class="chip recipes-filter">
           <input class="chip__input" type="radio" name="show" value="{{ value }}"{% if show == value %} checked{% endif %}>
-          <i class="bi bi-{{ icon }}" aria-hidden="true"></i><span class="chip__label">{{ label }}</span>
+          <c-icon name="{{ icon }}" /><span class="chip__label">{{ label }}</span>
         </label>
       {% endfor %}
     </fieldset>
