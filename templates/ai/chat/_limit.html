@@ -1,0 +1,2 @@
+{% comment %}A limit message in the chat: which limit and when it frees up. `limit` is {title, body}.{% endcomment %}
+<c-alert tone="error" icon="gauge" title="{{ limit.title }}" class="chat-limit">{{ limit.body }}</c-alert>

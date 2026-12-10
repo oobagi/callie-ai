@@ -175,7 +175,8 @@ def test_a_refused_confirm_keeps_the_turn_and_its_card(owner_client, home):
     assert "confirm-test" in html
     assert "Needs your OK" in html
     assert 'value="yes"' in html
-    assert "Callie is already working on a request." in html
+    assert "Callie is already working on a request" in html
+    assert "It frees up when that one finishes." in html
 
 
 @pytest.mark.django_db
@@ -185,7 +186,8 @@ def test_a_limit_shows_under_the_message(owner_client, home):
     html = response.content.decode()
     assert response.status_code == 200
     assert "Second" in html
-    assert "Callie is already working on a request." in html
+    assert "Callie is already working on a request" in html
+    assert "It frees up when that one finishes." in html
     assert GenerationRun.objects.filter(household=home).count() == 1
 
 

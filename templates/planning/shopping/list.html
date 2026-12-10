@@ -2,7 +2,7 @@
 The list for one cook-day tab: Add an item, category groups, and Bought. htmx swaps this whole
 block after each change.
 {% endcomment %}
-<div id="shopping-list" class="shop-list">
+<div id="shopping-list" class="shop-list" data-callie-refresh="shopping">
   {% if empty %}
     <c-empty-state icon="shopping-basket" title="Nothing to buy yet" class="shop-empty">
       Put a plan on the calendar and its groceries show up here.

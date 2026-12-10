@@ -27,4 +27,5 @@ urlpatterns = [
     path("ai/chat/send/", views.chat_send, name="chat_send"),
     path("ai/chat/turns/<int:run_id>/view/", views.chat_turn, name="chat_turn"),
     path("ai/chat/turns/<int:run_id>/answer/", views.chat_answer, name="chat_answer"),
+    path("ai/chat/turns/<int:run_id>/undo/view/", views.chat_undo, name="chat_undo"),
 ]
