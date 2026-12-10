@@ -1,0 +1,10 @@
+{% autoescape off %}Hi,
+
+Someone asked to make this address the login email for a Callie account. Open this link to confirm:
+
+{{ confirm_url }}
+
+The link works for 3 days. If you didn't ask for this, you can ignore this email and nothing changes.
+
+Callie
+{% endautoescape %}

@@ -1,0 +1,20 @@
+{% comment %}
+Usage Meter: a label, how much is used in words, a bar, and a note under it. Settings Plan and
+usage and the Callie plan page use it. Put it in a list card row.
+  label     required ("Plans this week")
+  value     required, the amount in words ("2 of 5 used")
+  percent   0 to 100, how full the bar is
+  note      the line under the bar ("Resets Monday")
+  small     the note at caption size instead of footnote
+{% endcomment %}
+<c-vars label value percent="0" note="" :small="False" />
+<div class="usage-meter">
+  <div class="usage-meter__top">
+    <span class="usage-meter__label" id="{{ label|slugify }}-meter">{{ label }}</span>
+    <span class="usage-meter__value">{{ value }}</span>
+  </div>
+  <div class="usage-meter__track" role="meter" aria-labelledby="{{ label|slugify }}-meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}" aria-valuetext="{{ value }}">
+    <span class="usage-meter__fill" style="width: {{ percent }}%"></span>
+  </div>
+  {% if note %}<p class="usage-meter__note{% if small %} usage-meter__note--small{% endif %}">{{ note }}</p>{% endif %}
+</div>

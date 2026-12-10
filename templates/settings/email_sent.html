@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Email · Settings{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back" href="{% url 'accounts:settings' %}" />{% endblock %}
+{% block topbar_title %}Change email{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}"><link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
+{% block content %}
+  <div class="settings-page settings-page--form">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'accounts:settings' %}">Settings</a></li>
+        <li aria-current="page">Email</li>
+      </ol>
+    </nav>
+    <header class="settings-header"><h1 class="t-large-title settings-page__title">Change email</h1></header>
+    <section class="settings-sent" aria-labelledby="sent-title">
+      <h2 class="settings-sent__title" id="sent-title"><c-icon name="mail-check" />Check your inbox</h2>
+      <p>We sent a link to {{ pending }}. Open it to finish. Until then, log in with {{ user.email }}.</p>
+    </section>
+    <form method="post" class="settings-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost btn-md">Resend link</button>
+      <a class="btn btn-primary btn-md" href="{% url 'accounts:settings' %}">Back to Settings</a>
+    </form>
+  </div>
+{% endblock %}
