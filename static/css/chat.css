@@ -841,6 +841,9 @@ html.callie-morph:not(.callie-open) .ask-dock-slot .ask-dock {
   width: 100%;
   max-width: 35rem;
   padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
+  /* The muted green is see-through; lay it on the page color so nothing shows through. */
+  background: linear-gradient(var(--success-muted), var(--success-muted)), var(--background);
+  box-shadow: var(--shadow-md);
   pointer-events: auto;
 }
 
