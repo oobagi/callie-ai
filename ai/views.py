@@ -26,7 +26,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 from django_htmx.http import HttpResponseClientRedirect
 
-from accounts.scoping import get_household
+from accounts.scoping import Action, get_household
 from planning.services.batches import PlanValidationError
 from planning.services.edits import EditError
 
@@ -69,13 +69,13 @@ def _status(run: GenerationRun) -> dict:
 @login_required
 @require_GET
 def run_status(request: HttpRequest, run_id: int) -> JsonResponse:
-    return JsonResponse(_status(get_run(get_household(request), run_id)))
+    return JsonResponse(_status(get_run(get_household(request, Action.EDIT), run_id)))
 
 
 @login_required
 @require_POST
 def run_cancel(request: HttpRequest, run_id: int) -> JsonResponse:
-    return JsonResponse(_status(cancel_run(get_run(get_household(request), run_id))))
+    return JsonResponse(_status(cancel_run(get_run(get_household(request, Action.EDIT), run_id))))
 
 
 # Chat
@@ -127,14 +127,14 @@ def _refused(limit: LimitReached) -> JsonResponse:
 @login_required
 @require_GET
 def chat(request: HttpRequest) -> JsonResponse:
-    conversation = conversation_for(get_household(request))
+    conversation = conversation_for(get_household(request, Action.EDIT))
     return JsonResponse({"turns": [turn_status(turn) for turn in recent_turns(conversation)]})
 
 
 @login_required
 @require_POST
 def turn_start(request: HttpRequest) -> JsonResponse:
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     data = _payload(request)
     try:
         run = start_turn(
@@ -150,14 +150,14 @@ def turn_start(request: HttpRequest) -> JsonResponse:
 @login_required
 @require_GET
 def turn_detail(request: HttpRequest, run_id: int) -> JsonResponse:
-    return JsonResponse(turn_status(get_turn(get_household(request), run_id)))
+    return JsonResponse(turn_status(get_turn(get_household(request, Action.EDIT), run_id)))
 
 
 @login_required
 @require_POST
 def turn_confirm(request: HttpRequest, run_id: int) -> JsonResponse:
     """Confirm (`approve` true) or Cancel (`approve` false) the turn's waiting ask."""
-    run = get_turn(get_household(request), run_id)
+    run = get_turn(get_household(request, Action.EDIT), run_id)
     data = _payload(request)
     approve = data.get("approve") in (True, "true", "yes", "1", 1)
     if problem := _password_problem(request, run, approve, data.get("password")):
@@ -177,7 +177,7 @@ def turn_confirm(request: HttpRequest, run_id: int) -> JsonResponse:
 @require_POST
 def turn_undo(request: HttpRequest, run_id: int) -> JsonResponse:
     """The reply's Undo: revert every plan change the turn made."""
-    run = get_turn(get_household(request), run_id)
+    run = get_turn(get_household(request, Action.EDIT), run_id)
     try:
         undone = undo_turn(run, request.user)
     except EditError as error:
@@ -299,7 +299,7 @@ def _notice(
 @_chat_login_required
 @require_GET
 def chat_thread(request: HttpRequest) -> HttpResponse:
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     turns = [_turn_view(run) for run in recent_turns(conversation_for(household))]
     return render(request, "ai/chat/_thread.html", {"turns": turns, "tz": household.timezone})
 
@@ -307,7 +307,7 @@ def chat_thread(request: HttpRequest) -> HttpResponse:
 @_chat_login_required
 @require_POST
 def chat_send(request: HttpRequest) -> HttpResponse:
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     data = _payload(request)
     text = str(data.get("text") or "").strip()
     try:
@@ -322,14 +322,14 @@ def chat_send(request: HttpRequest) -> HttpResponse:
 @_chat_login_required
 @require_GET
 def chat_turn(request: HttpRequest, run_id: int) -> HttpResponse:
-    return _turn_response(request, get_turn(get_household(request), run_id))
+    return _turn_response(request, get_turn(get_household(request, Action.EDIT), run_id))
 
 
 @_chat_login_required
 @require_POST
 def chat_answer(request: HttpRequest, run_id: int) -> HttpResponse:
     """Confirm or Cancel from the confirm card; the turn re-renders and polls again."""
-    run = get_turn(get_household(request), run_id)
+    run = get_turn(get_household(request, Action.EDIT), run_id)
     approve = request.POST.get("approve") == "yes"
     password = request.POST.get("password")
     if approve and password is None and needs_password(run):
@@ -353,7 +353,7 @@ def chat_answer(request: HttpRequest, run_id: int) -> HttpResponse:
 def chat_undo(request: HttpRequest, run_id: int) -> HttpResponse:
     """The What changed card's Undo: revert the turn's plan changes, then re-render the turn.
     The page behind refreshes the plan parts it shows."""
-    run = get_turn(get_household(request), run_id)
+    run = get_turn(get_household(request, Action.EDIT), run_id)
     try:
         undo_turn(run, request.user)
     except EditError as error:

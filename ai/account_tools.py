@@ -35,6 +35,7 @@ from pydantic_ai import RunContext
 
 from accounts.account_views import household_phrase
 from accounts.deletion import delete_account as delete_user
+from accounts.scoping import role_in
 from accounts.services import email_change_token, start_email_change
 from planning.services.edits import EditError
 
@@ -48,11 +49,11 @@ USE_SETTINGS = "use_settings"
 
 
 def _owner(ctx: RunContext[CallieDeps]):
-    """The signed-in owner, fresh from the database."""
-    household = ctx.deps.household
-    user = get_user_model().objects.filter(pk=household.owner_id, is_active=True).first()
-    if user is None or getattr(ctx.deps.actor, "pk", None) != user.pk:
-        raise EditError("Only the household's owner can change the account.")
+    """The signed-in login, fresh from the database, while it is still in this household.
+    Account tools change that login only, never another member's."""
+    user = get_user_model().objects.filter(pk=getattr(ctx.deps.actor, "pk", None)).first()
+    if user is None or role_in(user, ctx.deps.household) is None:
+        raise EditError("Only the signed-in account can be changed.")
     return user
 
 
@@ -169,15 +170,18 @@ async def delete_account(ctx: RunContext[CallieDeps]) -> Step:
     _in_settings(ctx, "delete the account", "accounts:settings_delete")
 
     def check():
-        return _owner(ctx), household_phrase(ctx.deps.household)
+        user = _owner(ctx)
+        return user, household_phrase(ctx.deps.household), ctx.deps.household.owner_id == user.pk
 
-    user, phrase = await service(check)
-    ask(
-        ctx,
+    user, phrase, owns = await service(check)
+    question = (
         f"Delete your account and {phrase}? Saved plans and recipes, the calendar, shopping and "
-        "prep progress, and the rotation all go. This can't be undone.",
-        settings_url=reverse("accounts:settings_delete"),
+        "prep progress, and the rotation all go. This can't be undone."
+        if owns
+        else f"Delete your account? You leave {phrase}; its plans and recipes stay. "
+        "This can't be undone."
     )
+    ask(ctx, question, settings_url=reverse("accounts:settings_delete"))
     _confirmed_with_password(ctx)
     await sync_to_async(delete_user)(user)
     return Step(summary="Deleted the account", changed=["account"], data={})

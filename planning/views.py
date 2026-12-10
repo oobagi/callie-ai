@@ -32,7 +32,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
-from accounts.scoping import StaleRevision, get_for_household_or_404, get_household
+from accounts.scoping import Action, StaleRevision, get_for_household_or_404, get_household
 from catalog.models import Category
 from planning.forms import AddItemForm, AmountForm
 from planning.models import (
@@ -1175,7 +1175,7 @@ def _names(household, ids) -> str:
 @login_required
 @require_POST
 def shopping_check(request):
-    household = get_household(request)
+    household = get_household(request, Action.CHECK)  # a Child may tick items
     ids = _item_ids(request.POST.getlist("item"))
     checked = request.POST.get("checked") == "true"
     try:

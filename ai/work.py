@@ -33,6 +33,8 @@ from pydantic_ai import Agent
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.usage import RunUsage
 
+from accounts.scoping import Action, can, role_in
+
 from .limits import model_settings, timeout_seconds, usage_limits
 from .models import ACTIVE_STATES, GenerationRun, RunKind, RunState
 from .usage import record_usage
@@ -42,7 +44,7 @@ logger = logging.getLogger(__name__)
 TOO_LONG = "Callie took too long and stopped. Nothing was saved."
 OVER_LIMIT = "Callie hit this run's usage limit and stopped. Nothing was saved."
 WENT_WRONG = "Something went wrong. Nothing was saved."
-NOT_OWNER = "The account that started this no longer owns the household."
+NOT_OWNER = "The account that started this can no longer edit the household."
 # A turn's writes land as it goes, so its errors don't say "Nothing was saved"; the chat lists
 # what did land instead.
 TURN_ERRORS = {
@@ -118,10 +120,10 @@ def _cancel_requested(run_id: int) -> bool:
 
 
 def _owner_problem(run: GenerationRun) -> str:
-    """Recheck that whoever started the run still owns its household."""
+    """Recheck that whoever started the run may still edit its household (Owner or Adult)."""
     if run.actor_id is None:
         return ""
-    if run.household.owner_id != run.actor_id or not run.actor.is_active:
+    if not can(role_in(run.actor, run.household), Action.EDIT):
         return NOT_OWNER
     return ""
 

@@ -15,6 +15,8 @@ a running turn, an ask waiting for an OK, or a reply waiting (with a dot on the 
 height, so nothing moves; pressing it opens Callie.
 {% endcomment %}
 <c-vars section="" placeholder="" desktop_placeholder="" :composer="False" />
+{# A Child has no Callie chat (#210), so no dock on any page. #}
+{% if household_role != "child" %}
 {% if composer %}
   <form class="ask-dock ask-dock--composer" method="post" action="{% url 'ai:chat_send' %}" aria-label="Message Callie"
         hx-post="{% url 'ai:chat_send' %}" hx-target="#callie-turns" hx-swap="beforeend" data-callie-composer>
@@ -41,4 +43,5 @@ height, so nothing moves; pressing it opens Callie.
     <c-button type="submit" variant="primary" size="md" icon="arrow-up" label="Send" class="ask-dock__send" />
   </form>
 </div>
+{% endif %}
 {% endif %}

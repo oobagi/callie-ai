@@ -21,7 +21,7 @@ from procrastinate.exceptions import AlreadyEnqueued
 from pydantic import BaseModel
 
 from accounts.models import Household
-from accounts.scoping import get_for_household_or_404
+from accounts.scoping import Action, can, get_for_household_or_404, role_in
 
 from .limits import (
     LimitReached,
@@ -50,16 +50,16 @@ def start_run(
 ) -> GenerationRun:
     """Queue a run and return it. Raises `LimitReached` naming the limit that refused it.
 
-    Plan kinds take a `PlanRequest` (or its dict). `actor` is the signed-in owner; scheduled
-    runs pass none. Agent turns name their `conversation` (`ai.turns.start_turn`).
+    Plan kinds take a `PlanRequest` (or its dict). `actor` is the signed-in Owner or Adult;
+    scheduled runs pass none. Agent turns name their `conversation` (`ai.turns.start_turn`).
     """
     kind = RunKind(kind)
     if kind in PLAN_KINDS:
         request = PlanRequest.model_validate(request)
     if isinstance(request, BaseModel):
         request = request.model_dump(mode="json")
-    if actor is not None and actor.pk != household.owner_id:
-        raise PermissionDenied("Only the household's owner can start a run.")
+    if actor is not None and not can(role_in(actor, household), Action.EDIT):
+        raise PermissionDenied("Only the household's owner or an adult can start a run.")
     if conversation is not None and (
         kind != RunKind.AGENT_TURN or conversation.household_id != household.pk
     ):

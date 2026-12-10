@@ -21,11 +21,14 @@
       </section>
     {% endfor %}
 
+    {% include "settings/_members.html" %}
+
     <section class="settings-group" aria-labelledby="group-account">
       <c-section-header title="Account" id="group-account" />
       <ul class="list-card">
         <li><c-settings-row label="Email" value="{{ user.email }}{% if pending_email %} · change pending{% endif %}" href="{% if pending_email %}{% url 'accounts:settings_email_sent' %}{% else %}{% url 'accounts:settings_email' %}{% endif %}" /></li>
         <li><c-settings-row label="Password" value="" href="{% url 'accounts:settings_password' %}" /></li>
+        {% if can_edit %}{# the theme is saved on the household #}
         <li>
           <form method="post" action="{% url 'accounts:settings_theme' %}" class="settings-row settings-row--inline settings-row--switch">
             {% csrf_token %}
@@ -35,21 +38,27 @@
             <button type="submit" class="settings-switch" role="switch" aria-checked="{% if theme == 'dark' %}true{% else %}false{% endif %}" aria-labelledby="dark-mode-label"><span class="settings-switch__knob"></span></button>
           </form>
         </li>
+        {% endif %}
       </ul>
     </section>
 
+    {% if can_edit %}
     <section class="settings-group" aria-labelledby="group-plan">
       <c-section-header title="Plan and usage" id="group-plan" />
       <ul class="list-card">
         <li><c-settings-row label="Callie plan" value="$20/month" href="{% url 'accounts:settings_plan' %}" /></li>
         {% include "settings/_usage_meters.html" %}
-        <li><c-settings-row label="Use your own agent" value="Claude, ChatGPT, and other apps" class="settings-row--keep-label" href="{% url 'accounts:settings_agents' %}" /></li>
+        {% if can_manage %}<li><c-settings-row label="Use your own agent" value="Claude, ChatGPT, and other apps" class="settings-row--keep-label" href="{% url 'accounts:settings_agents' %}" /></li>{% endif %}
       </ul>
     </section>
+    {% endif %}
 
-    {% include "settings/_agents.html" with empty_link=True %}
+    {% if can_manage %}{% include "settings/_agents.html" with empty_link=True %}{% endif %}
 
     <a class="settings-danger-row" href="{% url 'accounts:settings_delete' %}">Delete account</a>
   </div>
 {% endblock %}
-{% block overlays %}{% include "settings/_revoke_agents.html" with back=request.path %}{% endblock %}
+{% block overlays %}
+  {% include "settings/_revoke_agents.html" with back=request.path %}
+  {% include "settings/_member_dialogs.html" %}
+{% endblock %}

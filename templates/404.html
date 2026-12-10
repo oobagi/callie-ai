@@ -9,6 +9,15 @@
     {# The phone top bar shows the title; this is the page's heading on desktop. #}
     <h1 class="visually-hidden page-header--desktop">Not found</h1>
   {% endif %}
+  {% if user.is_authenticated and not household_role %}
+  {# A login that left or was removed from a household and owns none (#210). #}
+  <c-empty-state icon="users" title="You're not in a household" level="2">
+    Open an invite link to join one.
+    <c-slot name="actions">
+      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<c-button variant="secondary" size="xs" type="submit">Log out</c-button></form>
+    </c-slot>
+  </c-empty-state>
+  {% else %}
   <c-empty-state icon="file-x" title="We couldn't find that page" level="{% if user.is_authenticated %}2{% else %}1{% endif %}">
     The link may be old or wrong.
     <c-slot name="actions">
@@ -19,4 +28,5 @@
       {% endif %}
     </c-slot>
   </c-empty-state>
+  {% endif %}
 {% endblock %}

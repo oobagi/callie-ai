@@ -12,10 +12,11 @@ Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
   </c-slot>
   <li class="account-menu__header">
     <span class="account-menu__name">{% firstof user.get_full_name user.email user.get_username %}</span>
-    {% if user.household.name %}<span class="account-menu__household">{{ user.household.name }} household</span>{% endif %}
+    {% if household_name %}<span class="account-menu__household">{{ household_name }} household</span>{% endif %}
   </li>
   <li class="account-menu__divider" role="separator"></li>
   <c-menu-item href="{% url 'accounts:settings' %}" icon="settings">Settings</c-menu-item>
+  {% if household_role != "child" %}{# the theme is a household setting #}
   <li>
     <form method="post" action="{% url 'accounts:settings_theme' %}">
       {% csrf_token %}
@@ -24,6 +25,7 @@ Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
       <button type="submit" class="dropdown-item"><c-icon name="{% if theme == 'dark' %}sun{% else %}moon{% endif %}" /><span>{% if theme == 'dark' %}Light mode{% else %}Dark mode{% endif %}</span></button>
     </form>
   </li>
+  {% endif %}
   <li>
     <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}

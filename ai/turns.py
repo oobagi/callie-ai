@@ -42,7 +42,7 @@ from pydantic_ai.messages import (
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from accounts.models import Household
-from accounts.scoping import get_for_household_or_404
+from accounts.scoping import acting_household_id, get_for_household_or_404
 from planning.models import ChangeSource, MealPlan, PlanChange, PlanState, PlanTemplate
 from planning.services.edits import Actor, EditError, NothingToUndo, undo
 
@@ -227,9 +227,10 @@ def undo_turn(run: GenerationRun, user) -> list[str]:
     they can't deadlock), so a second Undo sent at the same time waits, then finds nothing left
     to undo. Each `undo` must pop the change this turn made, or all of it rolls back."""
     actor = Actor(user, ChangeSource.MANUAL)
+    household_id = acting_household_id(user)
     with transaction.atomic():
-        Household.objects.select_for_update().filter(pk=run.household_id, owner=user).first()
-        GenerationRun.objects.select_for_update().get(pk=run.pk, household__owner=user)
+        Household.objects.select_for_update().filter(pk=run.household_id).first()
+        GenerationRun.objects.select_for_update().get(pk=run.pk, household_id=household_id)
         changes = list(PlanChange.objects.filter(run=run).order_by("-id"))
         if not changes:
             raise NothingToUndo()
@@ -241,7 +242,7 @@ def undo_turn(run: GenerationRun, user) -> list[str]:
             first[key] = min(first.get(key, change.pk), change.pk)
         plans = {}
         for (model, pk), first_id in first.items():
-            plan = model.objects.select_for_update().get(pk=pk, household__owner=user)
+            plan = model.objects.select_for_update().get(pk=pk, household_id=household_id)
             name = plan.name or "A plan"
             if model is MealPlan and plan.state == PlanState.REMOVED:
                 raise EditError(f"{name} was removed, so Undo can't bring it back.")

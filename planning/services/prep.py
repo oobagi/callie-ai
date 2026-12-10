@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from django.db import transaction
 from django.http import Http404
 
+from accounts.scoping import Action, acting_household_id
 from catalog.models import PrepStep, StorageRule
 from planning.models import BatchState, CookingBatch, Meal, MealPlan, PrepKind, PrepTask
 from planning.services.batches import (
@@ -288,7 +289,10 @@ def set_prep_check(task: PrepTask, checked: bool, actor) -> PrepTask:
         row = (
             PrepTask.objects.select_for_update(of=("self", "batch"))
             .select_related("batch")
-            .filter(pk=task.pk, batch__plan__household__owner=user)
+            .filter(
+                pk=task.pk,
+                batch__plan__household_id=acting_household_id(user, Action.CHECK),
+            )
             .first()
         )
         if row is None:

@@ -1,0 +1,10 @@
+{% autoescape off %}Hi,
+
+{{ inviter }} invited you to join {{ household_phrase }} on Callie as {% if role == "Adult" %}an adult{% else %}a child{% endif %}. Open this link to join:
+
+{{ invite_url }}
+
+The link works once, for {{ days }} days. If you weren't expecting this, you can ignore this email.
+
+Callie
+{% endautoescape %}

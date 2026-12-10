@@ -26,6 +26,7 @@ from datetime import timedelta
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 from mcp.server import MCPServer
 from mcp.server.auth.middleware.auth_context import get_access_token
@@ -42,6 +43,7 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
 from accounts.models import AgentScope, ConnectedAgent, Household
+from accounts.scoping import Action, acting_household_id, can, role_in
 
 from ..tools import CallieDeps, Step, callie_tools
 
@@ -58,7 +60,8 @@ LAST_USED_EVERY = timedelta(minutes=1)
 
 @dataclass(frozen=True)
 class Caller:
-    """Who is calling: the owner, their household, and the connected agent."""
+    """Who is calling: the user who connected the agent, their household, and the agent.
+    `can_write` needs a write scope and a role that may edit."""
 
     user: object
     household: Household
@@ -80,9 +83,13 @@ def _load_token(raw: str) -> AccessToken | None:
     # DOT treats a token with no `resource` as unrestricted; Callie requires `/mcp`.
     if not token.resource or not token.allows_audience(settings.MCP_RESOURCE_URL):
         return None
+    # The agent works in the household its user is in now, with that user's role. An owner who
+    # joined another household can't reach their own through it until they leave.
     agent = (
         ConnectedAgent.objects.filter(
-            household__owner=token.user, application=token.application, revoked_at=None
+            household_id=acting_household_id(token.user, Action.VIEW),
+            application=token.application,
+            revoked_at=None,
         )
         .only("pk", "last_used_at")
         .first()
@@ -111,14 +118,18 @@ class DjangoTokenVerifier(TokenVerifier):
 
 
 def _caller_from(token: AccessToken) -> Caller:
-    agent = ConnectedAgent.objects.select_related("household__owner").get(
-        pk=token.claims["agent_id"]
-    )
+    agent = ConnectedAgent.objects.select_related("household").get(pk=token.claims["agent_id"])
+    user = get_user_model().objects.get(pk=token.subject)
+    role = role_in(user, agent.household)
+    if role is None:  # removed since the token was checked
+        raise ToolError("Not signed in.")
     return Caller(
-        user=agent.household.owner,
+        user=user,
         household=agent.household,
         agent=agent,
-        can_write="write" in token.scopes and agent.scope == AgentScope.WRITE,
+        can_write="write" in token.scopes
+        and agent.scope == AgentScope.WRITE
+        and can(role, Action.EDIT),
     )
 
 
