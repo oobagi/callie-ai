@@ -1,0 +1,9 @@
+{% comment %}The heart on a saved plan card. Posts the opposite of the current state.{% endcomment %}
+<form class="favorite-form" method="post" action="{% url 'planning:plan_favorite' template.pk %}" hx-post="{% url 'planning:plan_favorite' template.pk %}" hx-swap="outerHTML">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <input type="hidden" name="favorite" value="{% if template.is_favorite %}0{% else %}1{% endif %}">
+  <button type="submit" class="plan-heart" aria-pressed="{% if template.is_favorite %}true{% else %}false{% endif %}" aria-label="Favorite {{ template.name|default:'this plan' }}">
+    <i class="bi bi-heart{% if template.is_favorite %}-fill{% endif %}" aria-hidden="true"></i>
+  </button>
+</form>

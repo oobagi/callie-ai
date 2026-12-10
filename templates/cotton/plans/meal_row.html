@@ -1,0 +1,16 @@
+{% comment %}
+Meal Slot Row (Penpot "Meal Slot Row"): picture, slot label, recipe, who eats it, chevron.
+  row   a MealRow from planning.views
+{% endcomment %}
+<c-vars row />
+<li class="meal-row">
+  <a class="meal-row__link" href="{% url 'catalog:recipe' row.version.recipe_id %}">
+    <c-recipe-thumb :version="row.version" class="meal-row__thumb" />
+    <span class="meal-row__text">
+      <span class="meal-row__slot">{{ row.slot_label }}</span>
+      <span class="meal-row__title">{{ row.version.title }}</span>
+      {% if row.eaters_note %}<span class="meal-row__eaters"><i class="bi bi-person" aria-hidden="true"></i>{{ row.eaters_note }}</span>{% endif %}
+    </span>
+    <i class="bi bi-chevron-right meal-row__chevron" aria-hidden="true"></i>
+  </a>
+</li>
