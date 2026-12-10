@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+The focused onboarding shell: no nav or site footer, the progress header, one form per step.
+Steps fill `prompt_title`, `prompt_body`, and `fields`; `footer` defaults to Continue.
+{% endcomment %}
+{% block title %}Setup{% endblock %}
+{% block body_class %}onboarding{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}">{% endblock %}
+{% block nav %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block main_class %}page--onboarding{% endblock %}
+{% block content %}
+  <c-onboarding.header back_url="{{ back_url }}" progress="{{ progress }}" />
+  <form method="post" class="onboarding-form" novalidate {% block form_attrs %}{% endblock %}>
+    {% csrf_token %}
+    {# Enter in a text box continues, unless the script routes it to that box's Add. #}
+    <button type="submit" name="action" value="continue" class="onboarding__default" tabindex="-1" aria-hidden="true"></button>
+    {% if to_review %}<input type="hidden" name="return" value="review">{% endif %}
+    <div class="onboarding__body">
+      <p class="visually-hidden">Step {{ step_number }} of {{ step_total }}</p>
+      <c-onboarding.prompt>
+        <c-slot name="heading">{% block prompt_title %}{% endblock %}</c-slot>
+        {% block prompt_body %}{% endblock %}
+      </c-onboarding.prompt>
+      {% if errors %}
+        <div class="visually-hidden" role="alert">This step has {{ errors|length }} problem{{ errors|length|pluralize }}. Each one is shown next to its answer.</div>
+      {% endif %}
+      {% block fields %}{% endblock %}
+    </div>
+    {% block footer_actions %}
+      <c-onboarding.footer :optional="optional" label="{% if to_review %}Save and review{% else %}Continue{% endif %}" />
+    {% endblock %}
+  </form>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/onboarding.js' %}" defer></script>{% endblock %}

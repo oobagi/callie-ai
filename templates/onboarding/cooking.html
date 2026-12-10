@@ -1,0 +1,46 @@
+{% extends "onboarding/base.html" %}
+{% load static %}
+{% block prompt_title %}How do you like to cook?{% endblock %}
+{% block fields %}
+  <fieldset class="field">
+    <legend class="form-label">Equipment you have</legend>
+    {% if equipment %}
+      <div class="equipment-grid">
+        {% for item in equipment %}
+          <label class="equipment-tile">
+            <input class="equipment-tile__input" type="checkbox" name="equipment" value="{{ item.slug }}"{% if item.slug in values.equipment %} checked{% endif %}>
+            <span class="equipment-tile__art" aria-hidden="true">
+              {% if item.image %}<img src="{% static item.image %}" alt="" width="56" height="56">{% else %}<i class="bi bi-tools"></i>{% endif %}
+              <span class="equipment-tile__check"><i class="bi bi-check-lg"></i></span>
+            </span>
+            <span class="equipment-tile__name">{{ item.name }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="t-footnote t-secondary">The equipment list isn't loaded yet. You can add yours later in Settings.</p>
+    {% endif %}
+  </fieldset>
+  <fieldset class="field"{% if errors.cook_days %} aria-describedby="cook_days_error"{% endif %}>
+    <legend class="form-label">Cook days</legend>
+    <div class="day-picker">
+      {% for number, label in weekdays %}
+        <label class="day-picker__day">
+          <input type="checkbox" name="cook_days" value="{{ number }}"{% if number|stringformat:"d" in values.cook_days %} checked{% endif %}>
+          <span>{{ label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+    <c-onboarding.field-error id="cook_days_error" message="{{ errors.cook_days }}" />
+  </fieldset>
+  <fieldset class="field"{% if errors.effort %} aria-describedby="effort_error"{% endif %}>
+    <legend class="form-label">Effort</legend>
+    <div class="segmented" role="radiogroup" aria-label="Effort" data-describe="effort_help">
+      {% for value, label, help in effort_choices %}
+        <label class="segmented__option"><input type="radio" name="effort" value="{{ value }}" data-help="{{ help }}"{% if value == values.effort %} checked{% endif %}><span>{{ label }}</span></label>
+      {% endfor %}
+    </div>
+    <p class="segmented__help" id="effort_help" aria-live="polite">{% for value, label, help in effort_choices %}{% if value == values.effort %}{{ help }}{% endif %}{% endfor %}</p>
+    <c-onboarding.field-error id="effort_error" message="{{ errors.effort }}" />
+  </fieldset>
+{% endblock %}
