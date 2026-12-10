@@ -49,7 +49,7 @@ next cook day on the right.
         </a>
       {% endfor %}
       <div class="week-grid__bars">{% for bar in bars %}<c-planner.plan-bar :bar="bar" />{% endfor %}</div>
-      {% for day in days %}<c-planner.calendar-day :day="day" column="{{ forloop.counter }}" prep_url="{% url 'planning:prep' %}" />{% endfor %}
+      {% for day in days %}<c-planner.calendar-day :day="day" column="{{ forloop.counter }}" />{% endfor %}
       {% if week_is_empty %}
         <div class="week-grid__empty">
           <c-empty-state icon="calendar-days" title="Nothing planned this week">
@@ -85,6 +85,7 @@ next cook day on the right.
           </c-empty-state>
         {% else %}
           {% if is_today %}{% include "planning/_summary.html" with class="callie-summary--phone" %}{% endif %}
+          {% if selected_day.cook and not is_today %}<c-planner.cook-day-card :cook="selected_day.cook" class="planner-day__cook" />{% endif %}
           {% if up_next %}<div class="planner-day__next"><c-planner.meal-card :item="up_next" kicker="Up next" /></div>{% endif %}
           <div class="planner-day__heading">
             <h2 class="planner-day__title"><span class="planner-day__title-desktop">{{ selected_word }}</span><span class="planner-day__title-phone">Meals {% if is_today or selected_word == "Tomorrow" %}{{ selected_word|lower }}{% else %}on {{ selected_word }}{% endif %}</span></h2>
@@ -107,20 +108,7 @@ next cook day on the right.
         {% if next_cook %}
           <section class="next-cook">
             <h2 class="planner-section-title">Next cook day</h2>
-            <div class="next-cook__card">
-              <div class="next-cook__head">
-                <span class="date-tile" aria-hidden="true"><span class="date-tile__month">{{ next_cook.date|date:"M"|upper }}</span><span class="date-tile__day">{{ next_cook.date.day }}</span></span>
-                <div>
-                  <p class="next-cook__day">{{ next_cook.date|date:"l" }}<span class="visually-hidden">, {{ next_cook.date|date:"F j" }}</span></p>
-                  <p class="next-cook__meta">{{ next_cook.steps|length }} step{{ next_cook.steps|length|pluralize }}{% if next_cook.minutes %} · about {{ next_cook.duration }}{% endif %}</p>
-                </div>
-              </div>
-              {% if next_cook.steps %}
-                <ul class="next-cook__steps">{% for step in next_cook.shown_steps %}<li><span>{{ step }}</span></li>{% endfor %}</ul>
-                {% if next_cook.more_steps %}<p class="next-cook__more">{{ next_cook.more_steps }} more step{{ next_cook.more_steps|pluralize }}</p>{% endif %}
-              {% endif %}
-              <c-button variant="secondary" size="md" href="{% url 'planning:prep' %}?date={{ next_cook.date|date:'Y-m-d' }}" class="next-cook__open">Open prep</c-button>
-            </div>
+            <c-planner.cook-day-card :cook="next_cook" />
           </section>
         {% endif %}
       </aside>

@@ -2,8 +2,8 @@
 Mobile Meal Row (Penpot "Mobile Meal Row"): one meal in a day's list, on phone and desktop.
 Thaw, clash, and warning pills sit on the right; clash and warning pills open the Meal popup
 (#60). Then the meal's menu (Penpot "Planner · Meal menu"): Open recipe, Change recipe, Servings,
-Eaters, Move, and Delete meal. The edits open as popups from the plan's edit routes (#37,
-static/js/plan_edit.js) and come back here.
+Eaters, Move, and Remove from planner (#195, this date only, with Undo). The edits open as popups
+from the plan's edit routes (#37, static/js/plan_edit.js) and come back here.
   item   a planning.views.MealItem; the phone hides the row Up next already shows
   next   this page's URL, to come back to after an edit
 {% endcomment %}
@@ -38,9 +38,9 @@ static/js/plan_edit.js) and come back here.
       <c-menu-item href="{% url 'planning:dated_plan_meal' plan.pk meal.pk 'servings' %}?revision={{ plan.revision }}&amp;next={{ next|urlencode }}" icon="utensils" data-plan-edit="">Servings</c-menu-item>
       <c-menu-item href="{% url 'planning:dated_plan_meal' plan.pk meal.pk 'eaters' %}?revision={{ plan.revision }}&amp;next={{ next|urlencode }}" icon="users" data-plan-edit="">Eaters</c-menu-item>
       <c-menu-item href="{% url 'planning:dated_plan_meal' plan.pk meal.pk 'move' %}?revision={{ plan.revision }}&amp;next={{ next|urlencode }}" icon="move" data-plan-edit="">Move</c-menu-item>
-      <c-menu-item icon="trash" :danger="True" type="submit" form="meal-delete-{{ meal.pk }}">Delete meal</c-menu-item>
+      <c-menu-item icon="trash" :danger="True" type="submit" form="meal-remove-{{ meal.pk }}">Remove from planner</c-menu-item>
       <li class="meal-menu__cancel"><c-button variant="secondary" size="md" class="w-100">Cancel</c-button></li>
     </c-menu>
-    <form id="meal-delete-{{ meal.pk }}" method="post" action="{% url 'planning:dated_plan_meal' plan.pk meal.pk 'delete' %}" hidden>{% csrf_token %}<input type="hidden" name="revision" value="{{ plan.revision }}"><input type="hidden" name="next" value="{{ next }}"></form>
+    <c-planner.remove-meal-form :meal="meal" next="{{ next }}" />
   {% endwith %}
 </li>

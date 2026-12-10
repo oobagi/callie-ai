@@ -63,7 +63,7 @@ from planning.services.shopping import (
     set_user_amount,
 )
 from planning.services.warnings import DIET, EQUIPMENT, FRIDGE_LIFE, plan_warnings
-from planning.views_place import PLACED, PLACED_VIEW, clash_partners, warning_popup
+from planning.views_place import PLACED, PLACED_VIEW, RESTORE, clash_partners, warning_popup
 from rotation.models import Rotation, RotationEntry, RotationRun, RunResult
 from rotation.services.callie import sync_callie_weeks
 from rotation.services.weeks import household_today, week_start
@@ -74,6 +74,7 @@ SLOT_RANK = {slot: rank for rank, slot in enumerate(MealSlot.values)}
 SLOT_ENDS = {MealSlot.BREAKFAST: 11, MealSlot.LUNCH: 15, MealSlot.DINNER: 21, MealSlot.SNACK: 24}
 WARNING_LABELS = {DIET: "Diet", FRIDGE_LIFE: "Fridge life", EQUIPMENT: "Equipment"}
 STEPS_SHOWN = 3
+RECIPES_SHOWN = 4  # a Cook Day Card's recipe rows before "N more recipes"
 
 
 class PlaceholderView(LoginRequiredMixin, TemplateView):
@@ -140,6 +141,18 @@ def _undo_target(request, ref):
     return reverse(f"planning:{name}_undo", args=[pk]), revision
 
 
+def _restore_target(request, pk):
+    """The Undo URL and current revision for a removed plan of this household."""
+    revision = (
+        MealPlan.objects.filter(pk=pk if pk.isdigit() else 0, household__owner=request.user)
+        .values_list("revision", flat=True)
+        .first()
+    )
+    if revision is None:
+        return "", None
+    return reverse("planning:restore_plan", args=[pk]), revision
+
+
 def _toasts(request):
     """Messages as toasts; an "action-<kind>-<id>" tag adds that button."""
     toasts = []
@@ -156,6 +169,9 @@ def _toasts(request):
                 action, url = "Open", reverse("planning:plan", args=[pk])
             elif kind == UNDO_EDIT:
                 url, revision = _undo_target(request, pk)
+                action = "Undo" if url else ""
+            elif kind == RESTORE:  # Remove from planner took the plan's last meal (#195)
+                url, revision = _restore_target(request, pk)
                 action = "Undo" if url else ""
             elif kind == ROTATION_UNDO:
                 action, url = "Undo", reverse("rotation:remove", args=[pk])
@@ -374,14 +390,53 @@ class MealItem:
 
 
 @dataclass
-class CookDay:
-    date: datetime.date
+class CookRecipe:
+    """One recipe cooked on a cook day: its steps and active minutes across its batches."""
+
+    title: str
     minutes: int = 0
-    steps: list = field(default_factory=list)
+    steps: int = 0
 
     @property
     def duration(self) -> str:
         return _duration(self.minutes)
+
+
+@dataclass
+class CookDay:
+    """Everything cooked on one date, across every plan on the calendar (#194): separately
+    placed recipes prepped the same day share one cook day. Each batch's steps count once."""
+
+    date: datetime.date
+    minutes: int = 0
+    steps: list = field(default_factory=list)
+    recipes: list = field(default_factory=list)
+
+    def add(self, prep) -> None:
+        """Add one plan's prep for this date (a planning.services.prep.PrepDay)."""
+        self.minutes += prep.active_min
+        by_title = {recipe.title: recipe for recipe in self.recipes}
+        for item in prep.tasks:
+            self.steps.append(_step_text(item))
+            title = item.batch.recipe_version.title
+            recipe = by_title.get(title)
+            if recipe is None:
+                recipe = by_title[title] = CookRecipe(title)
+                self.recipes.append(recipe)
+            recipe.minutes += item.active_min
+            recipe.steps += 1
+
+    @property
+    def duration(self) -> str:
+        return _duration(self.minutes)
+
+    @property
+    def shown_recipes(self):
+        return self.recipes[:RECIPES_SHOWN]
+
+    @property
+    def more_recipes(self) -> int:
+        return max(len(self.recipes) - RECIPES_SHOWN, 0)
 
     @property
     def shown_steps(self):
@@ -517,9 +572,7 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             for day, prep in compute_prep(PlanView.of(plan)).items():
                 if not monday <= day <= sunday + datetime.timedelta(days=7):
                     continue
-                cook = cook_days.setdefault(day, CookDay(day))
-                cook.minutes += prep.active_min
-                cook.steps += [_step_text(item) for item in prep.tasks]
+                cook_days.setdefault(day, CookDay(day)).add(prep)
 
         # A clash is two plans in one slot (Keep both). Two snacks from one plan are fine.
         partners = clash_partners(meals)
@@ -717,8 +770,7 @@ def _cook_day_for(household, date):
     for plan in plans:
         prep = compute_prep(PlanView.of(plan)).get(date)
         if prep:
-            cook.minutes += prep.active_min
-            cook.steps += [_step_text(item) for item in prep.tasks]
+            cook.add(prep)
     return cook
 
 

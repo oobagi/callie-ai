@@ -18,6 +18,13 @@ batches, prep tasks, and shopping lines (docs/data.md#saved-patterns-vs-dated-in
 
 `remove_plan` takes a dated plan off the calendar with its batches, prep, and shopping lines. Its
 meals and history stay, and History records who removed it.
+
+`remove_meal` takes one meal off the Planner (#195). Its plan's other meals and dates, and the
+saved plan or recipe it came from, stay. A meal with others in its plan is a normal `DeleteMeal`
+edit: batches it shared keep feeding the other meals, a cook day nothing draws from anymore goes,
+and shopping is rebuilt. A plan's last meal (a recipe placed on its own) takes the whole plan off
+the calendar instead, so no empty plan, cook day, or shopping lines are left; `restore_plan`
+undoes that.
 """
 
 from __future__ import annotations
@@ -50,10 +57,21 @@ from planning.services.batches import (
     _day_label,
     compute_batches,
 )
-from planning.services.edits import Actor, DeleteMeal, EditError, apply_edit, snapshot
+from planning.services.edits import (
+    Actor,
+    DeleteMeal,
+    EditError,
+    _check_revision,
+    _lock,
+    _Target,
+    apply_edit,
+    snapshot,
+)
 from planning.services.prep import rebuild_prep
 from planning.services.shopping import rebuild_shopping
 from planning.services.warnings import PlanWarning, plan_warnings
+
+REMOVED_SUMMARY = "Removed from the calendar"  # remove_plan's History line
 
 # Clash choices.
 KEEP_EXISTING = "keep_existing"
@@ -455,7 +473,7 @@ def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
                 source=actor.source,
                 run=actor.run,  # the model refuses another household's run
                 agent=actor.agent or "",
-                summary="Removed from the calendar",
+                summary=REMOVED_SUMMARY,
                 before=snapshot(row),
             )
             row.state = PlanState.REMOVED
@@ -463,6 +481,70 @@ def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
             row.save(update_fields=["state", "revision", "updated_at"])
             row.batches.all().delete()
             rebuild_shopping(row)
+    if isinstance(plan, MealPlan):
+        plan.state, plan.revision = row.state, row.revision
+    return row
+
+
+@dataclass(frozen=True)
+class MealRemoval:
+    """What `remove_meal` did. `whole_plan` when the meal was its plan's last one."""
+
+    plan: MealPlan
+    title: str
+    whole_plan: bool
+
+
+def remove_meal(meal: Meal, revision: int | str, actor: Actor) -> MealRemoval:
+    """Take one dated meal off the Planner. `revision` is the plan revision the caller read.
+
+    Raises `StaleRevision` if the plan moved on, `EditError` for a removed plan, and
+    `Meal.DoesNotExist` or `MealPlan.DoesNotExist` outside the actor's household.
+    """
+    title = meal.recipe_version.title
+    with transaction.atomic():
+        target = _lock(meal.plan, actor.user)
+        _check_revision(target, revision)
+        plan = target.plan
+        row = plan.meals.filter(pk=meal.pk).first()
+        if row is None:
+            raise Meal.DoesNotExist("Meal not found.")
+        if plan.meals.exclude(pk=row.pk).exists():
+            apply_edit(plan, DeleteMeal(row), plan.revision, actor)
+            return MealRemoval(plan, title, whole_plan=False)
+        remove_plan(plan, actor)
+    return MealRemoval(plan, title, whole_plan=True)
+
+
+def restore_plan(plan: MealPlan, revision: int | str, actor: Actor) -> MealPlan:
+    """Undo `remove_plan` while it is the plan's latest change: the plan goes back on the
+    calendar with its meals, cook days, batches, prep, and shopping lines. Shopping checks start
+    over. `revision` is the plan revision the caller read.
+
+    Raises `StaleRevision` if the plan moved on, `EditError` if its removal isn't the latest
+    change, and `MealPlan.DoesNotExist` outside the actor's household.
+    """
+    user = actor.user
+    if user is None or not getattr(user, "is_authenticated", False):
+        raise MealPlan.DoesNotExist("Plan not found.")
+    with transaction.atomic():
+        row = (
+            MealPlan.objects.select_for_update()
+            .filter(pk=getattr(plan, "pk", plan), household__owner=user)
+            .first()
+        )
+        if row is None:
+            raise MealPlan.DoesNotExist("Plan not found.")
+        _check_revision(_Target(row), revision)
+        last = row.changes.select_for_update().order_by("-id").first()
+        if row.state != PlanState.REMOVED or last is None or last.summary != REMOVED_SUMMARY:
+            raise EditError("This plan can't be put back.")
+        last.delete()
+        row.state = PlanState.UPCOMING
+        row.revision += 1
+        row.save(update_fields=["state", "revision", "updated_at"])
+        rebuild_prep(row)
+        rebuild_shopping(row)
     if isinstance(plan, MealPlan):
         plan.state, plan.revision = row.state, row.revision
     return row
