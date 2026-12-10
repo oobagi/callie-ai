@@ -15,14 +15,14 @@ ingredients:
   - {ingredient: red-wine-vinegar, amount: 45, unit: mL}
   - {ingredient: lemon, amount: 1, unit: count}
   - {ingredient: yellow-mustard, amount: 8, unit: g}
-  - {ingredient: garlic, amount: 1, unit: count}
+  - {ingredient: garlic-powder, amount: 1, unit: g}
   - {ingredient: dried-oregano, amount: 1, unit: g}
   - {ingredient: salt, amount: 2, unit: g}
   - {ingredient: black-pepper, amount: 1, unit: g}
 components: []
 steps:
   - id: prep
-    text: Juice the lemon and mince the garlic.
+    text: Juice the lemon.
     active_minutes: 4
     hands_off_minutes: 0
     after: []
@@ -34,5 +34,5 @@ steps:
 provenance:
   source: original
   author: Callie team
-  notes: Written for the starter collection; not kitchen-tested.
+  notes: Written for the starter collection; not kitchen-tested. Uses garlic powder because raw garlic in oil should not be kept for two weeks.
 reviewed: true
