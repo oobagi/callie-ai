@@ -380,3 +380,24 @@ def test_today_shows_a_failed_week_with_try_again(sp, owner, settings):
 
     assert "Couldn't make next week's plan. Weekly plan limit reached." in page
     assert f'href="{reverse(PAGE)}">Try again' in page
+
+
+def test_a_draft_meals_warning_popup_has_no_edit_link():
+    """A draft's meals belong to no dated plan yet; their warning popup (shown on a Callie week's
+    Review page) must render without an Edit meal link instead of failing."""
+    from types import SimpleNamespace
+
+    from django.template import Context, Template
+    from django_cotton.compiler_regex import CottonCompiler
+
+    popup = Template(
+        CottonCompiler().process('<c-planner.meal-popup :item="item" :warning="warning" />')
+    )
+    warning = {"title": "Check", "body": "Uses the oven twice.", "ask_url": "/"}
+    draft = SimpleNamespace(meal=SimpleNamespace(pk=1, plan_id=None, plan=None))
+    placed = SimpleNamespace(meal=SimpleNamespace(pk=2, plan_id=7, plan=None))
+
+    page = popup.render(Context({"item": draft, "warning": warning}))
+    assert "Uses the oven twice." in page and "Edit meal" not in page
+    page = popup.render(Context({"item": placed, "warning": warning}))
+    assert reverse("planning:dated_plan", args=[7]) in page
