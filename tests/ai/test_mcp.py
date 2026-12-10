@@ -179,7 +179,13 @@ def test_a_call_marks_the_agent_used(client, sp):
 def test_the_shared_tool_set_is_served(client, sp):
     token = give_token(sp.household.owner)
     tools = tool_list(client, token)
-    assert set(tools) >= set(ai_tools.callie_tools.tools)
+    served = {
+        name
+        for name, tool in ai_tools.callie_tools.tools.items()
+        if not (tool.metadata or {}).get("heavy_work")
+    }
+    assert set(tools) == served
+    assert {"generate_plan", "rework_plan"}.isdisjoint(tools)
     assert tools["read_usage_left"]["annotations"]["readOnlyHint"] is True
     result = call(client, token, "read_usage_left")
     assert result["structuredContent"]["data"]["plans_left"] == 5
@@ -240,6 +246,37 @@ def test_edits_show_in_history_under_the_agent_and_undo(client, sp, fake_tools):
     undo(sp.plan, sp.plan.revision, ai_tools.Actor(owner, ChangeSource.MANUAL))
     sp.plan.refresh_from_db()
     assert snapshot(sp.plan) == before
+
+
+def test_history_names_the_agent_after_revoke_and_escapes_it(client, sp, fake_tools):
+    """Scenario 11: the saved plan's History shows the client name the user approved."""
+
+    @fake_tools.tool
+    async def change_saved_servings(ctx: RunContext[CallieDeps], servings: int) -> Step:
+        """Change servings on the saved plan."""
+
+        def edit():
+            template = sp.template.__class__.objects.get(pk=sp.template.pk)
+            meal = template.meals.first()
+            apply_edit(
+                template, ChangeServings(meal, servings), template.revision, ctx.deps.edit_actor()
+            )
+
+        await sync_to_async(edit)()
+        return Step(summary=f"Changed servings to {servings}", changed=["plan"])
+
+    owner = sp.household.owner
+    token = give_token(owner, name="<b>Claude</b> Desktop")
+    assert call(client, token, "change_saved_servings", {"servings": 5})["isError"] is False
+    client.force_login(owner)
+    page = client.get(f"/plans/{sp.template.pk}/").content.decode()
+    assert "&lt;b&gt;Claude&lt;/b&gt; Desktop (connected agent): set Day 1" in page
+    assert "<b>Claude</b>" not in page and "Connected agent:" not in page
+    agent = ConnectedAgent.objects.get(household=sp.household)
+    revoke_connected_agent(owner, agent.pk)
+    agent.application.delete()
+    page = client.get(f"/plans/{sp.template.pk}/").content.decode()
+    assert "&lt;b&gt;Claude&lt;/b&gt; Desktop (connected agent): set Day 1" in page
 
 
 def test_bad_arguments_and_unknown_tools_are_errors(client, sp, fake_tools):

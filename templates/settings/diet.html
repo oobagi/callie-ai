@@ -1,0 +1,15 @@
+{% extends "settings/_edit.html" %}
+{% block fields %}
+  {{ firm_diets|json_script:"firm-diets" }}
+  {% include "onboarding/fields/diet.html" with strict_hint="Must is never broken. Prefer can bend." %}
+  <p class="settings-hint">Applies to new plans. Planned meals that break a new must get a warning badge.</p>
+{% endblock %}
+{% block more_overlays %}
+  <c-dialog id="remove-rule-dialog" title="Remove this must?" sheet class="settings-dialog">
+    <span data-remove-rule-text>Without it, new plans can include food it rules out. Meals already planned don't change.</span>
+    <c-slot name="actions">
+      <button type="button" class="btn btn-secondary btn-md" data-bs-dismiss="modal">Keep it</button>
+      <button type="button" class="btn btn-danger btn-md" data-remove-rule-confirm>Remove</button>
+    </c-slot>
+  </c-dialog>
+{% endblock %}

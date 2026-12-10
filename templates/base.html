@@ -31,6 +31,7 @@ highlight the current section.
     <title>{% block title %}Meal prep, planned{% endblock %} · Callie AI</title>
     {% block meta %}{% endblock %}
     <link rel="icon" href="{% static 'img/callie-64.png' %}">
+    <link rel="preload" href="{% static 'fonts/inter-4.1-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     <script src="{% static 'js/theme.js' %}"></script>
     {% bootstrap_css %}
     <link rel="stylesheet" href="{% static 'css/tokens.css' %}">

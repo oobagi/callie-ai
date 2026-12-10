@@ -9,7 +9,6 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 from django.http import Http404, JsonResponse
@@ -35,6 +34,7 @@ from .forms import (
     WEEKDAYS,
     JoinForm,
     format_amount,
+    restrictions,
     serving_label,
 )
 from .onboarding import SESSION_KEY, OnboardingAnswers, Step, Units
@@ -154,8 +154,32 @@ def onboarding_step(request, step):
     return render(request, f"onboarding/{step.value}.html", context, status=status)
 
 
+# US zones by their everyday names, listed first in the picker ("Central Time (US)").
+US_ZONES = {
+    "America/New_York": "Eastern",
+    "America/Chicago": "Central",
+    "America/Denver": "Mountain",
+    "America/Phoenix": "Arizona",
+    "America/Los_Angeles": "Pacific",
+    "America/Anchorage": "Alaska",
+    "Pacific/Honolulu": "Hawaii",
+}
+
+
+def timezone_name(tz: str) -> str:
+    """Short name for a settings row: "Central", or the city for zones outside the US."""
+    return US_ZONES.get(tz) or tz.rsplit("/", 1)[-1].replace("_", " ")
+
+
 def _timezones():
-    return sorted(tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/"))
+    """Picker options as (value, label): the US zones by name, then every other zone."""
+    us = [(tz, f"{name} Time (US)") for tz, name in US_ZONES.items()]
+    rest = sorted(
+        tz
+        for tz in available_timezones()
+        if "/" in tz and not tz.startswith("Etc/") and tz not in US_ZONES
+    )
+    return us + [(tz, tz.replace("_", " ")) for tz in rest]
 
 
 def _servings(answers):
@@ -206,6 +230,9 @@ def _review_rows(answers):
     days = [WEEKDAYS[d] for d in a.cook_days or []]
     tools = Equipment.objects.filter(slug__in=a.equipment or []).values_list("name", flat=True)
     cooking = [", ".join(tools) or "No equipment", ", ".join(days) or "No cook days"]
+    cooking_warnings = (
+        ["No equipment picked. Recipes that need any will be left out."] if not tools else []
+    )
     if a.effort:
         cooking.append(f"{effort[str(a.effort)]} effort")
     return [
@@ -245,7 +272,7 @@ def _review_rows(answers):
         (
             "Cooking",
             [
-                ("cooking", "Cooking", " · ".join(cooking), []),
+                ("cooking", "Cooking", " · ".join(cooking), cooking_warnings),
                 (
                     "repetition",
                     "Repetition",
@@ -256,23 +283,6 @@ def _review_rows(answers):
             ],
         ),
     ]
-
-
-def _restrictions(answers):
-    """What each person can never eat: household rules plus their own. A person's entries
-    only add to the household's; they never remove one."""
-    shared_diet = [e.name for e in answers.diet or [] if e.firm]
-    shared_allergens = [e.name for e in answers.allergens or []]
-    rows = []
-    for person in answers.people:
-        diet = shared_diet + [
-            e.name for e in person.diet or [] if e.firm and e.name not in shared_diet
-        ]
-        allergens = shared_allergens + [
-            e.name for e in person.allergens or [] if e.name not in shared_allergens
-        ]
-        rows.append({"name": person.name, "rules": diet + allergens})
-    return rows
 
 
 def _review(request, answers):
@@ -290,7 +300,7 @@ def _review(request, answers):
             **_shell(Step.REVIEW),
             "groups": groups,
             "flagged": flagged,
-            "restrictions": _restrictions(answers),
+            "restrictions": restrictions(answers),
         },
     )
 
@@ -315,8 +325,9 @@ def join(request):
         # A double-submitted form lands here after the first submit signed the user in.
         return redirect(settings.LOGIN_REDIRECT_URL)
     answers = _answers(request)
-    if request.method == "GET" and _first_open(answers) is not Step.ACCOUNT:
-        # /join/ starts onboarding; the account form is its last step, after Review.
+    if _first_open(answers) is not Step.ACCOUNT:
+        # /join/ starts onboarding; the account form is its last step, after Review. A POST
+        # from a stale tab can't skip ahead and make an account from default answers.
         if answers.completed_steps:
             return redirect(_step_url(_first_open(answers)))
         return redirect("accounts:onboarding")
@@ -351,13 +362,6 @@ class LandingView(TemplateView):
 
 class AboutView(TemplateView):
     template_name = "pages/about.html"
-
-
-class SettingsView(LoginRequiredMixin, TemplateView):
-    """Placeholder until the settings pages land; keep the route name."""
-
-    template_name = "pages/placeholder.html"
-    extra_context = {"page_title": "Settings", "nav_section": "settings"}
 
 
 class ComponentsDemoForm(forms.Form):

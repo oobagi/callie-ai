@@ -1,0 +1,11 @@
+{% comment %}
+The preview's More menu: Edit (the plan page, where every edit works on the draft) and Discard.
+`place` is "header" (desktop) or "bar" (phone top bar).
+{% endcomment %}
+<c-menu align="end" label="Draft actions" class="plan-menu">
+  <c-slot name="trigger">
+    <c-button variant="secondary" size="{% if place == 'bar' %}sm{% else %}md{% endif %}" icon="ellipsis" label="More actions" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" class="plan-menu__trigger" />
+  </c-slot>
+  <c-menu-item icon="pencil" href="{{ edit_url }}">Edit</c-menu-item>
+  <c-menu-item icon="trash" :danger="True" data-bs-toggle="modal" data-bs-target="#preview-discard">Discard</c-menu-item>
+</c-menu>

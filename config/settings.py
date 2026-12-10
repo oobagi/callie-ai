@@ -261,7 +261,7 @@ SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
 CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
 
-# Shown on /server_info/. INSTANCE_NAME falls back to the container hostname.
+# Shown on /server_info/. Without INSTANCE_NAME: Cloud Run revision and instance id, else hostname.
 INSTANCE_NAME = env.str("INSTANCE_NAME", default="")
 GIT_SHA = env.str("GIT_SHA", default="")
 SERVER_GEODATA_URL = env.str("SERVER_GEODATA_URL", default="https://ipwhois.app/json/")

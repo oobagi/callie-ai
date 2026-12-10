@@ -1,0 +1,15 @@
+<div class="selection-list" role="radiogroup" aria-label="How often a meal can repeat"{% if errors.repeat_tolerance %} aria-describedby="repeat_tolerance_error"{% endif %}>
+  {% for value, label, icon in repeat_choices %}
+    <c-selection-row name="repeat_tolerance" value="{{ value }}" title="{{ label }}" icon="{{ icon }}" selected="{% if value == values.repeat_tolerance %}1{% endif %}" />
+  {% endfor %}
+</div>
+<c-onboarding.field-error id="repeat_tolerance_error" message="{{ errors.repeat_tolerance }}" />
+<label class="setting-row setting-row--toggle">
+  <span class="setting-row__text">
+    <span class="setting-row__title">Plan intentional leftovers</span>
+    <span class="setting-row__sub">Each meal makes {{ servings }}<span data-leftovers-note{% if not values.leftovers %} hidden{% endif %}>, plus extra for lunch</span>.</span>
+  </span>
+  <span class="form-check form-switch">
+    <input class="form-check-input" type="checkbox" role="switch" name="leftovers" value="1" data-leftovers{% if values.leftovers %} checked{% endif %}>
+  </span>
+</label>
