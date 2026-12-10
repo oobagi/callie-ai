@@ -22,6 +22,7 @@ from ai.models import GenerationRun, RunState
 from ai.work import execute_run
 from planning.models import Meal
 from tests.ai.conftest import make_household
+from tests.ai.test_chat_states import onboarded
 from tests.ai.test_plan_tools import last_returns, scripted
 from tests.helpers import sample_plan
 
@@ -398,4 +399,63 @@ def test_a_form_being_edited_gets_the_banner_instead(planned):
     banner.get_by_role("button", name="Refresh").click()
     expect(banner).to_have_count(0)
     expect(page.locator('.meal-list [data-meal-id="7004"]')).to_have_count(0)
+    expect(page.get_by_label("Note")).to_have_count(0)
+
+
+def changed(page, *parts):
+    """What a finished turn's response tells the page (the HX-Trigger event)."""
+    page.evaluate(
+        "parts => document.body.dispatchEvent("
+        "new CustomEvent('callie:changed', {bubbles: true, detail: {changed: parts}}))",
+        list(parts),
+    )
+
+
+@pytest.fixture
+def settled(live_server):
+    """A signed-in household that finished onboarding, as the settings pages need."""
+    user = onboarded()
+    for page in signed_in(live_server, user.household):
+        page.home = user.household
+        yield page
+
+
+def test_settings_update_after_a_turn_without_a_reload(settled):
+    expect = sync_api.expect
+    page = settled
+    home = page.home
+    page.goto(page.base_url + "/settings/")
+    page.evaluate("window.notReloaded = true")
+    row = page.locator(".settings-row", has_text="Household name")
+    home.name = "Lake house"
+    home.save(update_fields=["name"])
+    changed(page, "household")
+    expect(row).to_contain_text("Lake house")
+    expect(row).to_have_class(re.compile(r"\bcallie-changed\b"))
+    assert page.evaluate("window.notReloaded") is True
+
+
+def test_a_whole_page_swap_checks_the_whole_page_for_edits(planned):
+    """When the page's shape changed (an empty week got a plan), the refresh takes all of main,
+    so a form mid-edit anywhere there gets the banner instead."""
+    expect = sync_api.expect
+    page = planned
+    page.goto(page.base_url + "/planner/?date=2026-12-14")
+    # Make this page's parts differ from the server's, and start an edit outside them.
+    page.evaluate(
+        """() => {
+          document.querySelector('.meal-list[data-callie-refresh]').remove();
+          document.getElementById('main').insertAdjacentHTML('afterbegin',
+            '<form><input name="note" aria-label="Note" value=""></form>');
+        }"""
+    )
+    page.get_by_label("Note").fill("half typed")
+    page.get_by_label("Note").blur()
+    changed(page, "plan")
+    banner = page.locator("[data-callie-banner]")
+    expect(banner).to_contain_text("Callie changed this plan while you were editing.")
+    expect(page.get_by_label("Note")).to_have_value("half typed")
+
+    banner.get_by_role("button", name="Refresh").click()
+    expect(page.locator(".meal-list[data-callie-refresh]")).to_be_visible()
     expect(page.get_by_label("Note")).to_have_count(0)

@@ -7,11 +7,15 @@ import json
 import pytest
 from django.urls import reverse
 
+from accounts.services import create_account
 from ai import views
 from ai.limits import one_job_limit, weekly_budget_limit, weekly_plans_limit
 from ai.models import RunState
+from catalog.models import Equipment
 from planning.models import Meal, PlanChange
 from tests.helpers import sample_plan
+from tests.test_recipes import make_recipe, rule  # noqa: F401 (fixture)
+from tests.test_settings import answers
 
 from .test_chat_views import finish, send, turn
 from .test_plan_tools import scripted, start, two_edits
@@ -192,3 +196,24 @@ def test_an_email_change_card_asks_for_the_password_too(owner_client, home):
     assert "Enter your password to confirm." in html
     assert 'name="password"' in html
     assert "Delete account" not in html and "btn-danger" not in html
+
+
+@pytest.mark.django_db
+def test_recipe_settings_and_nutrition_pages_mark_what_a_turn_refreshes(client, rule):  # noqa: F811
+    user = onboarded()
+    client.force_login(user)
+    recipe, _ = make_recipe("soba", rule, owner=user.household, title="Sesame soba")
+    html = client.get(reverse("catalog:recipe", args=[recipe.pk])).content.decode()
+    assert html.count('data-callie-refresh="recipes"') >= 4
+    html = client.get(reverse("planning:nutrition")).content.decode()
+    assert 'data-callie-refresh="plan household"' in html
+    household_url = reverse("accounts:settings_section", args=["household"])
+    for url in (reverse("accounts:settings"), household_url):
+        html = client.get(url).content.decode()
+        assert 'data-callie-refresh="household account"' in html
+
+
+def onboarded():
+    """An account with a finished onboarding, as the settings pages need."""
+    Equipment.objects.get_or_create(slug="oven", defaults={"name": "Oven"})
+    return create_account(answers(), "settings@example.com", "a-long-password-1", name="Jaden")

@@ -273,14 +273,22 @@
     recipes: "this recipe",
     rotation: "your rotation",
     household: "your settings",
+    account: "your account",
     library: "your saved plans",
   };
-  var ITEMS = "[data-callie-item], [data-meal-id], .shop-item, .meal-row";
+  var ITEMS = "[data-callie-item], [data-meal-id], .shop-item, .meal-row, .settings-row, li.step, tbody > tr";
   var waiting = [];
+
+  // A region names the parts it shows, space separated ("household account").
+  function keys(region) {
+    return region.dataset.callieRefresh.split(/\s+/);
+  }
 
   function regionsFor(parts) {
     return Array.prototype.filter.call(document.querySelectorAll("[data-callie-refresh]"), function (region) {
-      return parts.indexOf(region.dataset.callieRefresh) !== -1 && !panel.contains(region);
+      return !panel.contains(region) && keys(region).some(function (key) {
+        return parts.indexOf(key) !== -1;
+      });
     });
   }
 
@@ -330,7 +338,8 @@
     });
   }
 
-  function showBanner(parts) {
+  // `parts` is what the turn changed (Refresh asks for it again); `region` names the noun.
+  function showBanner(parts, region) {
     waiting = parts;
     var stack = document.querySelector(".toast-stack");
     var template = document.getElementById("callie-live-banner");
@@ -340,7 +349,7 @@
       banner = template.content.firstElementChild.cloneNode(true);
       stack.appendChild(banner);
     }
-    var noun = NOUNS[parts[0]] || "this page";
+    var noun = NOUNS[keys(region)[0]] || "this page";
     banner.querySelector(".banner__title").textContent = "Callie changed " + noun + " while you were editing.";
   }
 
@@ -353,10 +362,9 @@
   function refresh(parts, force) {
     var regions = regionsFor(parts);
     if (!regions.length) return;
-    if (!force && regions.some(editing)) {
-      showBanner(regions.map(function (region) {
-        return region.dataset.callieRefresh;
-      }));
+    var busy = regions.filter(editing);
+    if (!force && busy.length) {
+      showBanner(parts, busy[0]);
       return;
     }
     hideBanner();
@@ -373,6 +381,11 @@
         var newMain = page.getElementById("main");
         // The page's shape changed (a week went from empty to planned): take the whole page body.
         if (mine.length !== fresh.length && main && newMain) {
+          // That swaps more than the parts checked above, so check it all for a form mid-edit.
+          if (!force && editing(main)) {
+            showBanner(parts, regions[0]);
+            return;
+          }
           var whole = snapshot(main);
           main.innerHTML = newMain.innerHTML;
           htmx.process(main);
