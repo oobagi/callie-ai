@@ -602,7 +602,7 @@ def test_an_amount_that_cant_convert_fails_once_its_chunk_returns(
         new_dish("new", ingredients=[IngredientUse(name="garlic", amount=10, unit="g")]),
     )
     saves = []
-    monkeypatch.setattr(generation, "save_draft", lambda *args: saves.append(args))
+    monkeypatch.setattr(generation, "write_draft", lambda *args: saves.append(args))
     before = counts()
 
     run = generate(home)
