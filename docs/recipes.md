@@ -66,6 +66,77 @@ variants. Not a prerequisite for building the engine.
   sources, sets `reviewed: true` in its own commit, and puts a review table in the PR. No human
   step. Git history is the review log. Reviewed means checked, not culinary-tested.
 
+## Seed format
+
+Files in `seed/`, read with `yaml.safe_load`. Samples: `seed/ingredients.yaml`,
+`seed/equipment.yaml`, `seed/storage_rules.yaml`, and one file per recipe in
+`seed/recipes/<slug>.yaml`.
+
+**Every record** has:
+
+- `slug`: stable ID, lowercase letters, digits, and hyphens. Unique within its kind; a recipe's
+  file name is its slug. Never renamed once loaded; references use slugs.
+- `reviewed`: `true` or `false`. `load_seed` skips `false` records, and a reviewed record may
+  reference only reviewed records.
+- Provenance: `provenance` (`source`, plus `url`, `author`, or `notes` as needed). Storage
+  rules use `sources` instead (below).
+
+**Units.** Every amount is `{amount, unit}` with `unit` one of `g`, `mL`, or `count`, and a
+positive number. An ingredient's `dimension` fixes its unit: `mass` is `g`, `volume` is `mL`,
+`count` is `count`. A recipe line must use its ingredient's unit. Load amounts as `Decimal`
+through `str()`, never as floats.
+
+**Ingredient** (`ingredients:` list): `slug`, `name`, `aliases` (list), `category`,
+`dimension`, `exclusion_tags` (list), optional `nutrients`, `provenance`, `reviewed`.
+
+- `category`, used to group shopping lines: `produce`, `meat-seafood`, `dairy-eggs`,
+  `grains-pasta`, `bakery`, `canned-jarred`, `condiments-sauces`, `oils-vinegars`,
+  `spices-seasonings`, `baking`, `frozen`, `other`.
+- `exclusion_tags`: the nine major US allergens `milk`, `egg`, `fish`, `crustacean-shellfish`,
+  `tree-nut`, `peanut`, `wheat`, `soy`, `sesame`; plus `gluten`, `mollusc`, `meat` (beef,
+  pork, lamb, game), `pork`, `beef`, `poultry`, `alcohol`, `animal-product` (anything from an
+  animal, including eggs, dairy, honey, and gelatin). Tag every one that applies. An empty
+  list means none apply, not "checked allergen-free" ([dietary compatibility](#records)).
+- `nutrients`: `fdc_id`, `data_type` (`foundation` or `sr_legacy`), `fdc_description`, `per`
+  (`100 g`, `100 mL`, or `1 count`, matching `dimension`), and `kcal`, `carbs_g`,
+  `protein_g`, `fat_g`. A `100 mL` or `1 count` basis also needs `portion`: the FDC portion's
+  `description` and `grams`, plus `ml` for volume. Values are the FDC per-100 g values times
+  `grams / 100` (count) or `grams / ml` (volume). The FDC script writes this block.
+
+**Equipment** (`equipment:` list): `slug`, `name`, `provenance`, `reviewed`.
+
+**Storage rule** (`storage_rules:` list): `slug`, `food_type`, `fridge_days` (positive
+integer), `freezer_days` (positive integer, or `null` for don't freeze), `reheat_note`,
+`sources` (one or more `{title, url, says}`, where `says` quotes the times), `reviewed`. Use the
+low end of a source's range and count a month as 30 days. When a recipe mixes foods, use the
+shortest fridge time and `null` if any part can't be frozen, citing each source.
+
+**Recipe** (one per file): `slug`, `title`, `kind` (`dish`, `component`, or `snack`),
+`summary`, `yield`, `serving_amount` (components only), `storage_rule` (slug), `equipment`
+(slugs), `tags` (`cuisine` and `category` lists), `ingredients`, `components`, `steps`,
+`provenance`, `reviewed`.
+
+- **Scaling rule:** every ingredient and component amount is for one batch of the recipe's
+  stated `yield`. Dishes and snacks yield N servings, written `{amount: N, unit: count}`.
+  Components yield `g`, `mL`, or `count` and carry `serving_amount` for when one is served as
+  its own meal. Per serving = amount / yield for dishes and snacks, and amount x
+  `serving_amount` / yield for a component served alone.
+- `ingredients`: `{ingredient: slug, amount, unit}`.
+- `components`: `{recipe: slug, amount, unit}`. The child must be a `component` and `unit` must
+  match the child's yield unit. No cycles, depth at most 4 ([Components](data.md#components)).
+- `steps`: ordered list of `{id, text, active_minutes, hands_off_minutes, after}`. `id` is
+  unique within the recipe; `after` lists earlier step ids. Minutes are whole numbers, 0 or
+  more. Component steps live in the component's own file.
+- No allergen or diet tags on recipes: they come from flattened ingredients
+  ([dietary compatibility](#records)). No prices and no nutrition on recipes.
+- `provenance.source`: `original` or `adapted`; `adapted` needs `reference` (URL or title) and
+  `notes` on what changed.
+
+Example: `rice-bowl-with-egg` yields 2 servings and needs 300 g of `steamed-white-rice`, so one
+serving draws 150 g of rice, the component's own `serving_amount`. The rice component yields
+1,000 g from 330 g raw rice, so that serving counts 49.5 g of raw rice
+([Nutrition](nutrition.md#acceptance-examples)).
+
 ## Storage rules
 
 A reviewed table referenced by recipes: food type, fridge days, freezer days or none, reheat

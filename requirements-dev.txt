@@ -210,8 +210,11 @@ python-dateutil==3.0.0
     #   procrastinate
 python-discovery==1.6.7
     # via virtualenv
-pyyaml==6.0.3
-    # via pre-commit
+pyyaml==6.0.4
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
+    #   pre-commit
 regex==2026.9.29
     # via
     #   -c requirements.txt
