@@ -49,6 +49,8 @@ write_files:
       secret_key=$(secret callie-secret-key)
       db_password=$(secret callie-db-password)
       [[ -n "$secret_key" && -n "$db_password" ]] || { echo "callie-worker: secrets missing"; exit 1; }
+      # Optional: without it, email falls back to the dummy backend.
+      resend_key=$(secret callie-resend-api-key || true)
 
       # tmpfs, root only, gone on reboot.
       umask 077
@@ -60,9 +62,11 @@ write_files:
       DEBUG=False
       AI_MODEL=test
       EMAIL_BACKEND=django.core.mail.backends.dummy.EmailBackend
+      RESEND_API_KEY=$resend_key
+      DEFAULT_FROM_EMAIL=no-reply@callie.jadenwatson.me
       INSTANCE_NAME=callie-worker
       ENV
-      unset secret_key db_password token
+      unset secret_key db_password resend_key token
 
       docker-credential-gcr configure-docker --registries=us-central1-docker.pkg.dev >/dev/null
       docker pull --quiet "$image"

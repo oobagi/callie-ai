@@ -18,6 +18,9 @@ SA="callie-app@$PROJECT.iam.gserviceaccount.com"
 WORKER_VM=callie-worker
 SECRET_KEY_SECRET=callie-secret-key
 DB_PASSWORD_SECRET=callie-db-password
+# Sending-only Resend key for reset email (docs/deploy.md#email).
+RESEND_KEY_SECRET=callie-resend-api-key
+FROM_EMAIL=no-reply@callie.jadenwatson.me
 # Database password reaches libpq as PGPASSWORD and the socket as PGHOST, so no URL holds it.
 WEB_DATABASE_URL="postgres://$DB_USER@/$DB_NAME"
 
