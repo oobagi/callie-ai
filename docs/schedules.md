@@ -55,10 +55,12 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
   rows stay tied to dates. List a plan twice to repeat it: A, A, B gives A, A, B, A, A, B.
 - Each row lands as its own dated plan starting that Monday. A plan shorter than 7 days leaves
   the rest of the week open.
-- Reordering, adding, or removing rows affects only weeks that haven't landed yet. The first week
-  that hasn't landed uses the row after the one the week before it used, in the new order, and
-  later weeks follow in order. So later weeks move up at any point in the cycle, and a row added
-  at the end lands after the rows ahead of it.
+- Reordering, adding, or removing rows affects only weeks that haven't landed yet. The week after
+  the latest one that started or landed uses the row after the one that week used, in the new
+  order, and later weeks follow in order. So later weeks move up at any point in the cycle, and a
+  row added at the end lands after the rows ahead of it. A skipped or failed week that hasn't
+  started keeps its date and moves to the row that now has that week, so it still shows and can
+  be undone. Emptying the list and adding rows again starts from the first row.
 - Turning it on for the first time starts with next Monday's week (row 1 lands then). Turning it
   off and on again keeps the original start: weeks fill from today on, and weeks while it was off
   count as skipped, so rows stay tied to dates.

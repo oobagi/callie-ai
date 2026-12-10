@@ -4,11 +4,13 @@
 - A week is one RotationRun, so a skip is a run with `skipped` set. The placement task (#42)
   leaves any week with a run alone, so a skipped week stays skipped on every rerun. Don't skip
   deletes the skip run and the week lands as usual.
-- Edits change only weeks that haven't landed: a week with a run keeps it, and its dated plan and
-  progress stay. Week k uses row k mod length until a row edit. Each add, remove, or move then
-  re-anchors the rotation: the first week without a run uses the row after the one the week
-  before it used, in the new order, and later weeks follow in order. So removing a row moves
-  later weeks up at any point in the cycle, and a row added at the end lands last.
+- Edits change only weeks that haven't landed: a decided week (started, placed, or with a Callie
+  draft) keeps its run, dated plan, and progress. Week k uses row k mod length until a row edit.
+  Each add, remove, or move then re-anchors the rotation from the stored result of the latest
+  decided week: the week after it uses the row after the one it used, in the new order, and
+  later weeks follow in order. Skips and failed weeks that haven't started keep their date and
+  move to the row the new order gives it. So later weeks move up at any point in the cycle, and
+  a row added at the end lands last.
 - Turning the rotation on, Don't skip, and Try again place the due week right away
   (`place_due_weeks`), so a rotation turned on late Sunday lands Monday's week instead of
   missing it.
@@ -44,7 +46,6 @@ from rotation.services.weeks import (
     row_position,
     row_weeks,
     week_end,
-    week_start,
 )
 
 logger = logging.getLogger(__name__)
@@ -123,36 +124,65 @@ def _renumber(rows: list[RotationEntry]) -> None:
     RotationEntry.objects.bulk_update(moved, ["position"])
 
 
-def _next_open_week(rotation: Rotation, today: datetime.date) -> datetime.date:
-    """The first week from this week (and the rotation's first) on without a run."""
-    start = max(week_start(today), rotation.started_on)
-    taken = set(rotation.runs.filter(week_start__gte=start).values_list("week_start", flat=True))
-    while start in taken:
-        start += WEEK
-    return start
+def _is_decided(run: RotationRun, today: datetime.date) -> bool:
+    """A week whose row is settled: it started, landed a plan, or has a Callie draft. Other runs
+    (a skip or a failed week that hasn't started) keep only their date: each edit points them at
+    the row the new order gives that week, so they show on that row and stay reversible."""
+    return bool(run.meal_plan_id or run.generation_run_id or run.week_start <= today)
 
 
-def _reanchor(rotation: Rotation, before: list[RotationEntry], today: datetime.date) -> None:
-    """After rows were added, removed, or moved, point the first week without a run at the row
-    after the one the week before it used. `before` is the row order before the edit; the
-    rotation still holds the anchor from before it. Weeks with runs keep them."""
+@dataclass(frozen=True)
+class _Before:
+    """The rotation just before a row edit: the row order, the latest decided week and the row
+    it used, and the row the week after it would have used."""
+
+    rows: list[RotationEntry]
+    week: datetime.date | None
+    entry_id: int | None
+    next_position: int | None
+
+
+def _before(rotation: Rotation, today: datetime.date) -> _Before:
+    rows = _rows(rotation)
+    if rotation.started_on is None:
+        return _Before(rows, None, None, None)
+    runs = rotation.runs.filter(week_start__gte=rotation.started_on).order_by("-week_start")
+    last = next((run for run in runs if _is_decided(run, today)), None)
+    if last is None:
+        return _Before(rows, None, None, None)
+    following = last.week_start + WEEK
+    return _Before(
+        rows, last.week_start, last.entry_id, row_position(rotation, following, len(rows))
+    )
+
+
+def _reanchor(rotation: Rotation, before: _Before, today: datetime.date) -> None:
+    """After rows were added, removed, or moved: the week after the latest decided one uses the
+    row after the one that week used, in the new order, and later weeks follow in order. Row 1
+    goes first if nothing is decided yet or the list was empty. Skips and failed weeks that
+    haven't started then point at their week's row in the new order."""
     after = _rows(rotation)
     anchor_week, anchor_position = None, 0
-    if rotation.started_on is not None and before and after:
-        start = _next_open_week(rotation, today)
-        if start > rotation.started_on:  # else nothing has counted yet: row 1 goes first
-            previous = (row_position(rotation, start, len(before)) - 1) % len(before)
-            kept = {row.pk: index for index, row in enumerate(after)}
-            prev = before[previous]
-            if prev.pk in kept:
-                anchor_position = (kept[prev.pk] + 1) % len(after)
-            else:  # the row before is gone: the next row still there in the old order goes
-                later = before[previous + 1 :] + before[: previous + 1]
-                anchor_position = next(kept[row.pk] for row in later if row.pk in kept)
-            anchor_week = start
+    if rotation.started_on is not None and after and before.week is not None:
+        anchor_week = before.week + WEEK
+        kept = {row.pk: index for index, row in enumerate(after)}
+        if before.entry_id in kept:
+            anchor_position = (kept[before.entry_id] + 1) % len(after)
+        elif before.rows and before.next_position is not None:
+            # The row that week used is gone: the next row still there in the old order goes.
+            i = before.next_position
+            later = before.rows[i:] + before.rows[:i]
+            anchor_position = next((kept[row.pk] for row in later if row.pk in kept), 0)
     if (rotation.anchor_week, rotation.anchor_position) != (anchor_week, anchor_position):
         rotation.anchor_week, rotation.anchor_position = anchor_week, anchor_position
         rotation.save(update_fields=["anchor_week", "anchor_position", "updated_at"])
+    if not after or rotation.started_on is None:
+        return
+    for run in rotation.runs.filter(week_start__gt=today, meal_plan=None, generation_run=None):
+        entry = entry_for_week(rotation, run.week_start, after)
+        if entry is not None and run.entry_id != entry.pk:
+            run.entry = entry
+            run.save(update_fields=["entry", "updated_at"])
 
 
 def remove_rows(rotation: Rotation, rows, today: datetime.date | None = None) -> int:
@@ -160,7 +190,7 @@ def remove_rows(rotation: Rotation, rows, today: datetime.date | None = None) ->
     move up; the rotation turns off if no rows are left. Call with the rotation row locked.
     Weeks already placed keep their dated plans; their runs lose the row link."""
     today = _today(rotation.household, today)
-    before = _rows(rotation)
+    before = _before(rotation, today)
     removed, _ = rows.filter(rotation=rotation).delete()
     _renumber(_rows(rotation))
     _reanchor(rotation, before, today)
@@ -361,8 +391,8 @@ def add_to_rotation(
             fields["template"] = _hidden_template(household, version, meal)
         rotation, _ = Rotation.objects.get_or_create(household=household)
         rotation = Rotation.objects.select_for_update().get(pk=rotation.pk)
-        before = _rows(rotation)
-        entry = RotationEntry.objects.create(rotation=rotation, position=len(before), **fields)
+        before = _before(rotation, today)
+        entry = RotationEntry.objects.create(rotation=rotation, position=len(before.rows), **fields)
         _reanchor(rotation, before, today)
         return next(row for row in row_weeks(rotation, today) if row.entry == entry)
 
@@ -391,8 +421,9 @@ def move_entry(
     in the new order."""
     with transaction.atomic():
         household, rotation = _lock(entry.rotation)
-        rows = _rows(rotation)
-        before = list(rows)
+        today = _today(household, today)
+        before = _before(rotation, today)
+        rows = list(before.rows)
         row = _entry(rotation, entry)
         if isinstance(position, bool) or not isinstance(position, int):
             raise EditError("Pick a spot in the list.")
@@ -401,5 +432,5 @@ def move_entry(
         rows = [r for r in rows if r.pk != row.pk]
         rows.insert(position, row)
         _renumber(rows)
-        _reanchor(rotation, before, _today(household, today))
+        _reanchor(rotation, before, today)
         return rows

@@ -52,9 +52,10 @@ class Rotation(models.Model):
     the day it was first turned on (null until then). Turning it off and on again keeps it, so rows
     stay tied to dates.
 
-    Week k uses row k mod length until a row edit. Then the first week without a run uses the row
-    after the one the week before it used, in the new order, so later weeks move up and weeks that
-    landed keep their rows: `anchor_week` is that week and `anchor_position` its row (#44).
+    Week k uses row k mod length until a row edit. Then the week after the latest decided one
+    (started, placed, or drafted) uses the row after the one that week used, in the new order, so
+    later weeks move up and decided weeks keep their rows: `anchor_week` is that week and
+    `anchor_position` its row (#44).
     """
 
     household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="rotation")
