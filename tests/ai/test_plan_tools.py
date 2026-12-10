@@ -703,3 +703,95 @@ def test_an_undo_that_would_break_the_plan_is_a_409(monkeypatch, client):
     response = client.post(reverse("ai:turn_undo", args=[run.pk]))
     assert response.status_code == 409
     assert "Use Undo on the plan" in response.json()["error"]
+
+
+# Placements (#201)
+
+
+def place_week(sp, choice="replace", start="2026-12-13"):
+    def plan(messages):
+        if last_returns(messages):
+            return None
+        args = {"start_date": start, "saved_plan_id": sp.template.pk, "clash_choice": choice}
+        return [ToolCallPart("place_on_calendar", args)]
+
+    return plan
+
+
+def slot_meals(household, date, slot="dinner"):
+    meals = Meal.objects.filter(plan__household=household, date=date, slot=slot)
+    return sorted(meals.exclude(plan__state=PlanState.REMOVED).values_list("pk", flat=True))
+
+
+@pytest.mark.django_db(transaction=True)
+def test_replace_then_undo_leaves_only_the_original_meals(monkeypatch):
+    sp = sample_plan()
+    sunday = datetime.date(2026, 12, 13)
+    before = slot_meals(sp.household, sunday)
+    scripted(monkeypatch, place_week(sp))
+    run = finish(start(sp.household, "Put my saved week on this week, replace what's there"))
+    placed = MealPlan.objects.exclude(pk=sp.plan.pk).get()
+    assert turn_status(run)["can_undo"] is True
+
+    undone = undo_turn(run, sp.household.owner)
+    assert slot_meals(sp.household, sunday) == before
+    assert undone[0] == "Removed Sample week from the calendar"
+    placed.refresh_from_db()
+    assert placed.state == PlanState.REMOVED
+    removed = placed.changes.get()
+    assert (removed.source, removed.run_id) == (ChangeSource.MANUAL, None)
+    assert turn_status(run)["can_undo"] is False
+    with pytest.raises(NothingToUndo):
+        undo_turn(run, sp.household.owner)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_turn_that_only_placed_a_plan_can_be_undone(monkeypatch):
+    sp = sample_plan()
+    scripted(monkeypatch, place_week(sp, choice=None, start="2027-01-03"))
+    run = finish(start(sp.household, "Put my saved week on Jan 3"))
+    placed = MealPlan.objects.exclude(pk=sp.plan.pk).get()
+    assert not PlanChange.objects.filter(run=run).exists()
+    assert turn_status(run)["can_undo"] is True
+
+    assert undo_turn(run, sp.household.owner) == ["Removed Sample week from the calendar"]
+    placed.refresh_from_db()
+    assert placed.state == PlanState.REMOVED
+    assert MealPlan.objects.get(pk=sp.plan.pk).state != PlanState.REMOVED
+
+
+@pytest.mark.django_db(transaction=True)
+def test_undo_keeps_a_placed_plan_the_user_edited_since(monkeypatch):
+    sp = sample_plan()
+    scripted(monkeypatch, place_week(sp, choice=None, start="2027-01-03"))
+    run = finish(start(sp.household, "Put my saved week on Jan 3"))
+    placed = MealPlan.objects.exclude(pk=sp.plan.pk).get()
+    meal = placed.meals.first()
+    owner = sp.household.owner
+    apply_edit(
+        placed, ChangeServings(meal.pk, 2), placed.revision, Actor(owner, ChangeSource.MANUAL)
+    )
+
+    with pytest.raises(EditError, match="changed after that reply"):
+        undo_turn(run, owner)
+    placed.refresh_from_db()
+    assert placed.state != PlanState.REMOVED
+
+
+@pytest.mark.django_db(transaction=True)
+def test_undo_that_reaches_a_turn_that_only_placed(monkeypatch):
+    sp = sample_plan()
+    scripted(monkeypatch, place_week(sp, choice=None, start="2027-01-03"))
+    first = finish(start(sp.household, "Put my saved week on Jan 3"))
+
+    def plan(messages):
+        if last_returns(messages):
+            return None
+        return [ToolCallPart("undo_turn", {})]
+
+    scripted(monkeypatch, plan)
+    second = finish(start(sp.household, "undo that"))
+    assert turn_status(second)["changes"] == ["Undid 1 change"]
+    first.refresh_from_db()
+    assert turn_status(first)["can_undo"] is False
+    assert turn_status(first)["undone"] is True

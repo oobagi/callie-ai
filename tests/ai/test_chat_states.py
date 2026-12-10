@@ -8,7 +8,7 @@ import pytest
 from django.urls import reverse
 
 from accounts.services import create_account
-from ai import views
+from ai import turns, views
 from ai.limits import one_job_limit, weekly_budget_limit, weekly_plans_limit
 from ai.models import RunState
 from catalog.models import Equipment
@@ -217,3 +217,97 @@ def onboarded():
     """An account with a finished onboarding, as the settings pages need."""
     Equipment.objects.get_or_create(slug="oven", defaults={"name": "Oven"})
     return create_account(answers(), "settings@example.com", "a-long-password-1", name="Jaden")
+
+
+@pytest.mark.django_db(transaction=True)
+def test_the_undone_note_survives_a_reload(monkeypatch, client):
+    sp = sample_plan()
+    scripted(monkeypatch, two_edits(sp))
+    run = finish(start(sp.household, "Drop the snack and set servings"))
+    client.force_login(sp.household.owner)
+    client.post(reverse("ai:chat_undo", args=[run.pk]), HTTP_HX_REQUEST="true")
+
+    for url in (reverse("ai:chat_turn", args=[run.pk]), reverse("ai:chat_thread")):
+        html = client.get(url).content.decode()
+        assert "Undone. Your plan is back to how it was." in html
+        assert "Undo reverts this turn" not in html
+
+
+def logged(run, *calls):
+    """Give a finished turn these (tool, summary, changed) steps."""
+    run.tool_calls = [
+        {
+            "tool": tool,
+            "arguments": {},
+            "result": {},
+            "caller": "Callie",
+            "summary": summary,
+            "changed": changed,
+        }
+        for tool, summary, changed in calls
+    ]
+    run.save(update_fields=["tool_calls"])
+    return run
+
+
+@pytest.mark.django_db
+def test_the_card_says_where_to_change_back_what_undo_keeps(owner_client, home):
+    run = finish(turn(home, "Tidy up"))
+    logged(
+        run,
+        ("add_to_rotation", "Added Fall week to the rotation", ["rotation"]),
+        ("set_cook_days", "Set cook days to Sunday", ["household"]),
+        ("add_exclusion", "Added a peanut allergy", ["household", "plan"]),
+    )
+    html = owner_client.get(reverse("ai:chat_turn", args=[run.pk])).content.decode()
+    assert "Rotation and settings changes stay. Change them in Rotation or Settings." in html
+    assert "Undo reverts this turn" not in html
+    assert reverse("ai:chat_undo", args=[run.pk]) not in html
+
+    # Plan steps keep their shopping, so only a shopping-only step names Shopping.
+    logged(
+        run,
+        ("archive_saved_plan", "Archived Fall week", ["library"]),
+        ("remove_plan", "Removed Week from the calendar", ["plan", "shopping"]),
+        ("check_shopping_items", "Checked off 2 items", ["shopping"]),
+        ("create_recipe", "Made Chili", ["recipes"]),
+    )
+    assert turns.kept_note(run) == (
+        "Saved plan, shopping, and recipe changes stay. Change them in Planner, Shopping, or "
+        "Recipes."
+    )
+    logged(run, ("delete_meal", "Removed the snack", ["plan", "shopping"]))
+    assert turns.kept_note(run) == ""
+
+
+def test_undoable_tools_are_real_tools():
+    from ai.tools import callie_tools, chat_tools
+
+    names = set(callie_tools.tools) | set(chat_tools.tools)
+    assert turns.UNDOABLE_TOOLS | turns.UNDO_TOOLS <= names
+
+
+@pytest.mark.django_db(transaction=True)
+def test_undo_next_to_a_rotation_change_says_the_rotation_stays(monkeypatch, client):
+    sp = sample_plan()
+    scripted(monkeypatch, two_edits(sp))
+    run = finish(start(sp.household, "Two edits"))
+    run.tool_calls = [
+        *run.tool_calls,
+        {
+            "tool": "add_to_rotation",
+            "arguments": {},
+            "result": {},
+            "caller": "Callie",
+            "summary": "Added Fall week to the rotation",
+            "changed": ["rotation"],
+        },
+    ]
+    run.save(update_fields=["tool_calls"])
+    client.force_login(sp.household.owner)
+    html = client.get(reverse("ai:chat_turn", args=[run.pk])).content.decode()
+    assert "Rotation changes stay. Change them in Rotation." in html
+    assert reverse("ai:chat_undo", args=[run.pk]) in html
+
+    html = client.post(reverse("ai:chat_undo", args=[run.pk]), HTTP_HX_REQUEST="true")
+    assert "Undone. Rotation changes stay. Change them in Rotation." in html.content.decode()
