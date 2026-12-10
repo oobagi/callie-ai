@@ -25,6 +25,7 @@ from ai.eval import budget, harness, scenarios
 from ai.eval.budget import Budget, Price
 from ai.eval.harness import ERROR, FAIL, PASS, SKIPPED, Provider
 from ai.eval.scenarios import PLAN, TURN, Scenario
+from ai.management.commands import eval_providers
 from ai.manifest import DraftRepair
 from ai.models import Conversation, GenerationRun
 from ai.requests import PlanRequest
@@ -266,6 +267,31 @@ def test_unpriced_models_stop_a_real_run(seeded):
     with pytest.raises(ValueError):
         Price.parse("openai:fake")
     assert GenerationRun.objects.count() == 0
+
+
+def test_a_zero_price_counts_as_no_price(seeded):
+    # 0,0 would make a real model free under the cap, so it is refused like an unknown model.
+    free = {"openai:fake": Price(Decimal(0), Decimal(0))}
+    assert budget.unpriced(["openai:fake"], free) == ["openai:fake"]
+    half = {"openai:fake": Price(Decimal(0), Decimal(2))}
+    assert budget.unpriced(["openai:fake"], half) == []
+    with pytest.raises(CommandError, match="No price for openai:fake"):
+        eval_command("--provider", "a=openai:fake", "--max-cost", "1", "--price", "openai:fake=0,0")
+    # genai-prices lists some models at zero; those need an explicit price too.
+    assert not budget.known_price("cerebras:qwen-3-coder-480b")
+    assert budget.unpriced(["cerebras:qwen-3-coder-480b"], {}) == ["cerebras:qwen-3-coder-480b"]
+    assert budget.known_price("anthropic:claude-sonnet-5-5")
+    # The test model stays free.
+    assert budget.unpriced(["test"], {"test": Price(Decimal(0), Decimal(0))}) == []
+    assert GenerationRun.objects.count() == 0
+
+
+def test_help_names_units_and_defaults():
+    parser = eval_providers.Command().create_parser("manage.py", "eval_providers")
+    text = " ".join(parser.format_help().split())
+    assert "Spending cap in USD" in text and "Required on real models" in text
+    assert "USD per million tokens: IN for input, OUT for output" in text
+    assert "Default: genai-prices" in text and "Not both zero" in text
 
 
 def test_a_repair_is_counted(seeded, fixtures):

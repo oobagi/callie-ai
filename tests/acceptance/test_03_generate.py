@@ -7,7 +7,6 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import waits_on
 from .flows import GENERATION_TIMEOUT, Household, Person, create_account, plan_id
 
 HOME = Household(
@@ -19,7 +18,6 @@ HOME = Household(
 
 
 @pytest.mark.costly
-@waits_on("issue #175")
 def test_generate_preview_and_save(site):
     page = site.new_page()
     create_account(page, HOME)
