@@ -1,0 +1,5 @@
+{% comment %}
+Not a component: input, select, and checkbox include it to copy a bound field's `required` and
+widget attrs (maxlength, minlength, min, max, step, pattern, autocomplete, inputmode) onto the
+control. An attribute the caller passes wins and is not printed twice.
+{% endcomment %}{% with w=field.field.widget.attrs %}{% if field.field.required and "required" not in attrs %} required{% endif %}{% if "maxlength" in w and "maxlength" not in attrs %} maxlength="{{ w.maxlength }}"{% endif %}{% if "minlength" in w and "minlength" not in attrs %} minlength="{{ w.minlength }}"{% endif %}{% if "min" in w and "min" not in attrs %} min="{{ w.min }}"{% endif %}{% if "max" in w and "max" not in attrs %} max="{{ w.max }}"{% endif %}{% if "step" in w and "step" not in attrs %} step="{{ w.step }}"{% endif %}{% if "pattern" in w and "pattern" not in attrs %} pattern="{{ w.pattern }}"{% endif %}{% if "autocomplete" in w and "autocomplete" not in attrs %} autocomplete="{{ w.autocomplete }}"{% endif %}{% if "inputmode" in w and "inputmode" not in attrs %} inputmode="{{ w.inputmode }}"{% endif %}{% endwith %}
