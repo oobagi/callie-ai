@@ -74,7 +74,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     auth.add_argument(
         "--session", action="store_true", help="reuse the Django session id in CAPTURE_SESSION"
     )
-    p.add_argument("--login-path", default="/accounts/login/")
+    p.add_argument("--login-path", default=os.environ.get("CAPTURE_LOGIN_PATH", "/login/"))
     p.add_argument("--flow", type=Path, help="JSON list of goto/click/fill/press/wait steps")
     p.add_argument("--flow-name", default="flow", help="video file name, without extension")
     p.add_argument("--flow-width", type=int, default=390)
