@@ -1,0 +1,18 @@
+{% comment %}The Callie Summary's sentences (planning.views.PlannerView.summary).{% endcomment %}
+<c-planner.callie-summary class="{{ class }}" mood="{{ callie_mood }}">
+  {% if cook_today %}
+    <p class="callie-summary__title">Today is cook day.</p>
+    <p class="callie-summary__sub">{{ cook_today.steps|length }} prep step{{ cook_today.steps|length|pluralize }}{% if cook_today.minutes %}, about {{ cook_today.duration }}{% endif %}.</p>
+    {% if rotation_run %}<p class="callie-summary__line">{% include "planning/_rotation_line.html" %}</p>{% endif %}
+    <c-button href="{{ prep_url }}" size="md" icon="egg-fried" class="callie-summary__action">Start prep</c-button>
+  {% else %}
+    <p class="callie-summary__line">
+      {% if next_cook %}
+        {% if shop_count %}<a href="{{ shopping_url }}">{{ shop_count }} item{{ shop_count|pluralize }}</a> to buy before <a href="{{ next_cook_url }}">{{ next_cook_word }}'s cook day</a>.{% else %}Everything is bought for <a href="{{ next_cook_url }}">{{ next_cook_word }}'s cook day</a>.{% endif %}
+      {% else %}
+        No cook day coming up.
+      {% endif %}
+      {% if rotation_run %}{% include "planning/_rotation_line.html" %}{% endif %}
+    </p>
+  {% endif %}
+</c-planner.callie-summary>
