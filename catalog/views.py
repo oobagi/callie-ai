@@ -31,7 +31,7 @@ from rotation.services.weeks import household_today
 FILTERS = [
     (service.Show.ALL, "All", "layout-grid"),
     (service.Show.FAVORITES, "Favorites", "heart"),
-    (service.Show.MINE, "My recipes", "user"),
+    (service.Show.MINE, "My recipes", "chef-hat"),
     (service.Show.QUICK, "Under 30 min", "timer"),
     (service.Show.FREEZES, "Freezes well", "snowflake"),
 ]
