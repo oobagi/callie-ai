@@ -7,7 +7,8 @@
 `--dry-run` runs every provider on the test model: no network, no keys, no cost. Without it each
 provider runs on its own model strings (PydanticAI's "provider:model" names), so the run spends
 money and needs `--max-cost`, which every model request checks first. A real model genai-prices
-can't price needs `--price MODEL=IN,OUT` (USD per million tokens), or the run won't start.
+can't price, or prices at zero, needs `--price MODEL=IN,OUT` (USD per million tokens, not both
+zero), or the run won't start.
 
 With no `--provider`, it runs the configured AI_MODEL and AI_PLAN_MODEL. Nothing the scenarios
 write is kept. Prints the results table as Markdown; `--output` also writes every result, with
@@ -52,14 +53,23 @@ class Command(BaseCommand):
         parser.add_argument(
             "--max-cost",
             metavar="USD",
-            help="Stop starting scenarios once this much is spent. Required on real models.",
+            help=(
+                "Spending cap in USD, like 5 or 2.50. Each model request checks it first and is "
+                "refused once the eval has spent this much. Up to 2 requests can already be "
+                "running then, so the total can pass the cap by about $0.50, or $2 on the "
+                "priciest models. Required on real models, optional with --dry-run. No default."
+            ),
         )
         parser.add_argument(
             "--price",
             action="append",
             default=[],
             metavar="MODEL=IN,OUT",
-            help="USD per million input and output tokens for a model genai-prices doesn't know.",
+            help=(
+                "Price for MODEL in USD per million tokens: IN for input, OUT for output, like "
+                "openai:new-model=0.5,2. Needed for a real model genai-prices doesn't price or "
+                "prices at zero. Not both zero. Repeat for more models. Default: genai-prices."
+            ),
         )
         parser.add_argument("--output", metavar="PATH", help="Also write every result as JSON.")
 
@@ -86,7 +96,7 @@ class Command(BaseCommand):
             if missing := budget.unpriced(models, prices):
                 raise CommandError(
                     f"No price for {', '.join(missing)}, so the cap can't count it. "
-                    "Pass --price MODEL=IN,OUT in USD per million tokens."
+                    "Pass --price MODEL=IN,OUT in USD per million tokens, not both zero."
                 )
         if not Recipe.objects.filter(owner=None).exists():
             raise CommandError("The recipe library is empty. Run manage.py load_seed first.")
