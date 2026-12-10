@@ -194,7 +194,8 @@ def _review_rows(answers):
         return " · ".join(parts)
 
     days = [WEEKDAYS[d] for d in a.cook_days or []]
-    cooking = [f"{len(a.equipment or [])} tools", ", ".join(days) or "No cook days"]
+    tools = Equipment.objects.filter(slug__in=a.equipment or []).values_list("name", flat=True)
+    cooking = [", ".join(tools) or "No equipment", ", ".join(days) or "No cook days"]
     if a.effort:
         cooking.append(f"{effort[str(a.effort)]} effort")
     return [
