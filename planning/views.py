@@ -65,7 +65,8 @@ from planning.services.shopping import (
 )
 from planning.services.warnings import DIET, EQUIPMENT, FRIDGE_LIFE, plan_warnings
 from planning.views_place import PLACED, PLACED_VIEW, clash_partners, warning_popup
-from rotation.models import RotationEntry, RotationRun, RunResult
+from rotation.models import Rotation, RotationEntry, RotationRun, RunResult
+from rotation.services.callie import sync_callie_weeks
 from rotation.services.weeks import household_today, week_start
 
 SLOT_RANK = {slot: rank for rank, slot in enumerate(MealSlot.values)}
@@ -106,6 +107,8 @@ HISTORY_SHOWN = 3
 # Toast actions ride on a message's extra tags: "action-<kind>-<plan id>".
 UNDO_ARCHIVE = "unarchive"
 OPEN_PLAN = "open"
+ROTATION_ADDED = "rotation"  # "Added to your rotation · Dec 14–20 · View · Undo" (#45)
+ROTATION_UNDO = "rotationundo"  # "Added for Dec 14–20 · Undo" on the Rotation page
 
 
 def _page(title, **context):
@@ -143,6 +146,11 @@ def _toasts(request):
                 action, url = "Undo", reverse("planning:plan_unarchive", args=[pk])
             elif kind == OPEN_PLAN:
                 action, url = "Open", reverse("planning:plan", args=[pk])
+            elif kind == ROTATION_UNDO:
+                action, url = "Undo", reverse("rotation:remove", args=[pk])
+            elif kind == ROTATION_ADDED:
+                action, url = "View", reverse("rotation:rotation")
+                undo_url = reverse("rotation:remove", args=[pk])
             elif kind in (PLACED, PLACED_VIEW):  # calendar placement (#60)
                 action, url = "View", reverse("planning:dated_plan", args=[pk])
                 if kind == PLACED:
@@ -808,6 +816,9 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             context["shopping_url"] = reverse("planning:shopping")
             context["next_cook_url"] = self.day_url(next_date)
         this_week = week_start(today)
+        rotation = Rotation.objects.filter(household=household).first()
+        if rotation is not None:
+            sync_callie_weeks(rotation, today)  # a failed or ended draft shows right away
         run = (
             RotationRun.objects.filter(
                 rotation__household=household,
@@ -822,7 +833,14 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             context["rotation_week"] = (
                 "This week's" if run.week_start == this_week else ("Next week's")
             )
-            context["rotation_url"] = reverse("rotation:rotation")
+            context["rotation_week_lower"] = context["rotation_week"].lower()
+            context["rotation_reason"] = run.reason.rstrip(".")
+            waiting = run.result == RunResult.DRAFT_WAITING and run.generation_run_id
+            context["rotation_url"] = (
+                reverse("rotation:review", args=[run.pk])
+                if waiting
+                else reverse("rotation:rotation")
+            )
         return context
 
     def callie_context(self, selected, monday, plans, meals):
