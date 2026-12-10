@@ -1,0 +1,52 @@
+{% comment %}
+The New plan settings popups: a dialog on desktop, a bottom sheet on phones (generate.css). They
+sit outside the form, so every input names it with form="generate-form".
+{% endcomment %}
+<c-dialog id="generate-dates" title="Dates" class="dialog--sheet generate-popup">
+  <div class="range-picker" data-range-picker data-today="{{ today|date:'Y-m-d' }}" data-max="7">
+    <div class="range-picker__head">
+      <h3 class="range-picker__month" data-range-month>{{ view.start|date:"F Y" }}</h3>
+      <div class="range-picker__nav">
+        <c-button variant="secondary" size="xs" icon="chevron-left" label="Previous month" data-range-prev />
+        <c-button variant="secondary" size="xs" icon="chevron-right" label="Next month" data-range-next />
+      </div>
+    </div>
+    <div class="range-picker__weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="range-picker__grid" data-range-grid></div>
+    <p class="range-picker__summary" data-range-summary aria-live="polite">{{ view.start|date:"D, M j" }} to {{ view.end|date:"D, M j" }} · {{ view.days }} day{{ view.days|pluralize }}</p>
+  </div>
+  <p class="generate-popup__hint">Pick up to 7 days in a row.</p>
+  <c-slot name="actions"><c-button size="md" data-bs-dismiss="modal">Done</c-button></c-slot>
+</c-dialog>
+
+<c-dialog id="generate-meals" title="Meals" class="dialog--sheet generate-popup">
+  <div class="generate-checks">
+    {% for choice in view.meals %}
+      <c-checkbox name="meals" id="meals_{{ choice.value }}" value="{{ choice.value }}" :checked="choice.selected" form="generate-form" data-generate-meal>{{ choice.label }}</c-checkbox>
+    {% endfor %}
+    <c-checkbox name="meals" id="meals_snack" value="{{ view.snacks.value }}" :checked="view.snacks.selected" form="generate-form" hint="{{ view.snacks_per_day }} a day, from your settings" data-generate-snacks="{{ view.snacks_per_day }}">Snacks</c-checkbox>
+  </div>
+  <c-slot name="actions"><c-button size="md" data-bs-dismiss="modal">Done</c-button></c-slot>
+</c-dialog>
+
+<c-dialog id="generate-cook" title="Cook days" class="dialog--sheet generate-popup">
+  <fieldset class="generate-cook">
+    <legend class="form-label">Days</legend>
+    <div class="generate-cook__chips">
+      {% for choice in view.cook_days %}
+        <c-chip name="cook_days" value="{{ choice.value }}" :selected="choice.selected" form="generate-form" data-generate-weekday="{{ choice.value }}">{{ choice.label }}</c-chip>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <p class="generate-popup__hint">Only days inside your dates count.</p>
+  <c-slot name="actions"><c-button size="md" data-bs-dismiss="modal">Done</c-button></c-slot>
+</c-dialog>
+
+<c-dialog id="generate-eaters" title="Eating" class="dialog--sheet generate-popup">
+  <div class="generate-checks">
+    {% for choice in view.eaters %}
+      <c-checkbox name="eaters" id="eaters_{{ choice.value }}" value="{{ choice.value }}" :checked="choice.selected" form="generate-form" data-generate-eater>{{ choice.label }}</c-checkbox>
+    {% endfor %}
+  </div>
+  <c-slot name="actions"><c-button size="md" data-bs-dismiss="modal">Done</c-button></c-slot>
+</c-dialog>

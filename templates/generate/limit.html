@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+New plan when Callie can't start one: already making a plan, or out of plans this week.
+{% endcomment %}
+{% block title %}New plan{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
+{% block topbar_title %}New plan{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block dock %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/generate.css' %}">{% endblock %}
+{% block content %}
+  <div class="generate-state">
+    {% if busy %}
+      <c-empty-state icon="hourglass">
+        <c-slot name="title">{% if active %}Callie is already making a plan{% else %}Callie is busy{% endif %}</c-slot>
+        {% if active %}You can start another one when this plan is ready.{% else %}{{ limit.message }}{% endif %}
+        {% if active %}<c-slot name="actions"><c-button size="xs" href="{% url 'planning:generate_run' active.pk %}">See progress</c-button></c-slot>{% endif %}
+      </c-empty-state>
+    {% else %}
+      <c-empty-state icon="calendar-clock">
+        <c-slot name="title">You've used all {{ plans_per_week }} plans this week</c-slot>
+        More free up {{ frees_up }}, and you can still place a saved plan.
+        <c-slot name="actions"><c-button size="xs" href="{% url 'planning:place' %}">Place a saved plan</c-button></c-slot>
+      </c-empty-state>
+    {% endif %}
+  </div>
+{% endblock %}
