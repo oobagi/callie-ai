@@ -16,6 +16,7 @@ MAX_PEOPLE = 8
 MAX_SNACKS = 3
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+Slug = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=80)]
 
 
 class Step(StrEnum):
@@ -135,7 +136,8 @@ class OnboardingAnswers(_Schema):
     # Cuisines
     cuisines: list[Text] | None = None
     cuisine_notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
-    # Cooking (owned equipment is saved by the catalog models, #6)
+    # Cooking: slugs of the shared equipment the household has (saved as OwnedEquipment).
+    equipment: list[Slug] | None = None
     cook_days: list[Annotated[int, Field(ge=0, le=6)]] | None = None
     effort: Level | None = None
     # Repetition and portions
@@ -151,7 +153,7 @@ class OnboardingAnswers(_Schema):
             raise ValueError("Choose a valid timezone.")
         return value
 
-    @field_validator("goals", "meals", "cook_days", "completed_steps")
+    @field_validator("goals", "meals", "equipment", "cook_days", "completed_steps")
     @classmethod
     def _dedupe(cls, values):
         return None if values is None else list(dict.fromkeys(values))
