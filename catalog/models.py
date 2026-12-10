@@ -371,9 +371,12 @@ class Recipe(models.Model):
 
     def current_version_for(self, household):
         """The version a household uses now: its own newest edit if it has one, else the newest
-        shared version. A seed update never hides a household's own edit."""
+        shared version. A seed update never hides a household's own edit. Unsealed drafts
+        are skipped, since plans accept only sealed versions."""
         if household is not None:
-            mine = self.versions.filter(household=household).order_by("-number").first()
+            mine = (
+                self.versions.filter(household=household, sealed=True).order_by("-number").first()
+            )
             if mine is not None:
                 return mine
         return self.latest_version()
