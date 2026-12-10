@@ -1,4 +1,4 @@
-<section id="recipe-results" class="recipe-results" aria-live="polite" aria-label="Recipes">
+<section id="recipe-results" class="recipe-results" aria-label="Recipes">
   {% if cards %}
     <ul class="recipe-grid" role="list">
       {% for card in cards %}
@@ -29,3 +29,4 @@
     </div>
   {% endif %}
 </section>
+{% if request.htmx %}<p id="recipe-count" hx-swap-oob="innerHTML">{% include "recipes/_count.html" %}</p>{% endif %}
