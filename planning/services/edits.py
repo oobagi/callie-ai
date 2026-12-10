@@ -453,6 +453,7 @@ def apply_edit(plan: Plan, op: Op, revision: int, actor: Actor) -> PlanChange:
             template=None if target.dated else target.plan,
             actor=actor.user,
             source=actor.source,
+            run=actor.run,  # the model refuses another household's run
             summary=summary[: PlanChange._meta.get_field("summary").max_length],
             before=before,
         )

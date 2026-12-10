@@ -6,8 +6,10 @@ from decimal import Decimal
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import ValidationError
 
 from accounts.models import Household, HouseholdMember
+from ai.models import GenerationRun, RunKind
 from planning.models import (
     ChangeSource,
     CookingBatch,
@@ -368,3 +370,23 @@ def test_draft_meal_with_no_servings_is_rejected(sp, me):
         apply_edit(draft, AddMeal(sp.rice, 1, "dinner"), draft.revision, me)
     assert not draft.meals.exists()
     assert PlanTemplate.objects.get(pk=draft.pk).revision == 1
+
+
+def test_callie_change_records_its_run_and_refuses_another_households(sp):
+    week = datetime.date(2026, 12, 14)
+    mine = GenerationRun.objects.create(
+        household=sp.household, kind=RunKind.NEW_PLAN, week_start=week
+    )
+    owner = sp.household.owner
+    change = edit(sp, ChangeServings(sp.meals["rice_600"], 4), Actor(owner, "callie", run=mine))
+    assert change.run == mine
+
+    stranger = get_user_model().objects.create_user(username="other", email="other@example.com")
+    household = Household.objects.create(owner=stranger, name="Other")
+    theirs = GenerationRun.objects.create(
+        household=household, kind=RunKind.NEW_PLAN, week_start=week
+    )
+    state = plan_state(sp.plan)
+    with pytest.raises(ValidationError):
+        edit(sp, ChangeServings(sp.meals["rice_600"], 6), Actor(owner, "callie", run=theirs))
+    assert plan_state(sp.plan) == state
