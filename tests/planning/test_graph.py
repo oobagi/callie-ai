@@ -29,6 +29,7 @@ from planning.services.graph import (
     GraphValidationError,
     exclusion_tags,
     flatten,
+    load_graph,
     topological_order,
     validate_graph,
 )
@@ -339,3 +340,33 @@ def test_unsealed_children_are_rejected():
     assert errors[0].target_id == draft.pk
     with pytest.raises(GraphValidationError):
         flatten(bowl)
+
+
+# Loading several roots at once
+
+
+def test_load_graph_orders_shared_components_before_every_root(django_assert_max_num_queries):
+    rice, sauce = version("rice"), version("sauce", yield_unit="mL")
+    uses(rice, ingredient("raw-rice"), "330")
+    bowl, plate = dish("bowl"), dish("plate")
+    needs(bowl, rice, "300")
+    needs(bowl, sauce, "30")
+    needs(plate, rice, "200")
+    seal_all()
+
+    with django_assert_max_num_queries(4):
+        graph = load_graph([bowl, plate, bowl], household_id=None)
+    order = graph.order
+    assert set(order) == {rice.pk, sauce.pk, bowl.pk, plate.pk}
+    assert order.index(rice.pk) < min(order.index(bowl.pk), order.index(plate.pk))
+    assert [line.child_id for line in graph.components[bowl.pk]] == [rice.pk, sauce.pk]
+    assert [line.ingredient.slug for line in graph.ingredients[rice.pk]] == ["raw-rice"]
+    assert sauce.pk not in graph.ingredients
+
+
+def test_load_graph_checks_each_roots_depth():
+    deep, shallow = _chain(MAX_DEPTH + 1), dish("shallow")
+    seal_all()
+    with pytest.raises(GraphValidationError) as caught:
+        load_graph([shallow, deep], household_id=None)
+    assert [(e.code, e.version_id) for e in caught.value.errors] == [(TOO_DEEP, deep.pk)]

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import graphlib
 from collections import defaultdict
-from collections.abc import Hashable, Iterable, Mapping
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -101,7 +101,7 @@ class _Root:
 
 @dataclass
 class _Graph:
-    root: Hashable
+    roots: tuple[Hashable, ...]
     household_id: int | None
     versions: dict[Hashable, RecipeVersion] = field(default_factory=dict)
     components: dict[Hashable, list[ComponentLine]] = field(
@@ -111,6 +111,11 @@ class _Graph:
         default_factory=lambda: defaultdict(list)
     )
 
+    @property
+    def root(self) -> Hashable:
+        """The one root, for single-version callers."""
+        return self.roots[0]
+
     def id_of(self, key: Hashable) -> int | None:
         return None if isinstance(key, _Root) else key
 
@@ -119,16 +124,21 @@ class _Graph:
         return version.title if version is not None else repr(key)
 
 
-def _load(version: RecipeVersion, pending: Iterable[ComponentLine] | None = None) -> _Graph:
-    """Read the version's graph with a few queries per level, stopping at loops.
+def _load(
+    roots: Sequence[RecipeVersion],
+    household_id: int | None,
+    pending: Iterable[ComponentLine] | None = None,
+) -> _Graph:
+    """Read the roots' graph with a few queries per level, stopping at loops.
 
-    Only versions the root's household can see are loaded, and only sealed ones are walked into,
-    so nothing about another household's recipes can reach an error message.
+    Only versions `household_id` can see are loaded, and only sealed ones are walked into, so
+    nothing about another household's recipes can reach an error message. `pending` replaces the
+    lines of a single root.
     """
-    root = version.pk if version.pk is not None else _Root()
-    graph = _Graph(root=root, household_id=version.household_id)
-    graph.versions[root] = version
-    explored = {root}
+    keys = tuple(v.pk if v.pk is not None else _Root() for v in roots)
+    graph = _Graph(roots=keys, household_id=household_id)
+    graph.versions.update(zip(keys, roots, strict=True))
+    explored = set(keys)
     visible = RecipeVersion.objects.visible_to(graph.household_id).select_related("recipe")
 
     def reach(child_ids: set) -> set:
@@ -141,10 +151,10 @@ def _load(version: RecipeVersion, pending: Iterable[ComponentLine] | None = None
 
     if pending is not None:
         lines = list(pending)
-        graph.components[root] = lines
+        graph.components[graph.root] = lines
         frontier = reach({line.child_id for line in lines})
     else:
-        frontier = {root}
+        frontier = set(keys)
 
     while frontier:
         explored |= frontier
@@ -164,8 +174,8 @@ def _load(version: RecipeVersion, pending: Iterable[ComponentLine] | None = None
 
 
 def _walkable(graph: _Graph, key: Hashable) -> bool:
-    """The root is always walked; a child only once it is sealed."""
-    return key == graph.root or graph.versions[key].sealed
+    """A root is always walked; a child only once it is sealed."""
+    return key in graph.roots or graph.versions[key].sealed
 
 
 def _check_lines(graph: _Graph) -> tuple[list[GraphError], dict[Hashable, list[Hashable]]]:
@@ -243,12 +253,12 @@ def _check_lines(graph: _Graph) -> tuple[list[GraphError], dict[Hashable, list[H
     return errors, edges
 
 
-def _depth(root: Hashable, edges: Mapping[Hashable, list[Hashable]], order: list) -> int:
-    """Component levels below `root` on its longest path. `order` lists children first."""
+def _depths(edges: Mapping[Hashable, list[Hashable]], order: list) -> dict[Hashable, int]:
+    """Component levels below each node on its longest path. `order` lists children first."""
     depth: dict[Hashable, int] = {}
     for key in order:
         depth[key] = 1 + max((depth[child] for child in edges.get(key, ())), default=-1)
-    return depth[root]
+    return depth
 
 
 def _validate(graph: _Graph) -> tuple[list[GraphError], list | None]:
@@ -259,16 +269,17 @@ def _validate(graph: _Graph) -> tuple[list[GraphError], list | None]:
         names = " -> ".join(graph.title(key) for key in exc.cycle)
         errors.append(GraphError(CYCLE, f"Components loop: {names}.", graph.id_of(exc.cycle[0])))
         return errors, None
-    levels = _depth(graph.root, edges, order)
-    if levels > MAX_DEPTH:
-        errors.append(
-            GraphError(
-                TOO_DEEP,
-                f"{graph.title(graph.root)} nests components {levels} levels deep; the limit "
-                f"is {MAX_DEPTH}.",
-                graph.id_of(graph.root),
+    depths = _depths(edges, order)
+    for root in graph.roots:
+        if depths[root] > MAX_DEPTH:
+            errors.append(
+                GraphError(
+                    TOO_DEEP,
+                    f"{graph.title(root)} nests components {depths[root]} levels deep; the "
+                    f"limit is {MAX_DEPTH}.",
+                    graph.id_of(root),
+                )
             )
-        )
     return errors, order
 
 
@@ -283,7 +294,7 @@ def validate_graph(
     `components` to check unsaved lines in place of the version's saved ones; the version itself
     may be unsaved then.
     """
-    errors, _ = _validate(_load(version, components))
+    errors, _ = _validate(_load([version], version.household_id, components))
     return errors
 
 
@@ -298,7 +309,7 @@ def flatten(version: RecipeVersion) -> dict[Ingredient, Quantity]:
     Includes ingredients from nested components and sauces at every level, scaled by each
     component line's amount / child yield. Raises `GraphValidationError` if the graph is invalid.
     """
-    graph = _load(version)
+    graph = _load([version], version.household_id)
     errors, order = _validate(graph)
     if errors:
         raise GraphValidationError(errors)
@@ -320,3 +331,37 @@ def flatten(version: RecipeVersion) -> dict[Ingredient, Quantity]:
 def exclusion_tags(version: RecipeVersion) -> set[str]:
     """Every exclusion tag on the version's flattened ingredients, nested ones included."""
     return {tag for ingredient in flatten(version) for tag in ingredient.exclusion_tags}
+
+
+@dataclass(frozen=True)
+class ComponentGraph:
+    """The component graph under a set of recipe versions, loaded once.
+
+    Maps are keyed by version id. `components` and `ingredients` hold each version's direct lines
+    for one batch of its stated yield (a version with none is missing, so use `.get`). `order`
+    lists every version with components before the versions that need them.
+    """
+
+    versions: Mapping[int, RecipeVersion]
+    components: Mapping[int, list[ComponentLine]]
+    ingredients: Mapping[int, list[RecipeIngredient]]
+    order: list[int]
+
+
+def load_graph(versions: Iterable[RecipeVersion], household_id: int | None) -> ComponentGraph:
+    """Load and check the graph under `versions` as `household_id` sees it, in a few queries.
+
+    The versions must be saved and sealed: roots are walked without the sealed check that
+    children get. Raises `GraphValidationError` if any part of the graph is invalid.
+    """
+    roots = list({version.pk: version for version in versions}.values())
+    graph = _load(roots, household_id)
+    errors, order = _validate(graph)
+    if errors:
+        raise GraphValidationError(errors)
+    return ComponentGraph(
+        versions=graph.versions,
+        components=dict(graph.components),
+        ingredients=dict(graph.ingredients),
+        order=order,
+    )
