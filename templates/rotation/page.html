@@ -19,7 +19,7 @@ the switch and rows, which htmx swaps after a drag.
       <p class="page-header__summary">Repeats every week</p>
     </div>
   </header>
-  <div data-callie-refresh="rotation">
+  <div class="rotation-body{% if not rows %} rotation-body--empty{% endif %}" data-callie-refresh="rotation">
     {% if rows %}
       {% include "rotation/_list.html" %}
       <a class="rotation-past" href="{% url 'rotation:past' %}">Past weeks<c-icon name="chevron-right" /></a>

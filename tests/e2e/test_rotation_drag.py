@@ -47,6 +47,9 @@ def test_callie_filling_an_empty_rotation_shows_the_rows(page, home):
     page.goto(page.base_url + "/rotation/")
     page.evaluate("window.notReloaded = true")
     expect(page.get_by_text("No rotation yet")).to_be_visible()
+    # The empty state fills the page below the header, as it does without the refresh wrapper.
+    empty = page.locator(".rotation-empty").bounding_box()
+    assert empty["height"] > page.viewport_size["height"] / 2
 
     rotation = Rotation.objects.create(household=home)
     template = PlanTemplate.objects.create(household=home, name="Weeknight bowls", days=1)
