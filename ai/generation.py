@@ -442,7 +442,7 @@ async def generate(work: RunWork) -> Outcome:
         errors = await sync_to_async(trial_draft)(work.run, plan, context)
         if errors:
             raise _failed(f"Callie couldn't fix its plan: {errors[0].message} Nothing was saved.")
-    return Outcome(save=lambda run: save_draft(run, plan, context))
+    return Outcome(save=lambda run: write_draft(run, plan, context))
 
 
 # Step 6: validate, with at most one repair call
@@ -510,7 +510,7 @@ async def _repair(
 # Writing the draft: new ingredients, new recipes, and the plan
 
 
-def save_draft(run: GenerationRun, plan: Plan, context: Context) -> None:
+def write_draft(run: GenerationRun, plan: Plan, context: Context) -> None:
     """Write the draft, its new recipes, and new ingredients, then calculate and validate it.
 
     Runs inside `execute_run`'s final transaction. Raises `RunFailed` on any problem, which
