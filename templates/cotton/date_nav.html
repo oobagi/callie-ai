@@ -5,9 +5,10 @@ Shared with Nutrition's week picker.
   prev_href  link to the previous range
   next_href  link to the next range
   unit       what one step moves, for the button names ("week")
+  pill       the bordered pill of the Planner and Nutrition headers
 {% endcomment %}
-<c-vars label="" prev_href="" next_href="" unit="week" class="" />
-<nav class="date-nav {{ class }}" aria-label="Choose {{ unit }}">
+<c-vars label="" prev_href="" next_href="" unit="week" :pill="False" class="" />
+<nav class="date-nav{% if pill %} date-nav--pill{% endif %} {{ class }}" aria-label="Choose {{ unit }}">
   <a class="date-nav__step" href="{{ prev_href }}" aria-label="Previous {{ unit }}"><c-icon name="chevron-left" /></a>
   <span class="date-nav__label" aria-live="polite">{{ label }}</span>
   <a class="date-nav__step" href="{{ next_href }}" aria-label="Next {{ unit }}"><c-icon name="chevron-right" /></a>
