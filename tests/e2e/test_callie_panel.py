@@ -144,6 +144,33 @@ def test_navigating_mid_turn_keeps_the_turn(page, home):
     expect(panel.get_by_text("Getting started")).to_have_count(0)
 
 
+def test_a_message_sent_before_the_thread_loads_is_kept(page, home):
+    """A fast user sends before the thread has loaded. The message waits for the thread, then
+    sends, so the thread landing doesn't wipe it."""
+    expect = sync_api.expect
+    held = []
+    page.route("**/ai/chat/thread/", lambda route: held.append(route))
+    sent = []
+    page.on("request", lambda request: request.method == "POST" and sent.append(request.url))
+    page.goto(page.base_url + "/planner/")
+    page.keyboard.press("ControlOrMeta+k")
+    panel = page.locator("#callie")
+    expect(panel).to_be_visible()
+    while not held:  # the thread request is out and held
+        page.wait_for_timeout(50)
+    page.locator("[data-callie-input]").fill("Swap Tuesday and Thursday dinners")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(300)
+    assert sent == []  # waits for the thread
+    expect(page.locator("[data-callie-input]")).to_have_value("Swap Tuesday and Thursday dinners")
+
+    held[0].continue_()
+    expect(panel.locator(".chat-user__bubble")).to_have_text("Swap Tuesday and Thursday dinners")
+    expect(panel.get_by_text("Getting started")).to_be_visible()
+    expect(page.locator("[data-callie-input]")).to_have_value("")
+    assert GenerationRun.objects.filter(household=home).count() == 1
+
+
 def test_confirm_and_escape(page, home):
     expect = sync_api.expect
     page.goto(page.base_url + "/planner/")
