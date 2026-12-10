@@ -2,7 +2,7 @@
 {% block prompt_title %}Do you follow any eating patterns?{% endblock %}
 {% block prompt_body %}Must is never broken. Prefer can bend.{% endblock %}
 {% block fields %}
-  <fieldset class="chip-group" aria-describedby="diet_error">
+  <fieldset class="chip-group"{% if errors.diet %} aria-describedby="diet_error"{% endif %}>
     <legend class="visually-hidden">Eating patterns</legend>
     {% for option in values.options %}
       <c-chip name="diet" value="{{ option.name }}" selected="{% if option.selected %}1{% endif %}" class="chip--{{ option.tone }}" data-strict-toggle="{{ forloop.counter0 }}">{{ option.name }}</c-chip>

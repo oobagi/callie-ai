@@ -206,6 +206,9 @@ def _review_rows(answers):
     days = [WEEKDAYS[d] for d in a.cook_days or []]
     tools = Equipment.objects.filter(slug__in=a.equipment or []).values_list("name", flat=True)
     cooking = [", ".join(tools) or "No equipment", ", ".join(days) or "No cook days"]
+    cooking_warnings = (
+        ["No equipment picked. Recipes that need any will be left out."] if not tools else []
+    )
     if a.effort:
         cooking.append(f"{effort[str(a.effort)]} effort")
     return [
@@ -245,7 +248,7 @@ def _review_rows(answers):
         (
             "Cooking",
             [
-                ("cooking", "Cooking", " · ".join(cooking), []),
+                ("cooking", "Cooking", " · ".join(cooking), cooking_warnings),
                 (
                     "repetition",
                     "Repetition",
@@ -258,6 +261,12 @@ def _review_rows(answers):
     ]
 
 
+def _add_new(shared, own):
+    """The shared names, then the person's own that aren't already there (ignoring case)."""
+    seen = {name.casefold() for name in shared}
+    return shared + [name for name in own if name.casefold() not in seen]
+
+
 def _restrictions(answers):
     """What each person can never eat: household rules plus their own. A person's entries
     only add to the household's; they never remove one."""
@@ -265,12 +274,8 @@ def _restrictions(answers):
     shared_allergens = [e.name for e in answers.allergens or []]
     rows = []
     for person in answers.people:
-        diet = shared_diet + [
-            e.name for e in person.diet or [] if e.firm and e.name not in shared_diet
-        ]
-        allergens = shared_allergens + [
-            e.name for e in person.allergens or [] if e.name not in shared_allergens
-        ]
+        diet = _add_new(shared_diet, [e.name for e in person.diet or [] if e.firm])
+        allergens = _add_new(shared_allergens, [e.name for e in person.allergens or []])
         rows.append({"name": person.name, "rules": diet + allergens})
     return rows
 
@@ -315,8 +320,9 @@ def join(request):
         # A double-submitted form lands here after the first submit signed the user in.
         return redirect(settings.LOGIN_REDIRECT_URL)
     answers = _answers(request)
-    if request.method == "GET" and _first_open(answers) is not Step.ACCOUNT:
-        # /join/ starts onboarding; the account form is its last step, after Review.
+    if _first_open(answers) is not Step.ACCOUNT:
+        # /join/ starts onboarding; the account form is its last step, after Review. A POST
+        # from a stale tab can't skip ahead and make an account from default answers.
         if answers.completed_steps:
             return redirect(_step_url(_first_open(answers)))
         return redirect("accounts:onboarding")

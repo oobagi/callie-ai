@@ -275,21 +275,34 @@ def test_meals_need_one_and_snacks_stay_in_bounds(client):
     assert saved(client).meals == ["breakfast", "lunch", "dinner"]
 
 
-def test_conflicting_firm_diets_need_resolving(client):
+def test_vegetarian_or_vegan_with_pescatarian_is_allowed(client):
     seed(client, completed_steps=done_through(Step.DIET))
-    response = post(
-        client,
-        "diet",
-        {"diet": ["Vegan", "Pescatarian"], "strict-Vegan": "must", "strict-Pescatarian": "must"},
-    )
+    for meatless in ("Vegetarian", "Vegan"):
+        response = post(
+            client,
+            "diet",
+            {
+                "diet": [meatless, "Pescatarian"],
+                f"strict-{meatless}": "must",
+                "strict-Pescatarian": "must",
+            },
+        )
+        assert response.status_code == 302
+        assert [(e.name, e.firm) for e in saved(client).diet] == [
+            (meatless, True),
+            ("Pescatarian", True),
+        ]
+
+
+def test_diet_describes_an_error_only_when_there_is_one(client):
+    seed(client, completed_steps=done_through(Step.DIET))
+    assert "diet_error" not in client.get(url("diet")).content.decode()
+    long_name = "x" * 81
+    response = post(client, "diet", {"diet": [], "diet_new": long_name, "action": "continue"})
+    html = response.content.decode()
     assert response.status_code == 400
-    assert "can&#x27;t both be Must" in response.content.decode()
-    response = post(
-        client,
-        "diet",
-        {"diet": ["Vegan", "Pescatarian"], "strict-Vegan": "must", "strict-Pescatarian": "prefer"},
-    )
-    assert response.status_code == 302
+    assert 'aria-describedby="diet_error"' in html
+    assert 'id="diet_error"' in html
 
 
 def test_cooking_needs_a_cook_day_and_effort(client, equipment):
@@ -395,6 +408,46 @@ def test_review_shows_combined_restrictions_and_flags_custom_allergens(client, e
     assert "Oven, Stovetop · Wed, Sun · Medium effort" in html
 
 
+def test_review_warns_when_no_equipment_is_picked(client, equipment):
+    steps = [
+        (step, {**data, "equipment": []} if step == "cooking" else data)
+        for step, data in MIXED_STEPS
+    ]
+    walk(client, steps)
+    assert saved(client).equipment == []
+    html = client.get(url("review")).content.decode()
+    assert "No equipment picked." in html
+    assert "Some things need a look: allergens, cooking." in html
+
+
+def test_review_has_no_equipment_warning_when_some_is_picked(client, equipment):
+    walk(client)
+    assert "No equipment picked." not in client.get(url("review")).content.decode()
+
+
+def test_never_eats_list_ignores_case_when_merging(client, equipment):
+    steps = [
+        (
+            step,
+            {
+                **data,
+                "allergens-p1": ["Peanuts"],
+                "allergen_new-p1": "Nightshades",
+                "allergen_new-everyone": "nightshades",
+            }
+            if step == "allergens"
+            else data,
+        )
+        for step, data in MIXED_STEPS
+    ]
+    walk(client, steps)
+    html = client.get(url("review")).content.decode().split("What each person never eats")[1]
+    ava = html.split("Ava")[1].split("</li>")[0]
+    assert ava.count("ightshades") == 1
+    assert "nightshades" in ava
+    assert ava.count("Peanuts") == 1
+
+
 def test_editing_from_review_returns_to_review(client, equipment):
     walk(client)
     page = client.get(url("diet") + "?return=review").content.decode()
@@ -411,6 +464,33 @@ def test_join_waits_for_review(client, equipment):
     assert response.status_code == 200
     assert "Last step: save your plan.</h1>" in response.content.decode()
     assert "I already have an account" in response.content.decode()
+
+
+def test_join_post_before_review_creates_nothing(client, equipment):
+    signup = {"name": "Ana", "email": "cook@example.com", "password": PASSWORD}
+    # Nothing answered: back to the intro.
+    response = client.post("/join/", signup)
+    assert response.status_code == 302
+    assert response.url == "/onboarding/"
+    # Everything but Review answered: back to Review.
+    walk(client)
+    response = client.post("/join/", signup)
+    assert response.status_code == 302
+    assert response.url == url("review")
+    assert not get_user_model().objects.exists()
+    assert not Household.objects.exists()
+    assert "_auth_user_id" not in client.session
+    # After Review it works.
+    post(client, "review", {})
+    assert client.post("/join/", signup).url == "/onboarding/done/"
+    assert Household.objects.count() == 1
+
+
+def test_a_failed_step_has_something_for_the_script_to_focus(client):
+    seed(client, completed_steps=done_through(Step.MEALS))
+    html = post(client, "meals", {"snacks": "4"}).content.decode()
+    assert 'class="onboarding-error"' in html or 'aria-invalid="true"' in html
+    assert "js/onboarding.js" in html
 
 
 # --- Finishing -------------------------------------------------------------------------------
