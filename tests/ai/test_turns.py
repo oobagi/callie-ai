@@ -155,7 +155,11 @@ def test_confirm_test_pauses_then_resumes_on_confirm(home):
     assert run.finished_at is None and not run.is_final
     status = turn_status(run)
     assert status["waiting"] is True
-    assert status["confirmation"] == {"questions": ["Run the confirm test step?"]}
+    assert status["confirmation"] == {
+        "questions": ["Run the confirm test step?"],
+        "password": False,
+        "settings_url": "",
+    }
     assert status["steps"] == [] and run.reply == ""
     first_leg = run.latency_ms
     assert not home.ai_runs.filter(state__in=ACTIVE_STATES).exists()  # Waiting frees the slot.

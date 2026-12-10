@@ -51,8 +51,9 @@ success/failure.
 
 - Requires confirmation and recent authentication.
 - Callie or a connected agent can start it when asked; it always asks first
-  ([AI](ai.md#tools)). In the app the confirm step asks for the password; over MCP the user's
-  own agent confirms.
+  ([AI](ai.md#tools)). In the app the confirm step asks for the password. Over MCP the tool
+  doesn't delete or change the login email; it returns the Settings page link, where the user
+  confirms with their password.
 - Explain the effect on the household, saved plans/recipes, progress, and the rotation.
 - Cancel pending jobs, turn the rotation off, revoke sessions and connected agents, then delete household-private records
   per their foreign-key policy. Shared seed recipes stay.
