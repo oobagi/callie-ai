@@ -9,18 +9,14 @@
     {# The phone top bar shows the title; this is the page's heading on desktop. #}
     <h1 class="visually-hidden page-header--desktop">Not found</h1>
   {% endif %}
-  <div class="state">
-    <span class="state__icon" aria-hidden="true"><c-icon name="file-x" /></span>
-    <div class="state__text">
-      <{% if user.is_authenticated %}h2{% else %}h1{% endif %} class="state__title">We couldn't find that page</{% if user.is_authenticated %}h2{% else %}h1{% endif %}>
-      <p class="state__body">The link may be old or wrong.</p>
-    </div>
-    <div class="state__actions">
+  <c-empty-state icon="file-x" title="We couldn't find that page" level="{% if user.is_authenticated %}2{% else %}1{% endif %}">
+    The link may be old or wrong.
+    <c-slot name="actions">
       {% if user.is_authenticated %}
         <c-button variant="primary" size="xs" href="{% url 'planning:planner' %}">Go to Planner</c-button>
       {% else %}
         <c-button variant="primary" size="xs" href="{% url 'accounts:landing' %}">Go home</c-button>
       {% endif %}
-    </div>
-  </div>
+    </c-slot>
+  </c-empty-state>
 {% endblock %}

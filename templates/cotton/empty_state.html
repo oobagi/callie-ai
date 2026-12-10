@@ -1,15 +1,17 @@
 {% comment %}
 Empty State (Penpot "Empty State"): a round icon, a title, a line of help, and actions.
-  icon      a Lucide icon name (see cotton/icon.html)
-  title     named slot; slots escape user text, so a search query is safe there
-  actions   named slot for one or two buttons
+  icon      a Lucide name
+  title     named slot; slots escape user text, so a search query is safe there. A plain
+            title="..." attribute works too.
+  level     heading level, 2 (default) or 1 when it is the page's heading
+  actions   named slot for one or two buttons (size="xs", primary first)
 The default slot is the help line.
 {% endcomment %}
-<c-vars icon="inbox" class="" />
+<c-vars icon="inbox" level="2" class="" />
 <div class="state {{ class }}">
   <span class="state__icon" aria-hidden="true"><c-icon name="{{ icon }}" /></span>
   <div class="state__text">
-    <h2 class="state__title">{{ title }}</h2>
+    <h{{ level }} class="state__title">{{ title }}</h{{ level }}>
     {% if slot.strip %}<p class="state__body">{{ slot }}</p>{% endif %}
   </div>
   {% if actions.strip %}<div class="state__actions">{{ actions }}</div>{% endif %}
