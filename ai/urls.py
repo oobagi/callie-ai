@@ -1,10 +1,20 @@
 from django.urls import path
 
+from planning.views import PlaceholderView
+
 from . import views
 
 app_name = "ai"
 
 urlpatterns = [
+    # The Ask Callie dock sends here. The chat screen itself is #66.
+    path(
+        "callie/",
+        PlaceholderView.as_view(
+            template_name="pages/callie.html", extra_context={"page_title": "Callie"}
+        ),
+        name="callie",
+    ),
     path("ai/runs/<int:run_id>/", views.run_status, name="run_status"),
     path("ai/runs/<int:run_id>/cancel/", views.run_cancel, name="run_cancel"),
     path("ai/chat/", views.chat, name="chat"),

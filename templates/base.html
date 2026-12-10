@@ -8,7 +8,10 @@ Blocks for pages:
   nav              the whole nav shell; override with nothing for focused flows
   topbar_start     phone top bar, left: the menu button, or a back link on detail pages
   topbar_title     phone top bar title
+  topbar_subtitle  phone top bar line under the title ("Serves 4")
   topbar_actions   phone top bar, right: page controls such as week buttons
+  dock             the Ask Callie dock. Detail pages swap in their own placeholder; pages
+                   without the dock in Penpot (Not found) empty it
   main_class       "page--wide" (grids, the default) or "page--narrow" (reading and forms)
   messages         toasts from django.contrib.messages
   content          the page
@@ -42,6 +45,7 @@ highlight the current section.
         <c-top-bar>
           <c-slot name="start">{% block topbar_start %}<c-button variant="secondary" size="sm" icon="list" label="Menu" data-bs-toggle="offcanvas" data-bs-target="#nav-menu" aria-controls="nav-menu" />{% endblock %}</c-slot>
           <c-slot name="title">{% block topbar_title %}{% endblock %}</c-slot>
+          <c-slot name="subtitle">{% block topbar_subtitle %}{% endblock %}</c-slot>
           <c-slot name="actions">{% block topbar_actions %}{% endblock %}</c-slot>
         </c-top-bar>
         <c-nav-menu :user="user" :current="nav_section" />
@@ -52,6 +56,9 @@ highlight the current section.
     <main id="main" class="page {% block main_class %}page--wide{% endblock %}" tabindex="-1">
       {% block content %}{% endblock %}
     </main>
+    {% block dock %}
+      {% if user.is_authenticated %}<c-ask-dock :section="nav_section" />{% endif %}
+    {% endblock %}
     {% block footer %}
       {% if not user.is_authenticated %}<c-site-footer />{% endif %}
     {% endblock %}

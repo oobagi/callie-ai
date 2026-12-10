@@ -389,3 +389,35 @@ def test_segmented_tabs_take_a_visible_label():
     )
     assert 'aria-labelledby="diet-0"' in html and "aria-label=" not in html
     assert html.count(" checked") == 1
+
+
+def test_top_bar_shows_a_subtitle_and_skips_empty_actions():
+    html = render(
+        '<c-top-bar><c-slot name="title">Sesame soba</c-slot>'
+        '<c-slot name="subtitle">Serves 4</c-slot></c-top-bar>'
+    )
+    assert '<h1 class="top-bar__title">Sesame soba</h1>' in html
+    assert '<p class="top-bar__subtitle">Serves 4</p>' in html
+    assert "top-bar__actions" not in html
+
+
+def test_ask_dock_picks_the_section_placeholder_and_escapes_overrides():
+    html = render('<c-ask-dock section="shopping" />')
+    assert 'placeholder="Ask Callie about your list..."' in html
+    assert 'data-desktop-placeholder="Ask Callie to add or swap items..."' in html
+    assert 'action="/callie/"' in html and 'name="q"' in html and 'aria-label="Send"' in html
+    html = render('<c-ask-dock placeholder="{{ p }}" />', p='"><script>')
+    assert "<script>" not in html and "&quot;&gt;&lt;script&gt;" in html
+
+
+def test_signed_in_pages_get_the_dock_except_not_found_and_callie(client, user):
+    client.force_login(user)
+    recipes = client.get(reverse("catalog:recipes")).content.decode()
+    assert 'class="ask-dock"' in recipes and "Ask Callie for a recipe..." in recipes
+    assert 'class="ask-dock"' not in client.get("/no-such-page/").content.decode()
+    callie = client.get(reverse("ai:callie"), {"q": "Make Tuesday vegetarian"})
+    assert callie.status_code == 200 and 'class="ask-dock"' not in callie.content.decode()
+
+
+def test_signed_out_pages_have_no_dock(client, db):
+    assert 'class="ask-dock"' not in client.get("/").content.decode()
