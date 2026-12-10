@@ -1,6 +1,7 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
-from . import prep_views, views, views_place, views_plan
+from . import prep_views, views, views_generate, views_place, views_plan
 from .views_plan import DATED, SAVED
 
 app_name = "planning"
@@ -12,9 +13,14 @@ urlpatterns = [
     path("planner/place/", views_place.place, name="place"),
     path("planner/meals/<int:pk>/clash/", views_place.resolve_clash, name="meal_clash"),
     path("planner/meals/<int:pk>/cook-day/", views_place.add_cook_day, name="meal_cook_day"),
-    # Placeholders until their issues land; those issues keep the names.
-    path("generate/", views.GenerateView.as_view(), name="generate"),
-    path("plans/new/", views.NewPlanView.as_view(), name="plan_new"),
+    path("generate/", views_generate.new_plan, name="generate"),
+    path("generate/<int:run_id>/", views_generate.run_page, name="generate_run"),
+    path("generate/<int:run_id>/status/", views_generate.run_status, name="generate_status"),
+    path("generate/<int:run_id>/cancel/", views_generate.run_cancel, name="generate_cancel"),
+    path("generate/<int:run_id>/retry/", views_generate.run_retry, name="generate_retry"),
+    path("generate/<int:run_id>/save/", views_generate.run_save, name="generate_save"),
+    path("generate/<int:run_id>/discard/", views_generate.run_discard, name="generate_discard"),
+    path("plans/new/", RedirectView.as_view(pattern_name="planning:generate"), name="plan_new"),
     path("plans/<int:pk>/", views_plan.saved_plan, name="plan"),
     path("plans/dated/<int:pk>/unplace/", views_place.unplace, name="unplace"),
     path("plans/<int:pk>/place/", views_place.plan_place, name="plan_place"),

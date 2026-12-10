@@ -50,17 +50,26 @@ class RunResult(models.TextChoices):
 class Rotation(models.Model):
     """One per household. `started_on` is the Monday of the rotation's first week: the Monday after
     the day it was first turned on (null until then). Turning it off and on again keeps it, so rows
-    stay tied to dates."""
+    stay tied to dates.
+
+    Week k uses row k mod length until a row edit. Then the week after the latest decided one
+    (started, placed, or drafted) uses the row after the one that week used, in the new order, so
+    later weeks move up and decided weeks keep their rows: `anchor_week` is that week and
+    `anchor_position` its row (#44).
+    """
 
     household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="rotation")
     is_on = models.BooleanField(default=False)
     started_on = models.DateField(null=True, blank=True)
+    anchor_week = models.DateField(null=True, blank=True)
+    anchor_position = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         constraints = [
             _is_monday("started_on", "rotation_rotation_start_monday"),
+            _is_monday("anchor_week", "rotation_rotation_anchor_monday"),
             models.CheckConstraint(
                 condition=Q(is_on=False) | Q(started_on__isnull=False),
                 name="rotation_rotation_on_has_start",

@@ -83,18 +83,6 @@ class NutritionView(PlaceholderView):
     extra_context = {"page_title": "Nutrition", "nav_section": "nutrition"}
 
 
-class GenerateView(PlaceholderView):
-    """New plan (#36)."""
-
-    extra_context = {"page_title": "New plan", "nav_section": "planner"}
-
-
-class NewPlanView(PlaceholderView):
-    """New plan (#36 builds it)."""
-
-    extra_context = {"page_title": "New plan", "nav_section": "planner"}
-
-
 FILTERS = [
     (library.ALL, "All", "layout-grid"),
     (library.FAVORITES, "Favorites", "heart"),
