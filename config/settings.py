@@ -168,6 +168,9 @@ del RESEND_API_KEY
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="no-reply@callie.jadenwatson.me")
 # Reset links are always https, even if a request reached Django as http.
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
+# Never email addresses with no account: it would let anyone spam any address and burn the
+# provider's daily quota. The reset page still responds the same way.
+ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

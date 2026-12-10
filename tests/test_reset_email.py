@@ -97,10 +97,10 @@ def test_unknown_email_gets_the_same_response(client, user, resend):
     unknown = client.post("/accounts/password/reset/", {"email": "nobody@example.com"})
     assert known.status_code == unknown.status_code == 302
     assert known.url == unknown.url
-    # allauth tells an unknown address that it has no account; the note has no reset link.
-    [(_, known_body), (_, unknown_body)] = sent(resend)
+    # Only the real account gets an email; an unknown address gets nothing.
+    [(_, known_body)] = sent(resend)
+    assert known_body["to"] == [EMAIL]
     assert reset_link(known_body["text"])
-    assert not reset_link(unknown_body["text"])
 
 
 def test_reset_links_are_https_even_over_http(client, user, resend):
