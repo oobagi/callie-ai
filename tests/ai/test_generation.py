@@ -367,7 +367,7 @@ def test_new_recipes_fill_in_chunks(home, eaters, library, monkeypatch):
     run = generate(home)
 
     assert run.state == RunState.READY, run.error
-    assert run.requests == 1 + 3  # manifest, then chunks of 3, 3, and 1
+    assert run.requests == 1 + 2  # manifest, then chunks of 6 and 1
     assert Recipe.objects.filter(owner=home).count() == 7
     # "Rice" matches the shortlist's rice ingredient; nothing new is made.
     assert run.draft_meta["ingredients"] == []
@@ -416,7 +416,7 @@ def _one_new_dish(monkeypatch, recipe, extra_requests=()):
         ({"yield_unit": "g"}, "should yield servings"),
         (
             {"ingredients": [IngredientUse(name="Rice", amount=1, unit="cup")]},
-            "measured Rice in cup",
+            "measured Rice in cup, but it's measured in grams and can't be converted",
         ),
     ],
 )
@@ -534,3 +534,131 @@ def test_test_delay_slows_each_model_step(home, eaters, library, monkeypatch):
 
     assert run.state == RunState.READY, run.error
     assert waits == [0.25, 0.25]  # the manifest, then one chunk of new recipes
+
+
+# Review round 1: matching, units, chunk size, slugs
+
+
+def shared_ingredient(slug, name, dimension, aliases=(), **fields):
+    return Ingredient.objects.create(
+        slug=slug,
+        name=name,
+        aliases=list(aliases),
+        category="produce",
+        unit_dimension=dimension,
+        **fields,
+    )
+
+
+def test_names_match_catalog_names_and_aliases_ignoring_case_and_spacing(
+    home, eaters, library, monkeypatch
+):
+    onion = shared_ingredient("yellow-onion", "Yellow onion", "count", aliases=["onion"])
+    oil = shared_ingredient("olive-oil", "Olive oil", "volume")
+    _one_new_dish(
+        monkeypatch,
+        new_dish(
+            "new",
+            ingredients=[
+                IngredientUse(name="Onion", amount=1, unit="count"),
+                IngredientUse(name="  OLIVE   oil ", amount=15, unit="mL"),
+            ],
+        ),
+    )
+
+    run = generate(home)
+
+    assert run.state == RunState.READY, run.error
+    version = Recipe.objects.get(owner=home).versions.get()
+    assert {line.ingredient for line in version.ingredients.all()} == {onion, oil}
+    assert not Ingredient.objects.filter(owner=home).exists()
+    assert run.draft_meta["ingredients"] == []
+
+
+def test_a_mass_amount_for_a_counted_item_is_converted(home, eaters, library, monkeypatch):
+    garlic = shared_ingredient(
+        "garlic", "Garlic clove", "count", aliases=["garlic"], portion_grams=Decimal(3)
+    )
+    _one_new_dish(
+        monkeypatch,
+        new_dish("new", ingredients=[IngredientUse(name="garlic", amount=10, unit="g")]),
+    )
+
+    run = generate(home)
+
+    assert run.state == RunState.READY, run.error
+    line = Recipe.objects.get(owner=home).versions.get().ingredients.get()
+    assert line.ingredient == garlic
+    assert line.amount == Decimal("3.333") and line.unit == "count"
+
+
+def test_an_amount_that_cant_convert_fails_once_its_chunk_returns(
+    home, eaters, library, monkeypatch
+):
+    shared_ingredient("garlic", "Garlic clove", "count", aliases=["garlic"])  # no portion weight
+    _one_new_dish(
+        monkeypatch,
+        new_dish("new", ingredients=[IngredientUse(name="garlic", amount=10, unit="g")]),
+    )
+    saves = []
+    monkeypatch.setattr(generation, "save_draft", lambda *args: saves.append(args))
+    before = counts()
+
+    run = generate(home)
+
+    assert run.state == RunState.FAILED
+    assert "measured garlic in g, but it's measured in a count and can't be converted" in run.error
+    assert saves == []  # it failed before the save
+    assert counts() == before
+
+
+def test_new_recipes_see_catalog_units(home, eaters, library, monkeypatch):
+    prompts = []
+    build = scripted.build_recipe
+
+    def recipes_model(context, requests, new_components):
+        def write(messages, info):
+            prompts.append(messages[-1].parts[-1].content)
+            recipes = [build(context, r, new_components) for r in requests]
+            return scripted._respond(info, RecipeBatch(recipes=recipes))
+
+        return FunctionModel(write)
+
+    monkeypatch.setattr(scripted, "recipes_model", recipes_model)
+
+    assert generate(home).state == RunState.READY
+    assert '{"name": "Rice", "unit": "g"}' in prompts[0]
+
+
+def test_twelve_new_recipes_leave_room_under_the_request_limit(home, eaters, library, monkeypatch):
+    requests = [RecipeRequest(key=f"n{i}", kind="dish", title=f"New {i}") for i in range(12)]
+    use_manifest(
+        monkeypatch,
+        lambda ctx: _manifest(
+            ctx,
+            [MealPick(day=i % 3, slot="dinner", new_recipe=r.key) for i, r in enumerate(requests)],
+            new_recipes=requests,
+        ),
+    )
+    use_recipes(monkeypatch, lambda ctx, req: new_dish(req.key))
+
+    run = generate(home)
+
+    assert run.state == RunState.READY, run.error
+    assert run.requests == 3
+    # Room for one output retry and #29's repair call.
+    assert run.requests + 2 <= settings.AI_RUN_REQUEST_LIMIT
+
+
+def test_titles_become_valid_slugs(home, eaters, library, monkeypatch):
+    _one_new_dish(monkeypatch, new_dish("new", title="Callie_bowl #1 – über_spicy__"))
+    Recipe.objects.create(
+        owner=home, slug="callie-bowl-1-uber-spicy", kind="dish", provenance_source="user"
+    )
+
+    run = generate(home)
+
+    assert run.state == RunState.READY, run.error
+    assert Recipe.objects.filter(owner=home, provenance_source=ProvenanceSource.AI).get().slug == (
+        "callie-bowl-1-uber-spicy-2"
+    )

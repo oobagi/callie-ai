@@ -7,7 +7,7 @@ The runner for new-plan and rotation runs:
    requested new recipes, plus cook days.
 3. Check the manifest in Python. A recipe ID that wasn't shortlisted is never accepted. At most
    MAX_RECIPES distinct recipes and MAX_NEW_RECIPES new ones per run.
-4. Write the requested recipes in chunks of FILL_CHUNK, one model call each.
+4. Write the requested recipes in chunks of FILL_CHUNK, one model call each, all at once.
 5. Check those recipes in Python, then return an `Outcome` whose `save` writes everything.
 
 Every model call happens here, outside any transaction. `save` runs inside `execute_run`'s
@@ -24,6 +24,7 @@ ingredient amounts for the recipes it creates, which Python converts to stored u
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -31,7 +32,7 @@ from decimal import Decimal
 
 from asgiref.sync import sync_to_async
 from django.db.models import F, Q
-from django.db.models.functions import Lower
+from django.db.models.expressions import RawSQL
 from django.utils.text import slugify
 
 from accounts.models import Household, HouseholdMember
@@ -64,7 +65,8 @@ from .work import Outcome, RunFailed, RunWork, register_runner
 
 MAX_RECIPES = 24
 MAX_NEW_RECIPES = 12
-FILL_CHUNK = 3
+FILL_CHUNK = 6
+MAX_CATALOG = 300
 MAX_STORAGE_RULES = 40
 MAX_ERROR = 255
 
@@ -109,8 +111,9 @@ Write the requested recipes for a household's meal prep, one batch each.
 
 - Keep each request's key. Dishes and snacks yield servings (yield_unit "count") and have no
   serving_amount. A component yields g, mL, or count and needs serving_amount, one serving.
-- Ingredient amounts are for one batch. Use g for solids, mL for liquids, count for whole items.
-  Guess category and exclusion_tags (allergens included) for every ingredient.
+- Ingredient amounts are for one batch. Measure catalog ingredients in their listed unit (g, mL,
+  or count). For anything else, use g for solids, mL for liquids, count for whole items. Guess
+  category and exclusion_tags (allergens included) for every ingredient.
 - components may use the listed components, by recipe_id, or requested new components, by key.
   Write their amounts in the component's yield unit.
 - storage is one of the listed storage rule slugs. equipment lists owned equipment IDs only.
@@ -131,6 +134,7 @@ class Context:
     snapshot: RequestSnapshot
     shortlist: tuple[RecipeSummary, ...]
     storage_rules: tuple[dict, ...]
+    catalog: tuple[dict, ...] = ()
 
     @property
     def by_recipe(self) -> dict[int, RecipeSummary]:
@@ -149,7 +153,14 @@ def prepare(run: GenerationRun) -> Context:
     rules = StorageRule.objects.order_by("slug").values(
         "slug", "food_type", "fridge_days", "freezer_days"
     )[:MAX_STORAGE_RULES]
-    return Context(snapshot, tuple(shortlist(snapshot)), tuple(rules))
+    # Ingredient names with their stored unit, so new recipes measure them the same way.
+    catalog = [
+        {"name": name, "unit": UNIT_FOR_DIMENSION[dimension]}
+        for name, dimension in Ingredient.objects.visible_to(run.household)
+        .order_by("name", "pk")
+        .values_list("name", "unit_dimension")[:MAX_CATALOG]
+    ]
+    return Context(snapshot, tuple(shortlist(snapshot)), tuple(rules), tuple(catalog))
 
 
 # Step 3: the manifest
@@ -315,7 +326,9 @@ async def _ask_manifest(work: RunWork, context: Context) -> PlanManifest:
 async def _write_recipes(
     work: RunWork, context: Context, manifest: PlanManifest
 ) -> list[NewRecipe]:
-    """Ask for the requested recipes, FILL_CHUNK per model call."""
+    """Ask for the requested recipes, FILL_CHUNK per model call, all chunks at once so a run
+    stays inside its timeout. Each chunk's ingredient amounts are checked as soon as it comes
+    back; a problem fails the run and cancels the other chunks."""
     requests = list(manifest.new_recipes)
     new_components = [
         {"key": r.key, "title": r.title} for r in requests if r.kind == RecipeKind.COMPONENT
@@ -327,19 +340,15 @@ async def _write_recipes(
         "effort": snapshot.effort,
         "equipment": [item.model_dump(mode="json") for item in snapshot.equipment],
         "storage_rules": list(context.storage_rules),
+        "catalog": list(context.catalog),
         "components": [
-            {
-                "recipe_id": s.recipe_id,
-                "title": s.title,
-                "yield_unit": s.yield_unit,
-            }
+            {"recipe_id": s.recipe_id, "title": s.title, "yield_unit": s.yield_unit}
             for s in context.components
         ],
         "new_components": new_components,
     }
-    written: list[NewRecipe] = []
-    for start in range(0, len(requests), FILL_CHUNK):
-        chunk = requests[start : start + FILL_CHUNK]
+
+    async def write(chunk) -> list[NewRecipe]:
         agent = make_agent(
             "plan-recipes",
             plan=True,
@@ -353,8 +362,39 @@ async def _write_recipes(
         got = [recipe.key for recipe in result.output.recipes]
         if set(got) != asked or len(got) != len(asked):
             raise _failed("Callie wrote different recipes than it asked for.")
-        written += result.output.recipes
-    return written
+        await sync_to_async(check_amounts)(work.run.household, result.output.recipes)
+        return result.output.recipes
+
+    chunks = [requests[i : i + FILL_CHUNK] for i in range(0, len(requests), FILL_CHUNK)]
+    try:
+        async with asyncio.TaskGroup() as group:
+            tasks = [group.create_task(write(chunk)) for chunk in chunks]
+    except ExceptionGroup as errors:
+        raise _first(errors) from None
+    return [recipe for task in tasks for recipe in task.result()]
+
+
+def _first(errors: BaseExceptionGroup) -> BaseException:
+    """The first real error in a (possibly nested) group, so `execute_run` sees its type."""
+    first = errors.exceptions[0]
+    return _first(first) if isinstance(first, BaseExceptionGroup) else first
+
+
+def check_amounts(household: Household, recipes: list[NewRecipe]) -> None:
+    """Fail early, before more model calls, if a line's amount can't be stored for its
+    ingredient. Reads only."""
+    found = match_ingredients(household, [line.name for r in recipes for line in r.ingredients])
+    new_dimensions: dict[str, str] = {}
+    for recipe in recipes:
+        for line in recipe.ingredients:
+            key = _key(line.name)
+            if key in found:
+                ingredient_amount(line.amount, line.unit, found[key], line.name)
+            elif (
+                new_dimensions.setdefault(key, UNIT_DIMENSIONS[line.unit])
+                != UNIT_DIMENSIONS[line.unit]
+            ):
+                raise _failed(f"Callie measured {line.name} two different ways. Nothing was saved.")
 
 
 def _json(value) -> str:
@@ -463,11 +503,41 @@ def _key(name: str) -> str:
     return " ".join(name.casefold().split())
 
 
+def _normal_sql(column: str) -> str:
+    """SQL for the same normalizing as `_key`: lower case, trimmed, single spaces."""
+    return f"regexp_replace(lower(btrim({column})), '\\s+', ' ', 'g')"
+
+
+def match_ingredients(household: Household, names) -> dict[str, Ingredient]:
+    """Ingredients the household can see, keyed by `_key(name)` for each name that matches one
+    by name, slug, or alias, ignoring case and spacing. The household's own come first (it may
+    have fixed their tags), then the oldest. One query."""
+    keys = sorted({_key(name) for name in names})
+    if not keys:
+        return {}
+    table = Ingredient._meta.db_table
+    by_text = RawSQL(
+        f"SELECT id FROM {table} WHERE {_normal_sql('name')} = ANY(%s) OR EXISTS "
+        f"(SELECT 1 FROM unnest(aliases) AS alias WHERE {_normal_sql('alias')} = ANY(%s))",
+        (keys, keys),
+    )
+    rows = (
+        Ingredient.objects.visible_to(household)
+        .filter(Q(pk__in=by_text) | Q(slug__in=[_slug_base(key) for key in keys]))
+        .order_by(F("owner_id").asc(nulls_last=True), "pk")
+    )
+    found: dict[str, Ingredient] = {}
+    for row in rows:
+        for label in (row.name, row.slug.replace("-", " "), *row.aliases):
+            found.setdefault(_key(label), row)
+    return {key: found[key] for key in keys if key in found}
+
+
 def _ingredients(
     household: Household, recipes: list[NewRecipe], run: GenerationRun
 ) -> tuple[dict[str, Ingredient], list[int]]:
     """Each ingredient name the recipes use, matched to one the household can see, or created as
-    a household-only ingredient marked "new: check allergens". One query to match."""
+    a household-only ingredient marked "new: check allergens"."""
     uses: dict[str, list] = defaultdict(list)
     for recipe in recipes:
         for line in recipe.ingredients:
@@ -475,24 +545,7 @@ def _ingredients(
     if not uses:
         return {}, []
 
-    names = {line.name for lines in uses.values() for line in lines}
-    aliases = sorted({form for name in names for form in (name, name.title(), name.capitalize())})
-    rows = (
-        Ingredient.objects.visible_to(household)
-        .annotate(lower_name=Lower("name"))
-        .filter(
-            Q(lower_name__in=list(uses))
-            | Q(slug__in=[slugify(name) for name in uses])
-            | Q(aliases__overlap=aliases)
-        )
-        # The household's own first (it may have fixed their tags), then the oldest.
-        .order_by(F("owner_id").asc(nulls_last=True), "pk")
-    )
-    found: dict[str, Ingredient] = {}
-    for row in rows:
-        for label in (row.name, row.slug.replace("-", " "), *row.aliases):
-            found.setdefault(_key(label), row)
-
+    found = match_ingredients(household, uses)
     made = []
     taken = set(Ingredient.objects.filter(owner=household).values_list("slug", flat=True))
     for key, lines in uses.items():
@@ -519,8 +572,13 @@ def _ingredients(
     return {key: found[key] for key in uses}, made
 
 
-def _free_slug(name: str, taken: set[str], limit: int = 70) -> str:
-    base = slugify(name)[:limit].strip("-") or "item"
+def _slug_base(text: str, limit: int = 70) -> str:
+    """A slug that fits SLUG_PATTERN: slugify keeps underscores, so they become hyphens."""
+    return slugify(text.replace("_", "-"))[:limit].strip("-") or "item"
+
+
+def _free_slug(name: str, taken: set[str]) -> str:
+    base = _slug_base(name)
     slug, n = base, 2
     while slug in taken:
         slug = f"{base}-{n}"
@@ -535,12 +593,50 @@ def _stored_amount(amount: Decimal, unit: str, dimension: str, what: str) -> Dec
         raise _failed(
             f"Callie measured {what} in {unit}, but it's measured in {UNIT_NAMES[dimension]}."
         )
+    return _base(amount, unit, what)
+
+
+def _base(amount: Decimal, unit: str, what: str) -> Decimal:
+    """`amount` `unit` in its own dimension's base unit (g, mL, or count), unrounded."""
     word = "" if unit == "count" else unit
     try:
-        quantity = parse_quantity(f"{amount} {word}", dimension)
+        return parse_quantity(f"{amount} {word}", UNIT_DIMENSIONS[unit]).amount
     except QuantityError:
         raise _failed(f"Callie wrote an amount for {what} that doesn't work.") from None
-    return quantity.amount.quantize(Decimal("0.001"))
+
+
+def _grams_per_unit(ingredient: Ingredient) -> Decimal | None:
+    """Grams in one stored unit of the ingredient (1 g, 1 mL, or 1 count), from its reviewed
+    FDC portion, or None when it has none."""
+    grams, ml = ingredient.portion_grams, ingredient.portion_ml
+    if ingredient.unit_dimension == Dimension.MASS:
+        return Decimal(1)
+    if ingredient.unit_dimension == Dimension.COUNT:
+        return grams or None
+    return grams / ml if grams and ml else None
+
+
+def ingredient_amount(amount: Decimal, unit: str, ingredient: Ingredient, what: str) -> Decimal:
+    """A line's amount in the ingredient's stored unit. A line in another dimension ("garlic
+    10 g" for garlic counted in cloves) is converted through the ingredient's portion weight
+    when it has one; otherwise the run fails."""
+    dimension = ingredient.unit_dimension
+    line_dimension = UNIT_DIMENSIONS[unit]
+    stored = Decimal("0.001")
+    if line_dimension == dimension:
+        return max(_base(amount, unit, what).quantize(stored), stored)
+    per_unit = _grams_per_unit(ingredient)
+    grams = None
+    if line_dimension == Dimension.MASS:
+        grams = _base(amount, unit, what)
+    elif line_dimension == Dimension.VOLUME and ingredient.portion_grams and ingredient.portion_ml:
+        grams = _base(amount, unit, what) * ingredient.portion_grams / ingredient.portion_ml
+    if grams is None or per_unit is None:
+        raise _failed(
+            f"Callie measured {what} in {unit}, but it's measured in "
+            f"{UNIT_NAMES[dimension]} and can't be converted. Nothing was saved."
+        )
+    return max((grams / per_unit).quantize(stored), stored)
 
 
 def _write_recipe(
@@ -554,7 +650,7 @@ def _write_recipe(
     """One new private recipe with its first sealed version."""
     taken = set(
         Recipe.objects.filter(
-            owner=household, slug__startswith=slugify(recipe.title)[:70]
+            owner=household, slug__startswith=_slug_base(recipe.title)
         ).values_list("slug", flat=True)
     )
     row = Recipe.objects.create(
@@ -589,7 +685,7 @@ def _write_recipe(
             version=version,
             ingredient=ingredient,
             position=position,
-            amount=_stored_amount(line.amount, line.unit, ingredient.unit_dimension, line.name),
+            amount=ingredient_amount(line.amount, line.unit, ingredient, line.name),
             unit=UNIT_FOR_DIMENSION[ingredient.unit_dimension],
         )
     for position, part in enumerate(recipe.components):
