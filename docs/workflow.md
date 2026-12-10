@@ -8,9 +8,13 @@ make setup             # .venv, pinned packages, pre-commit hooks
 make db                # local PostgreSQL in Docker; creates this checkout's database
 make check             # confirm the environment works
 .venv/bin/python manage.py migrate && .venv/bin/python manage.py createcachetable
+.venv/bin/python manage.py load_seed   # recipes and ingredients; safe to rerun
 make test              # pytest
 make run               # runserver on PORT from .env
+make worker            # second terminal: runs queued jobs, including plan generation
 ```
+
+The [README](../README.md#run-it-locally) covers creating a user and Codespaces.
 
 Settings come only from `.env` (or real environment variables in CI and deployment).
 
