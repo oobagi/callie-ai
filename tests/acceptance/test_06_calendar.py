@@ -36,12 +36,10 @@ def test_two_weeks_each_with_own_shopping_and_prep(site):
     first, second = day_meals(page, week1), day_meals(page, week2)
     assert first and first == second, (first, second)
 
-    # Shopping: each Sunday's tab lists that week's rice.
+    # Shopping: each Sunday's week has its own Sunday section with that week's rice.
     for sunday in (week1, week2):
-        open_shopping(page, sunday)
-        expect(
-            page.get_by_role("main").get_by_text(f"Buy by {sunday:%a, %b} {sunday.day}")
-        ).to_be_visible()
+        main = open_shopping(page, sunday)
+        expect(main.get_by_role("region", name=re.compile(r"^Sunday"))).to_be_visible()
         expect(page.get_by_role("link", name=RICE_LINE)).to_have_count(1)
 
     # Prep: each week has its own steps and its own progress.

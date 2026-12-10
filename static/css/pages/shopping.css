@@ -1,18 +1,15 @@
-/* Shopping List (#38). Frames: "Desktop · Shopping", "Mobile · Shopping List", their Several
-   cook days and No cook day ahead boards, Edit amount, Add item, and Nothing to buy. */
+/* Shopping List (#38, #193). Frames: "Desktop · Shopping", "Mobile · Shopping List", Date
+   Navigator, Edit amount, Add item, and Nothing to buy. One section per cook date in the week. */
 
 /* Penpot's Shopping board is 800 wide, wider than the other single-column pages. */
 .shop-page {
   --page-width-narrow: 50rem;
 }
 
-/* Title and the Buy by line at the left, cook-day tabs at the right. On phones the top bar
-   shows both, and the tabs fill the row. */
+/* Title and the week's dates at the left, the Planner's week picker at the right. On phones
+   the top bar shows the title, the week, and the previous and next buttons. */
 .shop-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-lg);
+  align-items: center;
   margin-bottom: var(--space-row);
 }
 
@@ -30,27 +27,9 @@
   line-height: var(--leading-callout);
 }
 
-.shop-tabs {
-  flex: 1;
-}
-
 @media (max-width: 991.98px) {
   .app .shop-page {
     padding-top: var(--space-sm);
-  }
-
-  .shop-header:not(:has(.shop-tabs)) {
-    display: none;
-  }
-}
-
-@media (min-width: 992px) {
-  .shop-tabs {
-    flex: none;
-  }
-
-  .shop-tabs .segmented__option {
-    flex: none;
   }
 }
 
@@ -67,10 +46,27 @@
   margin-bottom: calc(var(--space-row) - var(--space-xl));
 }
 
-@media (min-width: 992px) {
-  .shop-group + .shop-group {
-    margin-top: var(--space-sm);
-  }
+/* A cook date: its heading, then its store sections and Bought. */
+.shop-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.shop-day__title {
+  margin: 0;
+  font-size: var(--text-title-1);
+  line-height: var(--leading-title-1);
+  font-weight: 700;
+}
+
+.shop-day__date {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.shop-day + .shop-day {
+  margin-top: var(--space-xl);
 }
 
 .shop-items {
