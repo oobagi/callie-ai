@@ -37,5 +37,15 @@
         </li>
       </ul>
     </section>
+
+    <section class="settings-group" aria-labelledby="group-plan">
+      <c-section-header title="Plan and usage" id="group-plan" />
+      <ul class="list-card">
+        <li><c-settings-row label="Callie plan" value="$20/month" href="{% url 'accounts:settings_plan' %}" /></li>
+        {% include "settings/_usage_meters.html" %}
+      </ul>
+    </section>
+
+    <a class="settings-danger-row" href="{% url 'accounts:settings_delete' %}">Delete account</a>
   </div>
 {% endblock %}
