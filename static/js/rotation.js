@@ -7,6 +7,23 @@
     if (form) form.requestSubmit();
   });
 
+  // A drag the server couldn't save: the row goes back where it was and an error toast says so.
+  function putBack(item, from, index) {
+    var others = Array.prototype.filter.call(from.children, function (child) {
+      return child !== item;
+    });
+    from.insertBefore(item, others[index] || null);
+    var template = document.getElementById("rotation-move-error");
+    var stack = document.querySelector(".toast-stack");
+    if (!template || !stack || !window.bootstrap) return;
+    var toast = template.content.firstElementChild.cloneNode(true);
+    stack.appendChild(toast);
+    toast.addEventListener("hidden.bs.toast", function () {
+      toast.remove();
+    });
+    window.bootstrap.Toast.getOrCreateInstance(toast).show();
+  }
+
   // Drag a row by its handle; the server saves the order and sends the list back, since the
   // new order changes which week each row lands on.
   function sortable(root) {
@@ -19,7 +36,20 @@
       animation: 150,
       onEnd: function (event) {
         if (event.oldIndex === event.newIndex || !window.htmx) return;
-        window.htmx.ajax("POST", event.item.dataset.moveUrl, {
+        var item = event.item;
+        var from = event.from;
+        var oldIndex = event.oldIndex;
+        // The request's events fire on the row; a refused move or a lost connection ends
+        // without a swap, so the row goes back.
+        item.addEventListener(
+          "htmx:afterRequest",
+          function (done) {
+            if (!done.detail.successful) putBack(item, from, oldIndex);
+          },
+          { once: true }
+        );
+        window.htmx.ajax("POST", item.dataset.moveUrl, {
+          source: item,
           target: "#rotation-list",
           swap: "outerHTML",
           values: { position: event.newIndex },
