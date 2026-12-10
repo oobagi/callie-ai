@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Edit ingredient{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back" href="{{ back }}" />{% endblock %}
+{% block topbar_title %}Edit ingredient{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}">{% endblock %}
+{% block content %}
+  {% include "recipes/_breadcrumb.html" with current=ingredient.name %}
+  <header class="page-header page-header--desktop"><h1>Edit ingredient</h1></header>
+  <div class="recipe-panel recipe-panel--padded">
+    {% include "recipes/_ingredient_form.html" %}
+  </div>
+  <div class="form-actions">
+    <c-button variant="ghost" size="md" href="{{ back }}">Cancel</c-button>
+    <c-button variant="primary" size="md" type="submit" form="ingredient-form-{{ ingredient.pk }}">Save</c-button>
+  </div>
+{% endblock %}
