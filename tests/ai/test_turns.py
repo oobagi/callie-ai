@@ -239,7 +239,10 @@ def test_tools_only_reach_the_households_own_rows(home, other, remove_tool):
     assert run.state == RunState.DONE
     assert run.reply == "I can't find that plan."
     assert run.pending_confirmation is None
-    assert run.tool_calls[0]["result"] == {"error": "Nothing with that ID in this household."}
+    assert run.tool_calls[0]["result"] == {
+        "error": "not_found",
+        "message": "Nothing with that ID in this household.",
+    }
     assert MealPlan.objects.filter(pk=theirs.pk).exists()
 
 
