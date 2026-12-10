@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models.functions import Lower
+from oauth2_provider.settings import oauth2_settings
 
 from .onboarding import MAX_SNACKS, Level, Step, Theme, Units
 
@@ -104,6 +105,46 @@ class HouseholdMember(models.Model):
             ),
             models.CheckConstraint(
                 condition=models.Q(portion_size__gt=0), name="accounts_member_portion_positive"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class AgentScope(models.TextChoices):
+    READ = "read", "Read only"
+    WRITE = "read write", "Read and write"
+
+
+class ConnectedAgent(models.Model):
+    """An MCP client the owner approved on the Connect agent page (docs/ai.md#mcp-server).
+
+    One row per household and OAuth client. `name` is the client's registered name, shown in
+    Settings and recorded on each PlanChange it makes. Revoking deletes the client's tokens for
+    this household and sets `revoked_at`; approving again clears it.
+    """
+
+    household = models.ForeignKey(
+        Household, on_delete=models.CASCADE, related_name="connected_agents"
+    )
+    application = models.ForeignKey(
+        oauth2_settings.APPLICATION_MODEL,
+        on_delete=models.CASCADE,
+        related_name="connected_agents",
+    )
+    name = models.CharField(max_length=255)
+    scope = models.CharField(max_length=16, choices=AgentScope.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["household", "application"],
+                name="accounts_connectedagent_one_per_client",
             ),
         ]
 
