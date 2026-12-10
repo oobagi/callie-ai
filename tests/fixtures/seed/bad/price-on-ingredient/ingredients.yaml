@@ -1,0 +1,11 @@
+ingredients:
+
+  - slug: salt
+    name: Salt
+    aliases: []
+    category: spices-seasonings
+    dimension: mass
+    exclusion_tags: []
+    price_per_kg: 1.20
+    provenance: {source: Callie team}
+    reviewed: false

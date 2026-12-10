@@ -1,0 +1,5 @@
+equipment:
+  - slug: stovetop
+    name: Stovetop
+    provenance: {source: Callie team}
+    reviewed: true

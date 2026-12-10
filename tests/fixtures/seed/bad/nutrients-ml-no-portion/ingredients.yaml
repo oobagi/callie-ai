@@ -1,0 +1,11 @@
+ingredients:
+
+  - slug: milk
+    name: Milk
+    aliases: []
+    category: dairy-eggs
+    dimension: volume
+    exclusion_tags: [milk, animal-product]
+    nutrients: {fdc_id: 171265, data_type: sr_legacy, fdc_description: Milk, per: 100 mL, kcal: 63, carbs_g: 4.9, protein_g: 3.3, fat_g: 3.4}
+    provenance: {source: USDA FoodData Central}
+    reviewed: false

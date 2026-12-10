@@ -1,0 +1,18 @@
+slug: rice
+title: Rice
+kind: component
+summary: Plain rice.
+yield: {amount: 1000, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: leftovers
+equipment: [stovetop]
+tags: {cuisine: [], category: [grain]}
+ingredients:
+  - {ingredient: rice, amount: 330, unit: g}
+  - {ingredient: water, amount: 700, unit: mL}
+components: []
+steps:
+  - {id: rinse, text: Rinse., active_minutes: 3, hands_off_minutes: 0, after: []}
+  - {id: simmer, text: Simmer., active_minutes: 2, hands_off_minutes: 18, after: [rinse]}
+provenance: {source: original}
+reviewed: true
