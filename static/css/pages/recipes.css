@@ -309,6 +309,12 @@
   margin-bottom: var(--space-xxl);
 }
 
+@media (max-width: 991.98px) {
+  .recipe-actions__place {
+    flex: 1;
+  }
+}
+
 .recipe-section {
   margin-bottom: var(--space-xxl);
 }

@@ -42,7 +42,10 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
 - **Open plan:** opens the saved plan (or the draft, for a Callie row).
 - **Skip `<week>`:** nothing lands that week; the row dims and reads Skipped. On a skipped row
   this is "Don't skip". Skipping a week that's already on the planner asks first ("Skip Nov 23–29?
-  Batch Sunday comes off your planner for that week.") and removes its dated plan.
+  Batch Sunday comes off your planner for that week.") and removes its dated plan. Skip needs the
+  rotation turned on at least once, so the week has a row.
+- **Don't skip** only shows before the week starts. Once it starts, the week stays skipped, since
+  it would land with days already gone.
 - **Remove from rotation:** removes the row; later weeks move up.
 
 ## How weeks are assigned
@@ -52,7 +55,12 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
   rows stay tied to dates. List a plan twice to repeat it: A, A, B gives A, A, B, A, A, B.
 - Each row lands as its own dated plan starting that Monday. A plan shorter than 7 days leaves
   the rest of the week open.
-- Reordering, adding, or removing rows affects only weeks that haven't landed yet.
+- Reordering, adding, or removing rows affects only weeks that haven't landed yet. The week after
+  the latest one that started or landed uses the row after the one that week used, in the new
+  order, and later weeks follow in order. So later weeks move up at any point in the cycle, and a
+  row added at the end lands after the rows ahead of it. A skipped or failed week that hasn't
+  started keeps its date and moves to the row that now has that week, so it still shows and can
+  be undone. Emptying the list and adding rows again starts from the first row.
 - Turning it on for the first time starts with next Monday's week (row 1 lands then). Turning it
   off and on again keeps the original start: weeks fill from today on, and weeks while it was off
   count as skipped, so rows stay tied to dates.
@@ -68,7 +76,8 @@ Opened from Rotation in the sidebar (desktop) and the menu (phone).
   in Past weeks.
 - A failed week (for example a Callie row when the weekly plan limit is used up) reads "Nov 23–29
   · Couldn't make this week's plan" with the reason as a footnote ("Weekly plan limit reached.")
-  and a Try again button, which reruns it if the limit allows.
+  and a Try again button, which reruns it if the limit allows. Try again only shows before the
+  week starts; once it starts, the failed week stays as it is.
 - Today's Callie Summary links to a waiting draft ("Callie drafted next week's plan (Nov 23–29).
   Review") and a failed week ("Couldn't make next week's plan: weekly limit reached. Try again").
 - Callie drafts are previewed, edited, and approved like any AI draft

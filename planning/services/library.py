@@ -30,6 +30,7 @@ from planning.services.batches import PlanValidationError, PlanView, compute_bat
 from planning.services.edits import Actor, EditError, _lock
 from planning.services.warnings import break_diets
 from rotation.models import Rotation, RotationEntry
+from rotation.services.edits import remove_rows
 from rotation.services.weeks import household_today, row_weeks
 
 _NAME = PlanTemplate._meta.get_field("name").max_length
@@ -175,23 +176,14 @@ def _rotation_rows(template: PlanTemplate):
 
 
 def _remove_rotation_rows(template: PlanTemplate) -> int:
-    """Delete the rotation's rows for `template`, close the gaps in the order, and turn the
-    rotation off if no rows are left (docs/schedules.md#how-weeks-are-assigned). Weeks already
-    placed keep their dated plans; their runs keep the week but lose the row link."""
+    """Delete the rotation's rows for `template`; later weeks move up, and the rotation turns off
+    if no rows are left (`rotation.services.edits.remove_rows`). Weeks already placed keep their
+    dated plans; their runs keep the week but lose the row link."""
     rotation = Rotation.objects.select_for_update().filter(household_id=template.household_id)
     rotation = rotation.first()
     if rotation is None:
         return 0
-    removed, _ = RotationEntry.objects.filter(rotation=rotation, template=template).delete()
-    rows = list(rotation.entries.order_by("position", "id"))
-    for position, row in enumerate(rows):
-        if row.position != position:
-            row.position = position
-            row.save(update_fields=["position"])
-    if not rows and rotation.is_on:
-        rotation.is_on = False
-        rotation.save(update_fields=["is_on", "updated_at"])
-    return removed
+    return remove_rows(rotation, RotationEntry.objects.filter(template=template))
 
 
 def archive_template(
@@ -310,20 +302,18 @@ def _calendar_uses(household: Household, ids: set[int], today: datetime.date) ->
 
 
 def _rotation_uses(household: Household, templates: dict, today: datetime.date) -> dict:
-    """Each template's next rotation week, if the rotation is on. When the row's week this cycle
-    already has a run (placed, skipped, or failed), its next use is the same week next cycle: a
-    placed week shows as a calendar use until it ends."""
+    """Each template's next rotation week, if the rotation is on: its row's next week without a
+    run, where placement lands it next. A placed week shows as a calendar use until it ends."""
     rotation = Rotation.objects.filter(household=household, is_on=True).first()
     if rotation is None:
         return {}
     rows = row_weeks(rotation, today)
-    cycle = datetime.timedelta(weeks=len(rows))
     found: dict[int, NextUse] = {}
     for row in rows:
         template = templates.get(row.entry.template_id)
-        if template is None:
+        if template is None or row.next_open is None:
             continue
-        start = row.week_start + cycle if row.run is not None else row.week_start
+        start = row.next_open
         end = start + datetime.timedelta(days=template.days - 1)
         if template.pk not in found or start < found[template.pk].start:
             found[template.pk] = NextUse(start, end, ROTATION)
