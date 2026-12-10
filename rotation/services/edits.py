@@ -274,7 +274,7 @@ def skip_week(
         if plan is not None and plan.state != PlanState.REMOVED:
             if not confirm:
                 raise OnPlanner(run)
-            remove_plan(plan, actor or Actor(household.owner, ChangeSource.MANUAL))
+            remove_plan(plan, actor or Actor(household.owner, ChangeSource.MANUAL, system=True))
         ai_run = run.generation_run
         if ai_run is not None and ai_run.state in (
             RunState.QUEUED,

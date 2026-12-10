@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from django.db import transaction
 
 from accounts.models import Household
-from accounts.scoping import StaleRevision, acting_households
+from accounts.scoping import StaleRevision
 from catalog.models import Recipe, RecipeVersion
 from planning.models import (
     ChangeSource,
@@ -374,7 +374,7 @@ def apply_placement(preview: Preview, choices: Mapping[str, str] | None, actor: 
         household = _check_household(preview.household)
         household = (
             Household.objects.select_for_update()
-            .filter(pk=household.pk, pk__in=acting_households(user))
+            .filter(pk=household.pk, pk__in=actor.households())
             .first()
         )
         if household is None:
@@ -445,7 +445,7 @@ def remove_plan(plan: MealPlan, actor: Actor) -> MealPlan:
     with transaction.atomic():
         row = (
             MealPlan.objects.select_for_update()
-            .filter(pk=getattr(plan, "pk", plan), household__in=acting_households(user))
+            .filter(pk=getattr(plan, "pk", plan), household__in=actor.households())
             .first()
         )
         if row is None:

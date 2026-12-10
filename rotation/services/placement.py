@@ -108,7 +108,8 @@ def place_due_weeks(rotation: Rotation, today: datetime.date) -> list[RotationRu
             .get(pk=rotation.household_id)
         )
         rotation = Rotation.objects.get(pk=rotation.pk)  # reread under the lock
-        actor = Actor(household.owner, ChangeSource.MANUAL)  # Keep both writes no History entry
+        # Keep both writes no History entry. A scheduled write: it works while the Owner is away.
+        actor = Actor(household.owner, ChangeSource.MANUAL, system=True)
         runs = []
         for start, entry in _pending(rotation, today):
             run = RotationRun(rotation=rotation, week_start=start, entry=entry)

@@ -22,7 +22,7 @@ from accounts.households import (
 )
 from accounts.models import Household, Invite, Membership, Role
 from accounts.scoping import Action, acting_households, can, household_and_role
-from ai.models import GenerationRun, RunKind
+from ai.models import GenerationRun, RunKind, RunState
 from ai.runs import start_run
 from ai.work import NOT_OWNER, _owner_problem
 from planning.models import ChangeSource, MealPlan, PrepTask
@@ -30,6 +30,8 @@ from planning.services.batches import rebuild_batches
 from planning.services.edits import Actor, ChangeServings, apply_edit
 from planning.services.prep import rebuild_prep, set_prep_check
 from planning.services.shopping import add_custom_item, rebuild_shopping
+from rotation.models import Rotation, RotationEntry, RunResult
+from rotation.services.placement import place_rotation_weeks
 from tests.helpers import sample_plan
 
 pytestmark = pytest.mark.django_db
@@ -345,6 +347,7 @@ def test_revoked_invites_fail(sp):
 
 def test_inviting_again_replaces_the_old_link(sp):
     old = invite_token(sp.household, "pat@example.com")
+    Invite.objects.update(created_at=timezone.now() - datetime.timedelta(hours=2))
     new = invite_token(sp.household, "pat@example.com")
     user = make_user("pat")
     with pytest.raises(InviteError):
@@ -510,3 +513,89 @@ def test_a_removed_member_cant_edit_through_services(sp, adult):
     adult.membership.delete()
     with pytest.raises(MealPlan.DoesNotExist):
         edit_servings(sp, adult)
+
+
+# --- Fix round 1 ------------------------------------------------------------------------------
+
+
+def test_invite_emails_are_capped_per_household_per_day(sp):
+    client = signed_in(sp.household.owner)
+    url = reverse("accounts:settings_invite")
+    for n in range(10):
+        assert client.post(url, {"email": f"p{n}@example.com", "role": "adult"}).status_code == 302
+    response = client.post(url, {"email": "p10@example.com", "role": "adult"})
+    assert response.status_code == 400
+    assert "sent 10 invites today" in response.content.decode()
+    assert len(mail.outbox) == 10
+    Invite.objects.update(created_at=timezone.now() - datetime.timedelta(days=1, minutes=1))
+    assert client.post(url, {"email": "p10@example.com", "role": "adult"}).status_code == 302
+    assert len(mail.outbox) == 11
+
+
+def test_reinviting_an_address_resends_at_most_once_an_hour(sp):
+    client = signed_in(sp.household.owner)
+    url = reverse("accounts:settings_invite")
+    client.post(url, {"email": "pat@example.com", "role": "adult"})
+    response = client.post(url, {"email": "pat@example.com", "role": "adult"})
+    assert response.status_code == 400
+    assert "in the last hour" in response.content.decode()
+    assert len(mail.outbox) == 1
+    Invite.objects.update(created_at=timezone.now() - datetime.timedelta(hours=1, minutes=1))
+    assert client.post(url, {"email": "pat@example.com", "role": "adult"}).status_code == 302
+    assert len(mail.outbox) == 2
+
+
+def test_an_owners_rotation_still_places_while_they_are_away(sp):
+    sp.household.timezone = "America/Los_Angeles"
+    sp.household.save(update_fields=["timezone"])
+    rotation = Rotation.objects.create(
+        household=sp.household, is_on=True, started_on=datetime.date(2026, 12, 21)
+    )
+    RotationEntry.objects.create(rotation=rotation, position=0, template=sp.template)
+    other = make_household("other")
+    join(sp.household.owner, other)
+
+    monday = datetime.datetime(2026, 12, 14, 8, 30, tzinfo=datetime.UTC)
+    [run] = place_rotation_weeks(monday)
+
+    assert (run.result, run.reason) == (RunResult.PLACED, "")
+    assert run.meal_plan.household == sp.household
+    assert household_and_role(sp.household.owner) == (other, Role.ADULT)
+
+
+def test_an_owner_with_members_cant_join_elsewhere(sp, adult):
+    other = make_household("other")
+    owner = sp.household.owner
+    token = invite_token(other, owner.email)
+    EmailAddress.objects.create(user=owner, email=owner.email, primary=True, verified=True)
+    client = signed_in(owner)
+    html = client.get(reverse("accounts:invite", args=[token])).content.decode()
+    assert "Remove them in Settings first" in html and "Join household" not in html
+    with pytest.raises(InviteError, match="other members"):
+        accept_invite(owner, token)
+    assert household_and_role(owner) == (sp.household, Role.OWNER)
+
+
+def test_two_accepts_at_once_get_a_plain_error(sp, monkeypatch):
+    user = make_user("pat")
+    token = invite_token(sp.household, user.email)
+    other = make_household("other")
+    create = Membership.objects.create
+
+    def racing(**fields):  # another accept lands between the check and the insert
+        Membership.objects.bulk_create([Membership(user=user, household=other)])
+        return create(**fields)
+
+    monkeypatch.setattr(Membership.objects, "create", racing)
+    with pytest.raises(InviteError, match="Leave it first"):
+        accept_invite(user, token)
+    assert not Membership.objects.filter(household=sp.household).exists()
+    assert Invite.objects.get().accepted_at is None
+
+
+def test_a_member_deleting_their_login_cancels_their_ai_runs(sp, adult):
+    mine = start_run(sp.household, RunKind.AGENT_TURN, {"text": "hi"}, actor=adult)
+    delete_account(adult)
+    mine.refresh_from_db()
+    assert mine.state == RunState.CANCELLED
+    assert Household.objects.filter(pk=sp.household.pk).exists()

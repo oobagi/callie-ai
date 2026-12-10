@@ -4,8 +4,10 @@ module doesn't check either.
 
 The steps run in the Accounts order:
 
-1. Cancel the household's pending AI runs and turn its rotation off. This commits on its own, so
-   a running job sees the cancel at its next check, and the placement task sees the rotation off.
+1. Cancel the household's pending AI runs and turn its rotation off. A member's login also
+   cancels the runs it started in the household it joined; that household stays. This commits
+   on its own, so a running job sees the cancel at its next check, and the placement task sees
+   the rotation off.
 2. Revoke the user's sessions and connected agents.
 3. Delete the user. Their household and every household-private record go with it, by each
    foreign key's on_delete. Shared seed recipes stay.
@@ -26,7 +28,7 @@ from django.contrib.sessions.models import Session
 from django.db import transaction
 from django.utils import timezone
 
-from ai.models import RunState
+from ai.models import GenerationRun, RunState
 from ai.runs import cancel_run
 from rotation.models import Rotation
 
@@ -42,8 +44,9 @@ NOT_RUNNING = [RunState.QUEUED, RunState.WAITING]
 def delete_account(user) -> None:
     """Delete `user`, their household, and its private records, in the Accounts order."""
     household = Household.objects.filter(owner=user).first()
-    if household is not None:
-        with transaction.atomic():
+    with transaction.atomic():
+        cancel_runs_started_by(user)
+        if household is not None:
             cancel_household_runs(household)
             turn_rotation_off(household)
     with transaction.atomic():
@@ -64,6 +67,17 @@ def cancel_household_runs(household: Household, states=CANCELLABLE) -> int:
     Queued and paused runs end now and their jobs are cancelled; a running one stops at its
     next check. Returns how many runs it asked to stop."""
     runs = list(household.ai_runs.filter(state__in=states, cancel_requested=False))
+    for run in runs:
+        cancel_run(run)
+    return len(runs)
+
+
+def cancel_runs_started_by(user) -> int:
+    """Cancel the AI runs `user` started that haven't finished, in any household. A member's
+    runs in a shared household would otherwise go on with no one behind them."""
+    runs = list(
+        GenerationRun.objects.filter(actor=user, state__in=CANCELLABLE, cancel_requested=False)
+    )
     for run in runs:
         cancel_run(run)
     return len(runs)

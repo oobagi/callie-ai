@@ -3,7 +3,7 @@
 {% comment %}
 The invite link (#210, accounts.member_views.invite). Laid out like Connect agent: Callie's
 question, who is signed in, then the choice. `state` picks the version: invalid, visitor,
-wrong_email, unverified, already, member_elsewhere, or ready. Names and emails are user text,
+wrong_email, unverified, already, member_elsewhere, owner_with_members, or ready. Names and emails are user text,
 so they only go in slots and plain output.
 {% endcomment %}
 {% block title %}{% if state == "invalid" %}Invite link expired{% else %}Join {{ household_phrase }}{% endif %}{% endblock %}
@@ -65,6 +65,9 @@ so they only go in slots and plain output.
         <c-button href="{% url 'planning:planner' %}">Open Planner</c-button>
       {% elif state == "member_elsewhere" %}
         <p class="connect-agent__note">You're in another household. Leave it in Settings first, then open this invite again.</p>
+        <c-button variant="secondary" href="{% url 'accounts:settings' %}#group-members">Open Settings</c-button>
+      {% elif state == "owner_with_members" %}
+        <p class="connect-agent__note">{{ owner_with_members }}</p>
         <c-button variant="secondary" href="{% url 'accounts:settings' %}#group-members">Open Settings</c-button>
       {% else %}
         <form class="connect-agent__form" method="post">

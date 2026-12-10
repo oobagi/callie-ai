@@ -23,7 +23,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from . import households
 from .account_views import household_phrase
 from .households import InviteError
-from .models import Household, Role
+from .models import Household, Membership, Role
 from .scoping import Action, current_household, current_role, get_household
 
 ROLE_CHOICES = [
@@ -193,6 +193,8 @@ def _invite_state(request, invite) -> str:
         return "already"
     if current_role(request) in (Role.ADULT, Role.CHILD):
         return "member_elsewhere"
+    if Membership.objects.filter(household__owner=user).exists():
+        return "owner_with_members"
     return "ready"
 
 
@@ -260,6 +262,7 @@ def invite(request, token):
             "role": Role(found.role).label.lower() if found else "",
             "owned_phrase": household_phrase(owned) if owned else "",
             "signup": signup,
+            "owner_with_members": households.OWNER_WITH_MEMBERS,
             "login_url": f"{reverse('account_login')}?next={request.path}",
         },
         status=status if state != "invalid" else 404,

@@ -28,6 +28,16 @@ from .services import EMAIL_TAKEN
 
 INVITE_DAYS = 7
 MAX_PENDING_INVITES = 20
+# Each send makes an Invite row (a re-invite too), so rows count the emails sent.
+MAX_SENDS_PER_DAY = 10
+RESEND_AFTER = datetime.timedelta(hours=1)
+TOO_MANY_SENDS = "You've sent 10 invites today. Try again tomorrow."
+RESEND_WAIT = "An invite went to that address in the last hour. Wait before sending another."
+OWNER_WITH_MEMBERS = (
+    "Your own household has other members. Remove them in Settings first, so it isn't left "
+    "without an Owner, then open this invite again."
+)
+ELSEWHERE = "You're in another household. Leave it first."
 MEMBER_ROLES = (Role.ADULT, Role.CHILD)
 
 
@@ -99,7 +109,8 @@ def create_invite(household: Household, invited_by, email: str, role) -> tuple[I
     """Make an invite and return it with its raw token, which goes only into the email.
 
     Inviting the same address again replaces its pending invite. Raises `InviteError` for a bad
-    address, a bad role, someone already in the household, or too many pending invites.
+    address, a bad role, someone already in the household, too many pending invites, or a send
+    limit: 10 emails per household a day, and one per address an hour.
     """
     email = (email or "").strip().lower()
     try:
@@ -111,6 +122,11 @@ def create_invite(household: Household, invited_by, email: str, role) -> tuple[I
     if _in_household(household, email):
         raise InviteError("That person is already in your household.")
     now = timezone.now()
+    sent = household.invites.filter(created_at__gt=now - datetime.timedelta(days=1))
+    if sent.count() >= MAX_SENDS_PER_DAY:
+        raise InviteError(TOO_MANY_SENDS)
+    if sent.filter(email=email, created_at__gt=now - RESEND_AFTER).exists():
+        raise InviteError(RESEND_WAIT)
     household.invites.filter(email=email, accepted_at=None, revoked_at=None).update(revoked_at=now)
     if len(pending_invites(household, now)) >= MAX_PENDING_INVITES:
         raise InviteError("Too many pending invites. Revoke some first.")
@@ -172,7 +188,8 @@ def accept_invite(user, token: str) -> Membership:
 
     The login's verified email must be the invited one. A login in another household as a
     member must leave it first. A login that owns a household keeps it saved; joining doesn't
-    change it. Raises `InviteError` with the reason.
+    change it, but its other members must be removed first so it is never left without its
+    Owner. Raises `InviteError` with the reason.
     """
     with transaction.atomic():
         invite = (
@@ -192,8 +209,16 @@ def accept_invite(user, token: str) -> Membership:
         if current is not None:
             if current.household_id == household.pk:
                 raise InviteError("You're already in this household.")
-            raise InviteError("You're in another household. Leave it first.")
-        membership = Membership.objects.create(user=user, household=household, role=invite.role)
+            raise InviteError(ELSEWHERE)
+        if Membership.objects.filter(household__owner=user).exists():
+            raise InviteError(OWNER_WITH_MEMBERS)
+        try:
+            with transaction.atomic():
+                membership = Membership.objects.create(
+                    user=user, household=household, role=invite.role
+                )
+        except IntegrityError:  # joined another household at the same moment
+            raise InviteError(ELSEWHERE) from None
         invite.accepted_at = timezone.now()
         invite.save(update_fields=["accepted_at"])
     return membership

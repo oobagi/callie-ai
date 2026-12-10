@@ -193,7 +193,7 @@ def land_approved(household: Household, run: RotationRun) -> MealPlan:
     transaction with the household row locked, for a week that hasn't started. Raises
     `EditError` if the plan can't be placed; the caller's transaction then undoes the Don't
     skip."""
-    actor = Actor(household.owner, ChangeSource.MANUAL)
+    actor = Actor(household.owner, ChangeSource.MANUAL, system=True)
     try:
         with transaction.atomic():
             return _place(household, run, run.generation_run.draft, actor)

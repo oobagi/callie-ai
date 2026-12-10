@@ -35,6 +35,7 @@ from pydantic_ai import RunContext
 
 from accounts.account_views import household_phrase
 from accounts.deletion import delete_account as delete_user
+from accounts.models import Household
 from accounts.scoping import role_in
 from accounts.services import email_change_token, start_email_change
 from planning.services.edits import EditError
@@ -171,15 +172,18 @@ async def delete_account(ctx: RunContext[CallieDeps]) -> Step:
 
     def check():
         user = _owner(ctx)
-        return user, household_phrase(ctx.deps.household), ctx.deps.household.owner_id == user.pk
+        owns = ctx.deps.household.owner_id == user.pk
+        saved = not owns and Household.objects.filter(owner=user).exists()
+        return user, household_phrase(ctx.deps.household), owns, saved
 
-    user, phrase, owns = await service(check)
+    user, phrase, owns, saved = await service(check)
     question = (
         f"Delete your account and {phrase}? Saved plans and recipes, the calendar, shopping and "
         "prep progress, and the rotation all go. This can't be undone."
         if owns
         else f"Delete your account? You leave {phrase}; its plans and recipes stay. "
-        "This can't be undone."
+        + ("Your own saved household is deleted too. " if saved else "")
+        + "This can't be undone."
     )
     ask(ctx, question, settings_url=reverse("accounts:settings_delete"))
     _confirmed_with_password(ctx)
