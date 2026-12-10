@@ -1,0 +1,13 @@
+{% comment %}
+Penpot "Chat/Context Chip": what Callie will know you're looking at, above the composer. The
+× removes it, so the next message goes without page context.
+  label  "Planner · Nov 16–22", "Recipe · Sesame soba noodles"
+  kind   what it is: a nav section (planner, recipes, shopping...), recipe, meal, or plan; picks
+         the icon
+{% endcomment %}
+<c-vars label kind="" class="" />
+<span class="chat-chip {{ class }}" data-callie-chip {{ attrs }}>
+  <i class="chat-chip__icon bi bi-{% if kind == 'planner' or kind == 'plan' %}calendar3{% elif kind == 'recipes' or kind == 'recipe' %}book{% elif kind == 'meal' %}stars{% elif kind == 'shopping' %}basket{% elif kind == 'rotation' %}arrow-repeat{% elif kind == 'nutrition' %}pie-chart{% elif kind == 'settings' %}gear{% else %}window{% endif %}" aria-hidden="true"></i>
+  <span class="chat-chip__label">{{ label }}</span>
+  <button type="button" class="chat-chip__remove" data-callie-chip-remove aria-label="Don't send {{ label }}"><i class="bi bi-x" aria-hidden="true"></i></button>
+</span>

@@ -1,0 +1,636 @@
+/*
+ * The Callie panel and its chat parts (Penpot "Chat Components"; docs/experience.md#callie).
+ * Desktop 1200 px and up: a 480 px panel floating 16 px from the right edge (or the sidebar on
+ * the left). 992 to 1199 px: a full-height 400 px sheet on its side. Phones: full screen.
+ * The thread scrolls; the header and composer stay put, so polling never moves them.
+ */
+
+/* ---------- Panel ---------- */
+
+.callie {
+  --chat-header-height: 6.375rem;
+  position: fixed;
+  z-index: 1045;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+.callie[hidden] {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .callie {
+    inset: 0;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  html.callie-open,
+  html.callie-open body {
+    overflow: hidden;
+  }
+
+  .chat-header__desktop,
+  .chat-header__desktop-item {
+    display: none !important;
+  }
+}
+
+@media (min-width: 992px) {
+  .callie {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 25rem;
+    border-left: 1px solid var(--border);
+  }
+
+  .callie--left {
+    right: auto;
+    left: var(--sidebar-width);
+    border-right: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .chat-header__phone {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .callie {
+    top: var(--space-lg);
+    right: var(--space-lg);
+    bottom: var(--space-lg);
+    width: 30rem;
+    border: 0;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-dialog);
+    /* Penpot draws the stroke inside the panel without moving its content. */
+    outline: 1px solid var(--border);
+    outline-offset: -1px;
+  }
+
+  .callie--left {
+    right: auto;
+    left: calc(var(--sidebar-width) + var(--space-lg));
+    border: 0;
+  }
+}
+
+/* The thread scrolls under the header, which fades it out (no solid bars). */
+.callie__thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--chat-header-height) + var(--space-lg)) var(--space-lg) var(--space-lg);
+}
+
+/* Like a messages app, a short chat sits at the bottom, next to the composer. */
+.callie__turns {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-xxl);
+  min-height: 100%;
+}
+
+.callie__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  padding-bottom: max(var(--space-lg), env(safe-area-inset-bottom));
+}
+
+.callie__footer .ask-dock {
+  align-self: stretch;
+  max-width: none;
+  margin: 0;
+}
+
+/* The dock's pill as the panel's composer: no floating slot. It keeps the dock's shadow on
+   phones, where it floats over the thread like the dock; the desktop panel draws none. */
+@media (min-width: 992px) {
+  .ask-dock--composer {
+    box-shadow: none;
+  }
+}
+
+.ask-dock--composer.is-sending .ask-dock__send {
+  opacity: var(--button-disabled-opacity);
+}
+
+/* ---------- Header ---------- */
+
+.chat-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: var(--chat-header-height);
+  margin-top: env(safe-area-inset-top);
+  padding: var(--space-lg);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  background: var(--background);
+  pointer-events: none;
+}
+
+.chat-header::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--space-xl);
+  background: linear-gradient(var(--background), var(--background-fade));
+}
+
+.chat-header > * {
+  pointer-events: auto;
+}
+
+.chat-header__start,
+.chat-header__end {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.chat-header__end {
+  justify-content: flex-end;
+}
+
+.chat-header__who {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.chat-header__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+}
+
+.chat-header__avatar img {
+  width: 1.8125rem;
+  height: auto;
+}
+
+.chat-header__name {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+}
+
+/* ---------- Messages ---------- */
+
+.chat-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-row);
+}
+
+.chat-user {
+  display: flex;
+  justify-content: flex-end;
+  padding-left: 2.5rem;
+}
+
+.chat-user__bubble {
+  margin: 0;
+  padding: 0.875rem var(--space-lg);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-sm) var(--radius-xl);
+  background: var(--primary-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.chat-callie {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.chat-callie__byline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 1.75rem;
+}
+
+.chat-callie__mascot {
+  width: 1.8125rem;
+  height: auto;
+}
+
+.chat-callie__name {
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+}
+
+.chat-callie__time {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.chat-reply {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+
+.chat-reply--muted {
+  color: var(--text-secondary);
+}
+
+/* ---------- Steps ---------- */
+
+.chat-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--surface-pressed);
+  list-style: none;
+}
+
+.chat-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.chat-step__icon {
+  flex: none;
+  font-size: 1rem;
+  line-height: var(--leading-footnote);
+  color: var(--accent-text);
+}
+
+.chat-step--waiting,
+.chat-step--working {
+  color: var(--text-primary);
+}
+
+.chat-step--waiting .chat-step__icon {
+  color: var(--text-secondary);
+}
+
+.chat-step__spinner {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-block: 0.125rem;
+  border: 2px solid var(--primary-muted);
+  border-top-color: var(--accent-text);
+  border-radius: var(--radius-full);
+  animation: chat-spin var(--motion-spinner-duration) linear infinite;
+}
+
+@keyframes chat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- What changed ---------- */
+
+.chat-changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.chat-changes__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.chat-changes__count {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.chat-changes__card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.chat-changes__rows {
+  margin: 0;
+  padding: var(--space-sm) 0;
+  list-style: none;
+}
+
+.chat-change {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-top: 1px solid var(--divider);
+}
+
+.chat-change__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-lg);
+  background: var(--card-muted);
+  font-size: 1rem;
+}
+
+.chat-change__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+.chat-change__title {
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chat-change__detail {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.chat-changes__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--label-indent-card);
+  border-top: 1px solid var(--divider);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+/* ---------- Confirm card ---------- */
+
+.chat-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.chat-confirm__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: 1.625rem;
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--warning-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+}
+
+.chat-confirm__badge .bi {
+  font-size: 0.875rem;
+}
+
+.chat-confirm__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.chat-confirm__question {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 600;
+}
+
+.chat-confirm__detail {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.chat-confirm__actions {
+  display: flex;
+  gap: var(--space-sm);
+  align-self: stretch;
+}
+
+.chat-confirm__actions .btn {
+  flex: 1;
+}
+
+/* ---------- Context chip ---------- */
+
+.chat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+  height: 1.75rem;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.chat-chip[hidden] {
+  display: none;
+}
+
+.chat-chip__icon {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.chat-chip__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-chip__remove {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.chat-chip__remove:focus-visible {
+  outline: var(--focus-ring);
+  border-radius: var(--radius-full);
+}
+
+/* ---------- First open ---------- */
+
+/* Sits a little above the middle, as in Penpot (2 parts of the free space above, 5 below). */
+.chat-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.chat-empty::before,
+.chat-empty::after {
+  content: "";
+  flex: 2 1 0;
+}
+
+.chat-empty::after {
+  flex-grow: 5;
+}
+
+.chat-empty__mascot {
+  width: 3.625rem;
+  height: auto;
+  margin-bottom: var(--space-lg);
+}
+
+.chat-empty__title {
+  margin: 0 0 var(--space-lg);
+  font-size: var(--text-title-3);
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.chat-empty__suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.chat-empty__suggestion {
+  height: 2.25rem;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+}
+
+.chat-empty__suggestion:hover {
+  border-color: var(--text-tertiary);
+}
+
+.chat-empty__suggestion:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ---------- Menu as a phone sheet ---------- */
+
+.menu__sheet-head {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .menu .dropdown-menu.show .menu__sheet-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-lg) 0 var(--space-md);
+  }
+
+  /* Penpot's titled sheet indents its rows further than the plain menu sheet. */
+  .menu .dropdown-menu.show .menu__sheet-head {
+    margin-bottom: var(--space-xs);
+  }
+
+  .menu__sheet-head ~ li .dropdown-item {
+    padding-inline: 1.75rem;
+  }
+
+  .menu__sheet-grabber {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2.25rem;
+    height: 0.3125rem;
+    margin-left: -1.125rem;
+    border-radius: var(--radius-full);
+    background: var(--border);
+  }
+
+  .menu__sheet-title {
+    font-size: var(--text-title-3);
+    line-height: var(--leading-title-3);
+    font-weight: 600;
+  }
+
+  .menu__sheet-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--surface-pressed);
+    color: var(--text-secondary);
+  }
+}

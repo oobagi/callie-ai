@@ -1,0 +1,41 @@
+{% load tz %}
+{% comment %}
+One chat turn: the user's message, then Callie's steps, reply, what changed, and any ask. While
+the turn runs (or goes on after Confirm or Cancel), it polls `ai:chat_turn` and swaps itself.
+Tool results render from the turn's plain-word steps and changes, so new tools need no change
+here. Text from the user and the model is escaped.
+{% endcomment %}
+<article class="chat-turn" id="callie-turn-{{ turn.id }}" data-turn-state="{{ turn.state }}"
+  {% if not turn.done and not turn.waiting %}hx-get="{% url 'ai:chat_turn' turn.id %}" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
+  <c-chat.user-message>{{ turn.text }}</c-chat.user-message>
+  <c-chat.callie-message time="{% if turn.done or turn.waiting %}{{ turn.time|timezone:tz|date:'g:i A' }}{% endif %}">
+    {% if turn.steps or not turn.done %}
+      <c-chat.steps>
+        {% for step in turn.steps %}<c-chat.step>{{ step }}</c-chat.step>{% endfor %}
+        {% if turn.waiting %}
+          <c-chat.step state="waiting">Waiting for your OK</c-chat.step>
+        {% elif not turn.done %}
+          <c-chat.step state="working">{% if turn.state == "queued" %}Getting started{% else %}Working on it{% endif %}</c-chat.step>
+        {% endif %}
+      </c-chat.steps>
+    {% endif %}
+    {% if turn.reply %}<p class="chat-reply">{{ turn.reply|linebreaksbr }}</p>{% endif %}
+    {% if turn.confirmation %}
+      {% url 'ai:chat_answer' turn.id as answer_url %}
+      <c-chat.confirm-card action="{{ answer_url }}" target="#callie-turn-{{ turn.id }}">
+        {% for question in turn.confirmation.questions %}{{ question }}{% if not forloop.last %} {% endif %}{% endfor %}
+      </c-chat.confirm-card>
+    {% endif %}
+    {% if turn.state == "failed" %}
+      <c-alert tone="error" title="Callie stopped{% if turn.changes %} after {{ turn.changes|length }} change{{ turn.changes|length|pluralize }}{% endif %}">{{ turn.error|default:"Something went wrong. Nothing else changed." }}</c-alert>
+    {% elif turn.state == "cancelled" %}
+      <p class="chat-reply chat-reply--muted">Stopped.</p>
+    {% endif %}
+    {% if turn.changes %}
+      <c-chat.change-summary count="{{ turn.changes|length }}">
+        {% for change in turn.changes %}<c-chat.change-row>{{ change }}</c-chat.change-row>{% endfor %}
+      </c-chat.change-summary>
+    {% endif %}
+  </c-chat.callie-message>
+</article>
+{% if sent %}<div id="callie-empty" hx-swap-oob="delete"></div>{% endif %}

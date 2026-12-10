@@ -1,6 +1,12 @@
-{% extends "pages/placeholder.html" %}
+{% extends "base.html" %}
 {% comment %}
-Where the Ask Callie dock sends until the chat screens land (#66). No dock here: this is Callie.
+The Callie page: where the dock sends without JS, and a link straight to the chat. It renders the
+panel open; callie.js sends the dock's message from `q`. No dock here: this is Callie.
 {% endcomment %}
+{% block title %}Callie{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{% url 'planning:planner' %}" />{% endblock %}
+{% block topbar_title %}Callie{% endblock %}
 {% block dock %}{% endblock %}
+{% block callie %}
+  <c-chat.panel :open="True" ask="{{ request.GET.q|slice:':2000' }}" />
+{% endblock %}

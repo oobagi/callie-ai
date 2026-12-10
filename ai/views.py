@@ -1,11 +1,16 @@
 """Run status and cancel, and the Callie chat endpoints, for the signed-in household. A run or
-turn is found through its household, so another household's is a 404."""
+turn is found through its household, so another household's is a 404.
+
+The JSON chat endpoints are the turn API (#64). The `chat_*` views render the same turns as HTML
+for the Callie panel (#66): the thread, a sent message, one turn while the panel polls it, and a
+Confirm or Cancel answer."""
 
 import json
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import HttpRequest, JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.scoping import get_household
@@ -112,3 +117,70 @@ def turn_confirm(request: HttpRequest, run_id: int) -> JsonResponse:
     except LimitReached as limit:
         return _refused(limit)
     return JsonResponse(turn_status(run))
+
+
+# Chat as HTML, for the Callie panel
+
+
+def _turn_view(run) -> dict:
+    """One turn for the chat templates: `turn_status` plus when Callie answered."""
+    return {**turn_status(run), "time": run.finished_at or run.created_at}
+
+
+def _turn_response(request: HttpRequest, run, *, sent: bool = False) -> HttpResponse:
+    turn = _turn_view(run)
+    context = {"turn": turn, "tz": run.household.timezone, "sent": sent}
+    response = render(request, "ai/chat/_turn.html", context)
+    if turn["done"] and turn["changed"]:
+        # Pages refresh the parts a turn changed (docs/ai.md#the-agent, "Live page updates").
+        response["HX-Trigger"] = json.dumps({"callie:changed": {"changed": turn["changed"]}})
+    return response
+
+
+def _notice(request: HttpRequest, message: str, text: str = "") -> HttpResponse:
+    """Why a message didn't start (a limit or bad input), under what the user typed."""
+    return render(request, "ai/chat/_notice.html", {"message": message, "text": text})
+
+
+@login_required
+@require_GET
+def chat_thread(request: HttpRequest) -> HttpResponse:
+    household = get_household(request)
+    turns = [_turn_view(run) for run in recent_turns(conversation_for(household))]
+    return render(request, "ai/chat/_thread.html", {"turns": turns, "tz": household.timezone})
+
+
+@login_required
+@require_POST
+def chat_send(request: HttpRequest) -> HttpResponse:
+    household = get_household(request)
+    data = _payload(request)
+    text = str(data.get("text") or "").strip()
+    try:
+        run = start_turn(conversation_for(household), text, data.get("context"), actor=request.user)
+    except LimitReached as limit:
+        return _notice(request, limit.message, text)
+    except ValidationError as error:
+        return _notice(request, error.messages[0], text[:200])
+    return _turn_response(request, run, sent=True)
+
+
+@login_required
+@require_GET
+def chat_turn(request: HttpRequest, run_id: int) -> HttpResponse:
+    return _turn_response(request, get_turn(get_household(request), run_id))
+
+
+@login_required
+@require_POST
+def chat_answer(request: HttpRequest, run_id: int) -> HttpResponse:
+    """Confirm or Cancel from the confirm card; the turn re-renders and polls again."""
+    run = get_turn(get_household(request), run_id)
+    approve = request.POST.get("approve") == "yes"
+    try:
+        run = confirm_turn(run, approve)
+    except TurnNotWaiting:
+        run.refresh_from_db()
+    except LimitReached as limit:
+        return _notice(request, limit.message)
+    return _turn_response(request, run)

@@ -1,0 +1,25 @@
+{% load static %}
+{% comment %}
+Penpot "Chat/Header": the centered avatar like a messages app. Desktop: Move on the left, More
+and Minimize on the right. Phone: Back on the left (minimizes), More on the right. No usage here
+(it's in Settings).
+{% endcomment %}
+<c-vars class="" />
+<header class="chat-header {{ class }}" {{ attrs }}>
+  <div class="chat-header__start">
+    <c-button variant="secondary" size="sm" icon="chevron-left" label="Back" class="chat-header__phone" data-callie-close />
+    <c-button variant="secondary" size="sm" icon="arrow-left-right" label="Move Callie to the other side" class="chat-header__desktop" data-callie-move />
+  </div>
+  <div class="chat-header__who">
+    <span class="chat-header__avatar"><img src="{% static 'img/callie-tight.png' %}" width="29" height="25" alt=""></span>
+    <h2 class="chat-header__name" id="callie-title">Callie</h2>
+  </div>
+  <div class="chat-header__end">
+    <c-menu align="end" label="Callie" title="Callie" class="chat-header__menu">
+      <c-slot name="trigger"><c-button variant="secondary" size="sm" icon="three-dots" label="More" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" /></c-slot>
+      <c-menu-item icon="arrow-left-right" class="chat-header__desktop-item" data-callie-move><span data-callie-move-label>Move to left</span></c-menu-item>
+      <c-menu-item icon="arrows-angle-contract" data-callie-close>Close Callie</c-menu-item>
+    </c-menu>
+    <c-button variant="secondary" size="sm" icon="dash-lg" label="Minimize" class="chat-header__desktop" data-callie-close />
+  </div>
+</header>

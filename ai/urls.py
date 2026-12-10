@@ -21,4 +21,9 @@ urlpatterns = [
     path("ai/chat/turns/", views.turn_start, name="turn_start"),
     path("ai/chat/turns/<int:run_id>/", views.turn_detail, name="turn_detail"),
     path("ai/chat/turns/<int:run_id>/confirm/", views.turn_confirm, name="turn_confirm"),
+    # HTML for the Callie panel (#66).
+    path("ai/chat/thread/", views.chat_thread, name="chat_thread"),
+    path("ai/chat/send/", views.chat_send, name="chat_send"),
+    path("ai/chat/turns/<int:run_id>/view/", views.chat_turn, name="chat_turn"),
+    path("ai/chat/turns/<int:run_id>/answer/", views.chat_answer, name="chat_answer"),
 ]

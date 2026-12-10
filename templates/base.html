@@ -17,6 +17,8 @@ Blocks for pages:
   content          the page
   footer           the site footer (signed-out pages)
   overlays         dialogs, sheets, and menus that sit over the page
+  callie           the Callie panel (signed in). Views set `callie_context` for the chip and
+                   the IDs each message carries; the Callie page renders it open
   extra_js         page scripts (static/js/<area>.js)
 Views set `nav_section` (planner, shopping, recipes, rotation, nutrition, settings) to
 highlight the current section.
@@ -34,6 +36,7 @@ highlight the current section.
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" integrity="sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk" crossorigin="anonymous">
     <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% if user.is_authenticated %}<link rel="stylesheet" href="{% static 'css/chat.css' %}">{% endif %}
     {% block extra_css %}{% endblock %}
     {% htmx_script %}
   </head>
@@ -71,8 +74,12 @@ highlight the current section.
       {% endblock %}
     </div>
     {% block overlays %}{% endblock %}
+    {% block callie %}
+      {% if user.is_authenticated %}<c-chat.panel section="{{ nav_section }}" title="{{ page_title }}" :context="callie_context" />{% endif %}
+    {% endblock %}
     {% bootstrap_javascript %}
     <script src="{% static 'js/base.js' %}" defer></script>
+    {% if user.is_authenticated %}<script src="{% static 'js/callie.js' %}" defer></script>{% endif %}
     {% block extra_js %}{% endblock %}
   </body>
 </html>
