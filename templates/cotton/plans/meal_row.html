@@ -6,9 +6,21 @@ popups (plan_edit.js); without script each is its own page.
   row       a MealRow from planning.views_plan
   locked    no edits (a removed plan)
   revision  the plan revision the page shows
+A row without edit URLs (the New plan preview) links to the recipe instead.
 {% endcomment %}
 <c-vars row :locked="False" revision="" />
 <li class="meal-row">
+{% if not row.urls %}
+  <a class="meal-row__link" href="{% url 'catalog:recipe' row.version.recipe_id %}">
+    <c-recipe-thumb :version="row.version" class="meal-row__thumb" />
+    <span class="meal-row__text">
+      <span class="meal-row__slot">{{ row.slot_label }}</span>
+      <span class="meal-row__title">{{ row.version.title }}</span>
+      {% if row.eaters_note %}<span class="meal-row__eaters"><c-icon name="user" />{{ row.eaters_note }}</span>{% endif %}
+    </span>
+    <c-icon name="chevron-right" class="meal-row__chevron" />
+  </a>
+{% else %}
   <c-menu align="end" label="{{ row.version.title }}" class="meal-row__menu">
     <c-slot name="trigger">
       <button type="button" class="meal-row__link" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
@@ -51,4 +63,5 @@ popups (plan_edit.js); without script each is its own page.
   {% if not locked %}
     <form id="meal-delete-{{ row.pk }}" method="post" action="{{ row.urls.delete }}" hidden>{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"></form>
   {% endif %}
+{% endif %}
 </li>

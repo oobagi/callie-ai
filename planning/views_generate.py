@@ -43,7 +43,8 @@ from ai.work import WENT_WRONG
 from planning.models import MAX_DAYS, ChangeSource, MealSlot
 from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor
-from planning.views import MealItem, MealRow, _eaters_note, _groceries
+from planning.views import MealItem
+from planning.views_plan import MealRow, _eaters_note, _groceries
 from rotation.services.weeks import household_today
 
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]

@@ -225,10 +225,12 @@ class WarningNote:
 
 @dataclass(frozen=True)
 class MealRow:
+    """A meal on a plan page. Without `urls` (the New plan preview) it just opens the recipe."""
+
     meal: object  # ViewMeal
     eaters_note: str
-    where: str
-    urls: dict
+    where: str = ""
+    urls: dict = field(default_factory=dict)
     warnings: tuple = ()
 
     @property
@@ -393,12 +395,12 @@ def _equipment(batches, household):
     ]
 
 
-def _groceries(page):
+def _groceries(plan, dated=False):
     """A saved plan's estimate for one placement; a dated plan's own shopping lines."""
     labels = dict(Category.choices)
     groups = defaultdict(list)
-    if page.dated:
-        lines = page.plan.shopping_items.select_related("ingredient").order_by("category", "id")
+    if dated:
+        lines = plan.shopping_items.select_related("ingredient").order_by("category", "id")
         for item in lines:
             amount = item.user_amount if item.user_amount is not None else item.amount
             name = item.ingredient.name if item.ingredient else item.name
@@ -406,7 +408,7 @@ def _groceries(page):
                 GroceryLine(name, amount, item.unit_dimension, item.checked)
             )
     else:
-        for line in grocery_estimate(page.plan):
+        for line in grocery_estimate(plan):
             groups[line.category].append(
                 GroceryLine(line.ingredient.name, line.amount, line.unit_dimension)
             )
@@ -459,7 +461,8 @@ def _history(plan, household, user, today):
 
 
 def _prep_days(page, prep):
-    return [(page.heading(day)[0], prep[day]) for day in sorted(prep)]
+    """(label, prep day): a weekday on a dated plan, else the day number ("Day" is added)."""
+    return [(page.heading(day)[0] if page.dated else day + 1, prep[day]) for day in sorted(prep)]
 
 
 def _changes_label(count):
@@ -496,7 +499,7 @@ def _render_page(request, page):
         cook_days=_cook_days(page, prep),
         equipment=_equipment(batches, household),
         prep_days=_prep_days(page, prep),
-        groceries=_groceries(page),
+        groceries=_groceries(plan, page.dated),
         history=history[:HISTORY_SHOWN],
         all_history=history,
         can_undo=bool(history) and not page.removed,
