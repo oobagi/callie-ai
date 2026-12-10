@@ -1,0 +1,16 @@
+{% comment %}
+Form Error Summary: one alert at the top of a form that lists every error and links to its field.
+Usage: <c-form-error-summary :form="form" />
+{% endcomment %}
+<c-vars title="Please fix the following." />
+{% if form.errors %}
+<div class="alert alert-danger form-error-summary" role="alert" tabindex="-1" id="form-error-summary">
+  <p class="fw-semibold mb-1">{{ title }}</p>
+  <ul class="mb-0">
+    {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+    {% for field in form %}{% for error in field.errors %}
+      <li><a class="alert-link" href="#{{ field.id_for_label }}">{{ field.label }}: {{ error }}</a></li>
+    {% endfor %}{% endfor %}
+  </ul>
+</div>
+{% endif %}
