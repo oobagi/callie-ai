@@ -1,9 +1,10 @@
-"""What the model returns during a generation run (docs/ai.md#generation-pipeline, steps 3-4).
+"""What the model returns during a generation run (docs/ai.md#generation-pipeline, steps 3-6).
 
 `PlanManifest` is step 3: the meals (day, slot, recipe, eaters), the cook days, and requests for
 recipes the shortlist doesn't have. `RecipeBatch` is step 4: a few of those requested recipes,
-written out. These shapes only say what the model asked for. Python checks every ID and limit
-afterwards (`ai.generation`), and works out every quantity itself.
+written out. `DraftRepair` is step 6's one repair call. These shapes only say what the model
+asked for. Python checks every ID and limit afterwards (`ai.generation`), and works out every
+quantity itself.
 """
 
 from decimal import Decimal
@@ -116,3 +117,22 @@ class NewRecipe(_Shape):
 
 class RecipeBatch(_Shape):
     recipes: Annotated[list[NewRecipe], Field(min_length=1, max_length=12)]
+
+
+class DraftRepair(_Shape):
+    """Step 6: the one repair call's answer to a draft's validation errors.
+
+    `manifest` is the whole corrected manifest. `recipes` are only the new recipes added or
+    changed; the rest are reused. `impossible` says which requirement can't be met, instead of a
+    manifest.
+    """
+
+    impossible: Text = ""
+    manifest: PlanManifest | None = None
+    recipes: Annotated[list[NewRecipe], Field(max_length=12)] = []
+
+    @model_validator(mode="after")
+    def _plan_or_reason(self):
+        if not self.impossible and self.manifest is None:
+            raise ValueError("Give the corrected manifest, or say what's impossible.")
+        return self
