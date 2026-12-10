@@ -17,7 +17,6 @@ import datetime
 from collections import defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
-from itertools import pairwise
 from zoneinfo import ZoneInfo
 
 from django.contrib import messages
@@ -744,62 +743,25 @@ def _next_up(household, after):
 # ---------- Shopping (docs/shopping.md) ----------
 
 DAY = datetime.timedelta(days=1)
-WEEK = 7
-NO_COOK_DAY_SPAN = 7  # with no cook day ahead, the list covers the next 7 days
+WEEK = datetime.timedelta(days=7)
 
 
-@dataclass(frozen=True)
-class CookDayTab:
-    """One cook-day tab: batches cooked from `start` through `end` (the cook day)."""
-
-    label: str
-    start: datetime.date
-    end: datetime.date
-
-    @property
-    def key(self) -> str:
-        return self.end.isoformat()
+def _week_word(monday: datetime.date, today: datetime.date) -> str:
+    """The Planner's week names: "This week", "Next week", "Last week", else the dates."""
+    gap = (monday - week_start(today)).days // 7
+    words = {0: "This week", -1: "Last week", 1: "Next week"}
+    return words.get(gap, _range_label(monday, monday + 6 * DAY))
 
 
-def cook_day_tabs(household, today: datetime.date) -> list[CookDayTab]:
-    """The next cook days of the household's dated plans, as tabs.
-
-    "This week" and "Next week" for a household that cooks once a week; day names ("Wednesday",
-    "Sunday", "Next Wednesday") for one that cooks more often, up to three. Empty with no cook
-    day ahead.
-    """
+def default_shopping_week(household, today: datetime.date) -> datetime.date:
+    """The Monday of the next cook day's week, or this week's with no cook day ahead."""
     rows = (
         MealPlan.objects.filter(household=household)
         .exclude(state=PlanState.REMOVED)
         .values_list("cook_dates", flat=True)
     )
-    dates = sorted({date for cook_dates in rows for date in cook_dates if date >= today})
-    several = len(household.cook_days or []) > 1 or any(
-        (later - earlier).days < WEEK for earlier, later in pairwise(dates[:3])
-    )
-    dates = dates[: 3 if several else 2]
-
-    tabs, start = [], today
-    for index, date in enumerate(dates):
-        if several:
-            label = date.strftime("%A")
-            if (date - today).days >= WEEK:
-                label = f"Next {label}"
-        else:
-            label = ("This week", "Next week")[index]
-        tabs.append(CookDayTab(label, start, date))
-        start = date + DAY
-    return tabs
-
-
-def _short_date(date: datetime.date) -> str:
-    return f"{date:%a}, {date:%b} {date.day}"
-
-
-def _span(start: datetime.date, end: datetime.date) -> str:
-    if start.month == end.month:
-        return f"{start:%b} {start.day}–{end.day}"
-    return f"{start:%b} {start.day}–{end:%b} {end.day}"
+    ahead = [date for cook_dates in rows for date in cook_dates if date >= today]
+    return week_start(min(ahead) if ahead else today)
 
 
 # The list's sections, in store order (Penpot's Shopping board). Catalog categories fold into
@@ -841,10 +803,10 @@ class Row:
         return f"shop-{'item' if self.custom else 'line'}-{self.ids[0]}"
 
 
-def _edit_url(ids, day: str) -> str:
+def _edit_url(ids, week: str) -> str:
     query = [("item", pk) for pk in ids]
-    if day:
-        query.append(("day", day))
+    if week:
+        query.append(("week", week))
     return f"{reverse('planning:shopping_edit')}?{urlencode(query)}"
 
 
@@ -868,36 +830,65 @@ def _line_amount(line, units: str) -> str:
     )
 
 
-def shopping_context(household, day: str = "") -> dict:
-    """Everything the page and its htmx updates show for one cook-day tab."""
-    today = household_today(household)
-    tabs = cook_day_tabs(household, today)
-    selected = next((tab for tab in tabs if tab.key == day), tabs[0] if tabs else None)
+def _groups(to_buy: dict[str, list[Row]], prefix: str) -> list[dict]:
+    """Store sections in order, each with an id unique on the page."""
+    order = list(SECTIONS)
+    return [
+        {"key": f"{prefix}-{key}", "label": SECTIONS[key], "rows": rows}
+        for key, rows in sorted(to_buy.items(), key=lambda pair: order.index(pair[0]))
+    ]
 
-    if selected is None:
-        start, end = today, today + (NO_COOK_DAY_SPAN - 1) * DAY
-        subtitle, day = f"Next 7 days · {_span(start, end)}", ""
-    else:
-        start, end = selected.start, selected.end
-        subtitle, day = f"Buy by {_short_date(end)}", selected.key
-    # Household items show on the default tab (the next cook day) only.
-    with_custom = selected is None or selected is tabs[0]
-    shopping = household_shopping(household, start, end, with_custom=with_custom)
+
+def shopping_context(household, week: str = "") -> dict:
+    """Everything the page and its htmx updates show for one calendar week.
+
+    Weeks are the Planner's (Monday to Sunday). Each cook date in the week with shopping gets
+    its own section, so checks and edits stay on that date's lines. Cook dates before today are
+    left out. Household items show once, on the default week (the next cook day's).
+    """
+    today = household_today(household)
+    default = default_shopping_week(household, today)
+    picked = _parse_date(week)
+    monday = week_start(picked) if picked else default
+    sunday = monday + 6 * DAY
+    week = monday.isoformat()
+    with_custom = monday == default
+    shopping = household_shopping(household, max(monday, today), sunday, with_custom=with_custom)
     units = household.units
 
-    to_buy: dict[str, list[Row]] = {}
-    bought: list[Row] = []
-    for category, lines in shopping.groups:
+    by_date: dict[datetime.date, list] = defaultdict(list)
+    for _category, lines in shopping.groups:
         for line in lines:
+            by_date[line.cook_date].append(line)
+
+    days, left = [], 0
+    for date in sorted(by_date):
+        to_buy: dict[str, list[Row]] = {}
+        bought: list[Row] = []
+        for line in by_date[date]:
             row = Row(
                 ids=tuple(line.item_ids),
                 name=line.ingredient.name,
                 amount=_line_amount(line, units),
                 checked=line.checked,
                 custom=False,
-                edit_url=_edit_url(line.item_ids, day),
+                edit_url=_edit_url(line.item_ids, week),
             )
-            (bought if row.checked else to_buy.setdefault(_section(category), [])).append(row)
+            (bought if row.checked else to_buy.setdefault(_section(line.category), [])).append(row)
+        groups = _groups(to_buy, date.isoformat())
+        left += sum(len(group["rows"]) for group in groups)
+        days.append(
+            {
+                "key": date.isoformat(),
+                "weekday": f"{date:%A}",
+                "date": f"{date:%b} {date.day}",
+                "groups": groups,
+                "bought": bought,
+            }
+        )
+
+    custom: list[Row] = []
+    custom_bought: list[Row] = []
     for item in shopping.custom:
         row = Row(
             ids=(item.pk,),
@@ -905,53 +896,56 @@ def shopping_context(household, day: str = "") -> dict:
             amount=_custom_amount(item),
             checked=item.checked,
             custom=True,
-            edit_url=_edit_url([item.pk], day),
+            edit_url=_edit_url([item.pk], week),
         )
-        (bought if row.checked else to_buy.setdefault(_section(item.category), [])).append(row)
+        (custom_bought if row.checked else custom).append(row)
+    left += len(custom)
 
-    order = list(SECTIONS)
-    groups = [
-        {"key": key, "label": SECTIONS[key], "rows": rows}
-        for key, rows in sorted(to_buy.items(), key=lambda pair: order.index(pair[0]))
-    ]
-    left = sum(len(group["rows"]) for group in groups)
+    word = _week_word(monday, today)
+    range_label = _range_label(monday, sunday)
+    nav = reverse("planning:shopping")
     return {
         "nav_section": "shopping",
-        "tabs": [
-            {"label": tab.label, "url": _tab_url(tab.key), "selected": tab is selected}
-            for tab in tabs
-        ],
-        "subtitle": subtitle,
-        "day": day,
-        "groups": groups,
-        "bought": bought,
-        "can_clear": with_custom and any(row.custom for row in bought),
+        "week": week,
+        "week_word": word,
+        "week_label": range_label,
+        "subtitle": range_label if word == range_label else f"{word} · {range_label}",
+        "prev_week_url": f"{nav}?{urlencode({'week': (monday - WEEK).isoformat()})}",
+        "next_week_url": f"{nav}?{urlencode({'week': (monday + WEEK).isoformat()})}",
+        "days": days,
+        "custom": custom,
+        "custom_bought": custom_bought,
+        "can_clear": bool(custom_bought),
         "left": left,
-        "empty": not groups and not bought,
-        "add_hint": _add_hint(tabs[0].label if tabs else ""),
+        "empty": not days and not custom and not custom_bought,
+        "add_hint": _add_hint(_week_word(default, today), default == week_start(today)),
         "display_units": units,
     }
 
 
-def _add_hint(first_tab: str) -> str:
-    """Household items stay on the default (first) tab until checked."""
-    if not first_tab:
-        return "It stays on your list until you check it."
-    owner = first_tab[0].lower() + first_tab[1:] if first_tab.startswith("This") else first_tab
-    return f"It stays on {owner}'s list until you check it."
+def _add_hint(default_word: str, this_week: bool) -> str:
+    """Household items stay on the default week's list until checked."""
+    if this_week:
+        return "It stays on this week's list until you check it."
+    if default_word.endswith("week"):
+        return f"It stays on {default_word.lower()}'s list until you check it."
+    return f"It stays on the list for {default_word} until you check it."
 
 
-def _tab_url(day: str) -> str:
+def _week_url(week: str) -> str:
     url = reverse("planning:shopping")
-    return f"{url}?{urlencode({'day': day})}" if day else url
+    return f"{url}?{urlencode({'week': week})}" if week else url
 
 
-def _day(value: str) -> str:
-    """A submitted tab key, if it is a date; anything else means the default tab."""
-    try:
-        return datetime.date.fromisoformat(value).isoformat()
-    except TypeError, ValueError:
-        return ""
+def _week(value) -> str:
+    """A submitted week (any day in it), as its Monday; anything else means the default week."""
+    date = _parse_date(value)
+    return week_start(date).isoformat() if date else ""
+
+
+def _picked_week(data) -> str:
+    """`week`, or `day` from links made before weeks (a cook day's date)."""
+    return _week(data.get("week")) or _week(data.get("day"))
 
 
 def _item_ids(values) -> list[int]:
@@ -970,11 +964,11 @@ def _left_text(left: int) -> str:
     return f"{left} left to buy." if left != 1 else "1 left to buy."
 
 
-def _respond(request, household, day: str, status: str = "", add_form=None):
+def _respond(request, household, week: str, status: str = "", add_form=None):
     """The updated list for htmx, or back to the page without JavaScript."""
     if not request.htmx:
-        return redirect(_tab_url(day))
-    context = shopping_context(household, day)
+        return redirect(_week_url(week))
+    context = shopping_context(household, week)
     context["add_form"] = add_form or AddItemForm()
     context["status"] = f"{status} {_left_text(context['left'])}".strip()
     return render(request, "planning/shopping/update.html", context)
@@ -986,7 +980,7 @@ class ShoppingView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         household = get_household(self.request)
         context = super().get_context_data(**kwargs)
-        context.update(shopping_context(household, _day(self.request.GET.get("day"))))
+        context.update(shopping_context(household, _picked_week(self.request.GET)))
         context["add_form"] = AddItemForm()
         return context
 
@@ -1008,14 +1002,14 @@ def shopping_check(request):
         raise Http404 from None
     name = _names(household, ids)
     status = f"{name} checked." if checked else f"{name} unchecked."
-    return _respond(request, household, _day(request.POST.get("day")), status)
+    return _respond(request, household, _picked_week(request.POST), status)
 
 
 @login_required
 @require_POST
 def shopping_add(request):
     household = get_household(request)
-    day = _day(request.POST.get("day"))
+    week = _picked_week(request.POST)
     form = AddItemForm(request.POST)
     if form.is_valid():
         try:
@@ -1025,24 +1019,24 @@ def shopping_add(request):
         else:
             if not request.htmx:
                 messages.success(request, f"Added {item.name}.")
-            return _saved(request, household, day, f"{item.name} added.")
+            return _saved(request, household, week, f"{item.name} added.")
     if not request.htmx:
         for error in form.errors.get("name", []):
             messages.error(request, error)
-        return redirect(_tab_url(day))
+        return redirect(_week_url(week))
     if request.POST.get("sheet"):
         # The phone sheet shows its own error; the list behind it stays as it was.
         context = {
             "add_form": form,
             "sheet": True,
-            "day": day,
-            "add_hint": shopping_context(household, day)["add_hint"],
+            "week": week,
+            "add_hint": shopping_context(household, week)["add_hint"],
         }
         response = render(request, "planning/shopping/add_form.html", context)
         response["HX-Retarget"] = "#shopping-add-body"
         response["HX-Reswap"] = "innerHTML"
         return response
-    return _respond(request, household, day, "", add_form=form)
+    return _respond(request, household, week, "", add_form=form)
 
 
 @login_required
@@ -1051,7 +1045,7 @@ def shopping_clear(request):
     household = get_household(request)
     cleared = clear_bought(household)
     status = f"Cleared {cleared} bought item{'s' if cleared != 1 else ''}."
-    return _respond(request, household, _day(request.POST.get("day")), status)
+    return _respond(request, household, _picked_week(request.POST), status)
 
 
 @dataclass(frozen=True)
@@ -1116,7 +1110,7 @@ def _amount_form(target: EditTarget, units: str, data=None) -> AmountForm:
     return AmountForm(data, initial=initial, dimension=target.dimension, units=units)
 
 
-def _edit_context(household, target: EditTarget, form, day: str) -> dict:
+def _edit_context(household, target: EditTarget, form, week: str) -> dict:
     planned = ""
     if target.planned is not None:
         planned = format_quantity(target.planned, target.dimension, household.units)
@@ -1126,8 +1120,8 @@ def _edit_context(household, target: EditTarget, form, day: str) -> dict:
         "form": form,
         "has_unit": "unit" in form.fields,
         "planned": planned,
-        "day": day,
-        "back_url": _tab_url(day),
+        "week": week,
+        "back_url": _week_url(week),
     }
 
 
@@ -1137,8 +1131,8 @@ def shopping_edit(request):
     """Edit amount: the dialog body for htmx, or a page of its own without JavaScript."""
     household = get_household(request)
     target = _edit_target(household, _item_ids(request.GET.getlist("item")))
-    day = _day(request.GET.get("day"))
-    context = _edit_context(household, target, _amount_form(target, household.units), day)
+    week = _picked_week(request.GET)
+    context = _edit_context(household, target, _amount_form(target, household.units), week)
     template = "planning/shopping/edit_form.html" if request.htmx else "planning/shopping/edit.html"
     return render(request, template, context)
 
@@ -1148,11 +1142,11 @@ def shopping_edit(request):
 def shopping_amount(request):
     household = get_household(request)
     target = _edit_target(household, _item_ids(request.POST.getlist("item")))
-    day = _day(request.POST.get("day"))
+    week = _picked_week(request.POST)
 
     if request.POST.get("reset"):
         set_user_amount(household, target.ids, None)
-        return _saved(request, household, day, f"{target.name} reset.")
+        return _saved(request, household, week, f"{target.name} reset.")
 
     form = _amount_form(target, household.units, request.POST)
     if form.is_valid():
@@ -1161,9 +1155,9 @@ def shopping_amount(request):
         except ShoppingError as error:
             form.add_error("amount", str(error))
         else:
-            return _saved(request, household, day, f"{target.name} amount saved.")
+            return _saved(request, household, week, f"{target.name} amount saved.")
 
-    context = _edit_context(household, target, form, day)
+    context = _edit_context(household, target, form, week)
     if request.htmx:
         response = render(request, "planning/shopping/edit_form.html", context)
         response["HX-Retarget"] = "#shopping-edit-body"
@@ -1172,8 +1166,8 @@ def shopping_amount(request):
     return render(request, "planning/shopping/edit.html", context, status=400)
 
 
-def _saved(request, household, day: str, status: str):
-    response = _respond(request, household, day, status)
+def _saved(request, household, week: str, status: str):
+    response = _respond(request, household, week, status)
     if request.htmx:
         response["HX-Trigger"] = "shoppingSaved"
     return response
