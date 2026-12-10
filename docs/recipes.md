@@ -87,7 +87,11 @@ positive number. An ingredient's `dimension` fixes its unit: `mass` is `g`, `vol
 through `str()`, never as floats.
 
 **Ingredient** (`ingredients:` list): `slug`, `name`, `aliases` (list), `category`,
-`dimension`, `exclusion_tags` (list), optional `nutrients`, `provenance`, `reviewed`.
+`dimension`, `exclusion_tags` (list), `shoppable` (boolean, default `true`), optional `nutrients`,
+`provenance`, `reviewed`.
+
+- `shoppable`: `false` for items people don't buy, like tap water. The shopping list (#18)
+  skips their lines; prep and nutrition still count them.
 
 - `category`, used to group shopping lines: `produce`, `meat-seafood`, `dairy-eggs`,
   `grains-pasta`, `bakery`, `canned-jarred`, `condiments-sauces`, `oils-vinegars`,
@@ -113,14 +117,15 @@ shortest fridge time and `null` if any part can't be frozen, citing each source.
 
 **Recipe** (one per file): `slug`, `title`, `kind` (`dish`, `component`, or `snack`),
 `summary`, `yield`, `serving_amount` (components only), `storage_rule` (slug), `equipment`
-(slugs), `tags` (`cuisine` and `category` lists), `ingredients`, `components`, `steps`,
+(slugs), `tags` (`cuisine` and `category` lists of free-text lowercase words), `ingredients`, `components`, `steps`,
 `provenance`, `reviewed`.
 
 - **Scaling rule:** every ingredient and component amount is for one batch of the recipe's
   stated `yield`. Dishes and snacks yield N servings, written `{amount: N, unit: count}`.
   Components yield `g`, `mL`, or `count` and carry `serving_amount` for when one is served as
   its own meal. Per serving = amount / yield for dishes and snacks, and amount x
-  `serving_amount` / yield for a component served alone.
+  `serving_amount` / yield for a component served alone. `serving_amount.unit` must equal the
+  component's `yield.unit`.
 - `ingredients`: `{ingredient: slug, amount, unit}`.
 - `components`: `{recipe: slug, amount, unit}`. The child must be a `component` and `unit` must
   match the child's yield unit. No cycles, depth at most 4 ([Components](data.md#components)).

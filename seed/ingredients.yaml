@@ -29,6 +29,7 @@ ingredients:
     category: other
     dimension: volume
     exclusion_tags: []
+    shoppable: false
     nutrients:
       fdc_id: 175103
       data_type: sr_legacy
