@@ -1,0 +1,21 @@
+{% comment %}
+Shopping Item: one row of a shopping list, a round check, the name, and the amount.
+  row   the view's Row (ids, name, amount, checked, dom_id, edit_url)
+  day   the cook-day tab key the forms post back
+The check is a submit button with role="checkbox", so it works without JavaScript and keeps
+its id (and focus) across htmx swaps. The amount opens Edit amount.
+{% endcomment %}
+<c-vars row day="" />
+<li class="shop-item{% if row.checked %} is-checked{% endif %}">
+  <form class="shop-item__form" method="post" action="{% url 'planning:shopping_check' %}" hx-post="{% url 'planning:shopping_check' %}" hx-target="#shopping-list" hx-swap="outerHTML">
+    {% csrf_token %}
+    <input type="hidden" name="day" value="{{ day }}">
+    {% for pk in row.ids %}<input type="hidden" name="item" value="{{ pk }}">{% endfor %}
+    <input type="hidden" name="checked" value="{% if row.checked %}false{% else %}true{% endif %}">
+    <button type="submit" class="shop-item__check" id="{{ row.dom_id }}" role="checkbox" aria-checked="{% if row.checked %}true{% else %}false{% endif %}">
+      <span class="shop-item__box" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+      <span class="shop-item__name">{{ row.name }}</span>
+    </button>
+  </form>
+  <a class="shop-item__amount" id="{{ row.dom_id }}-edit" href="{{ row.edit_url }}" hx-get="{{ row.edit_url }}" hx-target="#shopping-edit-body" hx-swap="innerHTML" aria-label="Edit amount for {{ row.name }}, {{ row.amount }}">{{ row.amount }}</a>
+</li>

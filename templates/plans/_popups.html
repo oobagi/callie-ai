@@ -1,0 +1,47 @@
+{% comment %}
+Edit name, History, and Archive (when the rotation lists the plan). Each comes as a dialog for
+desktop and a sheet for phones; plans.js opens the one that fits the screen.
+{% endcomment %}
+<c-dialog id="plan-rename-dialog" title="Edit name">
+  {% include "plans/_rename_form.html" with suffix="dialog" %}
+  <c-slot name="actions">
+    <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+    <c-button type="submit" variant="primary" size="md" form="plan-rename-form-dialog">Save</c-button>
+  </c-slot>
+</c-dialog>
+<c-sheet id="plan-rename-sheet" title="Edit name">
+  {% include "plans/_rename_form.html" with suffix="sheet" %}
+  <c-slot name="actions">
+    <c-button type="submit" variant="primary" size="md" form="plan-rename-form-sheet">Save</c-button>
+    <c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Cancel</c-button>
+  </c-slot>
+</c-sheet>
+
+<c-dialog id="plan-history-dialog" title="History">
+  {% include "plans/_history_list.html" %}
+  <c-slot name="actions"><c-button variant="secondary" size="md" data-bs-dismiss="modal">Close</c-button></c-slot>
+</c-dialog>
+<c-sheet id="plan-history-sheet" title="History">
+  {% include "plans/_history_list.html" %}
+  <c-slot name="actions"><c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Close</c-button></c-slot>
+</c-sheet>
+
+{% if in_rotation %}
+  <c-dialog id="plan-archive-dialog" title="Archive {{ template.name }}?" data-plan-open="{% if confirm_archive %}1{% endif %}">
+    It also comes off your rotation. Weeks already on your planner stay.
+    <c-slot name="actions">
+      <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+      <c-button type="submit" variant="primary" size="md" form="plan-archive-confirm">Archive</c-button>
+    </c-slot>
+  </c-dialog>
+  <c-sheet id="plan-archive-sheet" title="Archive {{ template.name }}?" data-plan-open="{% if confirm_archive %}1{% endif %}">
+    It also comes off your rotation. Weeks already on your planner stay.
+    <c-slot name="actions">
+      <c-button type="submit" variant="primary" size="md" form="plan-archive-confirm">Archive</c-button>
+      <c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Cancel</c-button>
+    </c-slot>
+  </c-sheet>
+  <form id="plan-archive-confirm" method="post" action="{% url 'planning:plan_archive' template.pk %}" hidden>
+    {% csrf_token %}<input type="hidden" name="remove_from_rotation" value="1">
+  </form>
+{% endif %}

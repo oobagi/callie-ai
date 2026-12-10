@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Shopping List (#38, docs/shopping.md). One household list, one cook-day tab at a time.
+Every change is a plain POST that redirects back; htmx swaps #shopping-list in place and
+updates the #shopping-status live region instead.
+Frames: Desktop · Shopping, Mobile · Shopping List, their Several cook days and No cook day
+ahead boards, Edit amount, Add item, and Nothing to buy.
+{% endcomment %}
+{% block title %}Shopping{% endblock %}
+{% block topbar_title %}{% if empty %}Shopping list{% else %}Shopping{% endif %}{% endblock %}
+{% block topbar_subtitle %}{% if not empty %}{{ subtitle }}{% endif %}{% endblock %}
+{% block main_class %}page--narrow shop-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/shopping.css' %}">{% endblock %}
+{% block content %}
+  <header class="shop-header">
+    <div class="page-header--desktop">
+      <h1>Shopping</h1>
+      {% if not empty %}<p class="shop-header__subtitle">{{ subtitle }}</p>{% endif %}
+    </div>
+    {% if tabs %}
+      <c-segmented-tabs label="Cook days" links class="shop-tabs">
+        {% for tab in tabs %}
+          <c-segmented-tab href="{{ tab.url }}" checked="{% if tab.selected %}1{% endif %}">{{ tab.label }}</c-segmented-tab>
+        {% endfor %}
+      </c-segmented-tabs>
+    {% endif %}
+  </header>
+  <div id="shopping-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  {% include "planning/shopping/list.html" %}
+{% endblock %}
+{% block dock %}
+  {% if empty %}<c-ask-dock section="shopping" placeholder="Ask Callie..." desktop_placeholder="Ask Callie to add or swap items..." />{% else %}{{ block.super }}{% endif %}
+{% endblock %}
+{% block overlays %}
+  <c-dialog id="shopping-edit" sheet>
+    <div id="shopping-edit-body"></div>
+  </c-dialog>
+  <c-dialog id="shopping-add" title="Add an item" sheet>
+    <div id="shopping-add-body">{% include "planning/shopping/add_form.html" with sheet=True %}</div>
+  </c-dialog>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/shopping.js' %}" defer></script>{% endblock %}

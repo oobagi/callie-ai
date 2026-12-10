@@ -51,9 +51,12 @@ next cook day on the right.
       {% for day in days %}<c-planner.calendar-day :day="day" column="{{ forloop.counter }}" prep_url="{% url 'planning:prep' %}" />{% endfor %}
       {% if week_is_empty %}
         <div class="week-grid__empty">
-          <c-empty-state title="Nothing planned this week" body="Plan a new week, or place a saved plan on the calendar.">
-            <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
-            <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+          <c-empty-state icon="calendar" title="Nothing planned this week">
+            Plan a new week, or place a saved plan on the calendar.
+            <c-slot name="actions">
+              <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
+              <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+            </c-slot>
           </c-empty-state>
         </div>
       {% endif %}
@@ -61,17 +64,23 @@ next cook day on the right.
   </div>
 
   {% if week_is_empty %}
-    <c-empty-state class="planner-empty" title="Nothing planned this week" body="Plan a new week, or place a saved plan on the calendar.">
-      <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
-      <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+    <c-empty-state icon="calendar" class="planner-empty" title="Nothing planned this week">
+      Plan a new week, or place a saved plan on the calendar.
+      <c-slot name="actions">
+        <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
+        <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+      </c-slot>
     </c-empty-state>
   {% else %}
     <div class="planner-day{% if day_is_empty %} planner-day--empty{% endif %}">
       <div class="planner-day__main">
         {% if day_is_empty %}
-          <c-empty-state class="planner-day__nothing" title="Nothing to cook {% if is_today %}today{% else %}on {{ selected_label }}{% endif %}" body="{% if next_up %}Next up: {{ next_up }}.{% endif %}">
-            <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
-            <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+          <c-empty-state icon="calendar" class="planner-day__nothing" title="Nothing to cook {% if is_today %}today{% else %}on {{ selected_label }}{% endif %}">
+            {% if next_up %}Next up: {{ next_up }}.{% endif %}
+            <c-slot name="actions">
+              <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
+              <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+            </c-slot>
           </c-empty-state>
         {% else %}
           {% if is_today %}{% include "planning/_summary.html" with class="callie-summary--phone" %}{% endif %}

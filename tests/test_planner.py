@@ -309,7 +309,7 @@ def test_another_households_plan_page_is_404(sp, client):
     other = get_user_model().objects.create_user(username="other", email="other@example.com")
     Household.objects.create(owner=other, name="Other", onboarding_step="done")
     client.force_login(other)
-    assert client.get(reverse("planning:plan", args=[sp.plan.pk])).status_code == 404
+    assert client.get(reverse("planning:dated_plan", args=[sp.plan.pk])).status_code == 404
     with at(MONDAY):
         response, _ = page(client, reverse("planning:planner"))
     assert response.context["week_is_empty"]
