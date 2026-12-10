@@ -24,5 +24,10 @@ urlpatterns = [
     path("plans/<int:pk>/rename/", views.plan_rename, name="plan_rename"),
     path("plans/<int:pk>/undo/", views.plan_undo, name="plan_undo"),
     path("shopping/", views.ShoppingView.as_view(), name="shopping"),
+    path("shopping/check/", views.shopping_check, name="shopping_check"),
+    path("shopping/add/", views.shopping_add, name="shopping_add"),
+    path("shopping/clear/", views.shopping_clear, name="shopping_clear"),
+    path("shopping/edit/", views.shopping_edit, name="shopping_edit"),
+    path("shopping/amount/", views.shopping_amount, name="shopping_amount"),
     path("nutrition/", views.NutritionView.as_view(), name="nutrition"),
 ]
