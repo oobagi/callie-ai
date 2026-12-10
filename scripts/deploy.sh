@@ -112,8 +112,12 @@ gcloud run jobs execute "$MIGRATE_JOB" --region="$REGION" --wait
 
 log "Seed"
 # load_seed is idempotent (#23). Images from before #23 skip it.
-gcloud run jobs execute "$MIGRATE_JOB" --region="$REGION" --wait \
-  --args='^@@^bash@@-c@@if python manage.py help load_seed >/dev/null 2>&1; then exec python manage.py load_seed; else echo "load_seed is not in this image yet"; fi'
+gcloud auth print-access-token | python3 -I deploy/gcloud/run_job.py "$PROJECT" "$REGION" \
+  "$MIGRATE_JOB" bash -c 'if python manage.py help load_seed >/dev/null 2>&1; then
+    exec python manage.py load_seed
+  else
+    echo "load_seed is not in this image yet"
+  fi' >/dev/null
 
 log "Web service $SERVICE"
 # Cloud Run serves two URLs; allow both. The second exists only after the first deploy.
