@@ -30,7 +30,8 @@ bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#
 - **Two models.** A cheap model runs the conversation and the small tools. Plan generation and
   whole-plan reworks are delegated through a tool to a stronger model
   ([agent delegation](https://pydantic.dev/docs/ai/guides/multi-agent-applications/)); both count
-  toward the same turn's usage.
+  toward the same turn's usage. Production sets both to Haiku 5.5 for now
+  ([Default model](#default-model)).
 - **A turn is a job.** Each message runs as a procrastinate task. The page polls and shows each
   step in plain words as it lands ("Changed Tuesday dinner to tofu stir-fry"), then the reply.
 - **Page context.** Each message carries a small context object from the page: the page type, the
@@ -220,14 +221,18 @@ The caps are sized for a $20/month plan with the stronger model priced around $2
 output per million tokens: a household that uses every plan costs about $2.40 a month at typical
 run sizes (15k tokens in, 8k out) and about $10 if every run hits the per-run caps. The weekly
 budget adds at most $8.70 a month, so the worst case stays under $20. On the cheap model a chat
-turn costs a fraction of a cent, so the budget covers hundreds of turns a week. These are
-estimates as of 2026-11-13; replace them with measured tokens after the
-[provider evaluation](#provider-evaluation).
+turn costs a fraction of a cent, so the budget covers hundreds of turns a week. Measured on
+Haiku 5.5 (Dec 10, [provider evaluation](#provider-evaluation)): a plan run costs $0.001 to $0.004
+(10k to 27k tokens) and a chat turn $0.003 to $0.007 (30k to 64k tokens), so both caps leave
+wide room on the production model.
 
 **Per agent turn:**
 
 - PydanticAI's built-in [usage limits](https://pydantic.dev/docs/ai/api/pydantic-ai/usage/) cap
-  requests, tool calls, and tokens (start: 8 requests, 12 tool calls).
+  requests, tool calls, and tokens: 8 requests, 12 tool calls, 150,000 tokens for the whole
+  turn, and 1,000 output tokens per response. Each request resends the tools and context, about
+  15k input tokens on Haiku 5.5, so the first cap of 40,000 stopped every turn at its third
+  request. A turn that hits every cap costs about $0.02 on Haiku 5.5.
 - Timeout: 60 s.
 - Tools never return unbounded text.
 
@@ -285,6 +290,76 @@ storage.
   review of sample recipes and prep sessions.
 - API keys go in `.env` locally and in the secret store when deployed
   ([Architecture](architecture.md#configuration-and-operations)).
+
+### Default model
+
+Production runs chat (`AI_MODEL`) and plan generation (`AI_PLAN_MODEL`) on Claude Haiku 5.5,
+`anthropic:claude-haiku-5-5` ($0.10 / $0.50 per million tokens for prompts up to 100k tokens;
+every request here is under 30k). `scripts/deploy.sh` sets both and binds the
+`callie-anthropic-api-key` secret as `ANTHROPIC_API_KEY` ([Deploy](deploy.md#secrets)). Local
+runs and CI stay on `AI_MODEL=test`.
+
+Only one provider was run. Jaden approved one Anthropic key and one model, with a $10 cap on
+eval and live use together, so there is no second provider, no stronger plan model, and no live
+fallback. The two-provider comparison in #32 is unmet; a fallback to a second provider is not
+built and is untested.
+
+### Results
+
+`manage.py eval_providers` on Haiku 5.5, Dec 10, 2026, all 14 scenarios, with the turn token
+limit at 150,000. Eval spend across every run was about $0.17 of its $3.00 cap.
+
+| Provider | Valid plans | Firm exclusions broken | Caught before a draft | Library reuse | Recipes generated | Repair rate | Turns passed | Wasted tool calls | Requests | Tokens in / out | Cost | Avg latency |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| haiku-5.5 | 5/9 (55%) | 0 | 0 | 43/53 (81%) | 4 | 0/9 (0%) | 5/5 (100%) | 0 | 32 | 400583 / 26293 | $0.0532 | 9.7 s |
+
+| Scenario | Result | Requests | Tokens | Cost | Latency |
+| --- | --- | --- | --- | --- | --- |
+| solo-1-day | pass | 1 | 9604 | $0.0012 | 4.8 s |
+| solo-7-days | fail | 2 | 22584 | $0.0031 | 10.7 s |
+| family-7-days-snacks | pass | 1 | 12802 | $0.0025 | 13.2 s |
+| crowd-1-day | fail | 2 | 21842 | $0.0025 | 5.7 s |
+| crowd-7-days-snacks | fail | 2 | 27181 | $0.0040 | 14.1 s |
+| shared-and-conflicting | pass | 2 | 14926 | $0.0029 | 16.6 s |
+| nested-components | pass | 1 | 11715 | $0.0022 | 13.7 s |
+| library-miss | pass | 2 | 21531 | $0.0043 | 22.9 s |
+| impossible-shellfish | fail | 2 | 20314 | $0.0026 | 7.7 s |
+| turn-single-edit | pass | 4 | 63558 | $0.0066 | 5.8 s |
+| turn-shared-batch | pass | 4 | 60768 | $0.0063 | 4.3 s |
+| turn-multi-step | pass | 4 | 63970 | $0.0068 | 8.2 s |
+| turn-firm-exclusion | pass | 3 | 45985 | $0.0049 | 4.6 s |
+| turn-asks-first | pass | 2 | 30096 | $0.0032 | 3.5 s |
+
+- **Plans pass about half the time.** Across three full or partial runs, 13 of 26 plan runs made
+  a draft. Every failure is the same: the manifest lists meals with a day and slot but no
+  `recipe_id` or `new_recipe`, the one output retry repeats it, and the run fails with nothing
+  saved. Which scenarios fail changes from run to run. The validator's retry message ("Give
+  recipe_id or new_recipe, not both.") is wrong when neither is given; a one-run test with a
+  corrected message passed 2 of the 4 failed scenarios, but both 7-day plans still failed, so
+  the message alone doesn't fix it. This needs a fix in generation before the demo.
+- **Turns pass 5 of 5** at the 150,000 token limit, in two runs. At the old 40,000 limit 4 of 5
+  stopped on the usage limit.
+- **No firm exclusion was ignored** in any run. The shellfish household got a shellfish-free
+  scampi-style pasta, and the peanut allergy turn refused the peanut dish and offered others.
+- **Repairs:** none ran; failed plans failed before the draft step.
+
+### Review of sample recipes and prep sessions
+
+Read from the passing runs' samples (recipes, prep sessions, replies):
+
+- Library recipes, reused for 81% of meals, are scaled and ordered sensibly; prep sessions
+  group each component's steps and keep cooling and storage steps.
+- Generated recipes read well and fit the household (misir wot, gomen, injera for the
+  library-miss household; shellfish-free pasta; tofu and chicken bowls built on library
+  components).
+- A generated recipe can repeat a component's work: the shellfish-free pasta uses the cooked
+  penne component but its first step cooks penne again, so the prep session boils it twice.
+- Generated recipes can ignore cook-day timing: injera's 48-hour ferment lands on one cook day
+  (2,923 hands-off minutes).
+- One turn moved Tuesday's dinner onto Thursday, which already had a dinner, and said so in the
+  reply instead of asking first.
+- Asked to delete a plan, Callie once asked in its reply instead of pausing on `remove_plan`, and
+  once paused as designed. Both are safe; nothing was removed without a yes.
 
 Sources: [PydanticAI](https://pydantic.dev/docs/ai/overview/),
 [providers](https://pydantic.dev/docs/ai/models/overview/),

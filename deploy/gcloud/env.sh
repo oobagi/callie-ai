@@ -20,6 +20,10 @@ SECRET_KEY_SECRET=callie-secret-key
 DB_PASSWORD_SECRET=callie-db-password
 # Sending-only Resend key for reset email (docs/deploy.md#email).
 RESEND_KEY_SECRET=callie-resend-api-key
+# Anthropic key for Callie's model calls, and the production model for chat and plans
+# (docs/ai.md#provider-evaluation). Local and CI stay on AI_MODEL=test.
+ANTHROPIC_KEY_SECRET=callie-anthropic-api-key
+PROD_AI_MODEL=anthropic:claude-haiku-5-5
 FROM_EMAIL=no-reply@callie.jadenwatson.me
 # Database password reaches libpq as PGPASSWORD and the socket as PGHOST, so no URL holds it.
 WEB_DATABASE_URL="postgres://$DB_USER@/$DB_NAME"

@@ -22,7 +22,7 @@ Live at <https://callie-web-704484046063.us-central1.run.app>.
 | Migrations | Cloud Run job `callie-migrate`, same image, runs `migrate` and `createcachetable` before each deploy |
 | Worker | VM `callie-worker`: `e2-micro` (free tier), Container-Optimized OS, 10 GB standard disk, ephemeral external IP for outbound calls, no NAT. Runs the procrastinate worker and the Auth Proxy as two containers from cloud-init. Account `callie-app`. |
 | Firewall | The worker takes SSH only from IAP (35.235.240.0/20); every other inbound packet is denied |
-| Secrets | Secret Manager: `callie-secret-key`, `callie-db-password`, and `callie-resend-api-key`. Cloud Run reads them with `--set-secrets`; the VM reads them at boot through the metadata-server token. None in the image, metadata, repo, or logs. |
+| Secrets | Secret Manager: `callie-secret-key`, `callie-db-password`, `callie-resend-api-key`, and `callie-anthropic-api-key`. Cloud Run reads them with `--set-secrets`; the VM reads them at boot through the metadata-server token. None in the image, metadata, repo, or logs. |
 | Email | Reset email from `no-reply@callie.jadenwatson.me` through Resend's HTTP API (GCP blocks SMTP port 25). See [Email](#email). |
 
 ## Cost
@@ -42,7 +42,7 @@ List prices for `us-central1`, checked Dec 9, 2026 ([Sources](#sources)). One da
 | Worker external IP | $0.005 per hour (free tier is 1 hour a month) | $0.12 |
 | Migrate job, about 1 minute per deploy | Cloud Run job rates | under $0.01 |
 | Artifact Registry, 3 images | 0.5 GB free, then $0.10 per GB-month | under $0.01 |
-| Secret Manager, 3 secrets | 6 versions free | $0.00 |
+| Secret Manager, 4 secrets | 6 versions free | $0.00 |
 | Cloud Build, default machine | 2,500 build-minutes a month free | $0.00 |
 | Budget, logs under 50 GB | free | $0.00 |
 | **Total** | | **about $1.17** |
@@ -65,7 +65,7 @@ List prices for `us-central1`, checked Dec 9, 2026 ([Sources](#sources)). One da
 ## First-time setup
 
 Hold the `cloud` lock. The orchestrator already enabled the APIs and created the budget, the
-`callie` registry, the `callie-app` service account and its roles, and the three bound secrets. Then:
+`callie` registry, the `callie-app` service account and its roles, and the four bound secrets. Then:
 
 ```sh
 deploy/gcloud/provision.sh
@@ -100,8 +100,11 @@ It fetches `origin/main` and refuses a dirty tree or a commit not on it, then:
    `load_seed`, which changes nothing when rerun.
 4. Rolls out `callie-web` as revision `callie-web-<first 12 of the SHA>-<time>`. A new revision
    gets traffic only after its `/healthz/` startup probe passes, so the site stays up.
-5. Points the worker VM at the same image and restarts the worker over IAP SSH with OS Login.
-   If SSH fails, it stops and starts the VM, which shuts the worker down cleanly.
+5. Points the worker VM at the same image and AI model (instance metadata) and restarts the
+   worker over IAP SSH with OS Login. If SSH fails, it stops and starts the VM, which shuts the
+   worker down cleanly. If `deploy/gcloud/worker-cloud-init.yaml` changed since the VM last got
+   it (a SHA-256 in metadata), it syncs the file and stops and starts the VM instead, because
+   the boot scripts are written only at boot.
 6. Checks `https://<url>/healthz/` up to 6 times, 10 seconds apart, and fails if it never
    answers 200.
 
@@ -188,7 +191,7 @@ instance metadata, a command line, or logs.
 | `callie-secret-key` | `SECRET_KEY` | web, migrate job, worker |
 | `callie-db-password` | `PGPASSWORD`; also the `callie` database user's password | web, migrate job, worker |
 | `callie-resend-api-key` | `RESEND_API_KEY` | web, migrate job, worker |
-| `callie-anthropic-api-key` | not bound | nothing yet; kept for the live provider eval (#32), which needs Jaden's yes |
+| `callie-anthropic-api-key` | `ANTHROPIC_API_KEY` | web, migrate job, worker. Bound since #32; production runs `AI_MODEL` and `AI_PLAN_MODEL` on `anthropic:claude-haiku-5-5` ([AI](ai.md#provider-evaluation)). Workspace cap $10 a month, auto-reload off. |
 
 Cloud Run reads `latest` when an instance starts; the worker reads `latest` each time its
 service starts. To rotate one, with the `cloud` lock:

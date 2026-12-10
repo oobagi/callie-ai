@@ -51,6 +51,14 @@ write_files:
       [[ -n "$secret_key" && -n "$db_password" ]] || { echo "callie-worker: secrets missing"; exit 1; }
       # Optional: without it, email falls back to the dummy backend.
       resend_key=$(secret callie-resend-api-key || true)
+      # scripts/deploy.sh sets the model; with none, AI runs on the test model and needs no key.
+      ai_model=$(md instance/attributes/callie-ai-model || true)
+      ai_model=${ai_model:-test}
+      anthropic_key=""
+      if [[ "$ai_model" != test ]]; then
+        anthropic_key=$(secret callie-anthropic-api-key || true)
+        [[ -n "$anthropic_key" ]] || { echo "callie-worker: Anthropic key missing"; exit 1; }
+      fi
 
       # tmpfs, root only, gone on reboot.
       umask 077
@@ -60,13 +68,15 @@ write_files:
       PGPASSWORD=$db_password
       DATABASE_URL=postgres://callie@127.0.0.1:5432/callie
       DEBUG=False
-      AI_MODEL=test
+      AI_MODEL=$ai_model
+      AI_PLAN_MODEL=$ai_model
+      ANTHROPIC_API_KEY=$anthropic_key
       EMAIL_BACKEND=django.core.mail.backends.dummy.EmailBackend
       RESEND_API_KEY=$resend_key
       DEFAULT_FROM_EMAIL=no-reply@callie.jadenwatson.me
       INSTANCE_NAME=callie-worker
       ENV
-      unset secret_key db_password resend_key token
+      unset secret_key db_password resend_key anthropic_key token
 
       docker-credential-gcr configure-docker --registries=us-central1-docker.pkg.dev >/dev/null
       docker pull --quiet "$image"
