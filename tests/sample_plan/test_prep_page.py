@@ -134,6 +134,13 @@ def test_prep_and_plan_pages_list_equipment_the_same_way(owner_client, sp):
     assert tiles(build_page(sp.household, SAMPLE_SUNDAY).equipment) == expected
     plan = owner_client.get(reverse("planning:plan", args=[sp.template.pk]))
     assert tiles(plan.context["equipment"]) == expected
+    for html in [plan.content.decode(), get(owner_client, SAMPLE_SUNDAY)]:
+        assert "img/equipment/sheet-pan.png" in html
+        assert html.count('class="equipment-legend" aria-hidden="true"') == 1
+        assert html.count('class="visually-hidden"> (missing)</span>') == 1
+
+    OwnedEquipment.objects.create(household=sp.household, equipment=sheet)
+    assert 'class="equipment-legend"' not in get(owner_client, SAMPLE_SUNDAY)
 
 
 def test_frozen_meal_gets_a_thaw_step_the_day_before(owner_client, sp):

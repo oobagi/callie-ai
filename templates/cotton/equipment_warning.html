@@ -1,0 +1,12 @@
+<c-vars items :compact="False" />
+<span class="equipment-warning">
+  <span class="equipment-inline">
+    {% if compact %}
+      <c-equipment-label :item="items.0" :missing="True" />
+      {% if items|length > 1 %}<span>+{{ items|length|add:"-1" }}<span class="visually-hidden"> more: {% for item in items|slice:"1:" %}{{ item.name }} (missing){% if not forloop.last %}, {% endif %}{% endfor %}</span></span>{% endif %}
+    {% else %}
+      {% for item in items %}<c-equipment-label :item="item" :missing="True" />{% endfor %}
+    {% endif %}
+  </span>
+  <c-equipment-legend />
+</span>

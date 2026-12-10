@@ -405,7 +405,9 @@ def test_review_shows_combined_restrictions_and_flags_custom_allergens(client, e
     assert "Halal · Peanuts · nightshades · Shellfish" in html
     assert "Low-carb ·" not in html.split("What each person never eats")[1]
     assert 'href="/onboarding/diet/?return=review"' in html
-    assert "Oven, Stovetop · Wed, Sun · Medium effort" in html
+    assert "img/equipment/oven.png" in html and ">Oven</span>" in html
+    assert "img/equipment/stovetop.png" in html and ">Stovetop</span>" in html
+    assert "Wed, Sun · Medium effort" in html
 
 
 def test_review_warns_when_no_equipment_is_picked(client, equipment):

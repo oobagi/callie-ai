@@ -279,7 +279,7 @@
   var ITEMS = [
     "[data-callie-item]", "[data-meal-id]", ".shop-item", ".meal-row", ".settings-row", "li.step",
     "tbody > tr", ".macro-eater", ".recipe-header__title", ".recipe-header__summary", ".macro-bar",
-    ".equipment-item", ".storage-row",
+    ".equipment-list > li", ".storage-row",
   ].join(", ");
   var waiting = [];
 

@@ -9,7 +9,6 @@ from django import forms
 from django.conf import settings
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
@@ -82,12 +81,7 @@ def _shell(step: Step) -> dict:
 
 
 def _equipment():
-    """The shared equipment list, each with its picture when there is one."""
-    items = list(Equipment.objects.order_by("name"))
-    for item in items:
-        path = f"img/equipment/{item.slug}.png"
-        item.image = path if finders.find(path) else ""
-    return items
+    return Equipment.objects.order_by("name")
 
 
 @require_GET
@@ -197,7 +191,7 @@ def _names(entries, *, firm_note=False):
     ]
 
 
-def _review_rows(answers):
+def _review_rows(answers, tools):
     """Grouped summary rows. Each links to its step; `warnings` flag what needs a look."""
     a = answers
     unanswered = "Not answered"
@@ -228,8 +222,9 @@ def _review_rows(answers):
         return " · ".join(parts)
 
     days = [WEEKDAYS[d] for d in a.cook_days or []]
-    tools = Equipment.objects.filter(slug__in=a.equipment or []).values_list("name", flat=True)
-    cooking = [", ".join(tools) or "No equipment", ", ".join(days) or "No cook days"]
+    cooking = [", ".join(days) or "No cook days"]
+    if not tools:
+        cooking.insert(0, "No equipment")
     cooking_warnings = (
         ["No equipment picked. Recipes that need any will be left out."] if not tools else []
     )
@@ -291,7 +286,8 @@ def _review(request, answers):
         data["completed_steps"] = [*data["completed_steps"], Step.REVIEW.value]
         OnboardingAnswers.model_validate(data).to_session(request.session)
         return redirect("account_signup")
-    groups = _review_rows(answers)
+    tools = list(Equipment.objects.filter(slug__in=answers.equipment or []))
+    groups = _review_rows(answers, tools)
     flagged = [label for _, rows in groups for _, label, _, warns in rows if warns]
     return render(
         request,
@@ -299,6 +295,7 @@ def _review(request, answers):
         {
             **_shell(Step.REVIEW),
             "groups": groups,
+            "equipment": tools,
             "flagged": flagged,
             "restrictions": restrictions(answers),
         },
