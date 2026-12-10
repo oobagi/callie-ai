@@ -117,6 +117,7 @@ def test_a_row_is_a_callie_request(rotation):
         {"prompt": "Dinners", "days": 5, "meals": ["dinner"], "with_template": True},  # both
         {"prompt": "Dinners", "days": None, "meals": None, "with_template": True},
         {"prompt": "", "days": 5, "meals": ["dinner"]},  # no prompt
+        {"prompt": " \n\t ", "days": 5, "meals": ["dinner"]},  # blank prompt
         {"prompt": "Dinners", "days": None, "meals": ["dinner"]},  # no days
         {"prompt": "Dinners", "days": 0, "meals": ["dinner"]},
         {"prompt": "Dinners", "days": 8, "meals": ["dinner"]},
@@ -298,3 +299,54 @@ def test_a_result_only_save_skips_the_household_check(rotation, home, django_ass
     run.result = RunResult.FAILED
     with django_assert_num_queries(1):
         run.save(update_fields=["result", "updated_at"])
+
+
+def test_each_meal_appears_once(rotation):
+    rejected(
+        "rotation_entry_meals_distinct",
+        lambda: callie_row(rotation, 0, meals=["dinner", "lunch", "dinner"]).save(),
+    )
+    with pytest.raises(ValidationError, match="Each meal appears once"):
+        callie_row(rotation, 0, meals=["snack", "snack"]).full_clean()
+    row = callie_row(rotation, 0, meals=["breakfast", "lunch", "dinner", "snack"])
+    row.full_clean()
+    row.save()
+
+
+# A run's row
+
+
+def test_a_run_keeps_its_row_after_a_reorder(rotation, plan):
+    first = RotationEntry.objects.create(rotation=rotation, position=0, template=plan)
+    second = callie_row(rotation, 1)
+    second.save()
+    run = RotationRun.objects.create(
+        rotation=rotation, week_start=MONDAY, entry=first, result=RunResult.PLACED
+    )
+    with transaction.atomic():
+        RotationEntry.objects.filter(pk=first.pk).update(position=1)
+        RotationEntry.objects.filter(pk=second.pk).update(position=0)
+    run.refresh_from_db()
+    assert run.entry == first
+    assert list(first.runs.all()) == [run]
+
+
+def test_removing_a_row_keeps_its_runs(rotation, plan):
+    row = RotationEntry.objects.create(rotation=rotation, position=0, template=plan)
+    run = RotationRun.objects.create(
+        rotation=rotation, week_start=MONDAY, entry=row, result=RunResult.PLACED
+    )
+    row.delete()
+    run.refresh_from_db()
+    assert (run.entry, run.result) == (None, RunResult.PLACED)
+
+
+def test_a_run_uses_only_its_rotations_rows(rotation):
+    elsewhere = Rotation.objects.create(household=household("other"))
+    other_row = callie_row(elsewhere, 0)
+    other_row.save()
+    with pytest.raises(ValidationError, match="another rotation"):
+        RotationRun.objects.create(rotation=rotation, week_start=MONDAY, entry=other_row)
+    with pytest.raises(ValidationError, match="another rotation"):
+        RotationRun(rotation=rotation, week_start=MONDAY, entry=other_row).full_clean()
+    assert not RotationRun.objects.exists()

@@ -10,7 +10,8 @@ admin and tests, and `save()` refuses a link to another household's plan.
 from django.contrib.postgres.fields import ArrayField
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Deferrable, Q
+from django.db.models import Deferrable, F, Func, IntegerField, Q, Value
+from django.db.models.lookups import LessThanOrEqual
 
 from accounts.models import Household
 from planning.models import MAX_DAYS, MealPlan, MealSlot, PlanTemplate
@@ -32,6 +33,12 @@ def _touches(kwargs, *fields):
     return named is None or bool({*fields, *(f"{f}_id" for f in fields)} & set(named))
 
 
+def _at_most_once(field, value):
+    """`value` appears at most once in the array `field` (cardinality of its positions <= 1)."""
+    positions = Func(F(field), Value(value), function="array_positions")
+    return LessThanOrEqual(Func(positions, function="cardinality", output_field=IntegerField()), 1)
+
+
 class RunResult(models.TextChoices):
     PLACED = "placed", "Placed"
     SKIPPED = "skipped", "Skipped"
@@ -41,8 +48,9 @@ class RunResult(models.TextChoices):
 
 
 class Rotation(models.Model):
-    """One per household. `started_on` is the Monday of the week it was first turned on (null until
-    then); turning it off and on again keeps it, so rows stay tied to dates."""
+    """One per household. `started_on` is the Monday of the rotation's first week: the Monday after
+    the day it was first turned on (null until then). Turning it off and on again keeps it, so rows
+    stay tied to dates."""
 
     household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="rotation")
     is_on = models.BooleanField(default=False)
@@ -69,6 +77,9 @@ class RotationEntry(models.Model):
     (`prompt`, `days`, `meals`) that drafts a fresh plan each time the row comes up.
 
     `position` is unique per rotation and deferred, so a reorder can swap rows in one transaction.
+
+    Only `clean()` rejects drafts and archived plans (the database can't see the template's flags),
+    so the service that adds rows (#44) must check them too.
     """
 
     rotation = models.ForeignKey(Rotation, on_delete=models.CASCADE, related_name="entries")
@@ -110,11 +121,17 @@ class RotationEntry(models.Model):
                     meals__len__gt=0,
                     meals__contained_by=MealSlot.values,
                 )
-                & ~Q(prompt=""),
+                & Q(prompt__regex=r"\S"),
                 name="rotation_entry_plan_or_callie",
                 violation_error_message=(
                     "A row is a saved plan or a Callie request (prompt, 1 to 7 days, meals)."
                 ),
+            ),
+            models.CheckConstraint(
+                condition=Q(meals__isnull=True)
+                | Q(*(_at_most_once("meals", slot) for slot in MealSlot.values)),
+                name="rotation_entry_meals_distinct",
+                violation_error_message="Each meal appears once.",
             ),
         ]
 
@@ -150,11 +167,19 @@ class RotationRun(models.Model):
 
     `skipped` is the user's choice (the row menu's Skip); missed weeks get result skipped without
     it. `meal_plan` is the dated plan the week placed, read from the plan as `plan.rotation_run`.
-    `reason` explains a failed week ("Weekly plan limit reached.").
+    `reason` explains a failed week ("Weekly plan limit reached."). `entry` is the row that made
+    the run, so its status stays on that row after a reorder; it's null once the row is removed.
     """
 
     rotation = models.ForeignKey(Rotation, on_delete=models.CASCADE, related_name="runs")
     week_start = models.DateField()
+    entry = models.ForeignKey(
+        RotationEntry,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="runs",
+    )
     skipped = models.BooleanField(default=False)
     result = models.CharField(max_length=16, choices=RunResult.choices, blank=True)
     reason = models.CharField(max_length=200, blank=True)
@@ -192,14 +217,16 @@ class RotationRun(models.Model):
         return f"Week of {self.week_start}: {self.get_result_display() or 'pending'}"
 
     def save(self, *args, **kwargs):
-        if _touches(kwargs, "rotation", "meal_plan"):
+        if _touches(kwargs, "rotation", "meal_plan", "entry"):
             self.check_household()
         super().save(*args, **kwargs)
 
     def check_household(self):
-        if not (self.meal_plan_id and self.rotation_id):
+        if not self.rotation_id:
             return
-        if self.meal_plan.household_id != self.rotation.household_id:
+        if self.entry_id and self.entry.rotation_id != self.rotation_id:
+            raise ValidationError({"entry": "That row belongs to another rotation."})
+        if self.meal_plan_id and self.meal_plan.household_id != self.rotation.household_id:
             raise ValidationError({"meal_plan": "That plan belongs to another household."})
 
     def clean(self):
