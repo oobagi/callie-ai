@@ -2,31 +2,5 @@
 {% block prompt_title %}Anything you'd rather not eat?{% endblock %}
 {% block prompt_body %}Optional. Avoided when practical.{% endblock %}
 {% block fields %}
-  <div class="field">
-    <label class="form-label" for="id_dislike_new">Foods you'd rather skip</label>
-    <div class="chip-input">
-      <input class="form-control" type="text" id="id_dislike_new" name="dislike_new" maxlength="80" placeholder="Add a food..." autocomplete="off" aria-describedby="id_dislike_new_hint" data-add-input>
-      <button type="submit" class="btn btn-secondary btn-sm btn-icon chip-input__add" name="action" value="add-dislikes" aria-label="Add food"><c-icon name="plus" /></button>
-    </div>
-    <div class="form-text" id="id_dislike_new_hint">Avoided when practical. Allergies always come first.</div>
-    <c-onboarding.field-error id="dislikes_error" message="{{ errors.dislikes }}" />
-  </div>
-  {% if values.chosen %}
-    <div class="chip-group" role="group" aria-label="Foods you'd rather skip">
-      {% for name in values.chosen %}
-        <label class="chip chip--removable">
-          <input class="chip__input" type="checkbox" name="dislikes" value="{{ name }}" checked aria-label="Keep {{ name }} on the list">
-          <span class="chip__label">{{ name }}</span><c-icon name="x" />
-        </label>
-      {% endfor %}
-    </div>
-  {% endif %}
-  {% if values.common %}
-    <fieldset class="chip-group">
-      <legend class="form-label">Common picks</legend>
-      {% for name in values.common %}
-        <c-chip name="dislikes" value="{{ name }}">{{ name }}</c-chip>
-      {% endfor %}
-    </fieldset>
-  {% endif %}
+  {% include "onboarding/fields/dislikes.html" %}
 {% endblock %}

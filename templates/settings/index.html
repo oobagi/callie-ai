@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Settings{% endblock %}
+{% block topbar_title %}Settings{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}"><link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
+{% block content %}
+  <div class="settings-page settings-page--overview">
+    <header class="page-header page-header--desktop">
+      <div>
+        <h1 class="t-large-title">Settings</h1>
+        <p class="page-header__summary">{% if household.name %}{{ household.name }} household · {% endif %}Changes apply to new plans</p>
+      </div>
+    </header>
+
+    {% for key, title, rows in groups %}
+      <section class="review-group settings-group" aria-labelledby="group-{{ key }}">
+        <h2 class="review-group__title" id="group-{{ key }}">{{ title }}</h2>
+        <ul class="list-card">
+          {% include "settings/_rows.html" %}
+          {% if key == "people" %}
+            {% if can_add_person %}
+              <li><a class="list-card__row settings-row settings-row--add" href="{% url 'accounts:settings_person_add' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Add person</span></a></li>
+            {% endif %}
+            <li><a class="list-card__row settings-row" href="{% url 'accounts:settings_people' %}"><span class="settings-row__label">Portion sizes</span><i class="bi bi-chevron-right settings-row__chevron" aria-hidden="true"></i></a></li>
+          {% endif %}
+        </ul>
+      </section>
+    {% endfor %}
+
+    <section class="review-group settings-group" aria-labelledby="group-account">
+      <h2 class="review-group__title" id="group-account">Account</h2>
+      <ul class="list-card">
+        <li>
+          <a class="list-card__row settings-row" href="{% if pending_email %}{% url 'accounts:settings_email_sent' %}{% else %}{% url 'accounts:settings_email' %}{% endif %}">
+            <span class="settings-row__label">Email</span>
+            <span class="settings-row__value">{{ user.email }}{% if pending_email %} · change pending{% endif %}</span>
+            <i class="bi bi-chevron-right settings-row__chevron" aria-hidden="true"></i>
+          </a>
+        </li>
+        <li>
+          <a class="list-card__row settings-row" href="{% url 'accounts:settings_password' %}">
+            <span class="settings-row__label">Password</span>
+            <i class="bi bi-chevron-right settings-row__chevron" aria-hidden="true"></i>
+          </a>
+        </li>
+        <li>
+          <form method="post" action="{% url 'accounts:settings_theme' %}" class="list-card__row settings-row">
+            {% csrf_token %}
+            <input type="hidden" name="theme" value="{% if theme == 'dark' %}light{% else %}dark{% endif %}">
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <span class="settings-row__label" id="dark-mode-label">Dark mode</span>
+            <button type="submit" class="settings-switch" role="switch" aria-checked="{% if theme == 'dark' %}true{% else %}false{% endif %}" aria-labelledby="dark-mode-label"><span class="settings-switch__knob"></span></button>
+          </form>
+        </li>
+      </ul>
+    </section>
+  </div>
+{% endblock %}

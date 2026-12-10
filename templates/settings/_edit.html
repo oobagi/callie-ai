@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+One Settings edit page: breadcrumb, title, a form, and Cancel and Save. Pages fill `fields`.
+`parent_url` and `parent_title` set where Cancel and Back go (default: Settings).
+A changed form asks before leaving (static/js/settings.js).
+{% endcomment %}
+{% block title %}{{ title }} · Settings{% endblock %}
+{% block topbar_start %}{% url 'accounts:settings' as settings_url %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back" href="{{ parent_url|default:settings_url }}" data-settings-leave />{% endblock %}
+{% block topbar_title %}{{ heading|default:title }}{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}"><link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
+{% block content %}
+  {% url 'accounts:settings' as settings_url %}
+  <div class="settings-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ settings_url }}" data-settings-leave>Settings</a></li>
+        {% if parent_url %}<li><a href="{{ parent_url }}" data-settings-leave>{{ parent_title }}</a></li>{% endif %}
+        <li aria-current="page">{{ title }}</li>
+      </ol>
+    </nav>
+    <header class="page-header settings-header">
+      <div>
+        <h1 class="t-large-title">{{ heading|default:title }}</h1>
+        {% block summary %}{% endblock %}
+      </div>
+    </header>
+    {% block before_form %}{% endblock %}
+    <form method="post" class="settings-form" novalidate data-settings-form{% if request.method == "POST" %} data-unsaved{% endif %}>
+      {% csrf_token %}
+      {# Enter in a text box saves, unless the script routes it to that box's Add. #}
+      <button type="submit" name="action" value="save" class="onboarding__default" tabindex="-1" aria-hidden="true"></button>
+      {% if errors %}
+        <div class="visually-hidden" role="alert">This page has {{ errors|length }} problem{{ errors|length|pluralize }}. Each one is shown next to its answer.</div>
+      {% endif %}
+      {% block fields %}{% endblock %}
+      <div class="settings-actions">
+        <a class="btn btn-ghost btn-lg" href="{{ parent_url|default:settings_url }}" data-settings-leave>Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg" name="action" value="save">{% block save_label %}Save{% endblock %}</button>
+      </div>
+    </form>
+    {% block after_form %}{% endblock %}
+  </div>
+{% endblock %}
+{% block overlays %}
+  <c-dialog id="discard-dialog" title="Discard changes?">
+    Your edits to {{ title }} aren't saved yet.
+    <c-slot name="actions">
+      <button type="button" class="btn btn-secondary btn-lg" data-bs-dismiss="modal">Keep editing</button>
+      <a class="btn btn-primary btn-lg" href="#" data-discard-confirm>Discard changes</a>
+    </c-slot>
+  </c-dialog>
+  {% block more_overlays %}{% endblock %}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/onboarding.js' %}" defer></script><script src="{% static 'js/settings.js' %}" defer></script>{% endblock %}

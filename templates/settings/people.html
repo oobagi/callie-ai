@@ -1,0 +1,27 @@
+{% extends "settings/_edit.html" %}
+{% block fields %}
+  <ul class="eater-list" aria-label="People">
+    {% for row in rows %}
+      <li class="eater-row{% if row.portion_error %} is-invalid{% endif %}">
+        <span class="eater-row__avatar" aria-hidden="true">{{ row.name|first|upper }}</span>
+        <a class="eater-row__text settings-person-link" href="{% url 'accounts:settings_person' row.member_id %}" data-settings-leave>
+          <span class="settings-person-link__name">{% if row.is_owner %}You{% else %}{{ row.name }}{% endif %}</span>
+          <span class="eater-row__portion" id="portion-label-{{ forloop.counter0 }}" data-portion-label>{{ row.label }}</span>
+        </a>
+        <c-onboarding.stepper name="portion-{{ forloop.counter0 }}" value="{{ row.portion }}" label="Portion for {{ row.name }}" min="0.25" max="5" step="0.25" :fraction="True" describes="portion-label-{{ forloop.counter0 }}" error="{{ row.portion_error }}" />
+        {% if row.portion_error %}
+          <div class="eater-row__errors">
+            <c-onboarding.field-error id="id_portion-{{ forloop.counter0 }}_error" message="{{ row.portion_error }}" />
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% if can_add_person %}
+    <a class="add-row" href="{% url 'accounts:settings_person_add' %}" data-settings-leave>
+      <span class="add-row__icon" aria-hidden="true"><i class="bi bi-plus-lg"></i></span>
+      <span>Add a person</span>
+    </a>
+  {% endif %}
+  <p class="settings-hint">1 is a standard adult serving. Up to 8 people. Tap a name to edit their food rules.</p>
+{% endblock %}

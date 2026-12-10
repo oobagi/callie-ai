@@ -1,0 +1,82 @@
+{% extends "settings/_edit.html" %}
+{% block fields %}
+  <c-input name="name" label="Name" value="{{ values.name }}" maxlength="80" autocomplete="off" error="{{ errors.name }}" />
+  <div class="setting-row">
+    <div class="setting-row__text">
+      <label class="setting-row__title" for="id_portion">Portion size</label>
+      <span class="setting-row__sub" id="portion-label">{% if values.label %}{{ values.label }}. {% endif %}1 is a standard adult serving.</span>
+    </div>
+    <c-onboarding.stepper name="portion" value="{{ values.portion }}" label="Portion size" min="0.25" max="5" step="0.25" :fraction="True" error="{{ errors.portion_size }}" />
+  </div>
+  <c-onboarding.field-error id="id_portion_error" message="{{ errors.portion_size }}" />
+
+  <div class="settings-subhead">
+    <h2 class="t-title-3">{% if person %}{{ values.name|default:person.name }}'s food rules{% else %}Their food rules{% endif %}</h2>
+    <p class="settings-hint">Added on top of the household's. Household musts always apply.</p>
+  </div>
+
+  <fieldset class="chip-group"{% if errors.diet %} aria-describedby="diet_error"{% endif %}>
+    <legend class="form-label">Diet</legend>
+    {% for entry in values.diet %}
+      <label class="chip chip--removable">
+        <input class="chip__input" type="checkbox" name="diet" value="{{ entry.name }}" checked aria-label="Keep {{ entry.name }}" data-strict-toggle="{{ forloop.counter0 }}">
+        <span class="chip__label">{{ entry.name }}</span><i class="bi bi-x-lg" aria-hidden="true"></i>
+      </label>
+    {% endfor %}
+    <c-onboarding.chip-add name="diet_new" action="add-diet" label="Add an eating pattern" placeholder="Like pescatarian" />
+  </fieldset>
+  <c-onboarding.field-error id="diet_error" message="{{ errors.diet }}" />
+  {% if values.diet %}
+    <div class="strict-list" data-strict-list>
+      <p class="form-label">How strict?</p>
+      <ul class="list-card">
+        {% for entry in values.diet %}
+          <li class="list-card__row strict-row" data-strict-row="{{ forloop.counter0 }}">
+            <span class="strict-row__name" id="strict-label-{{ forloop.counter0 }}">{{ entry.name }}</span>
+            <div class="segmented segmented--compact" role="radiogroup" aria-labelledby="strict-label-{{ forloop.counter0 }}">
+              <label class="segmented__option"><input type="radio" name="strict-{{ entry.name }}" value="must"{% if entry.firm %} checked{% endif %}><span>Must</span></label>
+              <label class="segmented__option"><input type="radio" name="strict-{{ entry.name }}" value="prefer"{% if not entry.firm %} checked{% endif %}><span>Prefer</span></label>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <fieldset class="chip-group" data-panel="person"{% if errors.allergens %} aria-describedby="allergens_error"{% endif %}>
+    <legend class="form-label">Allergens and exclusions</legend>
+    <c-chip name="none" value="1" selected="{% if values.none %}1{% endif %}" data-none-chip>No allergies</c-chip>
+    {% include "settings/_chosen_chips.html" with names=values.allergens field="allergens" extra="data-allergen-chip" %}
+    <c-onboarding.chip-add name="allergen_new" action="add-allergens" label="Add a food to avoid" placeholder="Like shellfish" />
+    {% if not values.none and not values.allergens %}<p class="allergen-panel__hint">Leave empty if they avoid only what everyone does.</p>{% endif %}
+  </fieldset>
+  <c-onboarding.field-error id="allergens_error" message="{{ errors.allergens }}" />
+
+  <fieldset class="chip-group">
+    <legend class="form-label">Dislikes</legend>
+    {% include "settings/_chosen_chips.html" with names=values.dislikes field="dislikes" %}
+    <c-onboarding.chip-add name="dislike_new" action="add-dislikes" label="Add a food" placeholder="Like olives" />
+  </fieldset>
+{% endblock %}
+{% block save_label %}{% if person %}Save{% else %}Add person{% endif %}{% endblock %}
+{% block after_form %}
+  {% if person and not is_owner %}
+    <button type="button" class="settings-danger-row" data-bs-toggle="modal" data-bs-target="#remove-person-dialog">
+      <i class="bi bi-trash3" aria-hidden="true"></i><span>Remove {{ person.name }}</span>
+    </button>
+  {% endif %}
+{% endblock %}
+{% block more_overlays %}
+  {% if person and not is_owner %}
+    <c-dialog id="remove-person-dialog" title="Remove {{ person.name }}?">
+      {{ person.name }} is dropped from future meals and their portions.
+      <c-slot name="actions">
+        <button type="button" class="btn btn-secondary btn-lg" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{% url 'accounts:settings_person_remove' member_id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-lg">Remove</button>
+        </form>
+      </c-slot>
+    </c-dialog>
+  {% endif %}
+{% endblock %}

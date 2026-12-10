@@ -1,0 +1,22 @@
+<fieldset class="chip-group"{% if errors.diet %} aria-describedby="diet_error"{% endif %}>
+  <legend class="visually-hidden">Eating patterns</legend>
+  {% for option in values.options %}
+    <c-chip name="diet" value="{{ option.name }}" selected="{% if option.selected %}1{% endif %}" class="chip--{{ option.tone }}" data-strict-toggle="{{ forloop.counter0 }}">{{ option.name }}</c-chip>
+  {% endfor %}
+  <c-onboarding.chip-add name="diet_new" action="add-diet" label="Add an eating pattern" placeholder="Like keto" />
+</fieldset>
+<c-onboarding.field-error id="diet_error" message="{{ errors.diet }}" />
+<div class="strict-list" data-strict-list>
+  <p class="form-label">How strict?</p>
+  <ul class="list-card">
+    {% for option in values.options %}
+      <li class="list-card__row strict-row" data-strict-row="{{ forloop.counter0 }}"{% if not option.selected %} data-unselected{% endif %}>
+        <span class="strict-row__name" id="strict-label-{{ forloop.counter0 }}">{{ option.name }}</span>
+        <c-segmented-tabs labelledby="strict-label-{{ forloop.counter0 }}" compact>
+          <c-segmented-tab name="strict-{{ option.name }}" value="must" checked="{% if option.firm %}1{% endif %}">Must</c-segmented-tab>
+          <c-segmented-tab name="strict-{{ option.name }}" value="prefer" checked="{% if not option.firm %}1{% endif %}">Prefer</c-segmented-tab>
+        </c-segmented-tabs>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

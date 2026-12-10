@@ -1,0 +1,469 @@
+"""Settings (#58): household defaults, people, food rules, units, theme, email, and password.
+
+Each page runs an onboarding step form on the saved answers (`household_answers`), so the rules
+match onboarding, then saves only that page's answers in one transaction (`save_settings`).
+"""
+
+from dataclasses import dataclass
+
+from allauth.account.forms import ChangePasswordForm
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_http_methods, require_POST
+
+from .forms import (
+    ALLERGEN_PRESETS,
+    DIET_PRESETS,
+    DISLIKE_PRESETS,
+    EFFORT_CHOICES,
+    GOAL_CHOICES,
+    MEAL_CHOICES,
+    REPEAT_CHOICES,
+    WEEKDAYS,
+    AllergensStep,
+    CookDaysPart,
+    CookingStep,
+    CuisinesStep,
+    DietStep,
+    DislikesStep,
+    EffortPart,
+    EmailChangeForm,
+    EquipmentPart,
+    GoalsStep,
+    HouseholdStep,
+    MealsStep,
+    PeopleStep,
+    PersonForm,
+    RepetitionStep,
+    restrictions,
+    serving_label,
+)
+from .models import HouseholdMember
+from .onboarding import Theme, Units
+from .scoping import get_household
+from .services import (
+    PEOPLE,
+    household_answers,
+    pending_email,
+    remove_member,
+    save_settings,
+    set_theme,
+    start_email_change,
+)
+from .views import _equipment, _servings, _timezones
+
+
+@dataclass(frozen=True)
+class Section:
+    title: str
+    form: type
+    keys: tuple[str, ...]
+    heading: str = ""
+
+
+SECTIONS = {
+    "household": Section("Household", HouseholdStep, ("household_name", "timezone", "units")),
+    "goals": Section("Planning goals", GoalsStep, ("goals",)),
+    "meals": Section("Meals and snacks", MealsStep, ("meals", "snacks")),
+    "diet": Section("Diet", DietStep, ("diet",)),
+    "allergens": Section(
+        "Allergens", AllergensStep, ("allergens", PEOPLE), heading="Allergens and exclusions"
+    ),
+    "dislikes": Section("Dislikes", DislikesStep, ("dislikes",)),
+    "cuisines": Section("Cuisines", CuisinesStep, ("cuisines", "cuisine_notes")),
+    "equipment": Section("Equipment", EquipmentPart, ("equipment",)),
+    "cook-days": Section("Cook days", CookDaysPart, ("cook_days",)),
+    "effort": Section("Effort", EffortPart, ("effort",)),
+    "repetition": Section(
+        "Repetition and leftovers", RepetitionStep, ("repeat_tolerance", "leftovers")
+    ),
+}
+
+# Names for the "Couldn't save" toast, by error key (people keys end in the field).
+FIELD_NAMES = {
+    "household_name": "Household name",
+    "timezone": "Time zone",
+    "units": "Units",
+    "meals": "Meals",
+    "snacks": "Snacks per day",
+    "diet": "Diet",
+    "allergens": "Allergens",
+    "cuisine_notes": "Anything else",
+    "cook_days": "Cook days",
+    "effort": "Effort",
+    "repeat_tolerance": "Repetition",
+    "name": "Name",
+    "portion_size": "Portion size",
+}
+
+
+def _failed(request, errors, fallback):
+    key = next(iter(errors), "")
+    name = FIELD_NAMES.get(key.split(".")[-1]) or FIELD_NAMES.get(key.split(".")[0]) or fallback
+    messages.error(request, f"Couldn't save. Check {name}.")
+
+
+def _page(request, template, context, status=200):
+    context.setdefault("nav_section", "settings")
+    return render(request, template, context, status=status)
+
+
+def _choices_context(answers):
+    return {
+        "goal_choices": GOAL_CHOICES,
+        "meal_choices": MEAL_CHOICES,
+        "effort_choices": EFFORT_CHOICES,
+        "repeat_choices": REPEAT_CHOICES,
+        "weekdays": list(enumerate(WEEKDAYS)),
+        "servings": _servings(answers),
+    }
+
+
+# --- Overview -----------------------------------------------------------------------------------
+
+
+def _joined(names, empty="None"):
+    return ", ".join(names) or empty
+
+
+def _count(items, noun, plural=None):
+    if not items:
+        return "None"
+    word = noun if len(items) == 1 else (plural or f"{noun}s")
+    return f"{len(items)} {word}"
+
+
+def _overview(answers, member_ids):
+    """Settings groups as (key, title, rows); each row is (link, label, current value)."""
+    a = answers
+    goal_names = {str(v): label for v, label, _ in GOAL_CHOICES}
+    effort = {str(v): label for v, label, _ in EFFORT_CHOICES}
+    repeat = {str(v): label for v, label, _ in REPEAT_CHOICES}
+    meals = f"{len(a.meals)} meal{'' if len(a.meals) == 1 else 's'}"
+    snacks = f"{a.snacks} snack{'' if a.snacks == 1 else 's'}"
+
+    def link(name):
+        return reverse("accounts:settings_section", args=[name])
+
+    return [
+        (
+            "household",
+            "Household",
+            [
+                (link("household"), "Household name", a.household_name or "Not set"),
+                (link("household"), "Time zone", a.timezone.replace("_", " ")),
+                (
+                    link("household"),
+                    "Units",
+                    "US (cups, oz, lb)" if a.units == Units.US else "Metric",
+                ),
+            ],
+        ),
+        (
+            "people",
+            "People",
+            [
+                (
+                    reverse("accounts:settings_person", args=[member_id]),
+                    person.name,
+                    f"Portion · {serving_label(person.portion_size)}",
+                )
+                for person, member_id in zip(a.people, member_ids, strict=True)
+            ],
+        ),
+        (
+            "food",
+            "Food",
+            [
+                (link("diet"), "Diet", _joined([e.name for e in a.diet or []])),
+                (
+                    link("allergens"),
+                    "Allergens",
+                    "Not answered"
+                    if a.allergens is None
+                    else _joined([e.name for e in a.allergens], "None known"),
+                ),
+                (link("dislikes"), "Dislikes", _count(a.dislikes, "food")),
+                (link("cuisines"), "Cuisines", _count(a.cuisines, "picked", "picked")),
+            ],
+        ),
+        (
+            "cooking",
+            "Cooking",
+            [
+                (link("equipment"), "Equipment", _count(a.equipment, "item")),
+                (link("cook-days"), "Cook days", _joined([WEEKDAYS[d] for d in a.cook_days or []])),
+                (link("effort"), "Effort", effort.get(str(a.effort or ""), "Not set")),
+            ],
+        ),
+        (
+            "planning",
+            "Planning",
+            [
+                (
+                    link("goals"),
+                    "Planning goals",
+                    _joined([goal_names[str(g)] for g in a.goals or []]),
+                ),
+                (link("meals"), "Meals and snacks", f"{meals}, {snacks}"),
+                (
+                    link("repetition"),
+                    "Repetition and leftovers",
+                    repeat.get(str(a.repeat_tolerance or ""), "Not set"),
+                ),
+            ],
+        ),
+    ]
+
+
+@login_required
+@require_http_methods(["GET"])
+def settings_index(request):
+    household = get_household(request)
+    answers, member_ids = household_answers(household)
+    return _page(
+        request,
+        "settings/index.html",
+        {
+            "household": household,
+            "groups": _overview(answers, member_ids),
+            "pending_email": pending_email(request.user),
+            "can_add_person": len(member_ids) < 8,
+        },
+    )
+
+
+@login_required
+@require_POST
+def settings_theme(request):
+    """Light or dark, saved on the household. Returns to the page it was changed from."""
+    household = get_household(request)
+    try:
+        theme = Theme(request.POST.get("theme", ""))
+    except ValueError:
+        raise Http404 from None
+    set_theme(household, theme)
+    back = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(back, allowed_hosts=None):
+        back = reverse("accounts:settings")
+    return redirect(back)
+
+
+# --- Household and food pages -----------------------------------------------------------------
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def settings_section(request, section):
+    """One settings page built on an onboarding step form."""
+    page = SECTIONS.get(section)
+    if page is None:
+        raise Http404
+    household = get_household(request)
+    answers, member_ids = household_answers(household)
+    extra = {"equipment": _equipment()} if issubclass(page.form, CookingStep) else {}
+    data = request.POST if request.method == "POST" else None
+    form = page.form(answers, data, **extra)
+    if data is not None and form.is_valid():
+        save_settings(household, form.result, page.keys, member_ids)
+        messages.success(request, f"{page.title} saved")
+        return redirect(request.path)
+    if form.errors:
+        _failed(request, form.errors, page.title)
+    context = {
+        **_choices_context(answers),
+        **extra,
+        "section": section,
+        "title": page.title,
+        "heading": page.heading or page.title,
+        "form": form,
+        "values": form.values,
+        "errors": form.errors,
+        "answers": answers,
+    }
+    if section == "household":
+        context["timezones"] = _timezones()
+    if section == "allergens":
+        context["restrictions"] = restrictions(answers)
+    if section == "diet":
+        context["firm_diets"] = [e.name for e in answers.diet or [] if e.firm]
+    return _page(request, f"settings/{section}.html", context, 400 if form.errors else 200)
+
+
+# --- People -------------------------------------------------------------------------------------
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def settings_people(request):
+    """Everyone's portion size. Names and food rules are on each person's own page."""
+    household = get_household(request)
+    answers, member_ids = household_answers(household)
+    data = None
+    if request.method == "POST":
+        # Only portions change here: names come from the saved profiles, rows can't move.
+        data = request.POST.copy()
+        data["people_count"] = str(len(answers.people))
+        for i, person in enumerate(answers.people):
+            data[f"key-{i}"] = str(i)
+            data[f"name-{i}"] = person.name
+        data.pop("action", None)
+    form = PeopleStep(answers, data)
+    if data is not None and form.is_valid():
+        save_settings(household, form.result, [PEOPLE], member_ids)
+        messages.success(request, "People saved")
+        return redirect(request.path)
+    if form.errors:
+        _failed(request, form.errors, "People")
+    rows = [
+        {**row, "member_id": member_id, "is_owner": i == 0}
+        for i, (row, member_id) in enumerate(zip(form.values["rows"], member_ids, strict=True))
+    ]
+    return _page(
+        request,
+        "settings/people.html",
+        {
+            "title": "People",
+            "rows": rows,
+            "errors": form.errors,
+            "can_add_person": len(rows) < 8,
+        },
+        400 if form.errors else 200,
+    )
+
+
+def _person_page(request, household, answers, member_ids, index):
+    data = request.POST if request.method == "POST" else None
+    form = PersonForm(answers, data, index=index)
+    if data is not None and form.is_valid():
+        ids = list(member_ids) + ([None] if index is None else [])
+        save_settings(household, form.result, [PEOPLE], ids)
+        name = form.result.people[-1 if index is None else index].name
+        if index is None:
+            messages.success(request, f"{name} added")
+            return redirect("accounts:settings_people")
+        messages.success(request, f"{name} saved")
+        return redirect(request.path)
+    if form.errors:
+        _failed(request, form.errors, "this person")
+    person = None if index is None else answers.people[index]
+    return _page(
+        request,
+        "settings/person.html",
+        {
+            "title": "Add person" if index is None else person.name,
+            "parent_url": reverse("accounts:settings_people"),
+            "parent_title": "People",
+            "person": person,
+            "member_id": None if index is None else member_ids[index],
+            "is_owner": index == 0,
+            "values": form.values,
+            "errors": form.errors,
+            "diet_presets": DIET_PRESETS,
+            "allergen_presets": ALLERGEN_PRESETS,
+            "dislike_presets": DISLIKE_PRESETS,
+        },
+        400 if form.errors else 200,
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def settings_person(request, member_id):
+    household = get_household(request)
+    answers, member_ids = household_answers(household)
+    if member_id not in member_ids:
+        raise Http404
+    return _person_page(request, household, answers, member_ids, member_ids.index(member_id))
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def settings_person_add(request):
+    household = get_household(request)
+    answers, member_ids = household_answers(household)
+    if len(member_ids) >= 8 and request.method == "GET":
+        messages.error(request, "A household can have up to 8 people.")
+        return redirect("accounts:settings_people")
+    return _person_page(request, household, answers, member_ids, None)
+
+
+@login_required
+@require_POST
+def settings_person_remove(request, member_id):
+    household = get_household(request)
+    try:
+        member = remove_member(household, member_id)
+    except HouseholdMember.DoesNotExist:
+        raise Http404 from None
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+        return redirect("accounts:settings_person", member_id)
+    messages.success(request, f"{member.name} removed")
+    return redirect("accounts:settings_people")
+
+
+# --- Account ------------------------------------------------------------------------------------
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def settings_email(request):
+    form = EmailChangeForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        start_email_change(request, request.user, form.cleaned_data["email"])
+        return redirect("accounts:settings_email_sent")
+    if form.errors:
+        name = "New email" if "email" in form.errors else "Current password"
+        messages.error(request, f"Couldn't save. Check {name}.")
+    status = 400 if form.errors else 200
+    return _page(
+        request,
+        "settings/email.html",
+        {"title": "Email", "heading": "Change email", "form": form},
+        status,
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def settings_email_sent(request):
+    """Check your inbox. Resend posts here."""
+    pending = pending_email(request.user)
+    if pending is None:
+        return redirect("accounts:settings_email")
+    if request.method == "POST":
+        pending.send_confirmation(request)
+        messages.success(request, "Link sent again")
+        return redirect(request.path)
+    return _page(request, "settings/email_sent.html", {"title": "Email", "pending": pending})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def settings_password(request):
+    form = ChangePasswordForm(user=request.user, data=request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        update_session_auth_hash(request, request.user)
+        messages.success(request, "Password changed")
+        return redirect(request.path)
+    if form.errors:
+        first = next(iter(form.errors))
+        name = {"oldpassword": "Current password", "password1": "New password"}.get(
+            first, "Confirm new password"
+        )
+        messages.error(request, f"Couldn't save. Check {name}.")
+    status = 400 if form.errors else 200
+    return _page(
+        request,
+        "settings/password.html",
+        {"title": "Password", "heading": "Change password", "form": form},
+        status,
+    )

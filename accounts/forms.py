@@ -162,6 +162,25 @@ def _merge_names(names, presets) -> list[tuple[str, bool]]:
     return merged
 
 
+def _add_new(shared, own):
+    """The shared names, then the person's own that aren't already there (ignoring case)."""
+    seen = {name.casefold() for name in shared}
+    return shared + [name for name in own if name.casefold() not in seen]
+
+
+def restrictions(answers):
+    """What each person can never eat: household rules plus their own. A person's entries
+    only add to the household's; they never remove one."""
+    shared_diet = [e.name for e in answers.diet or [] if e.firm]
+    shared_allergens = [e.name for e in answers.allergens or []]
+    rows = []
+    for person in answers.people:
+        diet = _add_new(shared_diet, [e.name for e in person.diet or [] if e.firm])
+        allergens = _add_new(shared_allergens, [e.name for e in person.allergens or []])
+        rows.append({"name": person.name, "rules": diet + allergens})
+    return rows
+
+
 # Picked chips get a color from their step's palette, in order.
 TONES = {
     "diet": ["teal", "blue", "pink", "purple", "yellow", "green", "blue", "orange"],
@@ -575,3 +594,154 @@ STEP_FORMS = {
         RepetitionStep,
     )
 }
+
+
+# --- Settings ------------------------------------------------------------------------------------
+#
+# Settings reuse the step forms above on the saved answers, so every rule matches onboarding.
+# Onboarding's Cooking step is three Settings pages; each part keeps the other two as saved.
+
+
+class CookingPart(CookingStep):
+    owns: tuple[str, ...] = ()
+
+    def read(self, data):
+        current = self.initial()
+        merged = data.copy()
+        for key in ("equipment", "cook_days", "effort"):
+            if key not in self.owns:
+                value = current[key]
+                merged.setlist(key, value if isinstance(value, list) else [value])
+        return super().read(merged)
+
+
+class EquipmentPart(CookingPart):
+    owns = ("equipment",)
+
+
+class CookDaysPart(CookingPart):
+    owns = ("cook_days",)
+
+
+class EffortPart(CookingPart):
+    owns = ("effort",)
+
+
+class PersonForm(StepForm):
+    """One eater's name, portion, and food rules, on their own Settings page.
+
+    `index` is the person's place in `answers.people`, or None to add a person. Their rules add
+    to the household's and never remove one. Nothing picked for allergens means "same as
+    everyone"; "No allergies" is an explicit none.
+    """
+
+    step = Step.PEOPLE
+
+    def __init__(self, answers, data=None, *, index=None, **extra):
+        self.index = index
+        super().__init__(answers, data, **extra)
+
+    def _person(self):
+        if self.index is None:
+            return {"name": "", "portion_size": "1", "diet": None, "allergens": None}
+        return self.answers.people[self.index].model_dump(mode="json")
+
+    def _view(self, name, portion, diet, allergens, none, dislikes):
+        amount = parse_amount(portion)
+        return {
+            "name": name,
+            "portion": portion,
+            "label": serving_label(amount) if amount and amount > 0 else "",
+            "diet": diet,
+            "allergens": [n for n, _ in allergens],
+            "none": none,
+            "dislikes": dislikes,
+        }
+
+    def initial(self):
+        person = self._person()
+        allergens = person["allergens"]
+        return self._view(
+            person["name"],
+            format_amount(person["portion_size"]),
+            person.get("diet") or [],
+            [(e["name"], e["custom"]) for e in allergens or []],
+            allergens == [],
+            person.get("dislikes") or [],
+        )
+
+    def read(self, data):
+        action = data.get("action", "")
+        if action.startswith(f"{ADD}-"):
+            self.rerender = True
+        name = data.get("name", "").strip()
+        text = data.get("portion", "").strip()
+        portion = parse_amount(text)
+        if not name:
+            self.errors["name"] = "Enter a name."
+        if portion is None or not 0 < portion <= 5:
+            self.errors["portion_size"] = "Use a portion from ¼ to 5."
+        names = _merge_names([*data.getlist("diet"), data.get("diet_new", "")], DIET_PRESETS)
+        diet = [
+            {"name": n, "custom": c, "firm": data.get(f"strict-{n}", "must") != "prefer"}
+            for n, c in names
+        ]
+        allergens = _merge_names(
+            [*data.getlist("allergens"), data.get("allergen_new", "")], ALLERGEN_PRESETS
+        )
+        none = bool(data.get("none"))
+        if none and allergens:
+            self.errors["allergens"] = "Pick No allergies or choose allergens, not both."
+        dislikes = [
+            n for n, _ in _merge_names([*data.getlist("dislikes"), data.get("dislike_new", "")], [])
+        ]
+        person = {
+            **self._person(),
+            "name": name,
+            "portion_size": str(portion or 0),
+            "diet": diet or None,
+            "allergens": [] if none and not allergens else _exclusions(allergens or None),
+            "dislikes": dislikes or None,
+        }
+        people = [p.model_dump(mode="json") for p in self.answers.people]
+        if self.index is None:
+            people.append(person)
+        else:
+            people[self.index] = person
+        self.updates = {"people": people}
+        return self._view(name, text, diet, allergens, none, dislikes)
+
+    def _merge(self, updates):
+        valid = super()._merge(updates)
+        position = len(self.answers.people) if self.index is None else self.index
+        for key in list(self.errors):
+            if key.startswith(f"people.{position}."):
+                self.errors.setdefault(key.rsplit(".", 1)[1], self.errors.pop(key))
+            elif key == f"allergens.p{position}":
+                self.errors.setdefault("allergens", self.errors.pop(key))
+            elif key == "people":
+                self.errors["name"] = f"A household can have up to {MAX_PEOPLE} people."
+        return valid
+
+
+class EmailChangeForm(forms.Form):
+    """A new email and the current password. The change waits for the link in the new inbox."""
+
+    email = forms.EmailField(label="New email", max_length=254)
+    password = forms.CharField(label="Current password", strip=False, widget=forms.PasswordInput)
+
+    def __init__(self, *args, user, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if email == self.user.email.lower():
+            raise forms.ValidationError("That's already your email.")
+        return email
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError("That isn't your current password.")
+        return password
