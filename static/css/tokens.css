@@ -23,6 +23,9 @@
   --page-width-narrow: 45rem;
   --page-gutter: 7.5rem;
   --page-gutter-narrow: 22.5rem;
+  --page-gutter-app: 4.75rem;
+  --page-gutter-app-narrow: 19.75rem;
+  --sidebar-width: 5.5rem;
   --page-bottom: 8rem;
   --label-indent-input: 1rem;
   --label-indent-segmented: 1.5rem;
@@ -157,11 +160,15 @@
   --accent-text: #1E7B34;
   --background-fade: rgba(255, 252, 247, 0);
   --card-muted: rgba(0, 0, 0, 0.05);
+  --divider: #EEEAE4;
+  --segment-divider: rgba(0, 0, 0, 0.13);
   --selection-background: #FFFCF7;
   --shadow-sm-color: rgba(0, 0, 0, 0.06);
   --shadow-sm: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.06);
   --shadow-md-color: rgba(0, 0, 0, 0.12);
   --shadow-md: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12);
+  --shadow-dialog: 0 0.5rem 2rem rgba(0, 0, 0, 0.12);
+  --shadow-sheet: 0 -0.25rem 1.5rem rgba(0, 0, 0, 0.12);
 }
 
 [data-bs-theme="dark"] {
@@ -190,11 +197,15 @@
   --accent-text: #34C759;
   --background-fade: rgba(18, 18, 18, 0);
   --card-muted: rgba(255, 255, 255, 0.05);
+  --divider: #2B2B2B;
+  --segment-divider: rgba(255, 255, 255, 0.16);
   --selection-background: #252525;
   --shadow-sm-color: rgba(0, 0, 0, 0);
   --shadow-sm: 0 0.125rem 0.5rem rgba(0, 0, 0, 0);
   --shadow-md-color: rgba(0, 0, 0, 0.4);
   --shadow-md: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.4);
+  --shadow-dialog: 0 0.5rem 2rem rgba(0, 0, 0, 0.4);
+  --shadow-sheet: 0 -0.25rem 1.5rem rgba(0, 0, 0, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {

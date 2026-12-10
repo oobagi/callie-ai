@@ -5,11 +5,11 @@
   {% if values.targets|length > 1 %}
     <fieldset class="field">
       <legend class="form-label">Who is this for?</legend>
-      <div class="segmented" role="radiogroup" aria-label="Who is this for?" data-tabs>
+      <c-segmented-tabs label="Who is this for?" data-tabs>
         {% for target in values.targets %}
-          <label class="segmented__option"><input type="radio" name="target" value="{{ target.key }}" aria-controls="allergens-{{ target.key }}"{% if target.key == values.active %} checked{% endif %}><span>{{ target.label }}</span></label>
+          <c-segmented-tab name="target" value="{{ target.key }}" aria-controls="allergens-{{ target.key }}" checked="{% if target.key == values.active %}1{% endif %}">{{ target.label }}</c-segmented-tab>
         {% endfor %}
-      </div>
+      </c-segmented-tabs>
     </fieldset>
   {% endif %}
   {% for target in values.targets %}

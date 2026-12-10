@@ -30,8 +30,6 @@ class RecipeForm(forms.Form):
         self.fields["title"].widget.attrs.update(
             {"class": "form-control", "placeholder": "Recipe name", "autocomplete": "off"}
         )
-        if "servings" in self.fields:
-            self.fields["servings"].widget.attrs.update({"class": "stepper__input"})
         if not show_servings:
             del self.fields["servings"]
         if new:

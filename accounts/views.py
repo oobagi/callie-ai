@@ -356,6 +356,7 @@ class ComponentsDemoForm(forms.Form):
 
     household = forms.CharField(label="Household name", max_length=40)
     units = forms.ChoiceField(label="Units", choices=[("us", "US"), ("metric", "Metric")])
+    password = forms.CharField(label="Password", widget=forms.PasswordInput)
     agree = forms.BooleanField(
         label="Share my plans with the household", help_text="Everyone in it can edit them."
     )

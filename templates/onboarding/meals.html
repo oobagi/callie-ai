@@ -13,7 +13,7 @@
       <label class="setting-row__title" for="id_snacks">Snacks per day</label>
       <span class="setting-row__sub">0 to 3</span>
     </div>
-    <c-onboarding.stepper name="snacks" value="{{ values.snacks }}" label="Snacks per day" min="0" max="3" step="1" error="{{ errors.snacks }}" />
+    <c-number-stepper name="snacks" value="{{ values.snacks }}" label="Snacks per day" min="0" max="3" step="1" error="{{ errors.snacks }}" />
   </div>
   <c-onboarding.field-error id="id_snacks_error" message="{{ errors.snacks }}" />
 {% endblock %}
