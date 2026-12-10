@@ -73,10 +73,11 @@ def test_section_header_escapes_the_title_and_shows_an_action():
 
 def test_empty_state_has_icon_title_body_and_actions():
     html = render(
-        '<c-empty-state icon="basket" title="Nothing to buy yet">Put a plan on the calendar.'
+        '<c-empty-state icon="shopping-basket" title="Nothing to buy yet">'
+        "Put a plan on the calendar."
         '<c-slot name="actions"><a href="/">Plan</a></c-slot></c-empty-state>'
     )
-    assert 'class="bi bi-basket"' in html
+    assert "lucide.svg#shopping-basket" in html
     assert '<h2 class="state__title">Nothing to buy yet</h2>' in html
     assert '<p class="state__body">Put a plan on the calendar.</p>' in html
     assert '<div class="state__actions"><a href="/">Plan</a></div>' in html

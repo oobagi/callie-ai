@@ -9,7 +9,7 @@ JavaScript. `fraction` shows quarters as ¼, ½, ¾.
 <c-vars name value label min="0" max="10" step="1" :fraction="False" describes="" error="" id="" />
 {% firstof id "id_"|add:name as field_id %}
 <div class="stepper{% if error %} is-invalid{% endif %}" data-stepper data-min="{{ min }}" data-max="{{ max }}" data-step="{{ step }}"{% if fraction %} data-fraction{% endif %}{% if describes %} data-describes="{{ describes }}"{% endif %}>
-  <button type="button" class="stepper__button" data-stepper-down aria-label="Less" tabindex="-1"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+  <button type="button" class="stepper__button" data-stepper-down aria-label="Less" tabindex="-1"><c-icon name="minus" /></button>
   <input class="stepper__input" type="text" inputmode="decimal" id="{{ field_id }}" name="{{ name }}" value="{{ value }}" aria-label="{{ label }}"{% if error %} aria-invalid="true" aria-describedby="{{ field_id }}_error"{% endif %} autocomplete="off">
-  <button type="button" class="stepper__button" data-stepper-up aria-label="More" tabindex="-1"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+  <button type="button" class="stepper__button" data-stepper-up aria-label="More" tabindex="-1"><c-icon name="plus" /></button>
 </div>

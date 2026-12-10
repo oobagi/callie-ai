@@ -17,7 +17,7 @@
         {% if forloop.first %}
           <span class="eater-row__remove" aria-hidden="true"></span>
         {% else %}
-          <button type="submit" class="btn btn-ghost btn-md btn-icon eater-row__remove" name="action" value="remove-{{ forloop.counter0 }}" aria-label="Remove {{ row.name|default:'this person' }}" formnovalidate><i class="bi bi-trash3" aria-hidden="true"></i></button>
+          <button type="submit" class="btn btn-ghost btn-md btn-icon eater-row__remove" name="action" value="remove-{{ forloop.counter0 }}" aria-label="Remove {{ row.name|default:'this person' }}" formnovalidate><c-icon name="trash" /></button>
         {% endif %}
         {% if row.name_error or row.portion_error %}
           <div class="eater-row__errors">
@@ -31,7 +31,7 @@
   <c-onboarding.field-error id="people_error" message="{{ errors.people }}" />
   {% if values.rows|length < 8 %}
     <button type="submit" class="add-row" name="action" value="add" formnovalidate>
-      <span class="add-row__icon" aria-hidden="true"><i class="bi bi-plus-lg"></i></span>
+      <span class="add-row__icon" aria-hidden="true"><c-icon name="plus" /></span>
       <span>Add a person</span>
     </button>
   {% else %}

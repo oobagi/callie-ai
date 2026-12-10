@@ -8,9 +8,9 @@
   </div>
   <ul class="list-card glance-list" role="list">
     {% for cook in cook_days %}
-      <li class="glance-row"><i class="bi bi-fire" aria-hidden="true"></i><span class="glance-row__label">{{ cook.label }}</span><span class="glance-row__value">{{ cook.minutes|duration }}</span></li>
+      <li class="glance-row"><c-icon name="flame" /><span class="glance-row__label">{{ cook.label }}</span><span class="glance-row__value">{{ cook.minutes|duration }}</span></li>
     {% empty %}
-      <li class="glance-row"><i class="bi bi-fire" aria-hidden="true"></i><span class="glance-row__label">No cook day yet</span></li>
+      <li class="glance-row"><c-icon name="flame" /><span class="glance-row__label">No cook day yet</span></li>
     {% endfor %}
   </ul>
 </section>

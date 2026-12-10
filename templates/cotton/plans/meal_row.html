@@ -9,8 +9,8 @@ Meal Slot Row (Penpot "Meal Slot Row"): picture, slot label, recipe, who eats it
     <span class="meal-row__text">
       <span class="meal-row__slot">{{ row.slot_label }}</span>
       <span class="meal-row__title">{{ row.version.title }}</span>
-      {% if row.eaters_note %}<span class="meal-row__eaters"><i class="bi bi-person" aria-hidden="true"></i>{{ row.eaters_note }}</span>{% endif %}
+      {% if row.eaters_note %}<span class="meal-row__eaters"><c-icon name="user" />{{ row.eaters_note }}</span>{% endif %}
     </span>
-    <i class="bi bi-chevron-right meal-row__chevron" aria-hidden="true"></i>
+    <c-icon name="chevron-right" class="meal-row__chevron" />
   </a>
 </li>

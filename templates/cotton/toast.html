@@ -11,5 +11,5 @@ Never pass user text through a `:` attribute: extra attributes print in {{ attrs
 <div class="toast toast--{{ tone|default:'info' }} {{ class }}" role="{% if tone == 'error' %}alert{% else %}status{% endif %}" aria-atomic="true" data-bs-delay="5000" {{ attrs }}>
   <div class="toast__text">{{ slot }}</div>
   {% if action %}<div class="toast__action">{{ action }}</div>{% endif %}
-  {% if action or tone == 'error' %}<button type="button" class="toast__close" data-bs-dismiss="toast" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>{% endif %}
+  {% if action or tone == 'error' %}<button type="button" class="toast__close" data-bs-dismiss="toast" aria-label="Close"><c-icon name="x" /></button>{% endif %}
 </div>

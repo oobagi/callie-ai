@@ -33,7 +33,7 @@ next cook day on the right.
     <div class="planner-header__actions">
       <c-date-nav label="{{ week_word|default:week_label }}" prev_href="{{ prev_week_url }}" next_href="{{ next_week_url }}" />
       <c-button variant="secondary" size="md" href="{% url 'planning:saved_plans' %}">Saved plans</c-button>
-      {% if not week_is_empty %}<c-button size="md" icon="stars" href="{% url 'planning:generate' %}">New plan</c-button>{% endif %}
+      {% if not week_is_empty %}<c-button size="md" icon="sparkles" href="{% url 'planning:generate' %}">New plan</c-button>{% endif %}
     </div>
   </header>
 
@@ -51,7 +51,7 @@ next cook day on the right.
       {% for day in days %}<c-planner.calendar-day :day="day" column="{{ forloop.counter }}" prep_url="{% url 'planning:prep' %}" />{% endfor %}
       {% if week_is_empty %}
         <div class="week-grid__empty">
-          <c-empty-state icon="calendar" title="Nothing planned this week">
+          <c-empty-state icon="calendar-days" title="Nothing planned this week">
             Plan a new week, or place a saved plan on the calendar.
             <c-slot name="actions">
               <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
@@ -64,7 +64,7 @@ next cook day on the right.
   </div>
 
   {% if week_is_empty %}
-    <c-empty-state icon="calendar" class="planner-empty" title="Nothing planned this week">
+    <c-empty-state icon="calendar-days" class="planner-empty" title="Nothing planned this week">
       Plan a new week, or place a saved plan on the calendar.
       <c-slot name="actions">
         <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
@@ -75,7 +75,7 @@ next cook day on the right.
     <div class="planner-day{% if day_is_empty %} planner-day--empty{% endif %}">
       <div class="planner-day__main">
         {% if day_is_empty %}
-          <c-empty-state icon="calendar" class="planner-day__nothing" title="Nothing to cook {% if is_today %}today{% else %}on {{ selected_label }}{% endif %}">
+          <c-empty-state icon="calendar-days" class="planner-day__nothing" title="Nothing to cook {% if is_today %}today{% else %}on {{ selected_label }}{% endif %}">
             {% if next_up %}Next up: {{ next_up }}.{% endif %}
             <c-slot name="actions">
               <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
@@ -91,7 +91,7 @@ next cook day on the right.
           </div>
           <ul class="meal-list" data-callie-refresh="plan">
             {% for item in selected_day.meals %}<c-planner.meal-row :item="item" />{% endfor %}
-            <li class="meal-list__add"><a href="{{ place_url }}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Add a meal</a></li>
+            <li class="meal-list__add"><a href="{{ place_url }}"><c-icon name="plus" />Add a meal</a></li>
           </ul>
         {% endif %}
       </div>
