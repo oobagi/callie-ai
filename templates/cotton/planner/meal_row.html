@@ -1,8 +1,9 @@
 {% comment %}
 Mobile Meal Row (Penpot "Mobile Meal Row"): one meal in a day's list, on phone and desktop.
-Thaw and warning pills sit on the right, then the meal's menu (Penpot "Planner · Meal menu"):
-Open recipe, Change recipe, Servings, Eaters, Move, and Delete meal. The edits open as popups
-from the plan's edit routes (#37, static/js/plan_edit.js) and come back here.
+Thaw, clash, and warning pills sit on the right; clash and warning pills open the Meal popup
+(#60). Then the meal's menu (Penpot "Planner · Meal menu"): Open recipe, Change recipe, Servings,
+Eaters, Move, and Delete meal. The edits open as popups from the plan's edit routes (#37,
+static/js/plan_edit.js) and come back here.
   item   a planning.views.MealItem; the phone hides the row Up next already shows
   next   this page's URL, to come back to after an edit
 {% endcomment %}
@@ -15,7 +16,16 @@ from the plan's edit routes (#37, static/js/plan_edit.js) and come back here.
     {% if item.eaters %}<span class="meal-row__eaters"><c-icon name="user" />{{ item.eaters }}</span>{% endif %}
   </div>
   {% if item.meal.is_frozen %}<span class="pill pill--thaw"><c-icon name="snowflake" />Thaw</span>{% endif %}
-  {% for warning in item.warnings %}<span class="pill pill--warning" title="{{ warning.text }}"><c-icon name="triangle-exclamation-point" />{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span></span>{% endfor %}
+  {% if item.clash %}
+    <c-planner.meal-popup :item="item" align="end" class="meal-row__popup">
+      <c-slot name="trigger"><button type="button" class="pill pill--clash" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><c-icon name="layers" />Clash<span class="visually-hidden">: two meals in this slot</span></button></c-slot>
+    </c-planner.meal-popup>
+  {% endif %}
+  {% for warning in item.warnings %}
+    <c-planner.meal-popup :item="item" :warning="warning" align="end" class="meal-row__popup">
+      <c-slot name="trigger"><button type="button" class="pill pill--warning" title="{{ warning.text }}" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false"><c-icon name="triangle-exclamation-point" />{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span></button></c-slot>
+    </c-planner.meal-popup>
+  {% endfor %}
   {% with plan=item.meal.plan meal=item.meal %}
     <c-menu align="end" label="{{ item.title }}" class="meal-row__menu">
       <c-slot name="trigger"><button type="button" class="meal-row__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><c-icon name="ellipsis" /><span class="visually-hidden">More for {{ item.title }}</span></button></c-slot>

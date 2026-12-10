@@ -3,12 +3,9 @@
 {% load plans %}
 {{ card.next_use|date_range }}   "Nov 16–20", "Nov 30–Dec 4", or "Nov 16"
 {{ minutes|duration }}           "About 1h 50m", "About 45m"
-{% plan_toasts as toasts %}      this request's messages as toasts, with their Undo or Open
 """
 
 from django import template
-
-from planning.views import _toasts
 
 register = template.Library()
 
@@ -41,9 +38,3 @@ def duration(minutes):
 def missing_count(tiles):
     """How many equipment tiles the household doesn't have."""
     return sum(1 for tile in tiles if not tile.owned)
-
-
-@register.simple_tag(takes_context=True)
-def plan_toasts(context):
-    """Toasts for a page whose view doesn't build them, such as the Planner after a meal edit."""
-    return _toasts(context["request"])

@@ -1,0 +1,370 @@
+/* Prep (#39): Penpot "Desktop · Prep" and "Mobile · Prep".
+   Desktop: a 1200 px grid, steps on the left (768) and equipment and storage on the right (400).
+   Phone: one column, You'll need first, then the summary, steps, and storage. */
+
+.prep-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xl);
+}
+
+.prep-header__title {
+  margin: 0;
+  font-size: var(--text-large-title);
+  line-height: var(--leading-large-title);
+  font-weight: var(--weight-large-title);
+}
+
+.prep-header__date {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.prep-layout,
+.prep-layout__main,
+.prep-layout__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+}
+
+.prep-layout__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* Bordered white card, as the Prep Summary and lists. */
+.prep-card {
+  margin: 0;
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* ---------- Prep Summary ---------- */
+
+.prep-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.prep-summary__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: var(--weight-title-2);
+}
+
+.prep-summary__bar {
+  height: var(--progress-height);
+  border-radius: var(--progress-radius);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.prep-summary__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--progress-radius);
+  background: var(--primary);
+  transition: width var(--motion-progress-duration) var(--motion-easing-standard);
+}
+
+.prep-summary__times {
+  display: flex;
+  margin: 0;
+}
+
+.prep-summary__time {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-xxs);
+}
+
+.prep-summary__time + .prep-summary__time {
+  padding-left: var(--space-lg);
+  border-left: 1px solid var(--border);
+}
+
+.prep-summary__time dd {
+  margin: 0;
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: var(--weight-title-3);
+}
+
+.prep-summary__time dt {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 400;
+}
+
+/* ---------- Prep Step ---------- */
+
+.prep-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.prep-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+}
+
+.prep-step + .prep-step {
+  border-top: 1px solid var(--divider);
+}
+
+.prep-step__check {
+  display: flex;
+  flex: none;
+  margin: 0;
+}
+
+.prep-step__box.form-check-input {
+  float: none;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0;
+  border: var(--checkbox-border-width) solid var(--border);
+  border-radius: var(--checkbox-radius);
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.prep-step__box.form-check-input:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.prep-step__box.form-check-input:focus {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.prep-step__box.form-check-input:checked:focus {
+  border-color: var(--primary);
+}
+
+.prep-step__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.prep-step__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  cursor: pointer;
+}
+
+.prep-step:has(.prep-step__box:checked) .prep-step__title {
+  color: var(--text-secondary);
+}
+
+.prep-step__text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.prep-step__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prep-step__meta > li {
+  display: flex;
+}
+
+.prep-step__save {
+  margin-left: var(--space-sm);
+}
+
+/* Time and Feeds pills on a step. */
+.prep-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.prep-tag--feeds {
+  background: var(--primary-muted);
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prep-tag--feeds:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- You'll need ---------- */
+
+.prep-equipment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg) var(--space-xl);
+  padding: var(--space-row);
+  list-style: none;
+}
+
+/* Names stay on one line, as in Penpot; a long name widens its tile past 84 px. */
+.prep-equipment .equipment-tile {
+  width: auto;
+  min-width: 5.25rem;
+}
+
+.prep-equipment .equipment-tile__name {
+  white-space: nowrap;
+}
+
+/* ---------- Storage ---------- */
+
+.prep-storage {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prep-storage__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  padding: var(--space-lg);
+  border-bottom: 1px solid var(--divider);
+}
+
+.prep-storage__title {
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.prep-storage__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.prep-storage__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.prep-storage__source {
+  margin: 0;
+  padding: var(--space-lg);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.prep-storage__source a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.prep-storage__source a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Done ---------- */
+
+/* Penpot centers Done a little below the middle on phones. */
+@media (max-width: 991.98px) {
+  .prep-done {
+    padding-top: calc(var(--space-xxxl) + var(--space-xxl) + var(--space-xxl));
+    margin-top: var(--space-xxxl);
+  }
+}
+
+/* ---------- Phone: one column in Penpot's order ---------- */
+
+@media (max-width: 991.98px) {
+  .prep-header {
+    display: none;
+  }
+
+  .prep-layout {
+    gap: var(--space-xl);
+  }
+
+  .prep-layout__main,
+  .prep-layout__side {
+    display: contents;
+  }
+
+  .prep-layout__needs {
+    order: 1;
+  }
+
+  .prep-layout__summary {
+    order: 2;
+  }
+
+  .prep-layout__steps {
+    order: 3;
+  }
+
+  .prep-layout__storage {
+    order: 4;
+  }
+
+  .prep-step__title,
+  .prep-step__text {
+    font-size: var(--text-callout);
+    line-height: var(--leading-callout);
+  }
+}
+
+/* ---------- Desktop: two columns ---------- */
+
+@media (min-width: 992px) {
+  .prep-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    align-items: start;
+  }
+}

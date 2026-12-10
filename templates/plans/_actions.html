@@ -75,6 +75,7 @@ round icon buttons).
   <form id="plan-archive-{{ place }}" method="post" action="{% url 'planning:plan_archive' plan.pk %}" hidden>{% csrf_token %}</form>
   <form id="plan-unarchive-{{ place }}" method="post" action="{% url 'planning:plan_unarchive' plan.pk %}" hidden>{% csrf_token %}<input type="hidden" name="next" value="plan"></form>
   {% if place == "header" and not plan.is_draft and not plan.is_archived %}
-    <c-button variant="primary" size="md" icon="calendar-plus" href="{% url 'planning:plan_place' plan.pk %}">Place</c-button>
+    {% url 'planning:plan_place' plan.pk as place_url %}
+    <c-button variant="primary" size="md" icon="calendar-plus" href="{{ place_url }}?next={{ request.path|urlencode }}" hx-get="{{ place_url }}?next={{ request.path|urlencode }}" hx-target="#place-dialog-body" hx-push-url="false">Place</c-button>
   {% endif %}
 {% endif %}

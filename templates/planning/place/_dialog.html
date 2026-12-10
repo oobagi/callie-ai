@@ -1,0 +1,14 @@
+{% load static %}
+{% comment %}
+The Place dialog (a sheet on phones), for pages with a Place button: the Planner, the plan page,
+and the recipe page. Give the button
+  href="<place url>" hx-get="<place url>" hx-target="#place-dialog-body" hx-push-url="false"
+place.js shows the dialog once the panel has loaded, so it opens at its full size. Include the
+CSS (css/pages/place.css) in the page's extra_css block.
+{% endcomment %}
+<div class="modal fade place-dialog" id="place-dialog" tabindex="-1" aria-labelledby="place-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content" id="place-dialog-body"></div>
+  </div>
+</div>
+<script src="{% static 'js/place.js' %}" defer></script>

@@ -19,7 +19,7 @@ each meal's menu (cotton/plans/meal_row.html) and load from views_plan.py.
 {% block topbar_subtitle %}{{ page.subtitle }}{% endblock %}
 {% block topbar_actions %}{% include "plans/_actions.html" with place="bar" %}{% endblock %}
 {% block dock %}<c-ask-dock placeholder="Ask Callie about this plan..." desktop_placeholder="Ask Callie to change this plan..." />{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}"><link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}"><link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}">{% endblock %}
 {% block messages %}{% include "plans/_toasts.html" %}{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -46,7 +46,8 @@ each meal's menu (cotton/plans/meal_row.html) and load from views_plan.py.
   {% if dated %}
     {% include "plans/_edit_bar.html" %}
   {% elif not plan.is_draft and not plan.is_archived %}
-    <c-button variant="primary" size="md" icon="calendar-plus" href="{% url 'planning:plan_place' plan.pk %}" class="plan-place-phone">Place</c-button>
+    {% url 'planning:plan_place' plan.pk as place_url %}
+    <c-button variant="primary" size="md" icon="calendar-plus" href="{{ place_url }}?next={{ request.path|urlencode }}" hx-get="{{ place_url }}?next={{ request.path|urlencode }}" hx-target="#place-dialog-body" hx-push-url="false" class="plan-place-phone">Place</c-button>
   {% endif %}
 
   <c-segmented-tabs label="Plan sections" class="plan-tabs" data-plan-tabs="">
@@ -67,5 +68,5 @@ each meal's menu (cotton/plans/meal_row.html) and load from views_plan.py.
     </aside>
   </div>
 {% endblock %}
-{% block overlays %}{% include "plans/_popups.html" %}<div id="plan-edit"></div>{% endblock %}
+{% block overlays %}{% include "plans/_popups.html" %}<div id="plan-edit"></div>{% if not dated %}{% include "planning/place/_dialog.html" %}{% endif %}{% endblock %}
 {% block extra_js %}<script src="{% static 'js/plans.js' %}" defer></script><script src="{% static 'js/plan_edit.js' %}" defer></script>{% endblock %}

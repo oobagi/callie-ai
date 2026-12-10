@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Calendar placement as its own page (#60): what a Place link opens without script, or when
+someone loads /planner/place/ directly. Place buttons open the same panel in a dialog
+(planning/place/_dialog.html).
+{% endcomment %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block topbar_title %}{{ page_title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/place.css' %}">{% endblock %}
+{% block dock %}{% endblock %}
+{% block content %}
+  <h1 class="visually-hidden">{{ page_title }}</h1>
+  <div class="place-page">{% include "planning/place/_panel.html" %}</div>
+{% endblock %}

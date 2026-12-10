@@ -7,8 +7,8 @@ Summary and meals follow. Desktop: the week grid, then the day's meals with the 
 next cook day on the right.
 {% endcomment %}
 {% block title %}Planner{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/planner.css' %}"><link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}">{% endblock %}
-{% block messages %}{% load plans %}{% plan_toasts as toasts %}{% include "plans/_toasts.html" with toast_next=request.get_full_path %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/planner.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}"><link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}">{% endblock %}
+{% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
 {% block topbar_title %}{{ selected_word }}{% endblock %}
 {% block topbar_subtitle %}{{ selected_label }}{% endblock %}
 {% block topbar_actions %}
@@ -56,7 +56,7 @@ next cook day on the right.
             Plan a new week, or place a saved plan on the calendar.
             <c-slot name="actions">
               <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
-              <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+              <c-button variant="secondary" size="xs" href="{{ place_url }}" hx-get="{{ place_url }}" hx-target="#place-dialog-body" hx-push-url="false">Place a saved plan</c-button>
             </c-slot>
           </c-empty-state>
         </div>
@@ -69,7 +69,7 @@ next cook day on the right.
       Plan a new week, or place a saved plan on the calendar.
       <c-slot name="actions">
         <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
-        <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+        <c-button variant="secondary" size="xs" href="{{ place_url }}" hx-get="{{ place_url }}" hx-target="#place-dialog-body" hx-push-url="false">Place a saved plan</c-button>
       </c-slot>
     </c-empty-state>
   {% else %}
@@ -80,7 +80,7 @@ next cook day on the right.
             {% if next_up %}Next up: {{ next_up }}.{% endif %}
             <c-slot name="actions">
               <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
-              <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+              <c-button variant="secondary" size="xs" href="{{ place_url }}" hx-get="{{ place_url }}" hx-target="#place-dialog-body" hx-push-url="false">Place a saved plan</c-button>
             </c-slot>
           </c-empty-state>
         {% else %}
@@ -92,7 +92,7 @@ next cook day on the right.
           </div>
           <ul class="meal-list" data-callie-refresh="plan">
             {% for item in selected_day.meals %}<c-planner.meal-row :item="item" next="{{ request.get_full_path }}" />{% endfor %}
-            <li class="meal-list__add"><a href="{{ place_url }}"><c-icon name="plus" />Add a meal</a></li>
+            <li class="meal-list__add"><a href="{{ add_meal_url }}" hx-get="{{ add_meal_url }}" hx-target="#place-dialog-body" hx-push-url="false"><c-icon name="plus" />Add a meal</a></li>
           </ul>
         {% endif %}
       </div>
@@ -121,5 +121,5 @@ next cook day on the right.
     </div>
   {% endif %}
 {% endblock %}
-{% block overlays %}<div id="plan-edit"></div>{% endblock %}
+{% block overlays %}{% include "planning/place/_dialog.html" %}<div id="plan-edit"></div>{% endblock %}
 {% block extra_js %}<script src="{% static 'js/plan_edit.js' %}" defer></script>{% endblock %}
