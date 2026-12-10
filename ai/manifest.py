@@ -31,6 +31,22 @@ class _Shape(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+MEAL_RECIPE = (
+    'Set its recipe to {"recipe_id": <a shortlist recipe_id>} or '
+    '{"new_recipe": <a key from new_recipes>}.'
+)
+COMPONENT_RECIPE = "Give recipe_id (a listed component) or new_recipe (a new component's key)."
+
+
+def _target_problem(recipe_id, new_recipe, what: str, how: str) -> str:
+    """Why a recipe reference is wrong, or "" when it names exactly one recipe."""
+    if recipe_id is None and new_recipe is None:
+        return f"{what} has no recipe. {how}"
+    if recipe_id is not None and new_recipe is not None:
+        return f"{what} has both recipe_id and new_recipe. Keep only one."
+    return ""
+
+
 class _UsesRecipe(_Shape):
     """Points at a shortlisted recipe (`recipe_id`) or a requested new one (`new_recipe` key)."""
 
@@ -39,17 +55,66 @@ class _UsesRecipe(_Shape):
 
     @model_validator(mode="after")
     def _one_target(self):
-        if (self.recipe_id is None) == (self.new_recipe is None):
-            raise ValueError("Give recipe_id or new_recipe, not both.")
+        if problem := _target_problem(
+            self.recipe_id, self.new_recipe, "This component", COMPONENT_RECIPE
+        ):
+            raise ValueError(problem)
         return self
 
 
-class MealPick(_UsesRecipe):
-    """One meal on a relative day. `eaters` are member IDs; empty means everyone requested."""
+class ShortlistedRecipe(_Shape):
+    """A recipe from the shortlist, by its recipe_id."""
+
+    recipe_id: int
+
+
+class RequestedRecipe(_Shape):
+    """A recipe this manifest asks for in new_recipes, by its key."""
+
+    new_recipe: Key
+
+
+# The docstring below is the schema description the model reads. `recipe` is required so a
+# provider with strict structured output can't return a meal without one; the before-validator
+# backs that up with a message naming the meal. Python callers may pass `recipe_id` or
+# `new_recipe` directly.
+class MealPick(_Shape):
+    """One meal on a relative day. Every meal needs a recipe: a shortlisted recipe_id or a
+    new_recipe key. `eaters` are member IDs; empty means everyone requested."""
 
     day: Day
     slot: MealSlot
+    recipe: ShortlistedRecipe | RequestedRecipe
     eaters: list[int] = []
+
+    @model_validator(mode="before")
+    @classmethod
+    def _one_recipe(cls, data):
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        recipe = data.pop("recipe", None)
+        if isinstance(recipe, BaseModel):
+            recipe = recipe.model_dump()
+        recipe = dict(recipe) if isinstance(recipe, dict) else {}
+        for name in ("recipe_id", "new_recipe"):
+            if data.get(name) is not None:
+                recipe[name] = data[name]
+            data.pop(name, None)
+        recipe = {name: value for name, value in recipe.items() if value is not None}
+        what = f"Day {data.get('day')} {data.get('slot')}"
+        ids = recipe.get("recipe_id"), recipe.get("new_recipe")
+        if problem := _target_problem(*ids, what, MEAL_RECIPE):
+            raise ValueError(problem)
+        return {**data, "recipe": recipe}
+
+    @property
+    def recipe_id(self) -> int | None:
+        return getattr(self.recipe, "recipe_id", None)
+
+    @property
+    def new_recipe(self) -> str | None:
+        return getattr(self.recipe, "new_recipe", None)
 
 
 class RecipeRequest(_Shape):
