@@ -252,6 +252,28 @@ def test_move_onto_a_meal_keeps_both_or_replaces(client, sp):
     assert sp.plan.changes.count() == 4
 
 
+def test_toast_undo_after_replace_brings_both_meals_back(client, sp):
+    moved = sp.meals["freezes"]  # Friday dinner
+    taken = sp.meals["rice_400"]  # Monday lunch
+    before = (moved.date, moved.slot)
+    response = client.post(
+        _meal_url(sp, moved, "move"),
+        {"revision": "1", "cell": "2026-12-14|lunch", "on_clash": "replace"},
+        follow=True,
+    )
+    assert not Meal.objects.filter(pk=taken.pk).exists()
+    toast = response.context["toasts"][0]
+    first = sp.plan.changes.order_by("pk").first()
+    assert toast.action == "Undo" and toast.url == _dated(sp, "undo_to", first.pk)
+
+    client.post(toast.url, {"revision": toast.revision})
+    taken.refresh_from_db()
+    moved.refresh_from_db()
+    assert (taken.date, taken.slot) == (sp.sunday + datetime.timedelta(days=1), "lunch")
+    assert (moved.date, moved.slot) == before
+    assert not sp.plan.changes.exists()
+
+
 def test_move_sheet_picks_a_day_then_a_slot(client, sp):
     meal = sp.meals["rice_600"]  # Sunday dinner
     url = _meal_url(sp, meal, "move")

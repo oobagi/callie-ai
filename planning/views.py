@@ -135,9 +135,10 @@ class Toast:
 
 def _undo_target(request, ref):
     """The Undo URL and current revision for "saved:<id>" or "dated:<id>", if it's this
-    household's plan."""
-    kind, _sep, pk = ref.partition(":")
-    model, name = (MealPlan, "dated_plan_undo") if kind == "dated" else (PlanTemplate, "plan_undo")
+    household's plan. "dated:<id>:<change>" undoes back to that change (Undo to here)."""
+    kind, _sep, rest = ref.partition(":")
+    pk, _sep, change = rest.partition(":")
+    model, name = (MealPlan, "dated_plan") if kind == "dated" else (PlanTemplate, "plan")
     revision = (
         model.objects.filter(pk=pk if pk.isdigit() else 0, household__owner=request.user)
         .values_list("revision", flat=True)
@@ -145,7 +146,9 @@ def _undo_target(request, ref):
     )
     if revision is None:
         return "", None
-    return reverse(f"planning:{name}", args=[pk]), revision
+    if change.isdigit():
+        return reverse(f"planning:{name}_undo_to", args=[pk, change]), revision
+    return reverse(f"planning:{name}_undo", args=[pk]), revision
 
 
 def _toasts(request):

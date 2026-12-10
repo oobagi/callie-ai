@@ -539,8 +539,11 @@ def _edit(request, ops, revision):
         return None, str(error)
 
 
-def _done(request, page, change, *, undo=True):
-    tags = f"action-{UNDO_EDIT}-{page.kind}:{page.plan.pk}" if undo else ""
+def _done(request, page, change, *, undo=True, undo_to=None):
+    """The edit's toast. Its Undo reverts the last change, or every change back to `undo_to`
+    when one edit made several (Move with Replace)."""
+    ref = f"{page.kind}:{page.plan.pk}" + (f":{undo_to.pk}" if undo_to else "")
+    tags = f"action-{UNDO_EDIT}-{ref}" if undo else ""
     messages.success(request, change.summary, extra_tags=tags)
     return _go(request, _next(request, page))
 
@@ -803,9 +806,9 @@ def _move(request, page, row, url):
             clashes = sorted(cells[(day, slot)].clashes, key=lambda pm: pm[0].pk != page.plan.pk)
             for plan, meal in clashes:
                 ops.append((page.plan if plan.pk == page.plan.pk else plan, DeleteMeal(meal)))
-        change, error = _replace_and_move(request, page, ops, MoveMeal(row, day, slot), form)
+        first, change, error = _replace_and_move(request, page, ops, MoveMeal(row, day, slot), form)
         if change:
-            return _done(request, page, change)
+            return _done(request, page, change, undo_to=first if first != change else None)
         _stale(form, error, page)
     picked = form["cell"].value() or ""
     rows = [
@@ -858,25 +861,25 @@ def _move(request, page, row, url):
 def _replace_and_move(request, page, deletes, move, form):
     """Delete what's in the target slot (Replace), then move, all in one transaction. Another
     plan's meal is deleted at that plan's current revision; this plan's edits chain from the
-    form's revision."""
+    form's revision. Returns this plan's first change, its last (the move), and an error."""
     actor = _actor(request)
     revision = form.cleaned_data["revision"]
     try:
         with transaction.atomic():
             mine = page.plan
-            checked = False
+            first = None
             for plan, op in deletes:
                 if plan is mine:
-                    _apply_edit(mine, op, revision if not checked else mine.revision, actor)
-                    checked = True
+                    made = _apply_edit(mine, op, mine.revision if first else revision, actor)
+                    first = first or made
                 else:
                     _apply_edit(plan, op, plan.revision, actor)
-            change = _apply_edit(mine, move, revision if not checked else mine.revision, actor)
-            return change, ""
+            change = _apply_edit(mine, move, mine.revision if first else revision, actor)
+            return first or change, change, ""
     except StaleRevision:
-        return None, STALE
+        return None, None, STALE
     except (EditError, PlanValidationError) as error:
-        return None, str(error)
+        return None, None, str(error)
 
 
 @dataclass(frozen=True)
@@ -982,7 +985,7 @@ def plan_undo_to(request, pk, change, kind):
         messages.error(request, str(error))
     else:
         messages.success(request, "Undone.")
-    return redirect(page.url())
+    return redirect(_next(request, page))
 
 
 @require_POST
