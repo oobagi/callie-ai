@@ -23,7 +23,7 @@ round icon buttons; Place shows full width under the header instead).
   </li>
   <c-menu-item icon="pencil" data-plan-popup="rename">Edit name</c-menu-item>
   {% if not template.is_draft and not template.is_archived %}
-    <c-menu-item icon="calendar-clock" href="{% url 'rotation:rotation' %}">Add to rotation</c-menu-item>
+    <c-menu-item icon="calendar-sync" type="submit" form="plan-rotation-{{ place }}">Add to rotation</c-menu-item>
     <c-menu-item icon="copy" type="submit" form="plan-duplicate-{{ place }}">Duplicate</c-menu-item>
   {% endif %}
   <c-menu-item icon="heart" :filled="template.is_favorite" type="submit" form="plan-favorite-{{ place }}">{% if template.is_favorite %}Unfavorite{% else %}Favorite{% endif %}</c-menu-item>
@@ -40,6 +40,7 @@ round icon buttons; Place shows full width under the header instead).
   <li class="plan-menu__cancel"><c-button variant="secondary" size="md" class="w-100">Cancel</c-button></li>
 </c-menu>
 <form id="plan-duplicate-{{ place }}" method="post" action="{% url 'planning:plan_duplicate' template.pk %}" hidden>{% csrf_token %}</form>
+<form id="plan-rotation-{{ place }}" method="post" action="{% url 'rotation:add' %}" hidden>{% csrf_token %}<input type="hidden" name="template" value="{{ template.pk }}"><input type="hidden" name="next" value="{{ request.path }}"></form>
 <form id="plan-favorite-{{ place }}" method="post" action="{% url 'planning:plan_favorite' template.pk %}" hidden>{% csrf_token %}<input type="hidden" name="favorite" value="{% if template.is_favorite %}0{% else %}1{% endif %}"></form>
 <form id="plan-archive-{{ place }}" method="post" action="{% url 'planning:plan_archive' template.pk %}" hidden>{% csrf_token %}</form>
 <form id="plan-unarchive-{{ place }}" method="post" action="{% url 'planning:plan_unarchive' template.pk %}" hidden>{% csrf_token %}<input type="hidden" name="next" value="plan"></form>
