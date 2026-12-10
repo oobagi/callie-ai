@@ -14,7 +14,7 @@
 {% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
 {% block content %}
   {% include "recipes/_breadcrumb.html" with current=version.title %}
-  <header class="recipe-header">
+  <header class="recipe-header" data-callie-refresh="recipes">
     <h1 class="recipe-header__title">{{ version.title }}</h1>
     {% if version.summary %}<p class="recipe-header__summary">{{ version.summary }}</p>{% endif %}
     <ul class="recipe-facts" role="list">
@@ -27,9 +27,9 @@
 
   {% include "recipes/_actions.html" %}
 
-  <c-nutrition.macro-bar :macros="nutrition" />
+  <c-nutrition.macro-bar :macros="nutrition" data-callie-refresh="recipes" />
 
-  <section class="recipe-section" aria-labelledby="ingredients-title">
+  <section class="recipe-section" aria-labelledby="ingredients-title" data-callie-refresh="recipes">
     <c-section-header title="Ingredients" id="ingredients-title" />
     <div class="recipe-panel">
       <table class="amount-table">
@@ -63,7 +63,7 @@
   </section>
 
   {% if component_rows %}
-    <section class="recipe-section" aria-labelledby="components-title">
+    <section class="recipe-section" aria-labelledby="components-title" data-callie-refresh="recipes">
       <c-section-header title="Made ahead" id="components-title" />
       <div class="recipe-panel">
         <table class="amount-table">
@@ -89,7 +89,7 @@
   {% endif %}
 
   {% if equipment %}
-    <section class="recipe-section" aria-labelledby="equipment-title">
+    <section class="recipe-section" aria-labelledby="equipment-title" data-callie-refresh="recipes">
       <c-section-header title="Equipment" id="equipment-title" />
       <ul class="recipe-panel equipment-list" role="list">
         {% for item, missing in equipment %}
@@ -103,7 +103,7 @@
     </section>
   {% endif %}
 
-  <section class="recipe-section" aria-labelledby="steps-title">
+  <section class="recipe-section" aria-labelledby="steps-title" data-callie-refresh="recipes">
     <c-section-header title="Steps" id="steps-title" />
     <ol class="recipe-panel step-list">
       {% for step in steps %}
@@ -122,7 +122,7 @@
     </ol>
   </section>
 
-  <section class="recipe-section" aria-labelledby="storage-title">
+  <section class="recipe-section" aria-labelledby="storage-title" data-callie-refresh="recipes">
     <c-section-header title="Storage" id="storage-title" />
     <div class="recipe-panel">
       <dl class="storage-list">
@@ -136,7 +136,7 @@
     </div>
   </section>
 
-  <section class="recipe-section" aria-labelledby="uses-title">
+  <section class="recipe-section" aria-labelledby="uses-title" data-callie-refresh="recipes">
     <c-section-header title="Upcoming uses" id="uses-title" />
     {% if meals or rotation %}
       <ul class="recipe-panel use-list" role="list">
