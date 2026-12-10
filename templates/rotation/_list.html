@@ -18,7 +18,7 @@ drag, since a new order changes the weeks. Each row's menu and Skip confirm live
 
   <ul class="list-card rotation-rows" role="list" data-rotation-rows>
     {% for row in rows %}
-      <li class="rotation-rows__row" data-move-url="{% url 'rotation:move' row.entry.pk %}">
+      <li class="rotation-rows__row" data-callie-item="{{ row.entry.pk }}" data-move-url="{% url 'rotation:move' row.entry.pk %}">
         <c-rotation.item :row="row" :handle="True">
           {% if row.review_url %}
             <a class="rotation-item__link" href="{{ row.review_url }}">Review</a>
