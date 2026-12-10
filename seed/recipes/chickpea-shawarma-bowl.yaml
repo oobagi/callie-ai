@@ -1,0 +1,64 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: chickpea-shawarma-bowl
+title: Chickpea shawarma bowl
+kind: dish
+summary: Spiced roasted chickpeas with quinoa, vegetables, and lemon tahini sauce.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [middle eastern]
+  category: [bowl]
+ingredients:
+  - {ingredient: chickpeas-canned, amount: 500, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: ground-cumin, amount: 4, unit: g}
+  - {ingredient: paprika, amount: 4, unit: g}
+  - {ingredient: ground-turmeric, amount: 2, unit: g}
+  - {ingredient: garlic-powder, amount: 2, unit: g}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: tahini, amount: 60, unit: g}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 1, unit: count}
+  - {ingredient: water, amount: 60, unit: mL}
+  - {ingredient: cucumber, amount: 250, unit: g}
+  - {ingredient: tomato, amount: 250, unit: g}
+components:
+  - {recipe: cooked-quinoa, amount: 600, unit: g}
+  - {recipe: sheet-pan-roasted-vegetables, amount: 600, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: season
+    text: Drain and dry the chickpeas and toss with the oil, spices, and most of the salt.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: roast
+    text: Roast until crisp at the edges, shaking once.
+    active_minutes: 1
+    hands_off_minutes: 25
+    after: [preheat, season]
+  - id: sauce
+    text: Whisk the tahini, lemon juice, grated garlic, the rest of the salt, and the water until smooth.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: chop
+    text: Dice the cucumber and tomato.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Divide the quinoa, vegetables, chickpeas, cucumber, and tomato among four containers. Pack the sauce on the side.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [roast, sauce, chop]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

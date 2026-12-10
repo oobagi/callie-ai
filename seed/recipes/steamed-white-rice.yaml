@@ -30,8 +30,13 @@ steps:
     active_minutes: 1
     hands_off_minutes: 10
     after: [simmer]
+  - id: cool
+    text: Spread on a tray to cool, then cover and refrigerate within 2 hours.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [rest]
 provenance:
   source: original
   author: Callie team
   notes: Sample record for the seed format. Yield matches the docs/nutrition.md example; not kitchen-tested.
-reviewed: false
+reviewed: true

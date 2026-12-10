@@ -1,0 +1,43 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: cooked-quinoa
+title: Fluffy quinoa
+kind: component
+summary: Plain quinoa cooked fluffy for bowls and salads.
+yield: {amount: 750, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: cooked-quinoa
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: []
+  category: [grain, side]
+ingredients:
+  - {ingredient: quinoa-raw, amount: 255, unit: g}
+  - {ingredient: water, amount: 600, unit: mL}
+  - {ingredient: salt, amount: 3, unit: g}
+components: []
+steps:
+  - id: rinse
+    text: Rinse the quinoa in a fine sieve to wash off its bitter coating.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: simmer
+    text: Bring the quinoa, water, and salt to a boil, cover, and simmer on low until the water is absorbed.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: [rinse]
+  - id: rest
+    text: Take off the heat and rest, covered, then fluff with a fork.
+    active_minutes: 1
+    hands_off_minutes: 5
+    after: [simmer]
+  - id: cool
+    text: Spread on a tray to cool, then cover and refrigerate within 2 hours.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [rest]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

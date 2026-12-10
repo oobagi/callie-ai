@@ -1,0 +1,62 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: spinach-cheddar-egg-muffins
+title: Spinach cheddar egg muffins
+kind: dish
+summary: Grab-and-go baked egg cups with spinach, pepper, and cheddar.
+yield: {amount: 6, unit: count}
+storage_rule: casseroles-with-eggs
+equipment: [oven, muffin-tin]
+tags:
+  cuisine: [american]
+  category: [breakfast]
+ingredients:
+  - {ingredient: egg-large, amount: 10, unit: count}
+  - {ingredient: milk-2-percent, amount: 120, unit: mL}
+  - {ingredient: spinach, amount: 100, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: cheddar-cheese, amount: 100, unit: g}
+  - {ingredient: canola-oil, amount: 10, unit: mL}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 350°F (175°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: grease
+    text: Oil the 12 cups of the muffin tin.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: chop
+    text: Chop the spinach and dice the pepper.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: whisk
+    text: Whisk the eggs, milk, salt, and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: fill
+    text: Divide the vegetables and cheddar among the cups and pour in the eggs.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [grease, chop, whisk]
+  - id: bake
+    text: Bake until set in the center and 160°F (71°C).
+    active_minutes: 1
+    hands_off_minutes: 22
+    after: [preheat, fill]
+  - id: cool
+    text: Cool in the tin, then pack two per serving.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true
