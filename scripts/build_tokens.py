@@ -166,9 +166,7 @@ def motion_lines(motion: dict) -> list[tuple[str, str]]:
         lines.append((f"--motion-{name}-easing", easing[motion[name]["easing"]]))
         lines.append((f"--motion-{name}-offset", rem(motion[name]["offsetPx"])))
     lines.append(("--motion-highlight-duration", ms(motion["highlight"]["durationMs"])))
-    lines.append(
-        ("--motion-highlight-color", f"var(--{kebab(motion['highlight']['color'])})")
-    )
+    lines.append(("--motion-highlight-color", f"var(--{kebab(motion['highlight']['color'])})"))
     lines.append(("--motion-highlight-easing", "ease-out"))
     lines.append(("--motion-spinner-duration", ms(motion["spinner"]["durationMs"])))
     return lines

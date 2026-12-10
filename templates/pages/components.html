@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% comment %}Every shared control in one place, for builders and design checks. DEBUG only.{% endcomment %}
 {% block title %}Components{% endblock %}
-{% block topbar_title %}Components{% endblock %}
 {% block main_class %}page--narrow{% endblock %}
 {% block content %}
   <header class="page-header">
@@ -9,7 +8,7 @@
       <h1>Components</h1>
       <p class="page-header__summary">Shared controls from <code>templates/cotton/</code>.</p>
     </div>
-    <c-button variant="secondary" size="sm" icon="moon" data-theme-toggle aria-pressed="false">Dark mode</c-button>
+    <c-button variant="secondary" size="sm" icon="moon" data-theme-toggle>Dark mode</c-button>
   </header>
   <div class="stack stack--xl">
     <section class="stack" aria-labelledby="sg-buttons">

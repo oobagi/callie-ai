@@ -3,6 +3,6 @@ Phone top bar on signed-in pages. Slots: start (menu button or back link), title
 {% endcomment %}
 <header class="top-bar">
   <div class="top-bar__start">{{ start }}</div>
-  <div class="top-bar__title">{{ title }}</div>
+  {% if title.strip %}<h1 class="top-bar__title">{{ title }}</h1>{% else %}<div class="top-bar__title"></div>{% endif %}
   <div class="top-bar__actions">{{ actions }}</div>
 </header>

@@ -41,6 +41,7 @@
   --bs-form-invalid-border-color: var(--error);
   --bs-box-shadow: var(--shadow-md);
   --bs-box-shadow-sm: var(--shadow-sm);
+  --bs-code-color: var(--text-primary);
 }
 
 html {
@@ -251,6 +252,13 @@ main:focus {
   margin-bottom: var(--space-xl);
 }
 
+/* The phone top bar already shows the title. */
+@media (max-width: 991.98px) {
+  .app .page-header--desktop {
+    display: none;
+  }
+}
+
 .page-header__summary {
   margin-top: var(--space-xs);
   color: var(--text-secondary);
@@ -428,6 +436,8 @@ main:focus {
 .top-bar__title {
   flex: 1;
   min-width: 0;
+  margin: 0;
+  letter-spacing: 0;
   font-size: var(--text-title-3);
   line-height: var(--leading-title-3);
   font-weight: 700;
@@ -551,19 +561,20 @@ main:focus {
   gap: var(--space-sm);
 }
 
-.navbar-site__about {
-  display: none;
+.brand__name {
+  white-space: nowrap;
 }
 
-@media (max-width: 23.99rem) {
-  .brand__name {
+/* Phones keep the logo, Log in, and Get started; About stays in the footer. */
+@media (max-width: 575.98px) {
+  .navbar-site__links .navbar-site__about {
     display: none;
   }
 }
 
-@media (min-width: 576px) {
-  .navbar-site__about {
-    display: inline-flex;
+@media (max-width: 27.99rem) {
+  .brand__name {
+    display: none;
   }
 }
 

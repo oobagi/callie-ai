@@ -3,10 +3,14 @@
 (function () {
   var root = document.documentElement;
 
+  // A toggle names what it will switch to: "Dark mode" in light, "Light mode" in dark.
   function syncThemeToggles() {
     var dark = root.getAttribute("data-bs-theme") === "dark";
     document.querySelectorAll("[data-theme-toggle]").forEach(function (toggle) {
-      toggle.setAttribute("aria-pressed", dark ? "true" : "false");
+      var icon = toggle.querySelector(".bi");
+      var label = toggle.querySelector("span:not([aria-hidden])");
+      if (icon) icon.className = dark ? "bi bi-sun" : "bi bi-moon";
+      if (label) label.textContent = dark ? "Light mode" : "Dark mode";
     });
   }
 
