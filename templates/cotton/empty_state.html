@@ -1,0 +1,16 @@
+{% comment %}
+Empty State (Penpot "Empty State"): a round icon, a title, a line of help, and actions.
+  icon      a Bootstrap Icons name
+  title     named slot; slots escape user text, so a search query is safe there
+  actions   named slot for one or two buttons
+The default slot is the help line.
+{% endcomment %}
+<c-vars icon="inbox" class="" />
+<div class="state {{ class }}">
+  <span class="state__icon" aria-hidden="true"><i class="bi bi-{{ icon }}"></i></span>
+  <div class="state__text">
+    <h2 class="state__title">{{ title }}</h2>
+    {% if slot.strip %}<p class="state__body">{{ slot }}</p>{% endif %}
+  </div>
+  {% if actions.strip %}<div class="state__actions">{{ actions }}</div>{% endif %}
+</div>

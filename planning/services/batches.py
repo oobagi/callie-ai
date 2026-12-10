@@ -127,7 +127,10 @@ class PlanView:
 
     @classmethod
     def _build(cls, plan, cook_days, meals, day) -> PlanView:
-        rows = meals.select_related("recipe_version__recipe").prefetch_related("eaters")
+        if "meals" in getattr(plan, "_prefetched_objects_cache", {}):
+            rows = meals.all()  # the caller prefetched the meals, their recipes, and eaters
+        else:
+            rows = meals.select_related("recipe_version__recipe").prefetch_related("eaters")
         return cls(
             household_id=plan.household_id,
             cook_days=tuple(sorted(cook_days)),

@@ -1,6 +1,9 @@
+import json
 from decimal import Decimal
+from urllib.parse import urlsplit
 from zoneinfo import available_timezones
 
+from allauth.core import ratelimit
 from allauth.decorators import rate_limit
 from django import forms
 from django.conf import settings
@@ -9,15 +12,20 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods
 from django.views.generic import TemplateView
+from oauth2_provider.models import get_access_token_model, get_application_model
+from oauth2_provider.settings import oauth2_settings
+from oauth2_provider.views import AuthorizationView
+from oauth2_provider.views.dynamic_client_registration import DynamicClientRegistrationView
 from pydantic import ValidationError as SchemaError
 
 from catalog.models import Equipment
 
+from .connected_agents import connect_agent, granted_scope
 from .forms import (
     EFFORT_CHOICES,
     GOAL_CHOICES,
@@ -30,6 +38,7 @@ from .forms import (
     serving_label,
 )
 from .onboarding import SESSION_KEY, OnboardingAnswers, Step, Units
+from .scoping import get_household
 from .services import create_account
 
 STEPS = list(Step)
@@ -376,3 +385,117 @@ class ComponentsView(TemplateView):
         form = ComponentsDemoForm({"demo-household": "", "demo-units": "metric"}, prefix="demo")
         form.is_valid()
         return super().get_context_data(form=form, **kwargs)
+
+
+# --- Connected agents (docs/ai.md#mcp-server) --------------------------------------------------
+
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+ALLOWED_GRANTS = {"authorization_code", "refresh_token"}
+
+
+class ConnectAgentView(AuthorizationView):
+    """The Connect agent page: DOT's consent step, where the owner can lower the scope to read.
+
+    A logged-out visitor goes to Log in first and comes back here.
+    """
+
+    template_name = "oauth2_provider/authorize.html"
+
+    def get(self, request, *args, **kwargs):
+        # DOT only refuses `plain` at the token step; say so before the user approves.
+        if request.GET.get("code_challenge_method") != "S256":
+            error = {"error": "invalid_request", "description": "This agent must use PKCE S256."}
+            return self.render_to_response({"error": error}, status=400)
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["can_write"] = "write" in kwargs.get("scopes", [])
+        context["read_only"] = not context["can_write"]
+        return context
+
+    def form_valid(self, form):
+        allow = form.cleaned_data.get("allow")
+        if allow:
+            # Only an owner with a household can connect; staff-only users can't.
+            get_household(self.request)
+        write = self.request.POST.get("access") == "write"
+        scope = granted_scope(form.cleaned_data["scope"], write)
+        form.cleaned_data["scope"] = scope
+        response = super().form_valid(form)
+        if allow and self.success_url:  # unset when DOT answered with an error redirect
+            application = get_application_model().objects.get(
+                client_id=form.cleaned_data["client_id"]
+            )
+            connect_agent(self.request.user, application, scope)
+        return response
+
+
+class RegisterClientView(DynamicClientRegistrationView):
+    """Open client registration (RFC 7591), rate limited per IP.
+
+    Only the code flow (with PKCE) and refresh are allowed, and http redirects only for loopback
+    hosts. RFC 7592 updates are off, so these checks can't be skipped later: the registration
+    access token DOT issues is deleted and left out of the response.
+    """
+
+    def post(self, request, *args, **kwargs):
+        if not ratelimit.consume(request, action="oauth_register"):
+            return _registration_error("slow_down", "Too many registrations.", status=429)
+        try:
+            metadata = json.loads(request.body)
+        except ValueError:
+            metadata = None
+        if isinstance(metadata, dict):
+            if error := _check_client_metadata(metadata):
+                return error
+        response = super().post(request, *args, **kwargs)  # DOT reports a malformed body
+        if response.status_code != 201:
+            return response
+        data = json.loads(response.content)
+        data.pop("registration_access_token", None)
+        data.pop("registration_client_uri", None)
+        get_access_token_model().objects.filter(
+            application__client_id=data["client_id"], scope=oauth2_settings.DCR_REGISTRATION_SCOPE
+        ).delete()
+        return JsonResponse(data, status=201)
+
+
+def _registration_error(error, description, status=400):
+    return JsonResponse({"error": error, "error_description": description}, status=status)
+
+
+def _check_client_metadata(metadata: dict):
+    """The registration error for metadata Callie refuses, or None."""
+    grants = metadata.get("grant_types", ["authorization_code"])
+    responses = metadata.get("response_types", ["code"])
+    if not isinstance(grants, list) or not set(grants) <= ALLOWED_GRANTS or not grants:
+        return _registration_error(
+            "invalid_client_metadata", "Only authorization_code and refresh_token are allowed."
+        )
+    if not isinstance(responses, list) or not set(responses) <= {"code"}:
+        return _registration_error("invalid_client_metadata", "Only the code response is allowed.")
+    uris = metadata.get("redirect_uris") or []
+    if not isinstance(uris, list):
+        return None  # DOT rejects it
+    for entry in uris:
+        # DOT stores the list space-separated, so one entry could smuggle in several URIs.
+        pieces = str(entry).split()
+        if len(pieces) != 1:
+            return _registration_error("invalid_redirect_uri", "One URI per entry.")
+        uri = pieces[0]
+        try:
+            parts = urlsplit(uri)
+            host = parts.hostname
+        except ValueError:
+            return _registration_error("invalid_redirect_uri", "That redirect URI isn't valid.")
+        # A user part or a backslash can make browsers and parsers disagree on the host.
+        if "\\" in uri or "@" in parts.netloc:
+            return _registration_error(
+                "invalid_redirect_uri", "Redirect URIs can't have a user part or backslashes."
+            )
+        if parts.scheme == "http" and host not in LOOPBACK_HOSTS:
+            return _registration_error(
+                "invalid_redirect_uri", "http redirect URIs must use a loopback host."
+            )
+    return None

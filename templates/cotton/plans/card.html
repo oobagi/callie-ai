@@ -1,0 +1,34 @@
+{% comment %}
+Saved Plan Card (Penpot "Saved Plan Card"): up to three recipe pictures, a status badge, the
+favorite heart, the name, and "5 days · 10 meals · Next: Nov 16–20".
+  card   a SavedPlan from planning.services.library
+  next   "list" so actions come back to the Saved plans page
+{% endcomment %}
+{% load plans %}
+<c-vars card next="list" />
+<article class="plan-card{% if card.is_draft %} plan-card--draft{% endif %}">
+  <div class="plan-card__media" aria-hidden="true">
+    {% for version in card.recipe_versions|slice:":3" %}
+      <c-recipe-thumb :version="version" size="tile" class="plan-card__tile" />
+    {% empty %}
+      <span class="recipe-thumb recipe-thumb--tile plan-card__tile"><i class="bi bi-journal-text"></i></span>
+    {% endfor %}
+  </div>
+  <div class="plan-card__badges">
+    {% if card.is_draft %}
+      <span class="plan-badge plan-badge--draft"><i class="bi bi-pencil" aria-hidden="true"></i>Draft</span>
+    {% elif card.in_planner %}
+      <span class="plan-badge plan-badge--planner"><i class="bi bi-calendar-check" aria-hidden="true"></i>In planner</span>
+    {% endif %}
+    {% if card.breaks_restrictions %}
+      <span class="plan-badge plan-badge--warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Check diet</span>
+    {% endif %}
+  </div>
+  <div class="plan-card__favorite">
+    {% include "plans/_favorite.html" with template=card.template next=next %}
+  </div>
+  <div class="plan-card__text">
+    <h2 class="plan-card__title"><a class="plan-card__link" href="{% url 'planning:plan' card.template.pk %}">{{ card.template.name|default:"Untitled plan" }}</a></h2>
+    <p class="plan-card__meta">{{ card.template.days }} day{{ card.template.days|pluralize }} · {{ card.meal_label }}{% if card.next_use %} · Next: {{ card.next_use|date_range }}{% endif %}</p>
+  </div>
+</article>

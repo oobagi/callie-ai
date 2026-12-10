@@ -1,0 +1,15 @@
+{% load static %}
+{% comment %}
+Callie Summary: Callie with a speech bubble under the Planner header (phone) or atop the right
+column (desktop). The slot holds plain sentences with inline links, built from plan data.
+mood: "default" or "cooking" (chef hat, on cook day).
+{% endcomment %}
+<c-vars class="" mood="default" />
+<section class="callie-summary {{ class }}" aria-label="Callie's summary">
+  {% if mood == "cooking" %}
+    <img class="callie-summary__mascot callie-summary__mascot--cooking" src="{% static 'img/callie-cooking.png' %}" width="256" height="246" alt="">
+  {% else %}
+    <img class="callie-summary__mascot" src="{% static 'img/callie.png' %}" width="64" height="56" alt="">
+  {% endif %}
+  <div class="callie-summary__bubble">{{ slot }}</div>
+</section>
