@@ -4,7 +4,7 @@ Dates follow the placement tests: the household is in Los Angeles and "now" is M
 2026, so the rotation's first week (Dec 21) is the one due.
 """
 
-from html import unescape
+from html import escape, unescape
 from unittest import mock
 
 import pytest
@@ -421,3 +421,32 @@ def test_today_shows_a_failed_week_with_try_again(sp, owner, settings):
 
     assert "Couldn't make next week's plan. Weekly plan limit reached." in page
     assert f'href="{reverse(PAGE)}">Try again' in page
+
+
+def test_a_draft_meals_warning_popup_explains_it_without_an_edit_link():
+    """A draft's meals belong to no dated plan yet. Their warning popup (the generate preview and
+    a Callie week's Review page) shows the warning and Ask Callie, with no Edit meal link."""
+    from types import SimpleNamespace
+
+    from django.template import Context, Template
+    from django_cotton.compiler_regex import CottonCompiler
+
+    from planning.services.warnings import DIET
+    from planning.views_generate import _draft_warning
+
+    popup = Template(
+        CottonCompiler().process('<c-planner.meal-popup :item="item" :warning="warning" />')
+    )
+    version = SimpleNamespace(title="Pad thai")
+    message = SimpleNamespace(kind=DIET, message="Tue dinner: Pad thai has peanuts.")
+    warning = _draft_warning(message, SimpleNamespace(recipe_version=version))
+    draft = SimpleNamespace(meal=SimpleNamespace(pk=1, plan_id=None, plan=None))
+    placed = SimpleNamespace(meal=SimpleNamespace(pk=2, plan_id=7, plan=None))
+
+    page = popup.render(Context({"item": draft, "warning": warning}))
+    assert warning["title"] in page
+    assert "Pad thai has peanuts." in page
+    assert f'href="{escape(warning["ask_url"])}"' in page
+    assert "Edit meal" not in page
+    page = popup.render(Context({"item": placed, "warning": warning}))
+    assert reverse("planning:dated_plan", args=[7]) in page

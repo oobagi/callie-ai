@@ -23,7 +23,7 @@ New plan (#36): notes, then Dates, Meals, Cook day, and Eating, each in its own 
   <form id="generate-form" class="generate-form" method="post" action="{% url 'planning:generate' %}" novalidate data-generate-form>
     {% csrf_token %}
     <c-form-error-summary :form="view.form" />
-    <c-onboarding.prompt title="What should this week look like?">I'll use your household settings for the rest.</c-onboarding.prompt>
+    <c-callie-prompt title="What should this week look like?">I'll use your household settings for the rest.</c-callie-prompt>
     <div class="field generate-notes">
       <label class="form-label" for="id_prompt">Notes for this plan (optional)</label>
       <textarea class="form-control{% if view.form.prompt.errors %} is-invalid{% endif %}" id="id_prompt" name="prompt" rows="4" maxlength="500" placeholder="Lots of rice bowls, one fish night, nothing too spicy."{% if view.form.prompt.errors %} aria-invalid="true" aria-describedby="id_prompt_error"{% endif %}>{{ view.form.prompt.value|default_if_none:"" }}</textarea>

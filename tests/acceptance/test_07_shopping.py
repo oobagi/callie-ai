@@ -1,0 +1,143 @@
+"""Scenario 7, Shopping: lines combine and group by category; overlapping plans share one rice
+line; cook-day tabs each show only their day; edit, add, check; checks and edits survive a plan
+edit and a new login, and the other cook day keeps its own (docs/shopping.md).
+
+Locally the plan is the `sample_plan` fixture: cook days Day 1 and Day 6, rice only on Day 1."""
+
+import re
+
+import pytest
+from playwright.sync_api import expect
+
+from .flows import (
+    RICE_BOX,
+    RICE_LINE,
+    day_meals,
+    log_in,
+    log_out,
+    next_sunday,
+    open_shopping,
+    place_plan,
+    place_recipe,
+    plan_account,
+    recipe_pk,
+)
+
+
+def rice(page):
+    return page.get_by_role("checkbox", name=RICE_BOX)
+
+
+def rice_amount(page):
+    return page.get_by_role("link", name=RICE_LINE)
+
+
+def edit_amount(page, link, amount: str):
+    link.click()
+    page.get_by_label("Amount", exact=True).fill(amount)
+    page.get_by_role("button", name="Save", exact=True).last.click()
+    expect(page.get_by_role("link", name=RICE_LINE)).to_have_attribute(
+        "aria-label", re.compile(rf", {amount} g$")
+    )
+
+
+def add_item(page, name):
+    page.get_by_role("textbox", name="Add an item").first.fill(name)
+    page.get_by_role("button", name="Add item").first.click()
+    expect(page.get_by_role("checkbox", name=name)).to_be_visible()
+
+
+@pytest.mark.costly
+def test_overlapping_plans_one_rice_line_grouped_by_category(site):
+    page = site.new_page()
+    _, plan = plan_account(site, page)
+    sunday = next_sunday()
+    place_plan(page, plan, sunday)
+    place_plan(page, plan, sunday, choice="Keep both")  # two plans, both need rice
+
+    main = open_shopping(page, sunday)
+    expect(rice(page)).to_have_count(1)
+    if not site.hosted:
+        expect(rice_amount(page)).to_have_attribute("aria-label", re.compile(r", 660 g$"))
+
+    # Grouped: each category once, with its items under it.
+    headings = main.get_by_role("heading", level=2).all_inner_texts()
+    assert len(headings) >= 2 and len(headings) == len(set(headings)), headings
+    produce = main.get_by_role("region", name="Produce")
+    expect(produce.get_by_role("checkbox", name="Broccoli")).to_be_visible()
+    expect(produce.get_by_role("checkbox", name=RICE_BOX)).to_have_count(0)
+
+    # Tabs: one per cook day ahead; each shows only what its own cook day needs.
+    tabs = main.get_by_role("navigation", name="Cook days").get_by_role("link")
+    assert tabs.count() >= 2, tabs.all_inner_texts()
+    tabs.nth(1).click()
+    expect(page).to_have_url(re.compile(r"day=\d{4}-\d{2}-\d{2}"))
+    expect(page.get_by_role("main").get_by_role("checkbox").first).to_be_visible()
+    if not site.hosted:
+        expect(rice(page)).to_have_count(0)  # the Day 6 batch is chili, no rice
+
+
+@pytest.mark.costly
+def test_checks_and_edits_survive_a_plan_edit_and_a_new_login(site):
+    page = site.new_page()
+    account, plan = plan_account(site, page)
+    week1, week2 = next_sunday(1), next_sunday(2)
+    place_plan(page, plan, week1)
+    place_plan(page, plan, week2)
+
+    open_shopping(page, week1)
+    edit_amount(page, rice_amount(page), "500")
+    rice(page).click()
+    expect(rice(page)).to_be_checked()
+    add_item(page, "Paper towels")
+
+    # The other Sunday's rice keeps its own amount and stays unchecked.
+    open_shopping(page, week2)
+    expect(rice(page)).to_have_count(1)
+    expect(rice(page)).not_to_be_checked()
+    if not site.hosted:
+        expect(rice_amount(page)).to_have_attribute("aria-label", re.compile(r", 330 g$"))
+
+    # Edit the plan: Sunday dinner becomes soup. Rice is still needed for the tofu bowl, so the
+    # line stays, with its check and edited amount.
+    place_recipe(page, recipe_pk(page, "Red lentil soup"), week1, choice="Replace")
+    assert day_meals(page, week1) == ["Red lentil soup"]
+    if not site.hosted:
+        from planning.models import ShoppingItem
+
+        [line] = ShoppingItem.objects.filter(cook_date=week1, ingredient__slug="sample-white-rice")
+        assert line.amount < 330, line.amount  # recalculated for the tofu bowl alone
+        assert (line.user_amount, line.checked) == (500, True)
+    open_shopping(page, week1)
+    expect(rice(page)).to_be_checked()
+    expect(rice_amount(page)).to_have_attribute("aria-label", re.compile(r", 500 g$"))
+
+    log_out(page)
+    log_in(page, account)
+    open_shopping(page, week1)
+    expect(rice(page)).to_be_checked()
+    expect(rice_amount(page)).to_have_attribute("aria-label", re.compile(r", 500 g$"))
+    expect(page.get_by_role("checkbox", name="Paper towels")).to_be_visible()
+    open_shopping(page, week2)
+    expect(rice(page)).not_to_be_checked()
+
+
+@pytest.mark.costly
+def test_added_item_check_persists_and_clears(site):
+    page = site.new_page()
+    account, plan = plan_account(site, page)
+    place_plan(page, plan, next_sunday())
+    open_shopping(page)
+    add_item(page, "Paper towels")
+    towels = page.get_by_role("checkbox", name="Paper towels")
+    towels.click()
+    expect(towels).to_be_checked()
+
+    log_out(page)
+    log_in(page, account)
+    open_shopping(page)
+    bought = page.get_by_role("region", name="Bought")
+    expect(bought.get_by_role("checkbox", name="Paper towels")).to_be_checked()
+
+    page.get_by_role("button", name="Clear bought").click()
+    expect(page.get_by_role("checkbox", name="Paper towels")).to_have_count(0)
