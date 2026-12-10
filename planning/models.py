@@ -86,11 +86,16 @@ class UsesSealedVersion:
     """Saving a row that points at an unsealed recipe version fails. Bulk writes skip this."""
 
     def save(self, *args, **kwargs):
-        self.check_version_sealed()
+        # A save that names its fields and leaves the version out (a state change) skips the
+        # check, so it doesn't load the version row each time.
+        fields = kwargs.get("update_fields")
+        if fields is None or {"recipe_version", "recipe_version_id"} & set(fields):
+            self.check_version_sealed()
         super().save(*args, **kwargs)
 
     def check_version_sealed(self):
-        if not self.recipe_version.sealed:
+        """A missing version is skipped: the field's own required check reports it."""
+        if self.recipe_version_id and not self.recipe_version.sealed:
             raise ValidationError(
                 {"recipe_version": "Use a saved recipe version: seal it before planning with it."}
             )
@@ -142,7 +147,7 @@ class PlanTemplate(models.Model):
         return self.name or f"Plan {self.pk}"
 
     def clean(self):
-        if any(day >= self.days for day in self.cook_days or []):
+        if self.days is not None and any(day >= self.days for day in self.cook_days or []):
             raise ValidationError({"cook_days": "Cook days fall inside the plan."})
 
 
@@ -175,9 +180,13 @@ class TemplateMeal(UsesSealedVersion, models.Model):
         return f"Day {self.day + 1} {self.slot}: {self.recipe_version}"
 
     def clean(self):
-        if self.day >= self.template.days:
-            raise ValidationError({"day": "The meal falls outside the plan."})
-        _check_version_visible(self.recipe_version, self.template.household_id)
+        # Checks that need a missing field are skipped; field validation reports the field.
+        if self.template_id:
+            if self.day is not None and self.template.days is not None:
+                if self.day >= self.template.days:
+                    raise ValidationError({"day": "The meal falls outside the plan."})
+            if self.recipe_version_id:
+                _check_version_visible(self.recipe_version, self.template.household_id)
         self.check_version_sealed()
 
 
@@ -231,10 +240,16 @@ class MealPlan(models.Model):
         return self.start_date + datetime.timedelta(days=self.days - 1)
 
     def clean(self):
-        if self.source_template and self.source_template.household_id != self.household_id:
+        if (
+            self.household_id
+            and self.source_template
+            and self.source_template.household_id != self.household_id
+        ):
             raise ValidationError({"source_template": "That plan belongs to another household."})
-        if self.days and any(
-            not self.start_date <= day <= self.end_date for day in self.cook_dates or []
+        if (
+            self.days
+            and self.start_date
+            and any(not self.start_date <= day <= self.end_date for day in self.cook_dates or [])
         ):
             raise ValidationError({"cook_dates": "Cook dates fall inside the plan."})
 
@@ -265,10 +280,14 @@ class Meal(UsesSealedVersion, models.Model):
         return f"{self.date} {self.slot}: {self.recipe_version}"
 
     def clean(self):
-        plan = self.plan
-        if not plan.start_date <= self.date <= plan.end_date:
-            raise ValidationError({"date": "The meal falls outside the plan."})
-        _check_version_visible(self.recipe_version, plan.household_id)
+        # Checks that need a missing field are skipped; field validation reports the field.
+        if self.plan_id:
+            plan = self.plan
+            if self.date and plan.start_date and plan.days:
+                if not plan.start_date <= self.date <= plan.end_date:
+                    raise ValidationError({"date": "The meal falls outside the plan."})
+            if self.recipe_version_id:
+                _check_version_visible(self.recipe_version, plan.household_id)
         self.check_version_sealed()
 
 
@@ -307,7 +326,8 @@ class CookingBatch(UsesSealedVersion, models.Model):
         return f"{self.recipe_version} on {self.cook_date}"
 
     def clean(self):
-        _check_version_visible(self.recipe_version, self.plan.household_id)
+        if self.plan_id and self.recipe_version_id:
+            _check_version_visible(self.recipe_version, self.plan.household_id)
         self.check_version_sealed()
 
 
@@ -358,7 +378,7 @@ class MealAllocation(models.Model):
 
     def clean(self):
         consumer = self.meal or self.consumer_batch
-        if consumer is not None and consumer.plan_id != self.batch.plan_id:
+        if self.batch_id and consumer is not None and consumer.plan_id != self.batch.plan_id:
             raise ValidationError("An allocation stays inside one plan.")
 
 
@@ -404,6 +424,8 @@ class PrepTask(models.Model):
         return f"{self.batch}: {target}"
 
     def clean(self):
+        if not self.batch_id:
+            return
         if self.step_id and self.step.version_id != self.batch.recipe_version_id:
             raise ValidationError({"step": "The step belongs to another recipe."})
         if self.meal_id and self.meal.plan_id != self.batch.plan_id:
@@ -483,6 +505,8 @@ class ShoppingItem(models.Model):
         return self.name or str(self.ingredient)
 
     def clean(self):
+        if not self.household_id:
+            return
         if self.plan_id and self.plan.household_id != self.household_id:
             raise ValidationError({"plan": "That plan belongs to another household."})
         if self.ingredient_id:
