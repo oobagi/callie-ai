@@ -285,3 +285,12 @@ def test_production_trusts_the_proxy_https_header():
 
 def test_reset_links_are_set_to_https():
     assert settings.ACCOUNT_DEFAULT_HTTP_PROTOCOL == "https"
+
+
+def test_reset_email_is_written_as_callie(client, user, resend):
+    client.post("/accounts/password/reset/", {"email": EMAIL})
+    [(_, body)] = sent(resend)
+    assert body["subject"] == "Reset your Callie password"
+    assert "Callie account" in body["text"]
+    assert "Hello from" not in body["text"]
+    assert reset_link(body["text"])
