@@ -13,7 +13,7 @@
           <input class="eater-row__name{% if row.name_error %} is-invalid{% endif %}" type="text" id="id_name-{{ forloop.counter0 }}" name="name-{{ forloop.counter0 }}" value="{{ row.name }}" maxlength="80" placeholder="Name" autocomplete="off"{% if row.name_error %} aria-invalid="true" aria-describedby="id_name-{{ forloop.counter0 }}_error"{% endif %}>
           <span class="eater-row__portion" id="portion-label-{{ forloop.counter0 }}" data-portion-label>{{ row.label }}</span>
         </div>
-        <c-onboarding.stepper name="portion-{{ forloop.counter0 }}" value="{{ row.portion }}" label="Portion for {{ row.name|default:'this person' }}" min="0.25" max="5" step="0.25" :fraction="True" describes="portion-label-{{ forloop.counter0 }}" error="{{ row.portion_error }}" />
+        <c-number-stepper name="portion-{{ forloop.counter0 }}" value="{{ row.portion }}" label="Portion for {{ row.name|default:'this person' }}" min="0.25" max="5" step="0.25" :fraction="True" describes="portion-label-{{ forloop.counter0 }}" error="{{ row.portion_error }}" />
         {% if forloop.first %}
           <span class="eater-row__remove" aria-hidden="true"></span>
         {% else %}

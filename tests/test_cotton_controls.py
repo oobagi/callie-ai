@@ -309,3 +309,83 @@ def test_checked_false_overrides_the_bound_value():
     )
     assert " checked" in render('<c-checkbox name="x" checked>X</c-checkbox>')
     assert " checked" not in render('<c-checkbox name="x">X</c-checkbox>')
+
+
+# Penpot match (#40): shared tokens and components
+
+
+def test_tokens_carry_the_penpot_divider_and_popup_shadows():
+    css = (ROOT / "static/css/tokens.css").read_text()
+    light = css.split('[data-bs-theme="light"] {')[1].split("}")[0]
+    dark = css.split('[data-bs-theme="dark"] {')[1].split("}")[0]
+    assert "--divider: #EEEAE4;" in light and "--divider: #2B2B2B;" in dark
+    assert "--segment-divider:" in light and "--segment-divider:" in dark
+    assert "--shadow-dialog: 0 0.5rem 2rem" in light and "--shadow-sheet: 0 -0.25rem 1.5rem" in dark
+    assert "--sidebar-width: 5.5rem;" in css and "--page-gutter-app: 4.75rem;" in css
+    base = (ROOT / "static/css/base.css").read_text()
+    assert "--divider:" not in base and "--sidebar-width:" not in base
+
+
+def test_search_field_escapes_the_query():
+    html = render('<c-search-field name="q" value="{{ v }}" label="Search recipes" />', v=ATTACK)
+    assert 'class="search-field__input" type="search" name="q"' in html
+    assert 'value="&quot;x&quot; onfocus=&quot;alert(1)&quot;"' in html
+    assert 'value="a&amp;b"' in render(
+        '<c-search-field name="q" value="{{ v }}" label="S" />', v="a&b"
+    )
+
+
+def test_segmented_tabs_and_number_stepper_render():
+    html = render(
+        '<c-segmented-tabs label="View" compact>'
+        '<c-segmented-tab name="view" value="today" checked>Today</c-segmented-tab>'
+        '<c-segmented-tab name="view" value="calendar">Calendar</c-segmented-tab>'
+        "</c-segmented-tabs>"
+        '<c-number-stepper name="portion" value="1.5" label="Portion size" />'
+    )
+    assert 'class="segmented segmented--compact " role="radiogroup" aria-label="View"' in html
+    assert 'type="radio" name="view" value="today" checked' in html
+    assert 'class="stepper" data-stepper' in html and 'aria-label="Portion size"' in html
+
+
+def test_toast_is_a_pill_with_an_optional_action():
+    html = render(
+        '<c-toast>Deleted rice<c-slot name="action"><c-button size="xs">Undo</c-button>'
+        "</c-slot></c-toast>"
+    )
+    action = html.split('<div class="toast__action">')[1]
+    assert 'class="btn btn-primary btn-xs' in action and "Undo" in action
+    # Undo and error toasts can be closed early; a plain one just times out.
+    assert 'class="toast__close"' in html and "toast__icon" not in html
+    assert 'class="toast__close"' in render('<c-toast tone="error">Nope</c-toast>')
+    assert "toast__close" not in render("<c-toast>Saved</c-toast>")
+
+
+def test_password_field_toggle_and_error_summary(client, db):
+    html = client.get(reverse("account_login")).content.decode()
+    assert 'class="password-field__toggle"' in html and 'aria-label="Show password"' in html
+    # The state is read from aria-pressed alone, so the label stays put.
+    assert "Hide password" not in html
+    html = client.post(reverse("account_login"), {"login": "", "password": ""}).content.decode()
+    assert 'class="form-error-summary"' in html and "alert-danger" not in html
+
+
+def test_site_footer_and_account_menu_match_the_design(client, user):
+    html = client.get(reverse("accounts:about")).content.decode()
+    footer = html.split('<footer class="site-footer">')[1].split("</footer>")[0]
+    assert "© 2026 Callie AI" in footer and "github.com/oobagi/callie-ai" in footer
+    client.force_login(user)
+    html = client.get(reverse("planning:planner")).content.decode()
+    menu = html.split('class="menu dropup')[1].split("</ul>")[0]
+    assert 'class="account-menu__header"' in menu and 'role="separator"' in menu
+
+
+def test_segmented_tabs_take_a_visible_label():
+    html = render(
+        '<c-segmented-tabs labelledby="diet-0" compact>'
+        '<c-segmented-tab name="strict" value="must" checked="1">Must</c-segmented-tab>'
+        '<c-segmented-tab name="strict" value="prefer" checked="">Prefer</c-segmented-tab>'
+        "</c-segmented-tabs>"
+    )
+    assert 'aria-labelledby="diet-0"' in html and "aria-label=" not in html
+    assert html.count(" checked") == 1

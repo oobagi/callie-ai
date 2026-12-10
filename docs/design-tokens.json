@@ -38,6 +38,8 @@
       "accentText": "#1E7B34",
       "backgroundFade": "rgba(255, 252, 247, 0)",
       "cardMuted": "rgba(0, 0, 0, 0.05)",
+      "divider": "#EEEAE4",
+      "segmentDivider": "rgba(0, 0, 0, 0.13)",
       "selectionBackground": "#FFFCF7",
       "shadowSm": "rgba(0, 0, 0, 0.06)",
       "shadowMd": "rgba(0, 0, 0, 0.12)"
@@ -68,6 +70,8 @@
       "accentText": "#34C759",
       "backgroundFade": "rgba(18, 18, 18, 0)",
       "cardMuted": "rgba(255, 255, 255, 0.05)",
+      "divider": "#2B2B2B",
+      "segmentDivider": "rgba(255, 255, 255, 0.16)",
       "selectionBackground": "#252525",
       "shadowSm": "rgba(0, 0, 0, 0)",
       "shadowMd": "rgba(0, 0, 0, 0.4)"
@@ -107,6 +111,9 @@
     },
     "desktopGutter": 120,
     "desktopGutterNarrow": 360,
+    "appGutter": 76,
+    "appGutterNarrow": 316,
+    "sidebarWidth": 88,
     "pageBottom": 128,
     "labelIndent": {
       "input": 16,
@@ -179,7 +186,9 @@
   "shadows": {
     "none": "none",
     "sm": "0 2px 8px rgba(0,0,0,0.06)",
-    "md": "0 8px 24px rgba(0,0,0,0.12)"
+    "md": "0 8px 24px rgba(0,0,0,0.12)",
+    "dialog": "0 8px 32px rgba(0,0,0,0.12)",
+    "sheet": "0 -4px 24px rgba(0,0,0,0.12)"
   },
   "components": {
     "button": {
