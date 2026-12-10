@@ -308,6 +308,24 @@ def _equipment_image(slug: str) -> str:
     return path if finders.find(path) else ""
 
 
+def equipment_tiles(batches, household) -> list[EquipmentTile]:
+    """Every piece of equipment the batches use (components included), with whether the
+    household has it. Sorted by name. The Prep page and the plan page share it."""
+    seen = {}
+    for batch in batches:
+        for equipment in batch.recipe_version.equipment.all():
+            seen.setdefault(equipment.pk, equipment)
+    owned = set(
+        OwnedEquipment.objects.filter(household=household, equipment_id__in=seen).values_list(
+            "equipment_id", flat=True
+        )
+    )
+    return [
+        EquipmentTile(e, _equipment_image(e.slug), e.pk in owned)
+        for e in sorted(seen.values(), key=lambda e: e.name)
+    ]
+
+
 def build_page(household, date: datetime.date, units: str = METRIC) -> PrepPage:
     """The Prep page for one date. Rows keep the services' order, plan by plan."""
     page = PrepPage(date=date)
@@ -356,19 +374,7 @@ def build_page(household, date: datetime.date, units: str = METRIC) -> PrepPage:
         page.hands_off_min += item.hands_off_min
 
     # You'll need: every piece of equipment the day's cooking uses.
-    seen = {}
-    for batch in cook_batches:
-        for equipment in batch.recipe_version.equipment.all():
-            seen.setdefault(equipment.pk, equipment)
-    owned = set(
-        OwnedEquipment.objects.filter(household=household, equipment_id__in=seen).values_list(
-            "equipment_id", flat=True
-        )
-    )
-    page.equipment = [
-        EquipmentTile(e, _equipment_image(e.slug), e.pk in owned)
-        for e in sorted(seen.values(), key=lambda e: e.name)
-    ]
+    page.equipment = equipment_tiles(cook_batches, household)
 
     # Storage: each recipe cooked today, once.
     titles = set()

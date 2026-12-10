@@ -142,7 +142,7 @@
   font-size: var(--text-footnote);
 }
 
-/* The Date Navigator (its base styles live with the Planner). */
+/* The week row: Place styles its own Date Navigator (no pill). */
 .place__weeks {
   display: flex;
   align-items: center;
