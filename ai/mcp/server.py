@@ -146,7 +146,7 @@ def _kind(metadata) -> str:
         return "heavy"
     if metadata.get("read_only"):
         return "read"
-    return "asks_first" if metadata.get("asks_first") else "write"
+    return "asks_first" if metadata.get("asks_first") or metadata.get("may_ask") else "write"
 
 
 async def _tools(caller: Caller, ctx: RunContext[CallieDeps]):
