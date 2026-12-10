@@ -179,7 +179,13 @@ def test_a_call_marks_the_agent_used(client, sp):
 def test_the_shared_tool_set_is_served(client, sp):
     token = give_token(sp.household.owner)
     tools = tool_list(client, token)
-    assert set(tools) >= set(ai_tools.callie_tools.tools)
+    served = {
+        name
+        for name, tool in ai_tools.callie_tools.tools.items()
+        if not (tool.metadata or {}).get("heavy_work")
+    }
+    assert set(tools) == served
+    assert {"generate_plan", "rework_plan"}.isdisjoint(tools)
     assert tools["read_usage_left"]["annotations"]["readOnlyHint"] is True
     result = call(client, token, "read_usage_left")
     assert result["structuredContent"]["data"]["plans_left"] == 5

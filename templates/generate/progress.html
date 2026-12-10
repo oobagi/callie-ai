@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Generating (#36): Callie, the run's progress rows (polled), and Cancel. The rows keep their size
+as they tick, so nothing moves while the run goes.
+{% endcomment %}
+{% block title %}New plan{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
+{% block topbar_title %}New plan{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block dock %}<c-ask-dock placeholder="Ask Callie anything..." desktop_placeholder="Ask Callie anything about your meals..." />{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/generate.css' %}">{% endblock %}
+{% block content %}
+  <section class="generating" aria-labelledby="generating-title">
+    <img class="generating__mascot" src="{% static 'img/callie.png' %}" alt="" width="160" height="140">
+    <div class="generating__text">
+      <h1 class="generating__title" id="generating-title">{% if stopping %}Stopping...{% else %}Making your plan...{% endif %}</h1>
+      <p class="generating__sub">{% if stopping %}Nothing will be saved.{% else %}Usually under a minute. You can leave this page.{% endif %}</p>
+    </div>
+    <div class="generating__steps" aria-live="polite">{% include "generate/_progress.html" %}</div>
+    <form method="post" action="{% url 'planning:generate_cancel' run.pk %}" class="generating__cancel">
+      {% csrf_token %}
+      <c-button type="submit" variant="ghost" size="md" :disabled="stopping">Cancel</c-button>
+    </form>
+  </section>
+{% endblock %}
