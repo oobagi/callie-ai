@@ -6,6 +6,10 @@
   },
   "postCreateCommand": "pip install --user uv && cp -n .env.example .env && make setup",
   "postStartCommand": "make db",
+  "containerEnv": {
+    "ALLOWED_HOSTS": "localhost,127.0.0.1,.app.github.dev",
+    "CSRF_TRUSTED_ORIGINS": "https://*.app.github.dev"
+  },
   "customizations": {
     "vscode": {
       "extensions": ["ms-python.python", "ms-python.vscode-pylance", "charliermarsh.ruff"]
