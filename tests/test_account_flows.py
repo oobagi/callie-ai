@@ -17,8 +17,8 @@ EMAIL = "cook@example.com"
 
 
 @pytest.fixture(autouse=True)
-def clear_rate_limits():
-    # allauth keeps rate-limit counters in the cache.
+def clear_rate_limits(db):
+    # allauth keeps rate-limit counters in the cache, which is database-backed (#47).
     cache.clear()
     yield
     cache.clear()
