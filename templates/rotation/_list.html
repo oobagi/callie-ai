@@ -2,7 +2,7 @@
 The switch and the rows (docs/schedules.md#the-rotation-page). htmx swaps this whole block after a
 drag, since a new order changes the weeks. Each row's menu and Skip confirm live here too.
 {% endcomment %}
-<div id="rotation-list" class="rotation-list{% if not is_on %} is-off{% endif %}" data-callie-refresh="rotation">
+<div id="rotation-list" class="rotation-list{% if not is_on %} is-off{% endif %}">
   <form class="rotation-switch" method="post" action="{% url 'rotation:switch' %}" data-rotation-switch>
     {% csrf_token %}
     <input type="hidden" name="on" value="{% if is_on %}0{% else %}1{% endif %}">
@@ -18,7 +18,7 @@ drag, since a new order changes the weeks. Each row's menu and Skip confirm live
 
   <ul class="list-card rotation-rows" role="list" data-rotation-rows>
     {% for row in rows %}
-      <li class="rotation-rows__row" data-move-url="{% url 'rotation:move' row.entry.pk %}">
+      <li class="rotation-rows__row" data-callie-item="{{ row.entry.pk }}" data-move-url="{% url 'rotation:move' row.entry.pk %}">
         <c-rotation.item :row="row" :handle="True">
           {% if row.review_url %}
             <a class="rotation-item__link" href="{{ row.review_url }}">Review</a>

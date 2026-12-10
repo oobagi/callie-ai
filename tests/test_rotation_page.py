@@ -97,11 +97,18 @@ def test_rows_show_their_weeks_and_results_in_order(sp, owner):
 
 
 def test_the_rows_refresh_when_callie_changes_the_rotation(sp, owner):
-    rotate(sp, sp.template)
+    entry = rotate(sp, sp.template).entries.first()
 
     page = get(owner)
 
-    assert 'id="rotation-list"' in page
+    assert page.count('data-callie-refresh="rotation"') == 1
+    assert f'data-callie-item="{entry.pk}"' in page
+
+
+def test_an_empty_rotation_still_refreshes_when_callie_adds_a_plan(owner):
+    page = get(owner)
+
+    assert "No rotation yet" in page
     assert page.count('data-callie-refresh="rotation"') == 1
 
 
