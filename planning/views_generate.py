@@ -579,10 +579,12 @@ def _slot_label(meal):
     return MealSlot(meal.slot).label if meal.slot in MealSlot.values else meal.slot.title()
 
 
-def _preview(request, household, run):
+def _preview(request, household, run, *, start=None, review=None):
+    """The preview page. A rotation week's draft (#45) passes its week's `start` and `review`:
+    the Approve and Discard URLs that replace Save and Discard."""
     preview = draft_preview(run)
     template = preview.plan
-    start = _start_for(request, run)
+    start = start or _start_for(request, run)
     members = list(household.members.order_by("position", "pk"))
     edit_url = reverse("planning:plan", args=[template.pk])
 
@@ -658,5 +660,10 @@ def _preview(request, household, run):
         prep_days=[(day + 1, preview.prep[day]) for day in sorted(preview.prep)],
         groceries=_groceries(template),
         edit_url=edit_url,
+        review=review,
+        save_url=review["save_url"] if review else reverse("planning:generate_save", args=[run.pk]),
+        discard_url=(
+            review["discard_url"] if review else reverse("planning:generate_discard", args=[run.pk])
+        ),
     )
     return render(request, "generate/preview.html", context)

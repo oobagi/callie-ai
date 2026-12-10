@@ -11,6 +11,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 from accounts.models import Household
+from ai.models import GenerationRun, RunKind, RunState
 from catalog.models import RecipeVersion
 from planning.models import Meal, MealPlan, PlanState, PrepTask, ShoppingItem
 from planning.services.shopping import household_shopping, rebuild_shopping, set_item_checked
@@ -220,15 +221,17 @@ def test_summary_counts_items_left_to_buy(sp, owner):
 
 def test_summary_links_a_waiting_rotation_draft(sp, owner):
     rotation = Rotation.objects.create(household=sp.household)
-    RotationRun.objects.create(
-        rotation=rotation,
-        week_start=MONDAY + datetime.timedelta(days=7),
-        result=RunResult.DRAFT_WAITING,
+    week = MONDAY + datetime.timedelta(days=7)
+    ai_run = GenerationRun.objects.create(
+        household=sp.household, kind=RunKind.ROTATION, state=RunState.READY, week_start=week
+    )
+    run = RotationRun.objects.create(
+        rotation=rotation, week_start=week, result=RunResult.DRAFT_WAITING, generation_run=ai_run
     )
     with at(MONDAY):
         _, html = page(owner, reverse("planning:planner"))
     assert "Next week&#x27;s draft is" in html
-    assert f'href="{reverse("rotation:rotation")}">ready to review' in html
+    assert f'href="{reverse("rotation:review", args=[run.pk])}">ready to review' in html
 
 
 def test_summary_on_cook_day_offers_prep(sp, owner):
