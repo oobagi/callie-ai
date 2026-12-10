@@ -75,8 +75,7 @@ What a script can't do on the live site. `SITE` is
    scripts/prod-manage.sh shell -c "from rotation.services.placement import place_rotation_weeks as p; print(len(p()))"
    ```
 
-   Reviewing the "New plan from Callie" row waits on PR #185. The row needs a day for its
-   draft: after the task runs, open `SITE/rotation/` and confirm "Draft waiting" until you approve
+   The "New plan from Callie" row needs a day for its draft: after the task runs, open `SITE/rotation/` and confirm "Draft waiting" until you approve
    it.
 10. **Ownership and limits:** scripted. The 6th-plan check spends 5 real generations.
 11. **Own agent:** the scripts register a client, approve it on the Connect agent page, change a

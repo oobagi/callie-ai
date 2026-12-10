@@ -11,7 +11,6 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import waits_on
 from .flows import day_meals, next_monday, plan_account
 
 
@@ -118,7 +117,6 @@ def test_rotation_page_a_a_b_skip_and_switch(site):
 
 
 @pytest.mark.costly
-@waits_on("PR #185")
 def test_callie_row_waits_for_approval(site):
     page = site.new_page()
     plan_account(site, page)
