@@ -35,8 +35,21 @@ revision_prefix="$SERVICE-${sha:0:12}-"
 point_worker() {
   log "Worker VM: switch to $image"
   gcloud compute instances add-metadata "$WORKER_VM" --zone="$ZONE" \
-    --metadata="callie-image=$image" >/dev/null
-  if ! gcloud compute ssh "$WORKER_VM" --zone="$ZONE" --tunnel-through-iap --quiet \
+    --metadata="callie-image=$image,callie-ai-model=$PROD_AI_MODEL,callie-ai-plan-model=$PROD_AI_PLAN_MODEL" \
+    >/dev/null
+  # The VM writes its scripts from cloud-init at boot, so a changed cloud-init file needs a
+  # reboot, not a service restart. Its hash in metadata says whether the VM has this one.
+  local init=deploy/gcloud/worker-cloud-init.yaml want have
+  want=$(shasum -a 256 "$init" | cut -c1-64)
+  have=$(gcloud compute instances describe "$WORKER_VM" --zone="$ZONE" \
+    --format='value(metadata.items.callie-init-sha256)' 2>/dev/null || true)
+  if [[ "$want" != "$have" ]]; then
+    echo "cloud-init changed; rebooting the worker to apply it"
+    gcloud compute instances add-metadata "$WORKER_VM" --zone="$ZONE" \
+      --metadata="callie-init-sha256=$want" --metadata-from-file=user-data="$init" >/dev/null
+    gcloud compute instances stop "$WORKER_VM" --zone="$ZONE" >/dev/null
+    gcloud compute instances start "$WORKER_VM" --zone="$ZONE" >/dev/null
+  elif ! gcloud compute ssh "$WORKER_VM" --zone="$ZONE" --tunnel-through-iap --quiet \
       --command='sudo systemctl restart callie-worker.service' 2>/dev/null; then
     # stop is a clean shutdown: systemd stops the worker, which gets SIGTERM to drain.
     echo "SSH failed; stopping and starting the VM instead"
@@ -88,8 +101,10 @@ gcloud sql backups create --instance="$SQL_INSTANCE" --description="before deplo
 # Same settings for the job and the service. libpq reads PGHOST (the Cloud SQL socket
 # directory Cloud Run mounts) and PGPASSWORD, so DATABASE_URL carries neither.
 # RESEND_API_KEY makes settings send reset email through Resend (EMAIL_BACKEND is the fallback).
+# ANTHROPIC_API_KEY is read by PydanticAI's Anthropic provider for AI_MODEL and AI_PLAN_MODEL.
 secrets="SECRET_KEY=$SECRET_KEY_SECRET:latest,PGPASSWORD=$DB_PASSWORD_SECRET:latest"
 secrets="$secrets,RESEND_API_KEY=$RESEND_KEY_SECRET:latest"
+secrets="$secrets,ANTHROPIC_API_KEY=$ANTHROPIC_KEY_SECRET:latest"
 common=(--region="$REGION" --image="$image" --service-account="$SA"
   --set-cloudsql-instances="$SQL_CONNECTION" --set-secrets="$secrets" --cpu=1 --memory=512Mi)
 env_file=$(mktemp)
@@ -109,7 +124,8 @@ TRUST_X_FORWARDED_PROTO: "True"
 SECURE_SSL_REDIRECT: "True"
 SECURE_HSTS_SECONDS: "3600"
 WEB_CONCURRENCY: "2"
-AI_MODEL: "test"
+AI_MODEL: "$PROD_AI_MODEL"
+AI_PLAN_MODEL: "$PROD_AI_PLAN_MODEL"
 EMAIL_BACKEND: "django.core.mail.backends.dummy.EmailBackend"
 DEFAULT_FROM_EMAIL: "$FROM_EMAIL"
 SITE_URL: "https://$service_host"
