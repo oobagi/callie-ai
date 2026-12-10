@@ -1,0 +1,68 @@
+{% comment %}
+The switch and the rows (docs/schedules.md#the-rotation-page). htmx swaps this whole block after a
+drag, since a new order changes the weeks. Each row's menu and Skip confirm live here too.
+{% endcomment %}
+<div id="rotation-list" class="rotation-list{% if not is_on %} is-off{% endif %}">
+  <form class="rotation-switch" method="post" action="{% url 'rotation:switch' %}" data-rotation-switch>
+    {% csrf_token %}
+    <input type="hidden" name="on" value="{% if is_on %}0{% else %}1{% endif %}">
+    <label class="rotation-switch__text" for="rotation-on">
+      <span class="rotation-switch__title">Repeat every week</span>
+      <span class="rotation-switch__sub">{% if is_on %}Callie adds each week's plan to your planner a week ahead.{% else %}Off. Nothing new goes on your planner.{% endif %}</span>
+    </label>
+    <span class="form-check form-switch rotation-switch__control">
+      <input class="form-check-input" type="checkbox" role="switch" id="rotation-on"{% if is_on %} checked{% endif %}>
+    </span>
+    <noscript><c-button type="submit" variant="secondary" size="sm">{% if is_on %}Turn off{% else %}Turn on{% endif %}</c-button></noscript>
+  </form>
+
+  <ul class="list-card rotation-rows" role="list" data-rotation-rows>
+    {% for row in rows %}
+      <li class="rotation-rows__row" data-move-url="{% url 'rotation:move' row.entry.pk %}">
+        <c-rotation.item :row="row" :handle="True">
+          {% if row.review_url %}
+            <a class="rotation-item__link" href="{{ row.review_url }}">Review</a>
+          {% elif row.can_retry %}
+            <form method="post" action="{% url 'rotation:retry' row.week.start.isoformat %}">{% csrf_token %}<c-button type="submit" variant="secondary" size="sm">Try again</c-button></form>
+          {% else %}
+            <c-menu align="end" label="Row actions" title="{{ row.name }}" class="rotation-menu">
+              <c-slot name="trigger">
+                <button type="button" class="rotation-item__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="More for {{ row.name }}"><c-icon name="ellipsis" /></button>
+              </c-slot>
+              {% if row.open_url %}<c-menu-item icon="file-text" href="{{ row.open_url }}">Open plan</c-menu-item>{% endif %}
+              {% if row.can_unskip %}
+                <c-menu-item icon="undo-2" type="submit" form="rotation-unskip-{{ row.entry.pk }}">Don't skip</c-menu-item>
+              {% elif row.can_skip and row.on_planner %}
+                <c-menu-item icon="step-forward" data-bs-toggle="modal" data-bs-target="#rotation-skip-{{ row.entry.pk }}">Skip {{ row.week }}</c-menu-item>
+              {% elif row.can_skip %}
+                <c-menu-item icon="step-forward" type="submit" form="rotation-skip-form-{{ row.entry.pk }}">Skip {{ row.week }}</c-menu-item>
+              {% endif %}
+              <c-menu-item icon="trash" :danger="True" type="submit" form="rotation-remove-{{ row.entry.pk }}">Remove from rotation</c-menu-item>
+            </c-menu>
+          {% endif %}
+        </c-rotation.item>
+        <form id="rotation-remove-{{ row.entry.pk }}" method="post" action="{% url 'rotation:remove' row.entry.pk %}" hidden>{% csrf_token %}</form>
+        {% if row.week %}
+          <form id="rotation-skip-form-{{ row.entry.pk }}" method="post" action="{% url 'rotation:skip' row.week.start.isoformat %}" hidden>{% csrf_token %}</form>
+          <form id="rotation-unskip-{{ row.entry.pk }}" method="post" action="{% url 'rotation:unskip' row.week.start.isoformat %}" hidden>{% csrf_token %}</form>
+        {% endif %}
+      </li>
+    {% endfor %}
+    <li class="rotation-rows__add">
+      <button type="button" class="rotation-add" data-bs-toggle="modal" data-bs-target="#rotation-picker"><c-icon name="plus" />Add a plan</button>
+    </li>
+  </ul>
+  {% if first_name %}<p class="rotation-list__after">Then it starts over with {{ first_name }}.</p>{% endif %}
+
+  {% for row in rows %}
+    {% if row.can_skip and row.on_planner %}
+      <c-dialog id="rotation-skip-{{ row.entry.pk }}" title="Skip {{ row.week }}?">
+        {{ row.name }} comes off your planner for that week.
+        <c-slot name="actions">
+          <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+          <form method="post" action="{% url 'rotation:skip' row.week.start.isoformat %}">{% csrf_token %}<input type="hidden" name="confirm" value="1"><c-button type="submit" variant="danger" size="md">Skip week</c-button></form>
+        </c-slot>
+      </c-dialog>
+    {% endif %}
+  {% endfor %}
+</div>
