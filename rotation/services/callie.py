@@ -8,11 +8,15 @@
   limit reached."), and Try again (`edits.retry_week`) reruns it if the limit allows.
 - `sync_callie_weeks` brings waiting weeks up to date with their AI runs: a run that failed or
   was cancelled makes the week failed with its reason (it wrote no plan data), a discarded
-  draft or a week that ended unapproved makes it "not approved". The placement task calls it
-  every hour; pages call it before showing results.
+  draft or a week that ended unapproved makes it "not approved". A draft shorter than the week
+  is over once its last day passes, so it reads "not approved" then too, not a Review button
+  that can't place anything. The placement task calls it every hour; pages call it before
+  showing results.
 - `approve_rotation_draft` saves the draft (`ai.drafts.save_draft`, so it joins Saved plans like
   any approved AI draft) and places it on its week, keeping both meals on every clash. Approving
   after the week started places only the days from today on. Approving twice places once.
+- Don't skip on a week approved before its skip places the saved plan again (`land_approved`):
+  no second AI run.
 - No library mode: nothing picks saved plans on its own.
 """
 
@@ -28,7 +32,8 @@ from ai.drafts import discard_draft, save_draft
 from ai.limits import WEEKLY_PLANS, LimitReached
 from ai.models import GenerationRun, RunKind, RunState
 from ai.runs import start_run
-from planning.models import MealPlan
+from planning.models import ChangeSource, MealPlan, PlanTemplate
+from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor, EditError
 from planning.services.placement import KEEP_BOTH, apply_placement, preview_placement
 from planning.services.prep import rebuild_prep
@@ -40,7 +45,11 @@ _REASON = RotationRun._meta.get_field("reason").max_length
 WEEKLY_LIMIT = "Weekly plan limit reached."
 BAD_REQUEST = "Callie couldn't read this row's request. Remove it and add it again."
 NO_DRAFT = "Callie couldn't make this week's plan."
+DAYS_PASSED = "This plan's days have passed."
+INVALID_PLAN = "This plan has problems to fix before it can be placed."
 GONE = [RunState.FAILED, RunState.CANCELLED]
+# AI run states that have a draft waiting or are still making one.
+LIVE = [RunState.QUEUED, RunState.RUNNING, RunState.WAITING, RunState.READY]
 
 
 def _request(entry: RotationEntry) -> dict:
@@ -62,6 +71,16 @@ def draft_week(household: Household, run: RotationRun, entry: RotationEntry) -> 
         run.generation_run, run.result = ai_run, RunResult.DRAFT_WAITING
 
 
+def _last_day(run: RotationRun, ai_run: GenerationRun) -> datetime.date:
+    """The last day a waiting week's draft can still land: its last plan day, or the week's
+    Sunday if the draft runs the whole week (or isn't ready yet)."""
+    end = week_end(run.week_start)
+    draft = ai_run.draft if ai_run.state == RunState.READY else None
+    if draft is None or draft.days < 1:
+        return end
+    return min(end, run.week_start + datetime.timedelta(days=draft.days - 1))
+
+
 def _sync(run: RotationRun, today: datetime.date) -> bool:
     """Update one waiting week from its AI run. Returns whether it changed."""
     ai_run = run.generation_run
@@ -71,6 +90,8 @@ def _sync(run: RotationRun, today: datetime.date) -> bool:
         run.result, run.reason, run.generation_run = RunResult.FAILED, reason[:_REASON], None
     elif ai_run.state == RunState.DISCARDED or week_end(run.week_start) < today:
         run.result = RunResult.NOT_APPROVED
+    elif _last_day(run, ai_run) < today:
+        run.result, run.reason = RunResult.NOT_APPROVED, DAYS_PASSED
     else:
         return False
     run.save(update_fields=["result", "reason", "generation_run", "updated_at"])
@@ -86,7 +107,7 @@ def sync_callie_weeks(rotation: Rotation, today: datetime.date | None = None) ->
     with transaction.atomic():
         household = Household.objects.select_for_update().get(pk=rotation.household_id)
         today = today or household_today(household)
-        runs = waiting.select_for_update(of=("self",)).select_related("generation_run")
+        runs = waiting.select_for_update(of=("self",)).select_related("generation_run__draft")
         return [run for run in runs if _sync(run, today)]
 
 
@@ -96,7 +117,7 @@ def _from_today(plan: MealPlan, today: datetime.date) -> None:
     plan.meals.filter(date__lt=today).delete()
     first_meal = plan.meals.order_by("date").values_list("date", flat=True).first()
     if first_meal is None:
-        raise EditError("This plan's days have passed.")
+        raise EditError(DAYS_PASSED)
     cook_dates = sorted(day for day in plan.cook_dates if day >= today)
     if not cook_dates or first_meal < cook_dates[0]:
         cook_dates.insert(0, today)
@@ -128,7 +149,7 @@ def approve_rotation_draft(
         today = today or household_today(household)
         locked = (
             RotationRun.objects.select_for_update(of=("self",))
-            .select_related("generation_run", "meal_plan")
+            .select_related("generation_run__draft", "meal_plan")
             .get(pk=run.pk, rotation__household=household)
         )
         ai_run = locked.generation_run
@@ -143,22 +164,56 @@ def approve_rotation_draft(
             if locked.result != RunResult.DRAFT_WAITING:
                 raise EditError(_not_waiting(locked, ai_run))
             template = save_draft(ai_run, actor)
-            start = locked.week_start
-            preview = preview_placement(household, template, start)
-            plan = apply_placement(preview, {c.key: KEEP_BOTH for c in preview.clashes}, actor)
-            if today > start:
+            plan = _place(household, locked, template, actor)
+            if today > locked.week_start:
                 _from_today(plan, today)
-            locked.meal_plan, locked.result, locked.reason = plan, RunResult.PLACED, ""
-            locked.save(update_fields=["meal_plan", "result", "reason", "updated_at"])
             return plan
     # Outside the transaction, so the discard stands.
     raise EditError("This week is skipped.")
+
+
+def _place(
+    household: Household, run: RotationRun, template: PlanTemplate, actor: Actor
+) -> MealPlan:
+    """Place `template` on `run`'s week, keeping both meals on every clash, and mark the week
+    placed."""
+    preview = preview_placement(household, template, run.week_start)
+    plan = apply_placement(preview, {c.key: KEEP_BOTH for c in preview.clashes}, actor)
+    run.meal_plan, run.result, run.reason, run.skipped = plan, RunResult.PLACED, "", False
+    run.save(update_fields=["meal_plan", "result", "reason", "skipped", "updated_at"])
+    return plan
+
+
+def land_approved(household: Household, run: RotationRun) -> MealPlan:
+    """Don't skip on a Callie week whose draft was approved before the skip: place the plan it
+    saved again, so the week reads placed and no second AI run starts. Call inside the edit's
+    transaction with the household row locked, for a week that hasn't started. Raises
+    `EditError` if the plan can't be placed; the caller's transaction then undoes the Don't
+    skip."""
+    actor = Actor(household.owner, ChangeSource.MANUAL)
+    try:
+        with transaction.atomic():
+            return _place(household, run, run.generation_run.draft, actor)
+    except PlanValidationError as error:
+        raise EditError(INVALID_PLAN) from error
+
+
+def has_approved_plan(ai_run: GenerationRun | None) -> bool:
+    """Whether a Callie week's AI run was approved and its saved plan is still there."""
+    return ai_run is not None and ai_run.state == RunState.ACCEPTED and ai_run.draft_id is not None
+
+
+def has_live_draft(ai_run: GenerationRun | None) -> bool:
+    """Whether a Callie week's AI run has a draft waiting, or is still making one."""
+    return ai_run is not None and not ai_run.cancel_requested and ai_run.state in LIVE
 
 
 def _not_waiting(run: RotationRun, ai_run: GenerationRun | None) -> str:
     if run.result == RunResult.FAILED:
         return run.reason or NO_DRAFT
     if run.result == RunResult.NOT_APPROVED:
+        if run.reason:
+            return run.reason
         discarded = ai_run is not None and ai_run.state == RunState.DISCARDED
         return "This draft was discarded." if discarded else "This week is over."
     return "This week has no draft waiting."
