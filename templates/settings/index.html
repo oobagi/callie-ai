@@ -6,7 +6,7 @@
 {% block main_class %}page--narrow{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
 {% block content %}
-  <div class="settings-page settings-page--overview">
+  <div class="settings-page settings-page--overview" data-callie-refresh="household account">
     <h1 class="t-large-title settings-page__title">Settings</h1>
 
     {% for key, title, rows in groups %}

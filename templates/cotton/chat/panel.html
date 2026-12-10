@@ -8,7 +8,9 @@ full screen. Closed until the dock, Cmd+K, or the Callie page opens it (callie.j
   open     render it open (the Callie page)
   ask      a message to send once it opens (the Callie page's `q`)
   leave    where closing goes when the panel is the page itself (the Callie page)
-The thread loads from `ai:chat_thread` the first time the panel opens.
+The thread loads from `ai:chat_thread` the first time the panel opens. Its side and open state
+live in the browser (callie.js; theme.js applies them before first paint). The template is the
+live-update banner callie.js shows in the toast stack when a turn changes a form being edited.
 {% endcomment %}
 <c-vars section="" title="" :context="None" :open="False" ask="" leave="" />
 <div class="callie{% if open %} is-open{% endif %}" id="callie" role="dialog" aria-modal="false" aria-labelledby="callie-title"
@@ -24,4 +26,9 @@ The thread loads from `ai:chat_thread` the first time the panel opens.
     <c-ask-dock :composer="True" />
   </div>
   {% if context %}{{ context|json_script:"callie-context" }}{% endif %}
+  <template id="callie-live-banner">
+    <c-alert tone="success" icon="sparkles" title="Callie changed this page while you were editing." class="live-banner" data-callie-banner>
+      <c-slot name="action"><c-button variant="secondary" size="sm" data-callie-banner-refresh>Refresh</c-button></c-slot>
+    </c-alert>
+  </template>
 </div>
