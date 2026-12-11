@@ -326,3 +326,27 @@ def test_rework_runs_inside_the_turn_and_returns_a_draft(monkeypatch):
     # The dated plan itself is unchanged.
     assert MealPlan.objects.get(pk=sp.plan.pk).revision == 1
     assert turn_status(run)["changed"] == ["library"]
+
+
+@pytest.mark.django_db
+@pytest.mark.trial
+def test_generate_plan_says_the_free_plan_is_used_when_it_loses_the_race(sp, deps, monkeypatch):
+    from ai.limits import trial_plans_limit
+
+    with pytest.raises(ApprovalRequired) as asked:
+        call(
+            build_tools.generate_plan,
+            deps,
+            approved=False,
+            request=PlanRequest(days=1, meals=["dinner"]),
+        )
+    question = asked.value.metadata["question"]
+    assert question == "Make a new 1-day plan? It uses your free plan."
+
+    def lost(*args, **kwargs):  # Another request took the last plan after the check.
+        raise trial_plans_limit()
+
+    monkeypatch.setattr(build_tools, "start_run", lost)
+    error = refused(build_tools.generate_plan, deps, request=PlanRequest(days=1, meals=["dinner"]))
+    assert error["error"] == "limit"
+    assert error["message"] == "You've used your free plan. You can still plan by hand."

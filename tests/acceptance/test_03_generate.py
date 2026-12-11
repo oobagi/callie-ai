@@ -34,7 +34,10 @@ def test_generate_preview_and_save(site):
     site.run_worker()
 
     # Preview: a draft with Meals, Prep, and Groceries (templates/generate/preview.html).
-    expect(page.get_by_text("Draft").first).to_be_visible(timeout=GENERATION_TIMEOUT)
+    expect(page.get_by_role("heading", name="Making your plan...")).to_have_count(
+        0, timeout=GENERATION_TIMEOUT
+    )
+    expect(page.get_by_text("Draft").first).to_be_visible()
     main = page.get_by_role("main")
     grid = main.get_by_role("region", name="Meals")
     expect(grid.get_by_text(re.compile(r"Snack", re.I)).first).to_be_visible()

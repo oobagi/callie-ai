@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% load static %}
 {% comment %}
-New plan when Callie can't start one: already making a plan, or out of plans this week.
+New plan when Callie can't start one: already making a plan, the free plan is used, or out of
+plans this week.
 {% endcomment %}
 {% block title %}New plan{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
@@ -16,6 +17,12 @@ New plan when Callie can't start one: already making a plan, or out of plans thi
         <c-slot name="title">{% if active %}Callie is already making a plan{% else %}Callie is busy{% endif %}</c-slot>
         {% if active %}You can start another one when this plan is ready.{% else %}{{ limit.message }}{% endif %}
         {% if active %}<c-slot name="actions"><c-button size="xs" href="{% url 'planning:generate_run' active.pk %}">See progress</c-button></c-slot>{% endif %}
+      </c-empty-state>
+    {% elif trial %}
+      <c-empty-state icon="calendar-clock">
+        <c-slot name="title">You've used your free plan</c-slot>
+        You can still plan by hand: place a saved plan or add meals yourself.
+        <c-slot name="actions"><c-button size="xs" href="{% url 'planning:place' %}">Place a saved plan</c-button></c-slot>
       </c-empty-state>
     {% else %}
       <c-empty-state icon="calendar-clock">

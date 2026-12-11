@@ -13,7 +13,7 @@ cover the [course requirements](assignment.md#requirement-map) and the main flow
 | 4 | **Math:** one rice batch feeds two meals and raw rice is counted once; servings follow eaters and portion sizes; switching to US units changes display only. | [Data](data.md) |
 | 5 | **Edit:** change a meal's eaters by hand; ask Callie "make Tuesday vegetarian" and it changes the plan and says what changed; asking it to undo restores it. Ask Callie to remove a dated plan; it asks before doing it. Add an exclusion in Settings; affected meals get a badge. | [Library](library.md#editing) |
 | 6 | **Calendar:** place the saved plan in two weeks, each with its own shopping lines and prep. Place a recipe on a taken slot and try Keep existing, Replace, and Keep both; Undo brings back the replaced meal. | [Library](library.md#calendar-placement) |
-| 7 | **Shopping:** lines are combined and grouped by category. Two overlapping plans that both need rice show one rice line. The This week and Next week tabs switch between the next cook days; each shows only what its cook day needs. Edit a quantity, add an item, check items off; edit the plan; checks and edits stay on lines that still exist. Check and edit Sunday’s rice, rebuild and sign back in. Wednesday’s rice retains its own quantity and check, as in the [cook-day example](shopping.md#checks-edits-and-recalculation). | [Shopping](shopping.md) |
+| 7 | **Shopping:** lines are combined and grouped by category. Two overlapping plans that both need rice show one rice line. The week picker moves between calendar weeks; each cook date in the week is its own section and shows only what that date needs. Edit a quantity, add an item, check items off; edit the plan; checks and edits stay on lines that still exist. Check and edit Sunday’s rice, rebuild and sign back in. Wednesday’s rice retains its own quantity and check, as in the [cook-day example](shopping.md#checks-edits-and-recalculation). | [Shopping](shopping.md) |
 | 8 | **Prep:** check off steps on a cook day, log out and back in; progress is kept. A meal past fridge life is frozen automatically with a thaw step the day before; one that can't be frozen warns with "add a cook day". | [Prep](prep.md) |
 | 9 | **Rotation:** a rotation A, A, B lands 7 days ahead; add a plan from a saved plan in one tap; skip a week; turn it off and on; a "New plan from Callie" row shows "draft waiting" until approved; running the daily task twice places each week once. | [Rotation](schedules.md) |
 | 10 | **Ownership and limits:** another household's IDs reveal and change nothing; a second AI run while one is running is refused, and so is the 6th plan of the week. | [Accounts](accounts.md#household-ownership), [AI](ai.md#limits) |
@@ -75,9 +75,8 @@ What a script can't do on the live site. `SITE` is
    scripts/prod-manage.sh shell -c "from rotation.services.placement import place_rotation_weeks as p; print(len(p()))"
    ```
 
-   Reviewing the "New plan from Callie" row waits on PR #185. The row needs a day for its
-   draft: after the task runs, open `SITE/rotation/` and confirm "Draft waiting" until you approve
-   it.
+   The "New plan from Callie" row needs a day for its draft: after the task runs, open
+   `SITE/rotation/` and confirm "Draft waiting" until you approve it.
 10. **Ownership and limits:** scripted. The 6th-plan check spends 5 real generations.
 11. **Own agent:** the scripts register a client, approve it on the Connect agent page, change a
     meal over MCP, check History and Undo, and check a revoked token is refused, including

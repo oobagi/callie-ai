@@ -1,9 +1,16 @@
-"""Forms for the planning pages."""
+"""Forms for the planning pages: Shopping (#38), and the plan page's manual edits (#37,
+docs/library.md#editing).
+
+An edit form carries the plan revision the page showed, so a stale form is caught by the edit
+service. Choices come from the view: the plan's own days and the household's own people and
+recipes, so a posted value from elsewhere is a form error, never an edit.
+"""
 
 from decimal import Decimal
 
 from django import forms
 
+from accounts.forms import parse_amount
 from planning.models import ShoppingItem
 from planning.services.quantities import display_units
 
@@ -53,3 +60,79 @@ class AddItemForm(forms.Form):
         error_messages={"required": "Enter an item name."},
         widget=forms.TextInput(attrs={"autocomplete": "off", "placeholder": "Add an item"}),
     )
+
+
+# ---------- Plan edits (#37) ----------
+
+KEEP_BOTH = "keep"
+REPLACE = "replace"
+
+
+class EditForm(forms.Form):
+    revision = forms.CharField(widget=forms.HiddenInput)
+
+
+class RecipeForm(EditForm):
+    recipe = forms.ModelChoiceField(
+        queryset=None,
+        error_messages={"required": "Pick a recipe.", "invalid_choice": "Pick a recipe."},
+    )
+
+    def __init__(self, *args, versions, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["recipe"].queryset = versions
+
+
+class ServingsForm(EditForm):
+    servings = forms.CharField(required=False)
+
+    def clean_servings(self):
+        text = self.cleaned_data["servings"].strip()
+        if not text:
+            return None
+        amount = parse_amount(text)
+        if amount is None:
+            raise forms.ValidationError("Enter servings as a number, like 2 or 1½.")
+        return amount
+
+
+class EatersForm(EditForm):
+    eaters = forms.ModelMultipleChoiceField(
+        queryset=None, required=False, widget=forms.CheckboxSelectMultiple
+    )
+
+    def __init__(self, *args, members, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["eaters"].queryset = members
+
+    def clean_eaters(self):
+        eaters = self.cleaned_data["eaters"]
+        if not eaters:
+            raise forms.ValidationError("Pick at least one person.")
+        return eaters
+
+
+class MoveForm(EditForm):
+    """`cell` is "<day>|<slot>". `on_clash` says what to do with meals already in that slot."""
+
+    cell = forms.ChoiceField(error_messages={"required": "Tap a slot."})
+    on_clash = forms.ChoiceField(
+        choices=[(KEEP_BOTH, "Keep both"), (REPLACE, "Replace")], required=False
+    )
+
+    def __init__(self, *args, cells, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["cell"].choices = [(value, value) for value in cells]
+        self.fields["cell"].error_messages["invalid_choice"] = "Tap a slot inside the plan."
+
+    def clean_on_clash(self):
+        return self.cleaned_data["on_clash"] or KEEP_BOTH
+
+
+class CookDayForm(EditForm):
+    day = forms.ChoiceField(error_messages={"required": "Pick a day."})
+
+    def __init__(self, *args, days, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["day"].choices = [(value, value) for value in days]
+        self.fields["day"].error_messages["invalid_choice"] = "Pick a day that isn't a cook day."

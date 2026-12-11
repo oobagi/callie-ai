@@ -5,10 +5,12 @@ one household check the limits one at a time and can't both pass:
 
 - one AI job at a time: a second request is refused while one is queued or running;
 - AI_PLANS_PER_WEEK plan runs per household-local week;
-- the weekly Callie budget for agent turns (`callie_budget_left`).
+- the weekly Callie budget for agent turns (`callie_budget_left`);
+- the free trial: TRIAL_PLAN_LIMIT plans and TRIAL_TURN_LIMIT chat turns for the life of the
+  household, unless it's a demo household (`check_trial`).
 
 `wait=True` (rotation weeks) skips the first check and queues behind the running job instead;
-the weekly plan limit still applies. The job is deferred in the same transaction, with
+the weekly plan limit and the trial still apply. The job is deferred in the same transaction, with
 procrastinate's per-household `lock`, so jobs for one household never run side by side.
 """
 
@@ -24,8 +26,11 @@ from accounts.models import Household
 from accounts.scoping import Action, can, get_for_household_or_404, role_in
 
 from .limits import (
+    FREE_RETRY_OF,
     LimitReached,
     callie_budget_left,
+    check_trial,
+    gets_free_retry,
     one_job_limit,
     plans_used_this_week,
     week_start,
@@ -47,11 +52,13 @@ def start_run(
     actor=None,
     wait: bool = False,
     conversation: Conversation | None = None,
+    retry_of: GenerationRun | None = None,
 ) -> GenerationRun:
     """Queue a run and return it. Raises `LimitReached` naming the limit that refused it.
 
     Plan kinds take a `PlanRequest` (or its dict). `actor` is the signed-in Owner or Adult;
     scheduled runs pass none. Agent turns name their `conversation` (`ai.turns.start_turn`).
+    Retry names the failed run it repeats (`retry_of`); its first Retry is free on the trial.
     """
     kind = RunKind(kind)
     if kind in PLAN_KINDS:
@@ -66,13 +73,21 @@ def start_run(
         raise PermissionDenied("That chat belongs to another household.")
     try:
         with transaction.atomic():
-            Household.objects.select_for_update().filter(pk=household.pk).first()
+            # Read the plan fresh under the lock: `grant_demo_ai` may have changed it.
+            locked = Household.objects.select_for_update().filter(pk=household.pk).first()
+            household = locked or household
             if not wait and household.ai_runs.filter(state__in=ACTIVE_STATES).exists():
                 raise one_job_limit()
             if kind in PLAN_KINDS and plans_used_this_week(household) >= settings.AI_PLANS_PER_WEEK:
                 raise weekly_plans_limit()
             if kind == RunKind.AGENT_TURN and callie_budget_left(household) <= 0:
                 raise weekly_budget_limit()
+            free_retry = (
+                retry_of is not None
+                and retry_of.household_id == household.pk
+                and gets_free_retry(GenerationRun.objects.get(pk=retry_of.pk))
+            )
+            check_trial(household, kind, free_retry=free_retry)
             run = GenerationRun.objects.create(
                 household=household,
                 actor=actor,
@@ -81,6 +96,7 @@ def start_run(
                 waits_for_slot=wait,
                 week_start=week_start(household),
                 conversation=conversation,
+                draft_meta={FREE_RETRY_OF: retry_of.pk} if free_retry else {},
             )
             queue_job(run)
     except AlreadyEnqueued:

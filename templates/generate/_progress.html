@@ -10,3 +10,4 @@
     {% endfor %}
   </ol>
 </c-poll>
+{% if poll %}{% include "generate/_cancel_note.html" with oob=True %}{% endif %}

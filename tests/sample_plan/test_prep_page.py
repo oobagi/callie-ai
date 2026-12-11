@@ -134,6 +134,13 @@ def test_prep_and_plan_pages_list_equipment_the_same_way(owner_client, sp):
     assert tiles(build_page(sp.household, SAMPLE_SUNDAY).equipment) == expected
     plan = owner_client.get(reverse("planning:plan", args=[sp.template.pk]))
     assert tiles(plan.context["equipment"]) == expected
+    for html in [plan.content.decode(), get(owner_client, SAMPLE_SUNDAY)]:
+        assert "img/equipment/sheet-pan.png" in html
+        assert html.count('class="equipment-legend" aria-hidden="true"') == 1
+        assert html.count('class="visually-hidden"> (missing)</span>') == 1
+
+    OwnedEquipment.objects.create(household=sp.household, equipment=sheet)
+    assert 'class="equipment-legend"' not in get(owner_client, SAMPLE_SUNDAY)
 
 
 def test_frozen_meal_gets_a_thaw_step_the_day_before(owner_client, sp):
@@ -221,6 +228,29 @@ def test_last_check_shows_done(owner_client, sp):
     assert response["HX-Redirect"] == page_url(TUESDAY)
     html = get(owner_client, TUESDAY)
     assert "Cook day done" in html and "Back to Planner" in html
+
+
+def test_a_finished_day_reopens_to_fix_one_step(owner_client, sp):
+    get(owner_client, SAMPLE_SUNDAY)
+    tasks = list(sunday_tasks(sp))
+    sunday_tasks(sp).update(checked=True)
+    done = get(owner_client, SAMPLE_SUNDAY)
+    review = page_url(SAMPLE_SUNDAY) + "&amp;review=1"
+    assert "Cook day done" in done and "Review steps" in done and review in done
+
+    html = owner_client.get(page_url(SAMPLE_SUNDAY) + "&review=1").content.decode()
+    assert "Cook day done" not in html
+    assert checked_ids(html) == {str(task.pk) for task in tasks}
+
+    mistaken = tasks[1]
+    response = owner_client.post(check_url(mistaken), {"checked": ""}, **HX)
+    assert response.status_code == 200
+    assert set(sunday_tasks(sp).filter(checked=True)) == set(tasks) - {mistaken}
+    assert "Cook day done" not in get(owner_client, SAMPLE_SUNDAY)
+
+    response = owner_client.post(check_url(mistaken), {"checked": "on"}, **HX)
+    assert response["HX-Redirect"] == page_url(SAMPLE_SUNDAY)
+    assert "Cook day done" in get(owner_client, SAMPLE_SUNDAY)
 
 
 def test_whole_cook_day_done_counts_fridge_and_frozen(owner_client, sp):

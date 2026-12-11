@@ -1,0 +1,6 @@
+{% load plans %}
+<c-vars tiles class="" />
+<ul class="{{ class }}" role="list">
+  {% for tile in tiles %}<c-equipment-tile :tile="tile" />{% endfor %}
+</ul>
+{% if tiles|missing_count %}<c-equipment-legend />{% endif %}

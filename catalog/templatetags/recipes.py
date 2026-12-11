@@ -1,6 +1,9 @@
 """Small display helpers for the recipes pages."""
 
+from functools import lru_cache
+
 from django import template
+from django.contrib.staticfiles import finders
 
 register = template.Library()
 
@@ -23,3 +26,11 @@ def keeps_for(days):
         months = days // 30
         return f"{months} month{'s' if months != 1 else ''}"
     return f"{days} day{'s' if days != 1 else ''}"
+
+
+@register.filter
+@lru_cache(maxsize=64)
+def equipment_image(slug):
+    """Static PNG for a catalog slug, or no picture for an unillustrated custom tool."""
+    path = f"img/equipment/{slug}.png"
+    return path if finders.find(path) else ""

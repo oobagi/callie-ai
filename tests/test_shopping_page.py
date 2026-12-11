@@ -63,17 +63,30 @@ def add_meal(plan, version, date, slot, eaters):
     return meal
 
 
-def tab(day):
-    return f"{URL}?day={day.isoformat()}"
+def week(day):
+    return f"{URL}?week={day.isoformat()}"
+
+
+def monday(day):
+    return day - datetime.timedelta(days=day.weekday())
 
 
 def text(response):
     return re.sub(r"\s+", " ", response.content.decode())
 
 
-def rows(response):
-    """{name: (amount, checked)} for every row on the page."""
+def day_html(html, date):
+    """One cook date's section of the page."""
+    start = html.index(f'aria-labelledby="shop-day-{date.isoformat()}"')
+    end = html.find('<section class="shop-day"', start)
+    return html[start : end if end != -1 else None]
+
+
+def rows(response, date=None):
+    """{name: (amount, checked)} for every row on the page, or in one cook date's section."""
     html = response.content.decode()
+    if date:
+        html = day_html(html, date)
     found = {}
     for item in re.findall(r'<li class="shop-item.*?</li>', html, re.S):
         name = re.search(r'shop-item__name">(.*?)</span>', item, re.S).group(1)
@@ -84,8 +97,10 @@ def rows(response):
     return found
 
 
-def ids_for(response, name):
+def ids_for(response, name, date=None):
     html = response.content.decode()
+    if date:
+        html = day_html(html, date)
     for item in re.findall(r'<li class="shop-item.*?</li>', html, re.S):
         if f'shop-item__name">{name}</span>' in item:
             return [int(pk) for pk in re.findall(r'name="item" value="(\d+)"', item)]
@@ -165,60 +180,119 @@ def test_bad_item_ids_are_404(client, item):
     assert response.status_code == 404
 
 
-# Tabs and scope
+# Weeks and scope
 
 
-def test_two_cook_days_a_week_get_day_names_and_the_next_is_selected(client, sp, today):
-    rebuild(sp.plan)
-    response = client.get(URL)
-    page = text(response)
-    tabs = re.findall(
-        r'class="segmented__option" href="([^"]+)"( aria-current="page")?\s*><span>(\w[\w ]*)<',
+def week_nav(page):
+    """(label, prev href, next href) of the desktop week picker."""
+    match = re.search(
+        r'<nav class="date-nav date-nav--pill[^"]*" aria-label="Choose week">\s*'
+        r'<a class="date-nav__step" href="([^"]+)"[^>]*>.*?'
+        r'<span class="date-nav__label"[^>]*>([^<]+)</span>\s*'
+        r'<a class="date-nav__step" href="([^"]+)"',
         page,
+        re.S,
     )
-    assert [(label, bool(current)) for _url, current, label in tabs] == [
-        ("Sunday", True),
-        ("Friday", False),
-    ]
-    assert "Buy by Sun, Dec 13" in page
-    assert "plan picker" not in page.lower()
+    assert match, "no week picker"
+    return match[2], match[1].replace("&amp;", "&"), match[3].replace("&amp;", "&")
 
-    today["date"] = SAMPLE_SUNDAY - 4 * DAY  # Wednesday: Friday the 18th is next week
+
+def test_weeks_use_the_planners_monday_to_sunday_boundaries(client, sp, today):
+    rebuild(sp.plan)
+    # Saturday Dec 12: Sunday the 13th is this week, Friday the 18th is next week.
     page = text(client.get(URL))
-    assert ">Sunday<" in page and ">Next Friday<" in page
+    label, prev, next_ = week_nav(page)
+    assert label == "This week"
+    assert prev == week(datetime.date(2026, 11, 30)) and next_ == week(datetime.date(2026, 12, 14))
+    assert "Dec 7–13" in page and "This week · Dec 7–13" in page
+    assert re.findall(r'class="shop-day__title" id="shop-day-([\d-]+)"', page) == ["2026-12-13"]
+    assert "Cook days" not in page and "segmented" not in page
+
+    page = text(client.get(next_))
+    assert week_nav(page)[0] == "Next week" and "Dec 14–20" in page
+    assert re.findall(r'class="shop-day__title" id="shop-day-([\d-]+)"', page) == ["2026-12-18"]
+    assert 'Friday<span class="shop-day__date">, Dec 18<' in page
+
+    # Any day in a week picks that week; later weeks get their dates, as on the Planner.
+    page = text(client.get(week(datetime.date(2026, 12, 23))))
+    assert week_nav(page)[0] == "Dec 21–27"
+    assert week_nav(text(client.get(week(datetime.date(2026, 12, 2)))))[0] == "Last week"
 
 
-def test_cooking_once_a_week_gets_this_week_and_next_week(client, sp, today):
-    Household.objects.filter(pk=sp.household.pk).update(cook_days=[6])
-    sp.plan.cook_dates = [SAMPLE_SUNDAY]
-    sp.plan.save()
-    later = MealPlan.objects.create(
-        household=sp.household,
-        start_date=SAMPLE_SUNDAY + 7 * DAY,
-        days=1,
-        cook_dates=[SAMPLE_SUNDAY + 7 * DAY],
-    )
-    add_meal(
-        later,
-        sp.versions["chicken-rice-bowl"],
-        SAMPLE_SUNDAY + 7 * DAY,
-        "lunch",
-        [sp.members["jo"]],
-    )
-    rebuild(sp.plan, later)
+def test_the_default_week_is_the_next_cook_days(client, sp, today):
+    rebuild(sp.plan)
+    today["date"] = SAMPLE_SUNDAY + DAY  # Monday: Sunday's cooking is done, Friday is ahead
     page = text(client.get(URL))
-    assert ">This week<" in page and ">Next week<" in page
-    assert "Buy by Sun, Dec 13" in page
-    assert "Buy by Sun, Dec 20" in text(client.get(tab(SAMPLE_SUNDAY + 7 * DAY)))
+    assert week_nav(page)[0] == "This week" and "Dec 14–20" in page
+    today["date"] = SAMPLE_SUNDAY + 6 * DAY  # Saturday after: nothing ahead, so this week
+    page = text(client.get(URL))
+    assert week_nav(page)[0] == "This week" and "Dec 14–20" in page
+    assert "Nothing to buy yet" in page  # Friday is past
 
 
-def test_no_cook_day_ahead_shows_the_next_seven_days_without_tabs(client, sp, today):
+def test_cook_dates_before_today_are_left_out(client, sp, today):
+    rice_on_three_days(sp)
+    today["date"] = WEDNESDAY + DAY  # Thursday: Wednesday is done, Friday is ahead
+    page = text(client.get(URL))
+    assert "shop-day-2026-12-18" in page and "shop-day-2026-12-16" not in page
+
+
+def test_two_independent_recipes_in_one_week_get_one_section_each(client, sp):
+    """Jaden's case: two separately scheduled recipes, two cook dates, one week."""
+    rice_on_three_days(sp)
+    bowl = sp.versions["chicken-rice-bowl"]
+    friday_plan = MealPlan.objects.create(
+        household=sp.household, start_date=SAMPLE_FRIDAY, days=1, cook_dates=[SAMPLE_FRIDAY]
+    )
+    add_meal(friday_plan, bowl, SAMPLE_FRIDAY, "dinner", [sp.members["jo"]])
+    rebuild(friday_plan)
+
+    page = client.get(week(WEDNESDAY))
+    html = text(page)
+    titles = re.findall(
+        r'class="shop-day__title" id="shop-day-[\d-]+">(\w+)'
+        r'<span class="shop-day__date">, ([^<]+)<',
+        html,
+    )
+    assert titles == [("Wednesday", "Dec 16"), ("Friday", "Dec 18")]
+    assert "White rice" in rows(page, WEDNESDAY) and "White rice" in rows(page, SAMPLE_FRIDAY)
+
+    # Checking and editing Wednesday's rice leaves Friday's alone.
+    wednesday_ids = ids_for(page, "White rice", WEDNESDAY)
+    friday_before = rows(page, SAMPLE_FRIDAY)["White rice"]
+    assert set(wednesday_ids).isdisjoint(ids_for(page, "White rice", SAMPLE_FRIDAY))
+    w = WEDNESDAY.isoformat()
+    client.post(
+        reverse("planning:shopping_amount"),
+        {"item": wednesday_ids, "amount": "150", "unit": "g", "week": w},
+    )
+    client.post(
+        reverse("planning:shopping_check"), {"item": wednesday_ids, "checked": "true", "week": w}
+    )
+    page = client.get(week(WEDNESDAY))
+    assert rows(page, WEDNESDAY)["White rice"] == ("150 g", True)
+    assert rows(page, SAMPLE_FRIDAY)["White rice"] == (friday_before[0], False)
+    # Bought stays inside its cook date.
+    assert "shop-group-2026-12-16-bought" in text(page)
+    assert "shop-group-2026-12-18-bought" not in text(page)
+
+
+def test_saved_checks_and_edits_from_cook_day_tabs_still_show(client, sp):
+    """Checks and overrides saved before weeks live on the same rows, so nothing moves."""
+    rebuild(sp.plan)
+    rice = sp.plan.shopping_items.get(cook_date=SAMPLE_SUNDAY, ingredient__slug="sample-white-rice")
+    ShoppingItem.objects.filter(pk=rice.pk).update(checked=True, user_amount=Decimal(250))
+    assert rows(client.get(URL))["White rice"] == ("250 g", True)
+    # An old ?day= link opens that day's week.
+    assert week_nav(text(client.get(f"{URL}?day={SAMPLE_FRIDAY.isoformat()}")))[0] == "Next week"
+
+
+def test_no_cook_day_ahead_shows_this_week_with_household_items(client, sp, today):
     today["date"] = datetime.date(2026, 12, 28)
     add_custom_item(sp.household, "Paper towels")
     page = text(client.get(URL))
-    assert "shop-tabs" not in page
-    assert "Next 7 days · Dec 28–Jan 3" in page
-    assert "Paper towels" in page
+    assert week_nav(page)[0] == "This week" and "Dec 28–Jan 3" in page
+    assert "Paper towels" in page and "Your items" in page
 
 
 def test_nothing_to_buy(client, sp, today):
@@ -231,25 +305,23 @@ def test_nothing_to_buy(client, sp, today):
     assert links[reverse("planning:generate")] == "Plan a new week"
     assert links[reverse("planning:place")] == "Place a saved plan"
     assert "data-shop-add" not in page  # Penpot's Nothing to buy has no Add an item box
-    assert "Buy by" not in page and "Next 7 days" not in page
+    assert week_nav(page)[0] == "This week"  # the week picker stays, to look at other weeks
 
 
-def test_each_tab_shows_only_its_cook_day(client, sp):
+def test_each_week_shows_only_its_cook_dates(client, sp):
     rebuild(sp.plan)
     sunday = rows(client.get(URL))
-    friday = rows(client.get(tab(SAMPLE_FRIDAY)))
+    friday = rows(client.get(week(SAMPLE_FRIDAY)))
     assert "White rice" in sunday
     assert "White rice" not in friday
-    expected = household_shopping(
-        sp.household, SAMPLE_SUNDAY + DAY, SAMPLE_FRIDAY, with_custom=False
-    )
+    expected = household_shopping(sp.household, SAMPLE_FRIDAY, SAMPLE_FRIDAY, with_custom=False)
     assert set(friday) == {line.ingredient.name for line in expected.lines}
 
 
-def test_an_unknown_day_falls_back_to_the_next_cook_day(client, sp):
+def test_an_unknown_week_falls_back_to_the_default_week(client, sp):
     rebuild(sp.plan)
-    page = text(client.get(f"{URL}?day=not-a-date"))
-    assert "Buy by Sun, Dec 13" in page
+    page = text(client.get(f"{URL}?week=not-a-date"))
+    assert week_nav(page)[0] == "This week" and "shop-day-2026-12-13" in page
 
 
 def test_categories_fold_into_store_sections_in_order(client, sp):
@@ -292,22 +364,24 @@ def test_plans_sharing_an_ingredient_show_one_merged_line(client, sp):
 def test_sunday_rice_check_and_edit_leave_wednesday_alone_after_rebuild_and_sign_in(client, sp):
     other = rice_on_three_days(sp)
     ids = ids_for(client.get(URL), "White rice")
-    day = SAMPLE_SUNDAY.isoformat()
+    sunday = SAMPLE_SUNDAY.isoformat()
     client.post(
         reverse("planning:shopping_amount"),
-        {"item": ids, "amount": "300", "unit": "g", "day": day},
+        {"item": ids, "amount": "300", "unit": "g", "week": sunday},
     )
-    client.post(reverse("planning:shopping_check"), {"item": ids, "checked": "true", "day": day})
+    client.post(
+        reverse("planning:shopping_check"), {"item": ids, "checked": "true", "week": sunday}
+    )
 
-    def both_tabs():
+    def both_weeks():
         assert rows(client.get(URL))["White rice"] == ("300 g", True)
-        assert rows(client.get(tab(WEDNESDAY)))["White rice"] == ("170 g", False)
+        assert rows(client.get(week(WEDNESDAY)), WEDNESDAY)["White rice"] == ("170 g", False)
 
-    both_tabs()
+    both_weeks()
     rebuild(sp.plan, other)
     client.logout()
     client.force_login(sp.household.owner)
-    both_tabs()
+    both_weeks()
 
 
 def test_a_plan_edit_keeps_checks_on_surviving_lines(client, sp):
@@ -357,16 +431,16 @@ def test_no_pantry_or_prices(client, sp):
 # Check off
 
 
-def test_check_without_javascript_redirects_back_to_the_tab(client, sp):
+def test_check_without_javascript_redirects_back_to_the_week(client, sp):
     rebuild(sp.plan)
-    page = client.get(tab(SAMPLE_FRIDAY))
+    page = client.get(week(SAMPLE_FRIDAY))
     ids = ids_for(page, next(iter(rows(page))))
     response = client.post(
         reverse("planning:shopping_check"),
-        {"item": ids, "checked": "true", "day": SAMPLE_FRIDAY.isoformat()},
+        {"item": ids, "checked": "true", "week": SAMPLE_FRIDAY.isoformat()},
     )
     assert response.status_code == 302
-    assert response["Location"] == tab(SAMPLE_FRIDAY)
+    assert response["Location"] == week(monday(SAMPLE_FRIDAY))
     assert ShoppingItem.objects.get(pk=ids[0]).checked
 
 
@@ -377,7 +451,7 @@ def test_check_with_htmx_swaps_the_list_and_announces_the_total(client, sp):
     ids = ids_for(page, "White rice")
     response = client.post(
         reverse("planning:shopping_check"),
-        {"item": ids, "checked": "true", "day": SAMPLE_SUNDAY.isoformat()},
+        {"item": ids, "checked": "true", "week": SAMPLE_SUNDAY.isoformat()},
         **HTMX,
     )
     assert response.status_code == 200
@@ -515,12 +589,16 @@ def test_an_invalid_unit_is_an_error(client, sp):
 # Add item and Clear bought
 
 
-def test_added_items_show_on_the_default_tab_only(client, sp):
-    rebuild(sp.plan)
+def test_added_items_show_once_on_the_default_week_only(client, sp):
+    rice_on_three_days(sp)  # this week has Sunday; next week has Wednesday and Friday
     response = client.post(reverse("planning:shopping_add"), {"name": "Paper towels"})
     assert response.status_code == 302
+    page = text(client.get(URL))
+    assert page.count('shop-item__name">Paper towels<') == 1
     assert rows(client.get(URL))["Paper towels"] == ("1", False)
-    assert "Paper towels" not in rows(client.get(tab(SAMPLE_FRIDAY)))
+    assert "It stays on this week&#x27;s list until you check it." in page
+    later = text(client.get(week(WEDNESDAY)))
+    assert "Paper towels" not in later and "Your items" not in later
 
 
 def test_add_with_htmx_and_a_blank_name(client, sp):

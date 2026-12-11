@@ -31,9 +31,12 @@ from accounts.scoping import Action, get_household
 from ai.drafts import DraftNotReady, discard_draft, draft_preview, save_draft
 from ai.limits import (
     ONE_JOB,
+    TRIAL_PLANS,
     LimitReached,
     one_job_limit,
     plans_used_this_week,
+    trial_left,
+    trial_plans_limit,
     week_start,
     weekly_plans_limit,
 )
@@ -46,8 +49,9 @@ from planning.prep_page import _batch_amount
 from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor
 from planning.services.prep import PrepDay, PrepItem
-from planning.views import MealItem, MealRow, _eaters_note, _groceries
+from planning.views import MealItem
 from planning.views_place import WARNING_TITLES
+from planning.views_plan import MealRow, _eaters_note, _groceries
 from rotation.services.weeks import household_today
 
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -325,6 +329,7 @@ def _limit_page(request, household, limit: LimitReached, status=429):
         "New plan",
         limit=limit,
         busy=limit.limit == ONE_JOB,
+        trial=limit.limit == TRIAL_PLANS,
         active=active if active and active.kind == RunKind.NEW_PLAN else None,
         frees_up=_day_label(week_start(household) + datetime.timedelta(days=7)),
         plans_per_week=settings.AI_PLANS_PER_WEEK,
@@ -336,6 +341,9 @@ def _refusal(household):
     """The limit a new plan would hit right now, if any. Reads only."""
     if household.ai_runs.filter(state__in=ACTIVE_STATES).exists():
         return one_job_limit()
+    trial = trial_left(household)
+    if trial is not None and trial.plans_left <= 0:
+        return trial_plans_limit()
     if plans_used_this_week(household) >= settings.AI_PLANS_PER_WEEK:
         return weekly_plans_limit()
     return None
@@ -376,6 +384,7 @@ def new_plan(request):
     context = _page(
         "New plan",
         view=_form_view(form, household, members),
+        trial=trial_left(household),
         plans_left=max(settings.AI_PLANS_PER_WEEK - used - 1, 0),
         plans_per_week=settings.AI_PLANS_PER_WEEK,
         today=household_today(household),
@@ -422,6 +431,7 @@ def _progress_context(run):
         "steps": _steps(run),
         "done": run.is_final,
         "stopping": run.cancel_requested and run.is_active,
+        "trial": trial_left(run.household),
     }
 
 
@@ -447,7 +457,7 @@ def run_status(request, run_id):
     """The progress rows, polled by htmx. Once the run ends, the page reloads to show the result
     and the returned rows carry no trigger, so polling stops."""
     _household, run = _plan_run(request, run_id)
-    response = render(request, "generate/_progress.html", _progress_context(run))
+    response = render(request, "generate/_progress.html", {**_progress_context(run), "poll": True})
     if run.is_final:
         response["HX-Redirect"] = reverse("planning:generate_run", args=[run.pk])
     return response
@@ -469,7 +479,9 @@ def run_retry(request, run_id):
     if run.state not in (RunState.FAILED, RunState.CANCELLED):
         return redirect("planning:generate_run", run_id=run.pk)
     try:
-        retry = start_run(household, RunKind.NEW_PLAN, run.request, actor=request.user)
+        retry = start_run(
+            household, RunKind.NEW_PLAN, run.request, actor=request.user, retry_of=run
+        )
     except LimitReached as limit:
         return _limit_page(request, household, limit)
     start = _start_for(request, run)
@@ -561,6 +573,7 @@ class Check:
     text: str
     action: str = ""
     url: str = ""
+    missing_equipment: tuple = ()
 
 
 def _frozen(preview, cook):
@@ -621,6 +634,7 @@ def _draft_warning(warning, meal) -> dict:
         "label": "Check",
         "text": warning.message,
         "kind": warning.kind,
+        "missing_equipment": warning.missing_equipment,
         "title": WARNING_TITLES.get(warning.kind, "Check this meal"),
         "body": body or warning.message,
         "fix_day": None,
@@ -680,7 +694,14 @@ def _preview(request, household, run, *, start=None, review=None):
     checks = []
     for warning in preview.warnings:
         fix = warning.fixes[0] if warning.fixes else None
-        checks.append(Check(warning.message, fix.label if fix else "", edit_url if fix else ""))
+        checks.append(
+            Check(
+                warning.equipment_context or warning.message,
+                fix.label if fix else "",
+                edit_url if fix else "",
+                warning.missing_equipment,
+            )
+        )
     for error in preview.errors:
         checks.append(Check(str(getattr(error, "message", error)), "Edit plan", edit_url))
     for ingredient in preview.new_ingredients:

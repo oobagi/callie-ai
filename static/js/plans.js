@@ -1,4 +1,4 @@
-// Saved plans and the plan page (#59): the filter chips, and popups that open as a dialog on
+// Saved plans and the plan page (#59, #37): the filter chips, and popups that open as a dialog on
 // desktop and a sheet on phones. The Meals, Prep, and Groceries tabs are CSS only (plans.css).
 (function () {
   // On phones the filter chips scroll sideways; keep the picked one in view once fonts settle.
@@ -16,8 +16,11 @@
   function open(kind) {
     if (!window.bootstrap) return;
     if (desktop.matches) {
+      // History opens as a drawer from the right (an offcanvas); the rest are dialogs.
       var dialog = document.getElementById("plan-" + kind + "-dialog");
-      if (dialog) window.bootstrap.Modal.getOrCreateInstance(dialog).show();
+      if (!dialog) return;
+      var Popup = dialog.classList.contains("offcanvas") ? window.bootstrap.Offcanvas : window.bootstrap.Modal;
+      Popup.getOrCreateInstance(dialog).show();
     } else {
       var sheet = document.getElementById("plan-" + kind + "-sheet");
       if (sheet) window.bootstrap.Offcanvas.getOrCreateInstance(sheet).show();

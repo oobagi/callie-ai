@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("accounts", "0003_connected_agent"),
+        ("accounts", "0004_household_ai_plan"),
     ]
 
     operations = [

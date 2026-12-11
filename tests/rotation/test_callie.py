@@ -317,6 +317,7 @@ def test_dont_skip_on_an_approved_week_places_its_plan_again(sp):
 
     assert again.pk == run.pk
     assert (again.result, again.skipped) == (RunResult.PLACED, False)
+    assert again.meal_plan == plan  # the same dated plan, not a fresh copy
     assert again.meal_plan.start_date == STARTED and again.meal_plan.state != "removed"
     assert again.meal_plan.source_template == run.generation_run.draft
     assert GenerationRun.objects.count() == 1
