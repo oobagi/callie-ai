@@ -1,0 +1,17 @@
+{% comment %}
+Page Header: the desktop title of a signed-in section, an optional line under it, and page
+controls at the right. Every section uses it, so the title sits at the same spot and size on
+each one (#192). Phones show the title in the top bar instead and hide this header.
+  title          required
+  summary        optional line under the title ("Dec 14–20", "13 recipes")
+The slot holds the controls.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars title summary="" class="" />
+<header class="page-header page-header--desktop {{ class }}" {{ attrs }}>
+  <div class="page-header__text">
+    <h1 class="page-header__title">{{ title }}</h1>
+    {% if summary %}<p class="page-header__summary">{{ summary }}</p>{% endif %}
+  </div>
+  {% if slot.strip %}<div class="page-header__actions">{{ slot }}</div>{% endif %}
+</header>

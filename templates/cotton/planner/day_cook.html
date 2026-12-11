@@ -1,0 +1,15 @@
+{% comment %}
+Day cook row: the selected day's cook day in the phone agenda, linked to Prep. The week strip
+only marks the day; the recipe count (#194), time, and step count are here.
+  cook   a planning.views.CookDay
+  href   the Prep link
+{% endcomment %}
+<c-vars cook href="" />
+<a class="day-cook" href="{{ href }}">
+  <span class="day-cook__icon" aria-hidden="true"><c-icon name="chef-hat" /></span>
+  <span class="day-cook__text">
+    <span class="day-cook__title">Cook day</span>
+    <span class="day-cook__meta">{% if cook.recipes %}{{ cook.recipes|length }}&nbsp;recipe{{ cook.recipes|length|pluralize }} · {% endif %}{% if cook.minutes %}About&nbsp;{{ cook.duration }}{% if cook.steps %} · {% endif %}{% endif %}{% if cook.steps %}{{ cook.steps|length }}&nbsp;step{{ cook.steps|length|pluralize }}{% elif not cook.minutes %}No prep steps yet{% endif %}</span>
+  </span>
+  <c-icon name="chevron-right" class="day-cook__chevron" />
+</a>

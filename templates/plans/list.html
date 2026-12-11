@@ -14,10 +14,9 @@
       <li><span aria-current="page">Saved plans</span></li>
     </ol>
   </nav>
-  <header class="page-header page-header--desktop plans-header">
-    <h1>Saved plans</h1>
+  <c-page-header title="Saved plans">
     {% if not empty_library %}<c-button variant="primary" size="md" icon="sparkles" href="{% url 'planning:plan_new' %}">New plan</c-button>{% endif %}
-  </header>
+  </c-page-header>
   {% if empty_library %}
     <c-empty-state icon="notebook-text" class="plans-empty">
       <c-slot name="title">No saved plans yet</c-slot>

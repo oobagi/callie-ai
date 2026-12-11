@@ -1,11 +1,5 @@
 /* Nutrition page (#68). Shared macro pieces (split bar, eater rows, Macro Bar) live in base.css. */
 
-@media (min-width: 992px) {
-  .nutrition-header {
-    align-items: center;
-  }
-}
-
 .nutrition-tabs {
   margin-bottom: var(--space-xxl);
 }

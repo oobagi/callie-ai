@@ -33,6 +33,9 @@ from planning.models import (
     PlanChange,
     PlanState,
     PlanTemplate,
+    PrepKind,
+    PrepTask,
+    ShoppingItem,
     TemplateMeal,
 )
 from planning.services.batches import (
@@ -42,7 +45,7 @@ from planning.services.batches import (
     _day_label,
     compute_batches,
 )
-from planning.services.prep import rebuild_prep
+from planning.services.prep import _update_states, rebuild_prep
 from planning.services.shopping import rebuild_shopping
 
 type Plan = MealPlan | PlanTemplate
@@ -255,11 +258,13 @@ def _check_revision(target: _Target, revision) -> None:
 def snapshot(plan: Plan) -> dict:
     """The plan's meals and cook days as JSON, for a PlanChange's `before`.
 
-    Dated plans store ISO dates; saved plans and drafts store relative days.
+    Dated plans store ISO dates; saved plans and drafts store relative days. A dated plan also
+    stores its shopping checks and edited amounts and its checked prep tasks, so Undo can put
+    them back on the lines and tasks it recreates.
     """
     target = _Target(plan)
     rows = target.meals.prefetch_related("eaters").order_by("id")
-    return {
+    data = {
         "cook_days": [target.day_to_json(day) for day in sorted(target.cook_days)],
         "meals": [
             {
@@ -276,6 +281,77 @@ def snapshot(plan: Plan) -> dict:
             for row in rows
         ],
     }
+    if target.dated:
+        data["shopping"] = [
+            [
+                row.cook_date.isoformat(),
+                row.ingredient_id,
+                row.unit_dimension,
+                row.checked,
+                None if row.user_amount is None else str(row.user_amount),
+            ]
+            for row in plan.shopping_items.filter(
+                Q(checked=True) | Q(user_amount__isnull=False)
+            ).order_by("id")
+        ]
+        data["prep"] = sorted(
+            [kind, version, date.isoformat(), target_id]
+            for kind, version, date, target_id in map(_prep_key, _tasks(plan).filter(checked=True))
+        )
+    return data
+
+
+def _tasks(plan: MealPlan):
+    return PrepTask.objects.filter(batch__plan=plan).select_related("batch")
+
+
+def _prep_key(task: PrepTask) -> tuple:
+    target = task.step_id if task.kind == PrepKind.STEP else task.meal_id
+    return (task.kind, task.batch.recipe_version_id, task.batch.cook_date, target)
+
+
+def _shopping_keys(plan: MealPlan) -> set[tuple]:
+    return set(plan.shopping_items.values_list("cook_date", "ingredient_id", "unit_dimension"))
+
+
+def _prep_keys(plan: MealPlan) -> set[tuple]:
+    return {_prep_key(task) for task in _tasks(plan)}
+
+
+def _restore_marks(plan: MealPlan, before: dict, shopping: set, prep: set) -> None:
+    """Put `before`'s checks and edited amounts back on lines and tasks Undo recreated.
+
+    `shopping` and `prep` are the keys that existed before Undo's rebuild; those rows kept their
+    own state, so later checks aren't overwritten.
+    """
+    marks = {
+        (datetime.date.fromisoformat(date), ingredient, dimension): (checked, amount)
+        for date, ingredient, dimension, checked, amount in before.get("shopping", ())
+    }
+    rows = []
+    for row in plan.shopping_items.all():
+        key = (row.cook_date, row.ingredient_id, row.unit_dimension)
+        if key in shopping or key not in marks:
+            continue
+        checked, amount = marks[key]
+        row.checked = checked
+        row.user_amount = None if amount is None else Decimal(amount)
+        rows.append(row)
+    ShoppingItem.objects.bulk_update(rows, ["checked", "user_amount"])
+
+    checked = {
+        (kind, version, datetime.date.fromisoformat(date), target_id)
+        for kind, version, date, target_id in before.get("prep", ())
+    }
+    tasks = [
+        task for task in _tasks(plan) if _prep_key(task) in checked and _prep_key(task) not in prep
+    ]
+    for task in tasks:
+        task.checked = True
+    PrepTask.objects.bulk_update(tasks, ["checked"])
+    if tasks:
+        steps = PrepTask.objects.filter(batch__plan=plan, kind=PrepKind.STEP)
+        _update_states(plan.batches.all(), steps)
 
 
 def _meal(target: _Target, meal) -> Meal | TemplateMeal:
@@ -536,9 +612,13 @@ def undo(plan: Plan, revision: int | str, actor: Actor) -> PlanChange:
             change = target.plan.changes.select_for_update().order_by("-id").first()
             if change is None:
                 raise NothingToUndo()
+            if target.dated:
+                shopping, prep = _shopping_keys(target.plan), _prep_keys(target.plan)
             _restore(target, change.before)
             change.delete()
             _finish(target, plan)
+            if target.dated:
+                _restore_marks(target.plan, change.before, shopping, prep)
             return change
     except DataError as exc:
         # A stored amount overflowed, such as a batch for a billion servings.

@@ -40,8 +40,8 @@ Dimensions are in the tokens. Rules not captured there:
   and buttons. Labels, hints, and errors indent 16 px to line up with the text. Only pill-shaped
   chips, badges, and bars keep extra side padding so text clears the rounded ends; page margins
   and the calendar's narrow day columns are layout, not component padding.
-- Calendars dim past days: the date in tertiary text and that day's meals at 50% opacity (40% for
-  the whole day on the phone week strip). They stay tappable.
+- Calendars dim past days: the date in tertiary text and that day's meals at 50% opacity (on the
+  phone week strip, the day's mark at 50%). They stay tappable.
 - Ask Callie lives in one place: the dock at the bottom of every signed-in screen, on phone and
   desktop. No Callie buttons in page headers and no sticky bottom action bars on phones; page
   actions sit in the page under its header, and form buttons sit at the end of the form.

@@ -14,13 +14,9 @@ boards, and the Nothing planned, No data, and Not on any meals states.
 {% block main_class %}page--narrow nutrition-page{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/nutrition.css' %}">{% endblock %}
 {% block content %}
-  <header class="page-header page-header--desktop nutrition-header" data-callie-refresh="plan household">
-    <div>
-      <h1>Nutrition</h1>
-      <p class="page-header__summary">{{ range_label }}</p>
-    </div>
+  <c-page-header title="Nutrition" summary="{{ range_label }}" data-callie-refresh="plan household">
     <c-date-nav label="{{ week_label }}" prev_href="{{ previous_url }}" next_href="{{ next_url }}" pill />
-  </header>
+  </c-page-header>
 
   {% if state == "nothing_planned" %}
     <c-empty-state icon="chart-pie" class="nutrition-state" title="Nothing planned this week">
