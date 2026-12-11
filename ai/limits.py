@@ -1,6 +1,8 @@
-"""Household and per-run AI limits (docs/ai.md#limits). Every value comes from settings."""
+"""Household and per-run AI limits (docs/ai.md#limits). Every value comes from settings, except
+the free trial's two counts below."""
 
 import datetime
+from dataclasses import dataclass
 from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -10,13 +12,19 @@ from django.utils import timezone
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import UsageLimits
 
-from accounts.models import Household
+from accounts.models import AIPlan, Household
 
-from .models import PLAN_KINDS, UNCOUNTED_STATES, RunKind
+from .models import PLAN_KINDS, UNCOUNTED_STATES, RunKind, RunState
 
 ONE_JOB = "one_job"
 WEEKLY_PLANS = "weekly_plans"
 WEEKLY_BUDGET = "weekly_budget"
+TRIAL_PLANS = "trial_plans"
+TRIAL_TURNS = "trial_turns"
+
+# The free trial, for the life of the household (Jaden's call, #209). Demo households skip it.
+TRIAL_PLAN_LIMIT = 1
+TRIAL_TURN_LIMIT = 3
 
 
 class LimitReached(Exception):
@@ -43,6 +51,118 @@ def weekly_budget_limit() -> LimitReached:
     return LimitReached(
         WEEKLY_BUDGET, "You've used this week's Callie budget. It resets on Monday."
     )
+
+
+def trial_plans_limit() -> LimitReached:
+    return LimitReached(TRIAL_PLANS, "You've used your free plan. You can still plan by hand.")
+
+
+def trial_turns_limit() -> LimitReached:
+    return LimitReached(
+        TRIAL_TURNS,
+        "You've used your free messages. You can still plan by hand.",
+    )
+
+
+def on_trial(household: Household) -> bool:
+    return household.ai_plan != AIPlan.DEMO
+
+
+FREE_RETRY_OF = "free_retry_of"
+
+
+def _counted(runs):
+    """Plan runs that count: everything but a failure or cancel before the first model request."""
+    return runs.exclude(state__in=UNCOUNTED_STATES, requests=0)
+
+
+def _trial_plan_runs(household: Household):
+    return household.ai_runs.filter(kind__in=PLAN_KINDS).exclude(draft_meta__has_key="source")
+
+
+def trial_plans_used(household: Household) -> int:
+    """Plan runs that used the trial plan, ever. A run counts once it starts, the same as the
+    weekly count: it gives the plan back only if it failed or was cancelled before its first
+    model request. A counted free Retry (`free_retry_of`) shares the failed run's plan, so a
+    model failure doesn't cost the trial; a retry that never reached the model lowers nothing,
+    so failing and cancelling can't loop. Drafts built from a typed plan or reworked inside a
+    turn aren't generations."""
+    counted = _counted(_trial_plan_runs(household))
+    return max(0, counted.count() - counted.filter(draft_meta__has_key=FREE_RETRY_OF).count())
+
+
+def gets_free_retry(run) -> bool:
+    """Whether Retry of `run` is free on the trial. Only the run that used a trial plan gets one
+    (one of the household's first TRIAL_PLAN_LIMIT counted plan runs, not a free retry itself),
+    only after it failed past its first model request, and only while no earlier free retry of
+    it counted. Demo households have no trial, so their failures follow the weekly rule."""
+    household = run.household
+    if not on_trial(household) or run.kind not in PLAN_KINDS:
+        return False
+    if run.state != RunState.FAILED or run.requests == 0:
+        return False
+    if FREE_RETRY_OF in (run.draft_meta or {}):
+        return False
+    firsts = (
+        _counted(_trial_plan_runs(household))
+        .exclude(draft_meta__has_key=FREE_RETRY_OF)
+        .order_by("created_at", "pk")
+        .values_list("pk", flat=True)[:TRIAL_PLAN_LIMIT]
+    )
+    if run.pk not in list(firsts):
+        return False
+    retries = household.ai_runs.filter(**{f"draft_meta__{FREE_RETRY_OF}": run.pk})
+    return not _counted(retries).exists()
+
+
+def trial_turns_used(household: Household) -> int:
+    """Chat turns that used a trial message, ever. One turn is one message however many model
+    calls, confirmations, or reworks it runs. A turn that failed or was cancelled before its
+    first model request gives it back."""
+    return (
+        household.ai_runs.filter(kind=RunKind.AGENT_TURN)
+        .exclude(state__in=UNCOUNTED_STATES, requests=0)
+        .count()
+    )
+
+
+@dataclass(frozen=True)
+class Trial:
+    plans_left: int
+    turns_left: int
+    plans: int = TRIAL_PLAN_LIMIT
+    turns: int = TRIAL_TURN_LIMIT
+
+    @property
+    def summary(self) -> str:
+        """ "1 plan and 3 messages left in your free trial", for the UI."""
+        plans = f"{self.plans_left} plan{'' if self.plans_left == 1 else 's'}"
+        turns = f"{self.turns_left} message{'' if self.turns_left == 1 else 's'}"
+        return f"{plans} and {turns} left in your free trial"
+
+
+def trial_left(household: Household) -> Trial | None:
+    """What's left of the household's free trial, or None for a demo household."""
+    if not on_trial(household):
+        return None
+    return Trial(
+        plans_left=max(0, TRIAL_PLAN_LIMIT - trial_plans_used(household)),
+        turns_left=max(0, TRIAL_TURN_LIMIT - trial_turns_used(household)),
+        plans=TRIAL_PLAN_LIMIT,
+        turns=TRIAL_TURN_LIMIT,
+    )
+
+
+def check_trial(household: Household, kind: str, *, free_retry: bool = False) -> None:
+    """Raise the trial limit a new run of `kind` would pass. Call with the household row locked
+    (`start_run`), so two starts at once can't both take the last one. A failed run's free
+    Retry (`gets_free_retry`) passes; it shares the failed run's plan."""
+    if not on_trial(household):
+        return
+    if kind in PLAN_KINDS and not free_retry and trial_plans_used(household) >= TRIAL_PLAN_LIMIT:
+        raise trial_plans_limit()
+    if kind == RunKind.AGENT_TURN and trial_turns_used(household) >= TRIAL_TURN_LIMIT:
+        raise trial_turns_limit()
 
 
 def week_start(household: Household, now: datetime.datetime | None = None) -> datetime.date:
