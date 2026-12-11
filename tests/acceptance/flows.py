@@ -391,6 +391,17 @@ def ask_callie(page, text):
     return panel
 
 
+def assert_replaced(before: list[str], after: list[str], new: str) -> None:
+    """Replace swapped exactly one of the day's meals for `new`. The sample plan has only a
+    dinner that day; a generated plan also has breakfast and lunch, which stay."""
+    assert len(after) == len(before) and new in after, (before, after)
+    gone = list(before)
+    for title in after:
+        if title in gone:
+            gone.remove(title)
+    assert len(gone) == 1, (before, after)
+
+
 def day_meals(page, day) -> list[str]:
     """Meal titles on the planner's day view for `day`, in order."""
     page.goto(f"/planner/?date={day:%Y-%m-%d}")

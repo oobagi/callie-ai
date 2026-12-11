@@ -13,6 +13,7 @@ from playwright.sync_api import expect
 from .flows import (
     RICE_BOX,
     RICE_LINE,
+    assert_replaced,
     day_meals,
     log_in,
     log_out,
@@ -112,10 +113,9 @@ def test_checks_and_edits_survive_a_plan_edit_and_a_new_login(site):
 
     # Edit the plan: Sunday dinner becomes soup. Rice is still needed for the tofu bowl, so the
     # line stays, with its check and edited amount.
+    before = day_meals(page, week1)
     place_recipe(page, recipe_pk(page, "Red lentil soup"), week1, choice="Replace")
-    meals = day_meals(page, week1)
-    # The sample plan has only dinner; a generated one has other meals that day too.
-    assert "Red lentil soup" in meals if site.hosted else meals == ["Red lentil soup"], meals
+    assert_replaced(before, day_meals(page, week1), "Red lentil soup")
     if not site.hosted:
         from planning.models import ShoppingItem
 

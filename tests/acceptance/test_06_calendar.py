@@ -2,7 +2,9 @@
 prep; a recipe on a taken slot with Keep existing, Replace, and Keep both; Undo brings back the
 replaced meal (docs/library.md#calendar-placement).
 
-Locally the saved plan is the `sample_plan` fixture: Day 1 dinner is the chicken rice bowl."""
+Locally the saved plan is the `sample_plan` fixture: Day 1 dinner is the chicken rice bowl.
+Hosted it's a generated plan, so Sunday also has breakfast and lunch; the checks compare the
+whole day."""
 
 import re
 
@@ -11,6 +13,7 @@ from playwright.sync_api import expect
 
 from .flows import (
     RICE_LINE,
+    assert_replaced,
     day_meals,
     next_sunday,
     open_prep,
@@ -62,8 +65,7 @@ def test_clash_keep_existing_and_keep_both(site):
     sunday = next_sunday()
     place_plan(page, plan, sunday)
     original = day_meals(page, sunday)
-    assert len(original) == 1, original
-    [old] = original
+    assert original, original
     soup = recipe_pk(page, SOUP)
 
     # Keep existing: the same plan again over that week keeps every meal already there.
@@ -76,9 +78,9 @@ def test_clash_keep_existing_and_keep_both(site):
     expect(page.get_by_role("alert")).to_contain_text("Nothing to place")
     assert day_meals(page, sunday) == original
 
-    # Keep both: the soup joins the bowl in the slot.
+    # Keep both: the soup joins the dinner in the slot.
     place_recipe(page, soup, sunday, choice="Keep both")
-    assert sorted(day_meals(page, sunday)) == sorted([old, SOUP])
+    assert sorted(day_meals(page, sunday)) == sorted([*original, SOUP])
 
 
 @pytest.mark.costly
@@ -87,9 +89,9 @@ def test_replace_takes_the_old_meal_off(site):
     _, plan = plan_account(site, page)
     sunday = next_sunday()
     place_plan(page, plan, sunday)
-    [old] = day_meals(page, sunday)
+    before = day_meals(page, sunday)
     place_recipe(page, recipe_pk(page, SOUP), sunday, choice="Replace")
-    assert day_meals(page, sunday) == [SOUP]
+    assert_replaced(before, day_meals(page, sunday), SOUP)
 
 
 @pytest.mark.costly
@@ -99,11 +101,11 @@ def test_undo_brings_back_the_replaced_meal(site):
     _, plan = plan_account(site, page)
     sunday = next_sunday()
     place_plan(page, plan, sunday)
-    [old] = day_meals(page, sunday)
+    before = day_meals(page, sunday)
     place_recipe(page, recipe_pk(page, SOUP), sunday, choice="Replace")
-    assert day_meals(page, sunday) == [SOUP]
+    assert_replaced(before, day_meals(page, sunday), SOUP)
 
     page.goto(f"/planner/?date={sunday:%Y-%m-%d}")
     page.get_by_role("link", name=re.compile(r"^Sample week|^.+, \w{3} \d+[–-]\d+")).first.click()
     page.get_by_role("button", name="Undo").first.click()
-    assert sorted(day_meals(page, sunday)) == sorted([old, SOUP])
+    assert sorted(day_meals(page, sunday)) == sorted([*before, SOUP])
