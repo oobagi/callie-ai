@@ -100,6 +100,16 @@ def test_a_plan_in_flight_shows_in_the_shell_with_a_link_back(sp, owner):
     assert f"run={run.pk}&phase=working" in html
 
 
+def test_only_this_runs_chat_card_hides_the_pill(sp, owner):
+    """An older run's chat card must not hide the pill for a newer run (#227 review)."""
+    run = started(sp)
+
+    shell = pill(page(owner, "catalog:recipes"))
+
+    assert f"#chat-run-{run.pk} .run-banner) .run-pill" in shell
+    assert ".chat-run .run-banner) .run-pill" not in shell
+
+
 def test_the_planner_and_saved_plans_show_it_inline_with_one_poller(sp, owner):
     run = started(sp)
     progress = reverse("planning:generate_run", args=[run.pk])
