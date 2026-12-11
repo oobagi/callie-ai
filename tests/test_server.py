@@ -12,11 +12,11 @@ SECRET = "s3cret-key-that-must-not-leak"
 DB_PASSWORD = "db-password-that-must-not-leak"
 
 GEODATA = {
-    "success": True,
     "ip": "203.0.113.7",
     "city": "Council Bluffs",
     "region": "Iowa",
-    "country": "United States",
+    "country": "US",
+    "country_name": "United States",
     "latitude": 41.26,
     "longitude": -95.86,
     "org": "Google LLC",
@@ -83,6 +83,18 @@ def test_server_info_survives_geodata_failure(client):
         response = client.get("/server_info/")
     assert response.status_code == 200
     assert response.json()["server_geodata"] == {"error": "unavailable"}
+
+
+@pytest.mark.django_db
+def test_server_info_treats_an_error_body_as_unavailable(client):
+    response = mock.MagicMock()
+    response.__enter__.return_value = response
+    response.read.return_value = json.dumps(
+        {"ip": "127.0.0.1", "error": True, "reason": "Reserved IP Address"}
+    ).encode()
+    with mock.patch("config.views.urllib.request.urlopen", return_value=response):
+        data = client.get("/server_info/").json()
+    assert data["server_geodata"] == {"error": "unavailable"}
 
 
 @pytest.mark.django_db
