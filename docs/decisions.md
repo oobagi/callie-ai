@@ -67,7 +67,7 @@ Recorded Dec 9 for #46. Jaden chose Standard over Full on Dec 9. Details and cos
 | Images and secrets | Artifact Registry repo in `us-central1`, keep 3 images; Secret Manager |
 | Domain and email | None. No domain means no sending domain, so reset email waits on #61. |
 | Spend | About $1.17 a day, about $19 from Dec 10 through Dec 25 ([Cost](deploy.md#cost)) |
-| Spending controls | $50 budget with alerts at 50, 75, 90, and 100%; teardown by Sat Dec 26 ([Teardown](deploy.md#teardown)) |
+| Spending controls | $50 budget with alerts at 25, 50, 75, 90, and 100% of spend and 90% of forecast; teardown by Sat Dec 26 ([Teardown](deploy.md#teardown)) |
 | Not chosen | Full (load balancer, instance group, NAT, domain), about $2.05 a day. Standard is a Cloud Run hybrid, not the handout's Full Deployment, so Jaden tells the instructor. |
 
 ## Open items

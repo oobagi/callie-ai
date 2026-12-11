@@ -23,7 +23,7 @@ in CI and PRs, not here.
 | 6 | Calendar | ✅ Pass | Same plan in two weeks; each has its own Sunday shopping and its own prep progress. |
 | 7 | Shopping | ✅ Pass | Check and edit one Sunday's rice; the other Sunday keeps its own; edit the plan; checks and edits survive a new login. |
 | 8 | Prep | ✅ Pass | Checked steps survive log out and log in. |
-| 9 | Rotation | ✅ Pass | Rotation page: A, A, B, skip, switch. Daily task run twice on live: `0` both times. |
+| 9 | Rotation | ✅ Pass | Rotation page: A, A, B, skip, switch. Daily task run twice on live: each run placed 0 new weeks (the scheduled run had already placed them), so a rerun adds nothing. |
 | 10 | Ownership and limits | ✅ Pass | Another household's Callie turn and IDs reveal and change nothing; a second run while one runs is refused; the trial's 2nd plan is refused. The 6th demo plan runs locally only. |
 | 11 | Own agent | ✅ Pass | OAuth connect and tool list; an agent changes a meal, History names it, Undo restores it; Revoke in Settings refuses the next call. |
 | 12 | Deployment | ✅ Pass | HTTPS; `/server_info/` non-secret; two instances seen. Data survives redeploys: after four deploys since Dec 10, the first account (Dec 10) and the first dated plans are still there (95 accounts, 57 dated plans on Dec 11). |
