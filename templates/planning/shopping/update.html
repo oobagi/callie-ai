@@ -1,2 +1,21 @@
 {% include "planning/shopping/list.html" %}
 <div id="shopping-status" hx-swap-oob="innerHTML">{{ status }}</div>
+{% if removed %}
+  {# The Remove toast: Undo adds the item back with its amount and check. #}
+  <div hx-swap-oob="beforeend:.toast-stack">
+    <c-toast tone="success">
+      {{ removed.name }} removed.
+      <c-slot name="action">
+        <form method="post" action="{% url 'planning:shopping_add' %}" hx-post="{% url 'planning:shopping_add' %}" hx-target="#shopping-list" hx-swap="outerHTML" hx-sync="this:drop">
+          {% csrf_token %}
+          <input type="hidden" name="restore" value="1">
+          <input type="hidden" name="week" value="{{ week }}">
+          <input type="hidden" name="name" value="{{ removed.name }}">
+          {% if removed.user_amount is not None %}<input type="hidden" name="amount" value="{{ removed.user_amount }}">{% endif %}
+          <input type="hidden" name="checked" value="{{ removed.checked|yesno:'true,false' }}">
+          <c-button type="submit" variant="primary" size="xs" data-bs-dismiss="toast">Undo</c-button>
+        </form>
+      </c-slot>
+    </c-toast>
+  </div>
+{% endif %}

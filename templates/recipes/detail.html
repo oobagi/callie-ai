@@ -91,15 +91,7 @@
   {% if equipment %}
     <section class="recipe-section" aria-labelledby="equipment-title" data-callie-refresh="recipes">
       <c-section-header title="Equipment" id="equipment-title" />
-      <ul class="recipe-panel equipment-list" role="list">
-        {% for item, missing in equipment %}
-          <li class="equipment-item{% if missing %} is-missing{% endif %}">
-            <span class="equipment-item__icon" aria-hidden="true"><c-icon name="{% if missing %}circle-exclamation-point{% else %}circle-check{% endif %}" /></span>
-            <span>{{ item.name }}</span>
-            {% if missing %}<span class="equipment-item__note">You don't have this</span>{% endif %}
-          </li>
-        {% endfor %}
-      </ul>
+      <c-equipment-group :tiles="equipment" class="recipe-panel equipment-list" />
     </section>
   {% endif %}
 
