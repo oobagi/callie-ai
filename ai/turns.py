@@ -23,7 +23,8 @@ cancelled; a turn can pause at waiting for confirmation.
   change back what Undo leaves (rotation, settings, saved plans, recipes, shopping). Undo
   leaves a placed plan with shopping checks or prep progress, since removing it loses them.
 - With `AI_MODEL=test` the turn runs `scripted_turn`: one read step and a reply, or, if the
-  message says "confirm-test", a pause for confirmation.
+  message says "confirm-test", a pause for confirmation, or if it says "plan-test",
+  `generate_plan` for a 3-day dinner plan (which asks first, then starts the run).
 """
 
 from asgiref.sync import sync_to_async
@@ -70,6 +71,7 @@ MAX_TEXT = 2000
 # Turns of history the model sees. Older turns are dropped when a turn finishes.
 WINDOW_TURNS = 10
 CONFIRM_PHRASE = "confirm-test"
+PLAN_PHRASE = "plan-test"
 DENIED = "The user said no. Leave it as it is and say so."
 
 INSTRUCTIONS = (
@@ -488,6 +490,9 @@ def scripted_turn(messages: list[ModelMessage], info: AgentInfo) -> ModelRespons
     tools = {tool.name for tool in info.function_tools}
     if CONFIRM_PHRASE in _latest_prompt(messages) and "confirm_test" in tools:
         return ModelResponse(parts=[ToolCallPart("confirm_test", {})])
+    if PLAN_PHRASE in _latest_prompt(messages) and "generate_plan" in tools:
+        request = {"days": 3, "meals": ["dinner"], "cook_days": [0]}
+        return ModelResponse(parts=[ToolCallPart("generate_plan", {"request": request})])
     return ModelResponse(parts=[ToolCallPart("read_usage_left", {})])
 
 

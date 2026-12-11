@@ -2437,6 +2437,17 @@ html:not(.js) .ask-dock__shortcut {
   margin-bottom: var(--space-xl);
 }
 
+/* In a chat turn, under the steps (the chat's own spacing sets the gaps). */
+.chat-run:empty,
+.chat-run:not(:has(.run-banner)) {
+  display: none;
+}
+
+.chat-run .run-banner {
+  margin-bottom: 0;
+  padding: var(--space-md);
+}
+
 .run-spinner {
   flex: none;
   width: 1.25rem;

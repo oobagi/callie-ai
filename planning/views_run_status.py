@@ -237,6 +237,59 @@ def run_status_for(request) -> RunStatus | None:
     return None
 
 
+# Chat (#223): a turn that started a plan shows that run inline, under its steps.
+CHAT_TOOL = "generate_plan"
+
+
+def chat_status(run) -> RunStatus | None:
+    """A chat-started plan run as its turn shows it. Unlike the shell, a finished run stays in
+    the thread as it ended (no Dismiss, no time limit), so a reload shows the same run."""
+    status = _new_plan_status(run)
+    if status is not None and status.phase == WORKING:
+        status.title = "Generating plan..."
+    return status
+
+
+def turn_plan_run(turn):
+    """The plan run a chat turn started with `generate_plan`, from its tool log, or None."""
+    ids = [
+        call["result"]["run_id"]
+        for call in turn.tool_calls
+        if call.get("tool") == CHAT_TOOL
+        and isinstance(call.get("result"), dict)
+        and isinstance(call["result"].get("run_id"), int)
+    ]
+    if not ids:
+        return None
+    return turn.household.ai_runs.filter(pk=ids[-1], kind=RunKind.NEW_PLAN).first()
+
+
+@dataclass
+class ChatCard:
+    run: object
+    status: RunStatus | None
+    changed: bool
+
+
+def _chat_cards(request) -> list[ChatCard]:
+    """The chat's plan cards on the page (`chat_run=<id>:<phase>`, sent by the pill's
+    hx-include), each with its run's status now."""
+    household = current_household(request)
+    if household is None or not can(current_role(request), Action.EDIT):
+        return []
+    cards = []
+    for value in request.GET.getlist("chat_run")[:LOOKBACK]:
+        pk, _, phase = value.partition(":")
+        run = None
+        if pk.isdigit():
+            run = household.ai_runs.filter(pk=int(pk), kind=RunKind.NEW_PLAN).first()
+        if run is None:
+            continue
+        status = chat_status(run)
+        cards.append(ChatCard(run, status, phase != (status.phase if status else "")))
+    return cards
+
+
 def _surface(request):
     surface = request.GET.get("surface") or request.POST.get("surface") or ""
     return surface if surface in SURFACES else ""
@@ -253,33 +306,33 @@ def _page_url(request):
     return reverse("planning:planner"), reverse("planning:planner")
 
 
-def _render(request, status):
-    """The shell pill (the page's one poller) and, on a page that shows the run inline, the
-    banner as an out-of-band swap."""
+def _render(request, status, chat_cards=()):
+    """The shell pill (the page's one poller) and, out of band, the inline banner on a page
+    that shows the run inline and any chat card whose run changed."""
     page_path, page_url = _page_url(request)
     context = {
         "run_status": status,
         "surface": _surface(request),
         "page_path": page_path,
         "page_url": page_url,
+        "chat_cards": [card for card in chat_cards if card.changed],
     }
     return render(request, "generate/_run_status.html", context)
 
 
 @login_required
 def run_current(request):
-    """Polled by the shell while a run is in flight. Once it isn't, the returned pill has no
-    trigger, so polling stops."""
+    """Polled by the shell while a run is in flight, and asked once when a chat turn changes
+    something (it may have started a plan). Once nothing is in flight, the returned pill has no
+    timer, so polling stops."""
     get_household(request, Action.VIEW)
     status = run_status_for(request)
-    unchanged = (
-        status is not None
-        and request.GET.get("run") == str(status.run.pk)
-        and request.GET.get("phase") == status.phase
-    )
-    if unchanged:
-        return HttpResponse(status=204)  # htmx swaps nothing; the pill keeps polling
-    return _render(request, status)
+    shown = (request.GET.get("run") or "", request.GET.get("phase") or "")
+    now = (str(status.run.pk), status.phase) if status else ("", "")
+    cards = _chat_cards(request)
+    if shown == now and not any(card.changed for card in cards):
+        return HttpResponse(status=204)  # htmx swaps nothing; the pill keeps its timer
+    return _render(request, status, cards)
 
 
 @login_required

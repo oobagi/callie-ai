@@ -1,0 +1,9 @@
+{% comment %}The banner for a plan run: spinner or icon, title, sentence, and its buttons.{% endcomment %}
+<div class="banner run-banner run-banner--{{ run_status.phase }}{% if run_status.is_ready %} banner--success{% elif run_status.has_ended %} banner--error{% endif %}" role="status">
+  {% if run_status.is_active %}<span class="banner__icon run-spinner" aria-hidden="true"></span>{% elif run_status.is_ready %}<c-icon name="circle-check" class="banner__icon" />{% else %}<c-icon name="triangle-exclamation-point" class="banner__icon" />{% endif %}
+  <div class="banner__text">
+    <p class="banner__title">{{ run_status.title }}</p>
+    <p class="banner__body">{{ run_status.body }}</p>
+  </div>
+  <div class="banner__action run-banner__actions">{% include "generate/_run_actions.html" with size="xs" %}</div>
+</div>

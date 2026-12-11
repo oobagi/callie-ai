@@ -12,6 +12,7 @@ import pytest
 from django.db import connection
 from django.test import Client
 from django.urls import reverse
+from procrastinate.contrib.django.models import ProcrastinateJob
 
 from accounts.models import Membership, Role
 from ai.models import GenerationRun, RunKind, RunState
@@ -29,7 +30,7 @@ sp = test_placement.sp
 
 pytestmark = pytest.mark.django_db
 
-POLLER = 'hx-trigger="every 3s"'
+POLLER = 'hx-trigger="every 3s, '
 
 
 @pytest.fixture(autouse=True)
@@ -155,13 +156,8 @@ def test_the_poll_answers_204_until_something_changes(sp, owner):
     assert "Review plan" in html
 
 
-def test_a_poll_with_nothing_in_flight_stops(sp, owner):
-    response = owner.get(reverse("planning:run_current"))
-    html = response.content.decode()
-    assert response.status_code == 200
-    assert 'id="run-status"' in html
-    assert POLLER not in html
-    assert "run-pill" not in html
+def test_a_poll_with_nothing_to_show_swaps_nothing(sp, owner):
+    assert owner.get(reverse("planning:run_current")).status_code == 204
 
 
 # ---------- Ready ----------
@@ -265,7 +261,7 @@ def test_a_failure_from_days_ago_drops_off(sp, owner):
 
 
 def test_a_child_sees_no_run(sp, owner):
-    started(sp)
+    run = started(sp)
     child = make_household("kit").owner
     Membership.objects.create(user=child, household=sp.household, role=Role.CHILD)
     client = Client()
@@ -274,7 +270,8 @@ def test_a_child_sees_no_run(sp, owner):
     html = page(client, "planning:planner")
     assert "Making your plan" not in html
     assert POLLER not in html
-    assert "Making your plan" not in page(client, "planning:run_current")
+    response = client.get(reverse("planning:run_current"), {"chat_run": f"{run.pk}:"})
+    assert response.status_code == 204
 
 
 def test_another_household_sees_nothing_and_cant_dismiss(sp, owner):
@@ -308,3 +305,105 @@ def test_a_rotation_draft_shows_on_rotation_and_reads_review_plan_when_ready(sp,
     assert f"Your plan for {label} is ready" in inline
     assert f'href="{review}"' in inline
     assert STARTED.isoformat() not in inline  # no Retry while a draft waits
+
+
+# ---------- Started from the Callie chat ----------
+
+
+def chat_started(sp, owner):
+    """Ask Callie for a plan in the chat, say yes, and let the turn finish."""
+    owner.post(
+        reverse("ai:chat_send"), {"text": "plan-test", "context": "{}"}, HTTP_HX_REQUEST="true"
+    )
+    turn = GenerationRun.objects.get(kind=RunKind.AGENT_TURN)
+    finished(turn)
+    assert turn.state == RunState.WAITING  # generate_plan asks first
+    owner.post(reverse("ai:chat_answer", args=[turn.pk]), {"approve": "yes"})
+    finished(turn)
+    assert turn.state == RunState.DONE
+    return turn, GenerationRun.objects.get(kind=RunKind.NEW_PLAN)
+
+
+def finished(turn):
+    execute_run(turn.pk)
+    turn.refresh_from_db()
+    ProcrastinateJob.objects.filter(pk=turn.job_id).update(status="succeeded")
+    return turn
+
+
+def test_a_plan_started_in_the_chat_shows_everywhere_as_one_run(sp, owner):
+    turn, run = chat_started(sp, owner)
+    progress = reverse("planning:generate_run", args=[run.pk])
+
+    # The turn shows the run right away, and tells the page so the pill asks once.
+    response = owner.get(reverse("ai:chat_turn", args=[turn.pk]), HTTP_HX_REQUEST="true")
+    html = unescape(response.content.decode())
+    assert "library" in response["HX-Trigger"]
+    card = html[html.index(f'id="chat-run-{run.pk}"') :]
+    assert "Generating plan..." in card
+    assert f'href="{progress}"' in card
+    assert f'value="{run.pk}:working"' in card
+    assert "every " not in html  # the finished turn and its card don't poll
+
+    # The Planner and Saved plans show the same run in flight.
+    for name in ("planning:planner", "planning:saved_plans"):
+        html = page(owner, name)
+        assert "Making your plan..." in banner(html)
+        assert f'href="{progress}"' in banner(html)
+        assert html.count(POLLER) == 1
+
+    # A reload and a reopened chat show that same run: no second run, job, or poller.
+    thread = page(owner, "ai:chat_thread")
+    assert thread.count(f'id="chat-run-{run.pk}"') == 1
+    assert "Generating plan..." in thread
+    assert "every " not in thread
+    assert GenerationRun.objects.filter(kind=RunKind.NEW_PLAN).count() == 1
+    assert ProcrastinateJob.objects.filter(args__run_id=run.pk).count() == 1
+
+    # Nothing changed yet: the pill's poll, with the chat card, answers 204.
+    poll = {"run": run.pk, "phase": "working", "chat_run": f"{run.pk}:working"}
+    assert owner.get(reverse("planning:run_current"), poll).status_code == 204
+
+    # At ready, the poll swaps the pill and the chat card, and every surface reads Review plan.
+    ran(run)
+    response = owner.get(
+        reverse("planning:run_current"),
+        poll,
+        headers={"HX-Request": "true", "HX-Current-URL": "http://testserver/recipes/"},
+    )
+    html = unescape(response.content.decode())
+    assert response.status_code == 200
+    assert "Plan ready" in pill(html + "</body>")
+    card = html[html.index(f'id="chat-run-{run.pk}"') :]
+    assert 'hx-swap-oob="true"' in card
+    assert "Review plan" in card
+    assert f'href="{progress}"' in card
+    assert POLLER not in html
+
+    for name in ("planning:planner", "planning:saved_plans"):
+        assert f'href="{progress}"' in banner(page(owner, name))
+        assert "Review plan" in banner(page(owner, name))
+    assert "Review plan" in pill(page(owner, "catalog:recipes"))
+    thread = page(owner, "ai:chat_thread")
+    assert thread.count(f'id="chat-run-{run.pk}"') == 1
+    assert "Review plan" in thread
+    assert f'href="{progress}"' in thread
+
+
+def test_the_idle_pill_asks_once_when_a_chat_turn_changes_something(sp, owner):
+    html = page(owner, "catalog:recipes")
+    shell = pill(html)
+    assert 'hx-trigger="callie:changed from:body"' in shell
+    assert 'hx-include="[name=chat_run]"' in shell
+    assert owner.get(reverse("planning:run_current"), {"run": "", "phase": ""}).status_code == 204
+
+
+def test_the_chat_card_ignores_another_households_run(sp, owner):
+    other = make_household("other")
+    request = PlanRequest(days=1, meals=["dinner"])
+    theirs = start_run(other, RunKind.NEW_PLAN, request, actor=other.owner)
+
+    response = owner.get(
+        reverse("planning:run_current"), {"run": "", "phase": "", "chat_run": f"{theirs.pk}:"}
+    )
+    assert response.status_code == 204
