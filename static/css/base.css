@@ -265,9 +265,10 @@ main:focus {
 /* ---------- Page shell ---------- */
 
 /* Two widths: wide for the Planner calendar and dense grids, narrow (reading width) for lists,
-   forms, and prose. Signed-in pages with the sidebar always use the wide frame, centered, and a
-   narrow page keeps its content at reading width on the frame's left edge. So the title, header,
-   and gutters never move when you switch sections (#192). */
+   forms, and prose. Signed-in pages with the sidebar always put the page header on the wide
+   frame, centered, so the title and its controls never move when you switch sections (#192).
+   A narrow page centers its reading-width content in the pane under that header, so nothing
+   hugs the left with a blank strip on the right (#222). */
 :root {
   --page-padding-top: var(--space-lg);
   --page-header-gap: var(--space-xl);
@@ -326,9 +327,15 @@ main:focus {
     max-width: calc(var(--page-width-wide) + 2 * var(--space-xl));
   }
 
-  /* Zero specificity, so a block's own max-width still wins. */
+  /* Zero specificity, so a block's own width still wins. */
   :where(.app:has(> .sidebar) .page--narrow) > * {
+    width: 100%;
     max-width: var(--page-width-narrow);
+    margin-inline: auto;
+  }
+
+  .app:has(> .sidebar) .page--narrow > .page-header {
+    max-width: none;
   }
 }
 
@@ -2250,14 +2257,6 @@ html:has(.ask-dock-slot) {
     background: none;
   }
 
-  /* Narrow pages sit on the left of the wide frame (Page shell), so the dock centers under
-     their reading column, not the frame. Padding percents are of the viewport here. */
-  .app:has(> .sidebar):has(> .page--narrow) .ask-dock-slot {
-    --frame-inset: max(var(--space-xl), calc((100% - var(--sidebar-width) - var(--page-width-wide)) / 2));
-    padding-left: var(--frame-inset);
-    padding-right: max(var(--frame-inset), calc(100% - var(--sidebar-width) - var(--frame-inset) - var(--page-width-narrow)));
-  }
-
   .ask-dock__shortcut {
     display: block;
   }
@@ -2977,6 +2976,16 @@ a.settings-row:focus-visible {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-sm);
+}
+
+/* A page's own empty state (Shopping, Rotation, Nutrition): on desktop a short message right
+   under the header and its controls, not halfway down the page (#222). */
+@media (min-width: 992px) {
+  .state.state--page {
+    flex: none;
+    min-height: 0;
+    padding-top: var(--space-xl);
+  }
 }
 
 /* ---------- Motion helpers ---------- */

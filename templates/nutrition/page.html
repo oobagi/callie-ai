@@ -19,7 +19,7 @@ boards, and the Nothing planned, No data, and Not on any meals states.
   </c-page-header>
 
   {% if state == "nothing_planned" %}
-    <c-empty-state icon="chart-pie" class="nutrition-state" title="Nothing planned this week">
+    <c-empty-state icon="chart-pie" class="nutrition-state state--page" title="Nothing planned this week">
       Plan the week to see its totals.
       <c-slot name="actions">
         <c-button size="xs" href="{{ generate_url }}">Plan a new week</c-button>
@@ -27,7 +27,7 @@ boards, and the Nothing planned, No data, and Not on any meals states.
       </c-slot>
     </c-empty-state>
   {% elif state == "no_data" %}
-    <c-empty-state icon="database" class="nutrition-state" title="No nutrition data for this week yet">
+    <c-empty-state icon="database" class="nutrition-state state--page" title="No nutrition data for this week yet">
       None of this week's recipes have USDA ingredient data, so there's nothing to add up.
     </c-empty-state>
   {% else %}
@@ -38,13 +38,13 @@ boards, and the Nothing planned, No data, and Not on any meals states.
     </c-segmented-tabs>
 
     {% if state == "not_on_meals" %}
-      <c-empty-state icon="user" class="nutrition-state">
+      <c-empty-state icon="user" class="nutrition-state state--page">
         <c-slot name="title">{% if is_you %}You aren't on any meals this week{% else %}{{ selected_name }} isn't on any meals this week{% endif %}</c-slot>
         {% if is_you %}Add yourself to a meal on the planner to see your numbers here.{% else %}Add {{ selected_name }} to a meal on the planner to see {{ selected_name }}'s numbers here.{% endif %}
         <c-slot name="actions"><c-button size="xs" href="{{ planner_url }}">Open planner</c-button></c-slot>
       </c-empty-state>
     {% elif state == "eater_no_data" %}
-      <c-empty-state icon="database" class="nutrition-state" title="No nutrition data for this week yet">
+      <c-empty-state icon="database" class="nutrition-state state--page" title="No nutrition data for this week yet">
         None of these recipes have USDA ingredient data, so there's nothing to add up.
       </c-empty-state>
     {% else %}
