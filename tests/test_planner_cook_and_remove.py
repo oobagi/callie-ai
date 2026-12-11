@@ -107,12 +107,17 @@ def test_cook_day_card_counts_a_shared_batch_once(sp, owner):
     assert cook.more_recipes == len(cook.recipes) - 4
 
 
-def test_phone_shows_a_selected_cook_days_card(sp, owner):
+def test_phone_shows_a_selected_cook_days_row(sp, owner):
     place(sp, "black-bean-quesadillas", NEXT_FRIDAY, "lunch")
     place(sp, "red-lentil-soup", NEXT_FRIDAY, "dinner")
-    _, html = planner(owner, NEXT_FRIDAY)
-    assert "planner-day__cook" in html
-    assert f"{reverse('planning:prep')}?date={NEXT_FRIDAY.isoformat()}" in html
+    response, html = planner(owner, NEXT_FRIDAY)
+    # One compact row for the date (#206), counting both recipes, and it opens Prep.
+    assert html.count('class="day-cook"') == 1
+    prep = f"{reverse('planning:prep')}?date={NEXT_FRIDAY.isoformat()}"
+    assert f'<a class="day-cook" href="{prep}">' in html
+    cook = response.context["selected_day"].cook
+    assert len(cook.recipes) >= 2
+    assert f'<span class="day-cook__meta">{len(cook.recipes)}&nbsp;recipes · ' in html
 
 
 # ---------- #195: Remove from planner ----------
