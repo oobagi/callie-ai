@@ -13,6 +13,7 @@ Shown above the tabs on phones (suffix "phone") and beside the cook day on deskt
       {% for check in checks %}
         <li class="preview-checks__item">
           <p class="preview-checks__text">{{ check.text }}</p>
+          {% if check.missing_equipment %}<c-equipment-warning :items="check.missing_equipment" />{% endif %}
           {% if check.action %}<a class="preview-checks__action" href="{{ check.url }}">{{ check.action }}</a>{% endif %}
         </li>
       {% endfor %}

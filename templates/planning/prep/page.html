@@ -50,9 +50,7 @@
         {% if page.equipment %}
           <section class="prep-layout__needs" aria-labelledby="prep-needs-title">
             <c-section-header title="You'll need" id="prep-needs-title" />
-            <ul class="prep-card prep-equipment" role="list">
-              {% for tile in page.equipment %}<c-equipment-tile :tile="tile" />{% endfor %}
-            </ul>
+            <c-equipment-group :tiles="page.equipment" class="prep-card prep-equipment" />
           </section>
         {% endif %}
         {% if page.storage %}

@@ -6,7 +6,8 @@ Tool results render from the turn's plain-word steps and changes, so new tools n
 here. Text from the user and the model is escaped.
   notice  why an answer or Undo didn't go through
   limit   the limit that refused a Confirm ({title, body}, ai.views._limit_view)
-  undone  the card's Undo just reverted this turn
+Undo covers plan edits and placements; `turn.kept` names where to change back the rest, and
+`turn.undone` keeps the Undone note after a reload.
 {% endcomment %}
 <article class="chat-turn" id="callie-turn-{{ turn.id }}" data-turn-state="{{ turn.state }}"
   {% if not turn.done and not turn.waiting %}hx-get="{% url 'ai:chat_turn' turn.id %}" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
@@ -63,14 +64,16 @@ here. Text from the user and the model is escaped.
         {% if turn.can_undo and turn.done %}
           <c-slot name="footer">
             {% url 'ai:chat_undo' turn.id as undo_url %}
-            <span>Undo reverts this turn</span>
+            <span>{{ turn.kept|default:"Undo reverts this turn" }}</span>
             <form method="post" action="{{ undo_url }}" hx-post="{{ undo_url }}" hx-target="#callie-turn-{{ turn.id }}" hx-swap="outerHTML">
               {% csrf_token %}
               <c-button type="submit" variant="secondary" size="sm" icon="undo-2">Undo</c-button>
             </form>
           </c-slot>
-        {% elif undone %}
-          <c-slot name="footer"><span>Undone. Your plan is back to how it was.</span></c-slot>
+        {% elif turn.undone %}
+          <c-slot name="footer"><span>Undone. {{ turn.kept|default:"Your plan is back to how it was." }}</span></c-slot>
+        {% elif turn.kept and turn.done %}
+          <c-slot name="footer"><span>{{ turn.kept }}</span></c-slot>
         {% endif %}
       </c-chat.change-summary>
     {% endif %}

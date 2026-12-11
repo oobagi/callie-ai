@@ -47,7 +47,7 @@ from planning.models import ChangeSource
 from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor, EditError, NothingToUndo, StaleRevision
 
-from .limits import callie_budget_left, plans_used_this_week, weekly_budget
+from .limits import callie_budget_left, plans_used_this_week, trial_left, weekly_budget
 from .usage import log_tool_call
 from .work import RunWork
 
@@ -276,16 +276,24 @@ def turn_toolsets(test_mode: bool) -> list[AbstractToolset[CallieDeps]]:
 
 @reads(callie_tools)
 async def read_usage_left(ctx: RunContext[CallieDeps]) -> Step:
-    """How much of this week's Callie use is left: plans, and the chat budget as a percent."""
+    """How much of this week's Callie use is left: plans, and the chat budget as a percent. A
+    household on the free trial also gets `free_trial`: plans and messages left, ever."""
 
     def usage():
         household = ctx.deps.household
         budget = weekly_budget()
         left = callie_budget_left(household)
-        return {
+        usage = {
             "plans_left": max(0, settings.AI_PLANS_PER_WEEK - plans_used_this_week(household)),
             "chat_budget_left_percent": int(left * 100 / budget) if budget else 0,
         }
+        trial = trial_left(household)
+        if trial is not None:
+            usage["free_trial"] = {
+                "plans_left": trial.plans_left,
+                "messages_left": trial.turns_left,
+            }
+        return usage
 
     return Step(summary="Checked this week's usage", data=await sync_to_async(usage)())
 
