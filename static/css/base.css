@@ -3629,6 +3629,11 @@ a.settings-row:focus-visible {
   font-size: var(--text-caption);
 }
 
+.equipment-warning__missing {
+  margin-top: var(--space-xs);
+  line-height: var(--leading-caption);
+}
+
 .equipment-warning__count {
   white-space: nowrap;
 }

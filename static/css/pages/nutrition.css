@@ -4,7 +4,7 @@
   margin-bottom: var(--space-xxl);
 }
 
-/* Empty states fill the space under the header, centered. */
+/* Phone: empty states fill the space under the header, centered. */
 .nutrition-page {
   display: flex;
   flex-direction: column;
@@ -12,6 +12,15 @@
 
 .nutrition-state {
   min-height: 24rem;
+}
+
+/* Desktop: a short message right under the week controls, not halfway down the page (#222). */
+@media (min-width: 992px) {
+  .nutrition-state {
+    flex: none;
+    min-height: 0;
+    padding-top: var(--space-xl);
+  }
 }
 
 .nutrition-section {
