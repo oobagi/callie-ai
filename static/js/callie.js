@@ -275,11 +275,12 @@
     household: "your settings",
     account: "your account",
     library: "your saved plans",
+    usage: "your usage",
   };
   var ITEMS = [
     "[data-callie-item]", "[data-meal-id]", ".shop-item", ".meal-row", ".settings-row", "li.step",
     "tbody > tr", ".macro-eater", ".recipe-header__title", ".recipe-header__summary", ".macro-bar",
-    ".equipment-list > li", ".storage-row",
+    ".equipment-list > li", ".storage-row", ".usage-meter",
   ].join(", ");
   var waiting = [];
 

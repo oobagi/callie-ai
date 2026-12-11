@@ -75,7 +75,8 @@ def test_a_finished_turn_shows_steps_and_reply_and_stops_polling(owner_client, h
     assert "Checked this week&#x27;s usage" in html
     assert "Done." in html
     assert "every 1s" not in html
-    assert "HX-Trigger" not in response  # read-only turn: nothing to refresh
+    # A read-only turn changes nothing on the page but still spent budget: usage refreshes.
+    assert json.loads(response["HX-Trigger"]) == {"callie:changed": {"changed": ["usage"]}}
 
 
 @pytest.mark.django_db
@@ -91,7 +92,7 @@ def test_a_turn_that_changed_things_lists_them_and_tells_the_page(owner_client, 
     assert "What changed" in html
     assert "1 change<" in html
     assert html.count("chat-change ") == 1
-    assert json.loads(response["HX-Trigger"]) == {"callie:changed": {"changed": ["plan"]}}
+    assert json.loads(response["HX-Trigger"]) == {"callie:changed": {"changed": ["plan", "usage"]}}
 
 
 @pytest.mark.django_db

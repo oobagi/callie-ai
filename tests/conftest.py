@@ -1,5 +1,5 @@
 """Shared test setup. Households start on the free trial (docs/ai.md#limits), which would cap
-every older test at one plan and three chat turns, so tests treat every household as a demo
+every older test at one plan and 15 chat turns, so tests treat every household as a demo
 household (the weekly limits only) unless they're marked `trial`."""
 
 import pytest
