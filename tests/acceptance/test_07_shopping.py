@@ -13,6 +13,7 @@ from playwright.sync_api import expect
 from .flows import (
     RICE_BOX,
     RICE_LINE,
+    assert_replaced,
     day_meals,
     log_in,
     log_out,
@@ -112,8 +113,9 @@ def test_checks_and_edits_survive_a_plan_edit_and_a_new_login(site):
 
     # Edit the plan: Sunday dinner becomes soup. Rice is still needed for the tofu bowl, so the
     # line stays, with its check and edited amount.
+    before = day_meals(page, week1)
     place_recipe(page, recipe_pk(page, "Red lentil soup"), week1, choice="Replace")
-    assert day_meals(page, week1) == ["Red lentil soup"]
+    assert_replaced(before, day_meals(page, week1), "Red lentil soup")
     if not site.hosted:
         from planning.models import ShoppingItem
 
@@ -156,4 +158,8 @@ def test_added_item_check_persists_and_clears(site):
     expect(bought.get_by_role("checkbox", name="Paper towels")).to_be_checked()
 
     page.get_by_role("button", name="Clear bought").click()
+    # It asks first (#shopping-clear).
+    page.get_by_role("dialog", name="Clear bought items?").get_by_role(
+        "button", name="Clear bought"
+    ).click()
     expect(page.get_by_role("checkbox", name="Paper towels")).to_have_count(0)

@@ -124,8 +124,12 @@ def call(site, page, token, name, **arguments):
 
 
 def change_chicken_bowl_servings(site, page, token, pk):
+    """Locally the sample plan's chicken bowl; hosted, the generated plan's first meal."""
     plan = call(site, page, token, "read_plan", plan_id=pk, saved=True)["data"]
-    [bowl] = [m for m in plan["meals"] if m["title"] == "Chicken and vegetable rice bowl"]
+    if site.hosted:
+        bowl = next(m for m in plan["meals"] if m["servings"] is None)
+    else:
+        [bowl] = [m for m in plan["meals"] if m["title"] == "Chicken and vegetable rice bowl"]
     assert bowl["servings"] is None
     changed = call(
         site,
