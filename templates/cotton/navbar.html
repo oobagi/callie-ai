@@ -4,7 +4,7 @@ Signed-out top bar: logo, Log in, Get started. About is in the footer.
 {% endcomment %}
 <header class="navbar-site">
   <div class="navbar-site__inner">
-    <a class="brand" href="{% url 'accounts:landing' %}">
+    <a class="brand" href="{% url 'accounts:landing' %}" aria-label="Callie AI home">
       {% load static %}<img src="{% static 'img/callie.png' %}" width="40" height="35" alt="">
       <span class="brand__name">Callie AI</span>
     </a>

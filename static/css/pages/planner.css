@@ -65,7 +65,8 @@
   min-width: 0;
   margin-inline: var(--space-sm);
   border-radius: var(--radius-full);
-  background: var(--primary-muted);
+  /* The tint sits on solid surface so a tinted day cell behind it can't dim the name. */
+  background: linear-gradient(var(--primary-muted), var(--primary-muted)), var(--surface);
 }
 
 .plan-bar--from-last {
@@ -276,10 +277,6 @@
 .week-strip__mark--cook {
   width: 1rem;
   background: color-mix(in srgb, var(--macro-fats) 70%, var(--text-primary));
-}
-
-.week-strip__day.is-past .week-strip__mark {
-  opacity: 0.5;
 }
 
 /* ---------- Desktop week grid ---------- */

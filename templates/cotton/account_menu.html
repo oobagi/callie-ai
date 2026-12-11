@@ -14,7 +14,7 @@ Log out posts to /logout/ (docs/accounts.md); #5 maps it to allauth.
     <span class="account-menu__name">{% firstof user.get_full_name user.email user.get_username %}</span>
     {% if household_name %}<span class="account-menu__household">{{ household_name }} household</span>{% endif %}
   </li>
-  <li class="account-menu__divider" role="separator"></li>
+  <li class="account-menu__divider" aria-hidden="true"></li>
   <c-menu-item href="{% url 'accounts:settings' %}" icon="settings">Settings</c-menu-item>
   {% if household_role != "child" %}{# the theme is a household setting #}
   <li>

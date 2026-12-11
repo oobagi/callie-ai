@@ -10,7 +10,7 @@
     </div>
     {{ form.key }}
   </div>
-  <span class="visually-hidden">{{ form.DELETE }}</span>
+  <span hidden>{{ form.DELETE }}</span>
   <button type="button" class="line__remove" data-formset-remove aria-label="Remove step"><c-icon name="x" /></button>
   {% if form.errors %}
     <div class="line__errors" role="alert">{% for field in form %}{% for error in field.errors %}<span>{{ error }}</span>{% endfor %}{% endfor %}</div>

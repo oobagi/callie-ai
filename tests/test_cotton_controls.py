@@ -383,7 +383,10 @@ def test_site_footer_and_account_menu_match_the_design(client, user):
     client.force_login(user)
     html = client.get(reverse("planning:planner")).content.decode()
     menu = html.split('class="menu dropup')[1].split("</ul>")[0]
-    assert 'class="account-menu__header"' in menu and 'role="separator"' in menu
+    assert (
+        'class="account-menu__header"' in menu
+        and 'class="account-menu__divider" aria-hidden="true"' in menu
+    )
 
 
 def test_segmented_tabs_take_a_visible_label():
