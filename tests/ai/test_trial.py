@@ -1,7 +1,8 @@
-"""The free trial (#209): one AI plan and three chat turns for the life of a household, counted
+"""The free trial (#209, #224): one AI plan and 15 chat turns for the life of a household, counted
 on the server; demo households keep the weekly limits. Nothing reaches a model provider."""
 
 import datetime
+import json
 from decimal import Decimal
 from io import StringIO
 
@@ -14,6 +15,7 @@ from procrastinate.contrib.django.models import ProcrastinateJob
 from accounts.models import AIPlan
 from ai.limits import (
     TRIAL_PLANS,
+    TRIAL_TURN_LIMIT,
     TRIAL_TURNS,
     WEEKLY_BUDGET,
     WEEKLY_PLANS,
@@ -29,6 +31,7 @@ from ai.runs import start_run
 from ai.turns import confirm_turn, conversation_for, start_turn
 
 from .conftest import make_household
+from .test_chat_states import onboarded
 from .test_runs import race
 
 pytestmark = pytest.mark.trial
@@ -69,11 +72,12 @@ def old_run(household, kind, *, state, requests=1, days_ago=30, **fields):
 
 
 @pytest.mark.django_db
-def test_a_new_household_is_on_the_trial_with_one_plan_and_three_messages(home):
+def test_a_new_household_is_on_the_trial_with_one_plan_and_15_messages(home):
     assert home.ai_plan == AIPlan.TRIAL
+    assert TRIAL_TURN_LIMIT == 15
     trial = trial_left(home)
-    assert (trial.plans_left, trial.turns_left) == (1, 3)
-    assert trial.summary == "1 plan and 3 messages left in your free trial"
+    assert (trial.plans_left, trial.turns_left) == (1, 15)
+    assert trial.summary == "1 plan and 15 messages left in your free trial"
 
 
 @pytest.mark.django_db
@@ -90,14 +94,28 @@ def test_the_trial_allows_exactly_one_plan(home):
 
 
 @pytest.mark.django_db
-def test_the_trial_allows_exactly_three_chat_turns(home):
-    for _ in range(3):
+def test_the_trial_allows_exactly_15_chat_turns(home):
+    for _ in range(15):
         done(chat(home), state=RunState.DONE)
     with pytest.raises(LimitReached) as refused:
         chat(home)
     assert refused.value.limit == TRIAL_TURNS
     assert trial_left(home).turns_left == 0
-    assert GenerationRun.objects.filter(kind=RunKind.AGENT_TURN).count() == 3
+    assert GenerationRun.objects.filter(kind=RunKind.AGENT_TURN).count() == 15
+
+
+@pytest.mark.django_db
+def test_a_household_that_used_3_messages_has_12_left(home):
+    """The old trial was 3 messages. Counting is lifetime, so the raise gives 12 more."""
+    for _ in range(3):
+        old_run(home, RunKind.AGENT_TURN, state=RunState.DONE)
+    assert trial_left(home).turns_left == 12
+    for _ in range(12):
+        done(chat(home), state=RunState.DONE)
+    with pytest.raises(LimitReached) as refused:
+        chat(home)
+    assert refused.value.limit == TRIAL_TURNS
+    assert trial_turns_used(home) == 15
 
 
 @pytest.mark.django_db
@@ -243,11 +261,11 @@ def test_existing_households_count_what_they_already_used(home, other):
     for _ in range(2):
         old_run(home, RunKind.AGENT_TURN, state=RunState.DONE)
     trial = trial_left(home)
-    assert (trial.plans_left, trial.turns_left) == (0, 1)
+    assert (trial.plans_left, trial.turns_left) == (0, TRIAL_TURN_LIMIT - 2)
     with pytest.raises(LimitReached) as refused:
         start_run(home, RunKind.NEW_PLAN, REQUEST)
     assert refused.value.limit == TRIAL_PLANS
-    for _ in range(5):
+    for _ in range(TRIAL_TURN_LIMIT + 2):
         old_run(other, RunKind.AGENT_TURN, state=RunState.DONE)
     with pytest.raises(LimitReached) as over:
         chat(other)
@@ -295,14 +313,14 @@ def test_two_starts_at_once_cant_both_take_the_last_plan(home):
 
 @pytest.mark.django_db(transaction=True)
 def test_two_messages_at_once_cant_both_take_the_last_turn(home):
-    for _ in range(2):
+    for _ in range(TRIAL_TURN_LIMIT - 1):
         old_run(home, RunKind.AGENT_TURN, state=RunState.DONE)
     conversation_for(home)
     runs, refusals = race(3, lambda: chat(home))
     assert len(runs) == 1
     # The losers hit the trial or the one-job slot; neither starts a turn.
     assert set(refusals) <= {TRIAL_TURNS, "one_job"}
-    assert trial_turns_used(home) == 3
+    assert trial_turns_used(home) == TRIAL_TURN_LIMIT
 
 
 @pytest.mark.django_db
@@ -326,7 +344,7 @@ def test_a_demo_household_skips_the_trial_but_keeps_the_weekly_limits(home, sett
 def test_the_generate_page_shows_the_trial_and_the_used_up_message(client, home):
     client.force_login(home.owner)
     page = client.get(reverse("planning:generate"))
-    assert "Uses your free plan. 1 plan and 3 messages left in your free trial." in page.text
+    assert "Uses your free plan. 1 plan and 15 messages left in your free trial." in page.text
     done(start_run(home, RunKind.NEW_PLAN, REQUEST))
     used = client.get(reverse("planning:generate"))
     assert "You've used your free plan" in used.text
@@ -337,20 +355,20 @@ def test_the_generate_page_shows_the_trial_and_the_used_up_message(client, home)
 
 
 @pytest.mark.django_db
-def test_the_callie_panel_shows_whats_left_and_refuses_a_fourth_message(client, home):
+def test_the_callie_panel_shows_whats_left_and_refuses_a_sixteenth_message(client, home):
     client.force_login(home.owner)
     thread = client.get(reverse("ai:chat_thread"))
-    assert "1 plan and 3 messages left in your free trial." in thread.text
+    assert "1 plan and 15 messages left in your free trial." in thread.text
     sent = client.post(reverse("ai:chat_send"), {"text": "Hi"})
-    assert "1 plan and 2 messages left in your free trial." in sent.text
+    assert "1 plan and 14 messages left in your free trial." in sent.text
     assert 'hx-swap-oob="true"' in sent.text
     done(GenerationRun.objects.get(), state=RunState.DONE)
-    for _ in range(2):
+    for _ in range(14):
         done(chat(home), state=RunState.DONE)
     refused = client.post(reverse("ai:chat_send"), {"text": "One more"})
     assert "You&#x27;ve used your free messages" in refused.text
     assert "You can still plan by hand" in refused.text
-    assert GenerationRun.objects.filter(kind=RunKind.AGENT_TURN).count() == 3
+    assert GenerationRun.objects.filter(kind=RunKind.AGENT_TURN).count() == 15
 
 
 @pytest.mark.django_db
@@ -407,5 +425,76 @@ def test_settings_shows_the_trial_meters(client, home):
     done(chat(home), state=RunState.DONE)
     page = client.get(reverse("accounts:settings_plan"))
     assert "Free plan" in page.text and "0 of 1 used" in page.text
-    assert "Free messages" in page.text and "1 of 3 used" in page.text
+    assert "Free messages" in page.text and "1 of 15 used" in page.text
     assert "Plans this week" not in page.text
+
+
+# Usage stays in sync across the Callie panel and Settings (#224)
+
+
+def changed(response):
+    return json.loads(response["HX-Trigger"])["callie:changed"]["changed"]
+
+
+@pytest.fixture
+def cook(client):
+    """A signed-in owner with a finished onboarding, as Settings needs, on the free trial."""
+    user = onboarded()
+    client.force_login(user)
+    return user.household
+
+
+def settings_views(client):
+    """Settings overview and Settings Plan, as the panel's refresh fetches them."""
+    names = ("accounts:settings", "accounts:settings_plan")
+    return [client.get(reverse(name), HTTP_X_CALLIE_REFRESH="1").text for name in names]
+
+
+@pytest.mark.django_db
+def test_after_each_send_chat_and_both_settings_views_agree(client, cook):
+    for page in settings_views(client):
+        assert 'data-callie-refresh="usage"' in page
+        assert "0 of 15 used" in page
+
+    sent = client.post(reverse("ai:chat_send"), {"text": "Hi"}, HTTP_HX_REQUEST="true")
+    assert changed(sent) == ["usage"]
+    assert "1 plan and 14 messages left in your free trial." in sent.text
+    for page in settings_views(client):
+        assert "1 of 15 used" in page
+
+    # The turn ends: the page hears it even with nothing else changed, and the line re-counts.
+    run = done(GenerationRun.objects.get(), state=RunState.DONE)
+    finished = client.get(reverse("ai:chat_turn", args=[run.pk]), HTTP_HX_REQUEST="true")
+    assert changed(finished) == ["usage"]
+    assert 'id="callie-trial" hx-swap-oob="true"' in finished.text
+    assert "1 plan and 14 messages left in your free trial." in finished.text
+
+    # A message that ends before its first model request is given back everywhere.
+    second = client.post(reverse("ai:chat_send"), {"text": "Again"}, HTTP_HX_REQUEST="true")
+    assert "1 plan and 13 messages left in your free trial." in second.text
+    run = done(GenerationRun.objects.latest("pk"), state=RunState.FAILED, requests=0)
+    refunded = client.get(reverse("ai:chat_turn", args=[run.pk]), HTTP_HX_REQUEST="true")
+    assert "usage" in changed(refunded)
+    assert "1 plan and 14 messages left in your free trial." in refunded.text
+    for page in settings_views(client):
+        assert "1 of 15 used" in page
+
+
+@pytest.mark.django_db
+def test_a_running_turn_doesnt_ask_the_page_to_refresh(client, home):
+    client.force_login(home.owner)
+    run = chat(home)
+    polled = client.get(reverse("ai:chat_turn", args=[run.pk]), HTTP_HX_REQUEST="true")
+    assert "HX-Trigger" not in polled
+    assert "callie-trial" not in polled.text
+
+
+@pytest.mark.django_db
+def test_a_demo_households_meters_refresh_too(client, cook):
+    demo(cook)
+    sent = client.post(reverse("ai:chat_send"), {"text": "Hi"}, HTTP_HX_REQUEST="true")
+    assert changed(sent) == ["usage"]
+    assert "free trial" not in sent.text
+    for page in settings_views(client):
+        assert 'data-callie-refresh="usage"' in page
+        assert "Callie this week" in page
