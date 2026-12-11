@@ -1,0 +1,5 @@
+<c-vars item :missing="False" size="24" />
+<span class="equipment-label">
+  <c-equipment-picture :item="item" :size="size" :missing="missing" />
+  <span>{{ item.name }}{% if missing %}<span class="visually-hidden"> (missing)</span>{% endif %}</span>
+</span>

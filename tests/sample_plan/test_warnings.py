@@ -216,6 +216,7 @@ def test_equipment_the_household_doesnt_have(sp):
     OwnedEquipment.objects.create(household=sp.household, equipment=pot)
     [warning] = of_kind(plan_warnings(sp.plan), EQUIPMENT)
     assert warning.target_id == meal.pk
+    assert warning.missing_equipment == (blender,)
     assert warning.message == (
         "Sun Dec 13 dinner: Secret blended-soup needs equipment you don't have: Blender."
     )

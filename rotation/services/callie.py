@@ -17,6 +17,8 @@
   after the week started places only the days from today on. Approving twice places once.
 - Don't skip on a week approved before its skip places the saved plan again (`land_approved`):
   no second AI run.
+- A week whose draft was discarded can be tried again before it starts (`can_retry`), like a
+  failed week: Callie drafts afresh.
 - No library mode: nothing picks saved plans on its own.
 """
 
@@ -196,6 +198,21 @@ def land_approved(household: Household, run: RotationRun) -> MealPlan:
             return _place(household, run, run.generation_run.draft, actor)
     except PlanValidationError as error:
         raise EditError(INVALID_PLAN) from error
+
+
+def can_retry(run: RotationRun, today: datetime.date) -> bool:
+    """Whether Try again can rerun this week: it hasn't started, and it failed or its Callie
+    draft was discarded."""
+    if run.week_start <= today:
+        return False
+    if run.result == RunResult.FAILED:
+        return True
+    ai_run = run.generation_run
+    return (
+        run.result == RunResult.NOT_APPROVED
+        and ai_run is not None
+        and ai_run.state == RunState.DISCARDED
+    )
 
 
 def has_approved_plan(ai_run: GenerationRun | None) -> bool:

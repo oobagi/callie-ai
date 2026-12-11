@@ -1,0 +1,5 @@
+{% comment %}
+What's left of the free trial, at the top of the thread (docs/ai.md#limits). Demo households get
+nothing. `oob` swaps it in place after a message is sent.
+{% endcomment %}
+{% if trial %}<p class="chat-trial" id="callie-trial"{% if oob %} hx-swap-oob="true"{% endif %}>{% if trial.turns_left %}{{ trial.summary }}.{% else %}You've used your free messages. You can still plan by hand.{% endif %}</p>{% endif %}

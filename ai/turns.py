@@ -16,9 +16,12 @@ cancelled; a turn can pause at waiting for confirmation.
   call that asked with `password` (deleting the account) takes a yes only with
   `reauthenticated=True`, which the confirm view passes after checking the user's password, and
   the run keeps that mark for the tool to check.
-- `undo_turn(run, user)` reverts the plan changes a turn made, newest first, in one transaction
-  (the reply's Undo button). The `undo_turn` tool does the same for the latest earlier turn
-  that changed a plan, when the user says "undo that".
+- `undo_turn(run, user)` reverts what a turn did to plans in one transaction: plans it placed
+  come off the calendar, then its plan changes revert newest first (the reply's Undo button).
+  The turn is marked undone in its log. The `undo_turn` tool does the same for the latest
+  earlier turn that changed a plan, when the user says "undo that". `kept_note` says where to
+  change back what Undo leaves (rotation, settings, saved plans, recipes, shopping). Undo
+  leaves a placed plan with shopping checks or prep progress, since removing it loses them.
 - With `AI_MODEL=test` the turn runs `scripted_turn`: one read step and a reply, or, if the
   message says "confirm-test", a pause for confirmation.
 """
@@ -43,8 +46,16 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from accounts.models import Household
 from accounts.scoping import get_for_household_or_404
-from planning.models import ChangeSource, MealPlan, PlanChange, PlanState, PlanTemplate
+from planning.models import (
+    ChangeSource,
+    MealPlan,
+    PlanChange,
+    PlanState,
+    PlanTemplate,
+    PrepTask,
+)
 from planning.services.edits import Actor, EditError, NothingToUndo, undo
+from planning.services.placement import remove_plan
 
 from .agents import TEST, make_agent, model_name
 from .context import clean_context, context_hint
@@ -205,23 +216,132 @@ def turn_status(run: GenerationRun) -> dict:
             else None
         ),
         "can_undo": can_undo(run),
+        "undone": undone(run),
+        "kept": kept_note(run),
     }
 
 
 # Turn Undo
 
+# Tools whose writes turn Undo reverts: plan edits (each a PlanChange with the turn's run) and
+# placements (the dated plan comes off the calendar). Everything else a turn changes stays.
+PLACE_TOOL = "place_on_calendar"
+UNDOABLE_TOOLS = {
+    "change_meal_recipe",
+    "change_meal_servings",
+    "change_meal_eaters",
+    "move_meal",
+    "add_meal",
+    "delete_meal",
+    "add_cook_day",
+    "substitute_ingredient",
+    PLACE_TOOL,
+}
+# Turn Undo itself and the plan's own Undo, and drafts that aren't saved yet: nothing to say
+# about them.
+QUIET_TOOLS = {"undo_turn", "undo_plan_change", "build_plan", "generate_plan", "rework_plan"}
+# The log entry an Undo adds to the turn it reverted, so "Undone" survives a reload.
+UNDONE = "turn_undone"
+# Where to change back what Undo keeps: (what changed, the page), by the step's `changed` parts.
+KEPT_PLACES = (
+    ({"rotation"}, "rotation", "Rotation"),
+    ({"household", "account"}, "settings", "Settings"),
+    ({"library"}, "saved plan", "Saved plans"),
+    ({"recipes"}, "recipe", "Recipes"),
+    ({"shopping"}, "shopping", "Shopping"),
+)
+
+
+def _joined(words: list[str], last: str) -> str:
+    if len(words) < 3:
+        return f" {last} ".join(words)
+    return f"{', '.join(words[:-1])}, {last} {words[-1]}"
+
+
+def kept_note(run: GenerationRun) -> str:
+    """One line on what Undo leaves in place and where to change it back, or "" if Undo covers
+    every change ("Rotation and settings changes stay. Change them in Rotation or Settings.").
+    A plan step's shopping is part of the plan, so only a shopping-only step counts as shopping.
+    """
+    places = []
+    for call in run.tool_calls:
+        parts = set(call.get("changed") or [])
+        if not call.get("summary") or not parts or call.get("tool") in UNDOABLE_TOOLS | QUIET_TOOLS:
+            continue
+        if "plan" in parts:
+            parts.discard("shopping")
+        place = next((place for place in KEPT_PLACES if place[0] & parts), None)
+        if place and place not in places:
+            places.append(place)
+    if not places:
+        return ""
+    nouns = _joined([noun for _, noun, _ in places], "and")
+    pages = _joined(list(dict.fromkeys(page for _, _, page in places)), "or")
+    return f"{nouns[0].upper()}{nouns[1:]} changes stay. Change them in {pages}."
+
+
+def undone(run: GenerationRun) -> bool:
+    """Undo already reverted this turn."""
+    return any(call.get("tool") == UNDONE for call in run.tool_calls)
+
+
+def placed_plan_ids(run: GenerationRun) -> list[int]:
+    """The dated plans the turn put on the calendar, from its log."""
+    return [
+        call["result"]["plan_id"]
+        for call in run.tool_calls
+        if call.get("tool") == PLACE_TOOL
+        and call.get("changed")
+        and isinstance(call.get("result"), dict)
+        and isinstance(call["result"].get("plan_id"), int)
+    ]
+
+
+def _undo_work(run: GenerationRun):
+    """The turn's plan changes to revert (not on plans it placed) and its placed plans still on
+    the calendar."""
+    placed = placed_plan_ids(run)
+    changes = PlanChange.objects.filter(run=run).exclude(plan_id__in=placed)
+    live = MealPlan.objects.filter(pk__in=placed, household_id=run.household_id).exclude(
+        state=PlanState.REMOVED
+    )
+    return changes, live
+
+
+def _keep_reason(plan: MealPlan, run: GenerationRun) -> str:
+    """Why Undo must leave a plan the turn placed on the calendar, or "". Removing it deletes
+    its shopping checks and prep progress for good, and drops edits made since."""
+    name = plan.name or "A plan"
+    started = (
+        plan.shopping_items.filter(checked=True).exists()
+        or PrepTask.objects.filter(batch__plan=plan, checked=True).exists()
+    )
+    if started:
+        return f"You've started shopping or prep for {name}. Remove it from the plan page instead."
+    if plan.changes.exclude(run=run).exists():
+        return f"{name} changed after that reply. Use Undo on the plan instead."
+    return ""
+
 
 def can_undo(run: GenerationRun) -> bool:
-    """The turn changed a plan, still has those changes, and removed none of its plans (Undo
-    can't bring a removed plan back)."""
-    changes = PlanChange.objects.filter(run=run)
-    return changes.exists() and not changes.filter(plan__state=PlanState.REMOVED).exists()
+    """The turn changed or placed a plan, still has those changes, removed none of its plans
+    (Undo can't bring a removed plan back), and no plan it placed is in use since."""
+    if undone(run):
+        return False
+    changes, live = _undo_work(run)
+    if changes.filter(plan__state=PlanState.REMOVED).exists():
+        return False
+    if any(_keep_reason(plan, run) for plan in live):
+        return False
+    return changes.exists() or live.exists()
 
 
 def undo_turn(run: GenerationRun, user) -> list[str]:
-    """Revert the plan changes `run` made, newest first, all in one transaction. Returns what
-    was undone. Raises `NothingToUndo` if the turn changed no plan or was already undone, and
-    `EditError` if one of its plans changed again since (use that plan's Undo) or was removed.
+    """Revert what `run` did to plans, all in one transaction: take the plans it placed off the
+    calendar, then revert its plan changes newest first (a Replace's old meals come back).
+    Returns what was undone and marks the turn undone. Raises `NothingToUndo` if the turn changed
+    no plan or was already undone, and `EditError` if one of its plans changed again since (use
+    that plan's Undo) or was removed.
 
     Locks the household, then the turn's row (the order `start_turn` and `confirm_turn` use, so
     they can't deadlock), so a second Undo sent at the same time waits, then finds nothing left
@@ -229,10 +349,17 @@ def undo_turn(run: GenerationRun, user) -> list[str]:
     actor = Actor(user, ChangeSource.MANUAL)
     with transaction.atomic():
         Household.objects.select_for_update().filter(pk=run.household_id, owner=user).first()
-        GenerationRun.objects.select_for_update().get(pk=run.pk, household__owner=user)
-        changes = list(PlanChange.objects.filter(run=run).order_by("-id"))
-        if not changes:
+        locked = GenerationRun.objects.select_for_update().get(pk=run.pk, household__owner=user)
+        if undone(locked):
             raise NothingToUndo()
+        changes, live = _undo_work(locked)
+        changes = list(changes.order_by("-id"))
+        live = list(live.select_for_update().order_by("-id"))
+        if not changes and not live:
+            raise NothingToUndo()
+        for plan in live:
+            if reason := _keep_reason(plan, locked):
+                raise EditError(reason)
         first: dict[tuple[type, int], int] = {}
         for change in changes:
             key = (
@@ -245,9 +372,13 @@ def undo_turn(run: GenerationRun, user) -> list[str]:
             name = plan.name or "A plan"
             if model is MealPlan and plan.state == PlanState.REMOVED:
                 raise EditError(f"{name} was removed, so Undo can't bring it back.")
-            if plan.changes.filter(pk__gt=first_id).exclude(run=run).exists():
+            if plan.changes.filter(pk__gt=first_id).exclude(run=locked).exists():
                 raise EditError(f"{name} changed after that reply. Use Undo on the plan instead.")
             plans[model, pk] = plan
+        summaries = []
+        for plan in live:
+            remove_plan(plan, actor)
+            summaries.append(f"Removed {plan.name or 'the plan'} from the calendar")
         for change in changes:
             plan = plans[
                 (MealPlan, change.plan_id) if change.plan_id else (PlanTemplate, change.template_id)
@@ -256,11 +387,14 @@ def undo_turn(run: GenerationRun, user) -> list[str]:
             if newest != change.pk:
                 raise EditError("That plan changed while undoing. Try again.")
             undo(plan, plan.revision, actor)
-        return [change.summary for change in changes]
+            summaries.append(change.summary)
+        log_tool_call(run, tool=UNDONE, arguments={}, result={"undone": summaries}, caller="user")
+        return summaries
 
 
 def undo_last_turn(current: GenerationRun | None, user) -> list[str]:
-    """Undo the latest turn before `current`, in the same chat, that still has plan changes."""
+    """Undo the latest turn before `current`, in the same chat, that still has plan changes or
+    placed plans."""
     if current is None or current.conversation_id is None:
         raise EditError("Turn Undo works only in the Callie chat.")
     earlier = (
@@ -268,13 +402,13 @@ def undo_last_turn(current: GenerationRun | None, user) -> list[str]:
             conversation_id=current.conversation_id, kind=RunKind.AGENT_TURN
         )
         .exclude(pk=current.pk)
-        .filter(pk__in=PlanChange.objects.filter(run__isnull=False).values("run"))
         .order_by("-created_at", "-id")
-        .first()
     )
-    if earlier is None:
-        raise NothingToUndo()
-    return undo_turn(earlier, user)
+    for run in earlier[:WINDOW_TURNS]:
+        changes, live = _undo_work(run)
+        if not undone(run) and (changes.exists() or live.exists()):
+            return undo_turn(run, user)
+    raise NothingToUndo()
 
 
 def recent_turns(conversation: Conversation, limit: int = 20) -> list[GenerationRun]:
