@@ -111,6 +111,22 @@ def test_component_yields_are_measured():
         assert c["serving_amount"]["unit"] == c["yield"]["unit"]
 
 
+def test_every_equipment_slug_has_its_own_catalog_png():
+    from struct import unpack
+
+    from django.contrib.staticfiles import finders
+
+    from catalog.templatetags.recipes import equipment_image
+
+    for slug in _load("equipment.yaml", "equipment"):
+        path = equipment_image(slug)
+        assert path and Path(path).stem == slug, slug
+        data = Path(finders.find(path)).read_bytes()
+        assert data.startswith(b"\x89PNG\r\n\x1a\n"), slug
+        # PNG IHDR dimensions, bit depth, and color type (6 is RGBA).
+        assert unpack(">IIBB", data[16:26]) == (144, 144, 8, 6), slug
+
+
 if __name__ == "__main__":
     r = report()
     print("counts:", r["counts"])

@@ -627,6 +627,7 @@ def warning_popup(warning, label: str, meal) -> dict:
         "label": label,
         "text": warning.message,
         "kind": warning.kind,
+        "missing_equipment": warning.missing_equipment,
         "title": WARNING_TITLES.get(warning.kind, "Check this meal"),
         "body": body or warning.message,
         "fix_day": fix_day,

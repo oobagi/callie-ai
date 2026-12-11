@@ -74,6 +74,8 @@ from planning.services.warnings import PlanWarning, plan_warnings
 REMOVED_SUMMARY = "Removed from the calendar"  # remove_plan's History line
 # remove_meal's History line when it takes a plan's last meal off. Only this one can be undone.
 PLANNER_REMOVED_SUMMARY = "Removed from the planner"
+# A rotation skip's History line (#199). Don't skip undoes only this one.
+SKIPPED_SUMMARY = "Skipped on your rotation"
 
 # Clash choices.
 KEEP_EXISTING = "keep_existing"
@@ -528,13 +530,18 @@ def remove_meal(meal: Meal, revision: int | str, actor: Actor) -> MealRemoval:
     return MealRemoval(plan, title, whole_plan=True)
 
 
-def restore_plan(plan: MealPlan, revision: int | str, actor: Actor) -> MealPlan:
-    """Undo `remove_meal` taking a plan's last meal off, while that is the plan's latest change:
-    the plan goes back on the calendar with its meals, cook days, batches, prep, and shopping
-    lines. Prep and shopping checks start over. `revision` is the plan revision the caller read.
+def restore_plan(
+    plan: MealPlan, revision: int | str, actor: Actor, *, removal: str = PLANNER_REMOVED_SUMMARY
+) -> MealPlan:
+    """Undo one removal while it is the plan's latest change: the plan goes back on the calendar
+    with its meals, cook days, batches, prep, and shopping lines. Prep and shopping checks start
+    over. `revision` is the plan revision the caller read.
 
-    Any other removal (the plan page, a placement Undo, a rotation skip, Callie) stays removed. So
-    does a rotation week that was skipped or placed again since: its run no longer has this plan.
+    `removal` names the removal to undo: `PLANNER_REMOVED_SUMMARY` (the default) for `remove_meal`
+    taking a plan's last meal off, or `SKIPPED_SUMMARY` for Don't skip on a rotation week whose
+    skip took the plan off (the run must still have this plan). Any other removal (the plan page,
+    a placement Undo, Callie) stays removed. For `remove_meal`, so does a rotation week that was
+    skipped or placed again since: its run no longer has this plan.
     Raises `StaleRevision` if the plan moved on, `EditError` when it can't be put back,
     `PlanValidationError` if the plan no longer works (an eater left the household), and
     `MealPlan.DoesNotExist` outside the actor's household.
@@ -552,16 +559,18 @@ def restore_plan(plan: MealPlan, revision: int | str, actor: Actor) -> MealPlan:
             raise MealPlan.DoesNotExist("Plan not found.")
         _check_revision(_Target(row), revision)
         last = row.changes.select_for_update().order_by("-id").first()
-        if (
-            row.state != PlanState.REMOVED
-            or last is None
-            or last.summary != PLANNER_REMOVED_SUMMARY
-        ):
+        if removal not in (PLANNER_REMOVED_SUMMARY, SKIPPED_SUMMARY):
+            raise ValueError(f"Can't undo {removal!r}.")
+        if row.state != PlanState.REMOVED or last is None or last.summary != removal:
             raise EditError("This plan can't be put back.")
-        week = last.before.get("rotation_run")
         run = getattr(row, "rotation_run", None)
-        if week is not None and (run is None or run.pk != week or run.skipped):
-            raise EditError("That week was skipped on your rotation, so it can't come back.")
+        if removal == SKIPPED_SUMMARY:
+            if run is None:  # the week was redone since
+                raise EditError("This plan can't be put back.")
+        else:
+            week = last.before.get("rotation_run")
+            if week is not None and (run is None or run.pk != week or run.skipped):
+                raise EditError("That week was skipped on your rotation, so it can't come back.")
         last.delete()
         row.state = PlanState.UPCOMING
         row.revision += 1

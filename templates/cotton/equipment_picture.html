@@ -1,0 +1,8 @@
+{% load static recipes %}
+<c-vars item size="24" :missing="False" />
+<span class="equipment-picture" aria-hidden="true">
+  {% with path=item.slug|equipment_image %}
+    {% if path %}<img src="{% static path %}" width="{{ size }}" height="{{ size }}" alt="">{% else %}<c-icon name="cooking-pot" />{% endif %}
+  {% endwith %}
+  {% if missing %}<span class="equipment-mark">!</span>{% endif %}
+</span>

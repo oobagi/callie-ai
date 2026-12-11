@@ -1,5 +1,7 @@
-{% comment %}The Callie panel's thread: the chat's recent turns, or the first-open hello.{% endcomment %}
+{% comment %}The Callie panel's thread: what's left of the free trial, then the chat's recent turns, or the
+first-open hello.{% endcomment %}
 <div class="callie__turns" id="callie-turns" aria-live="polite">
+  {% include "ai/chat/_trial.html" %}
   {% for turn in turns %}
     {% include "ai/chat/_turn.html" %}
   {% empty %}

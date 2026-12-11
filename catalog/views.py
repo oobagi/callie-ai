@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
 
 from accounts.scoping import get_household
+from catalog.equipment import EquipmentTile
 from catalog.forms import (
     IngredientChoices,
     IngredientEditForm,
@@ -126,7 +127,7 @@ def recipe_detail(request, pk):
     total = sum(step.active_minutes + step.hands_off_minutes for step in steps)
     hands_off = sum(step.hands_off_minutes for step in steps)
     missing = service.missing_equipment(household, version)
-    equipment = [(item, item.pk in missing) for item in version.equipment.all()]
+    equipment = [EquipmentTile(item, item.pk not in missing) for item in version.equipment.all()]
     batch_dimension, batch_amount = _batch_label(version)
     today = household_today(household)
     household_ingredients = [row.ingredient for row in ingredient_rows if row.ingredient.owner_id]

@@ -194,7 +194,11 @@ Cancel and Place. Phones: the week strip, then the placement's days (or the clas
 
     {% if warnings %}
       <ul class="place-warnings" role="list" aria-label="Warnings">
-        {% for warning in warnings %}<li><c-icon name="triangle-exclamation-point" />{{ warning.message }}</li>{% endfor %}
+        {% for warning in warnings %}
+          <li>{% if warning.missing_equipment %}
+            <span>{{ warning.equipment_context }}<br><c-equipment-warning :items="warning.missing_equipment" /></span>
+          {% else %}<c-icon name="triangle-exclamation-point" />{{ warning.message }}{% endif %}</li>
+        {% endfor %}
       </ul>
     {% endif %}
 

@@ -551,7 +551,12 @@ def write_draft(run: GenerationRun, plan: Plan, context: Context) -> None:
     if problems:
         raise _failed(f"Callie's plan didn't pass checks: {problems[0].message} Nothing was saved.")
     run.draft = written.draft
-    run.draft_meta = {"recipes": written.recipes, "ingredients": written.ingredients}
+    # Keep what the run started with (a free retry's `free_retry_of`).
+    run.draft_meta = {
+        **run.draft_meta,
+        "recipes": written.recipes,
+        "ingredients": written.ingredients,
+    }
 
 
 @dataclass(frozen=True)

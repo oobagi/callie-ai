@@ -12,8 +12,8 @@ provider-neutral integration with a configurable model/provider.
 | Callie plan | We do, on our keys | Ask Callie on every app page, New plan generation, "New plan from Callie" rotation rows. Sized for $20/month ([Limits](#limits)). |
 | Your own agent | The user's ChatGPT or Claude plan | The same tools over [MCP](#mcp-server). The user's agent does the thinking; it never spends our model budget. |
 
-Nobody is charged in the first release: every household gets the Callie plan limits, and there
-is no checkout. Settings has a Plan section that explains the Callie plan and the
+Nobody is charged in the first release, and there is no checkout. Every household starts on a
+free trial of the Callie plan; demo accounts get the full weekly limits ([Limits](#limits)). Settings has a Plan section that explains the Callie plan and the
 bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#settings)).
 
 ## The agent
@@ -209,7 +209,34 @@ like fruit or yogurt reference existing records.
 
 All values are config, tuned from measured runs.
 
-**Per household:**
+**Free trial (every household by default):**
+
+- 1 AI plan and 3 chat turns for the life of the household, with no weekly refill. Existing
+  households count what they already used. Manual features (recipes, planner, shopping, prep,
+  placing saved plans) stay free.
+- A plan counts once it starts, so a second can't start while it runs. Like the weekly count,
+  it gives the plan back only if it failed or was cancelled before its first model request.
+- The run that used the trial plan gets one free Try again if it failed after reaching the
+  model: the two share one plan, so a model failure doesn't cost the trial. A retry that never
+  reached the model (cancelled while queued, or failed first) frees nothing, and the failed run
+  keeps its free Try again. Other failed runs get no free retry. A household from before the
+  trial (or a revoked demo household) counts its earliest plan run as the trial plan, so that
+  run can get the one free Try again. Demo failures follow the weekly rule.
+- A cancel after Callie started keeps the plan counted, so cancelling can't buy unlimited runs.
+  Once the run is running, the progress page says "Cancelling still uses your
+  free plan." Drafts built from a typed plan or reworked inside a turn aren't plans.
+- A chat turn is one message, however many model calls, confirmations, or reworks it runs. It
+  gives the message back only if it ended before its first model request. Callie's generate
+  tool inside a turn starts a plan, so it also uses the trial plan.
+- `start_run` checks it under the household row lock, so two requests at once can't both take
+  the last one. Over the limit, nothing reaches the model and the user sees "You've used your
+  free plan. You can still plan by hand." The generate page, the Callie panel, and Settings show
+  what's left ("1 plan and 3 messages left in your free trial").
+- `Household.ai_plan` is `trial` or `demo`. A demo household skips the trial and keeps the
+  weekly limits below. Demo access is granted with `grant_demo_ai`
+  ([Deploy](deploy.md#demo-ai-access)).
+
+**Per household (weekly, every household):**
 
 - 1 running AI job at a time. A second request is refused while one is queued or running;
   scheduled runs wait their turn.
