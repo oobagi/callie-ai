@@ -128,6 +128,15 @@ time it starts. It waits, logging why, until the image has the `procrastinate` c
      --tunnel-through-iap --command='sudo journalctl -u callie-worker -n 20'
    ```
 
+## Server info
+
+`/server_info/` (#50) answers JSON from an allowlist in `config/views.py`: the instance name,
+`git_sha`, the server's location from an IP lookup, Django and Python versions, debug, hosts,
+HTTPS and cookie settings, the session, cache and database engines, time zone, and installed
+apps. The handout's example prints the whole settings object. Ours doesn't, because that
+includes `SECRET_KEY`, the database password, and API keys, and the site is public. New fields
+go on the allowlist only if they are safe to post publicly.
+
 ## Email
 
 Password-reset email goes out through Resend from `no-reply@callie.jadenwatson.me`, using a
