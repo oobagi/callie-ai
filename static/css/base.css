@@ -2448,6 +2448,11 @@ html:not(.js) .ask-dock__shortcut {
   padding: var(--space-md);
 }
 
+/* The open chat already shows the run, so the pill doesn't say it twice (it still polls). */
+.app:has(#callie:not([hidden]) .chat-run .run-banner) .run-pill {
+  display: none;
+}
+
 .run-spinner {
   flex: none;
   width: 1.25rem;
