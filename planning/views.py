@@ -343,6 +343,11 @@ def _range_label(start: datetime.date, end: datetime.date) -> str:
     return f"{start:%b} {start.day}–{end:%b} {end.day}"
 
 
+def _count(number: int, word: str) -> str:
+    """'1 meal', '3 meals'."""
+    return f"{number} {word}{'' if number == 1 else 's'}"
+
+
 def _day_label(day: datetime.date) -> str:
     return f"{day:%a, %b} {day.day}"
 
@@ -460,6 +465,19 @@ class Day:
     is_past: bool
     meals: list = field(default_factory=list)
     cook: CookDay | None = None
+    plans: list = field(default_factory=list)  # DayPlan: the plans that cover this day
+
+
+@dataclass(frozen=True)
+class DayPlan:
+    """A plan in the selected day's agenda on the phone: its full name, linked.
+
+    `detail` is the plan's dates, or its meal count for a one-day plan (the header has the date).
+    """
+
+    name: str
+    url: str
+    detail: str
 
 
 @dataclass
@@ -604,6 +622,19 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                 )
                 for meal in meals
                 if meal.date == date
+            ]
+            day.plans = [
+                DayPlan(
+                    name=plan.name or "Plan",
+                    url=reverse("planning:dated_plan", args=[plan.pk]),
+                    detail=(
+                        _count(sum(1 for meal in meals if meal.plan_id == plan.pk), "meal")
+                        if plan.days == 1
+                        else _range_label(plan.start_date, plan.end_date)
+                    ),
+                )
+                for plan in sorted(plans, key=lambda p: (p.start_date, p.pk))
+                if plan.start_date <= date <= plan.end_date
             ]
             plan_cook = any(date in plan.cook_dates for plan in plans)
             if plan_cook:
