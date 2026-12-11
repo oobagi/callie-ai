@@ -113,7 +113,9 @@ def test_checks_and_edits_survive_a_plan_edit_and_a_new_login(site):
     # Edit the plan: Sunday dinner becomes soup. Rice is still needed for the tofu bowl, so the
     # line stays, with its check and edited amount.
     place_recipe(page, recipe_pk(page, "Red lentil soup"), week1, choice="Replace")
-    assert day_meals(page, week1) == ["Red lentil soup"]
+    meals = day_meals(page, week1)
+    # The sample plan has only dinner; a generated one has other meals that day too.
+    assert "Red lentil soup" in meals if site.hosted else meals == ["Red lentil soup"], meals
     if not site.hosted:
         from planning.models import ShoppingItem
 

@@ -58,6 +58,8 @@ def test_another_households_plans_are_not_found(site):
     bar.click()
     dated = int(re.search(r"/plans/dated/(\d+)/", owner.url).group(1))
     before = day_meals(owner, sunday)
+    owner.goto(plan)
+    name = owner.get_by_role("heading", level=1).inner_text()  # "Sample week" locally
 
     stranger = site.new_page()
     create_account(stranger)
@@ -65,7 +67,7 @@ def test_another_households_plans_are_not_found(site):
     for path in (f"/plans/{pk}/", f"/plans/{pk}/place/", f"/plans/dated/{dated}/"):
         response = stranger.goto(path)
         assert response.status == 404, (path, response.status)
-        expect(stranger.get_by_text("Sample week")).to_have_count(0)
+        expect(stranger.get_by_text(name)).to_have_count(0)
     for action in ("favorite", "duplicate", "archive", "rename", "undo"):
         assert csrf_post(stranger, f"/plans/{pk}/{action}/", {"name": "Mine now"}) == 404, action
     assert csrf_post(stranger, f"/plans/dated/{dated}/unplace/") == 404
@@ -73,7 +75,7 @@ def test_another_households_plans_are_not_found(site):
 
     # The owner's plan is untouched.
     owner.goto(plan)
-    expect(owner.get_by_role("heading", level=1)).to_have_text("Sample week")
+    expect(owner.get_by_role("heading", level=1)).to_have_text(name)
     assert day_meals(owner, sunday) == before
     owner.goto("/planner/saved/")
     expect(owner.get_by_text(re.compile(r"copy", re.I))).to_have_count(0)
