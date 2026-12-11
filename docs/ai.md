@@ -217,10 +217,11 @@ All values are config, tuned from measured runs.
 - The run that used the trial plan gets one free Try again if it failed after reaching the
   model: the two share one plan, so a model failure doesn't cost the trial. A retry that never
   reached the model (cancelled while queued, or failed first) frees nothing, and the failed run
-  keeps its free Try again. Older failed runs and demo households get no free retry; demo
-  failures follow the weekly rule.
+  keeps its free Try again. Other failed runs get no free retry. A household from before the
+  trial (or a revoked demo household) counts its earliest plan run as the trial plan, so that
+  run can get the one free Try again. Demo failures follow the weekly rule.
 - A cancel after Callie started keeps the plan counted, so cancelling can't buy unlimited runs.
-  Once the run has made a model request, the progress page says "Cancelling still uses your
+  Once the run is running, the progress page says "Cancelling still uses your
   free plan." Drafts built from a typed plan or reworked inside a turn aren't plans.
 - A chat turn is one message, however many model calls, confirmations, or reworks it runs. It
   gives the message back only if it ended before its first model request. Callie's generate

@@ -167,7 +167,8 @@ def test_retry_on_the_generate_page_is_free_once(client, home):
     queued = client.get(reverse("planning:generate_run", args=[retry.pk]))
     note = 'class="generating__note is-hidden" id="generate-cancel-note"'
     assert note in queued.text  # Cancel while queued gives the plan back, so it says nothing.
-    GenerationRun.objects.filter(pk=retry.pk).update(state=RunState.RUNNING, requests=1)
+    # Running, before any request is saved: `requests` is only written when the run ends.
+    GenerationRun.objects.filter(pk=retry.pk).update(state=RunState.RUNNING, requests=0)
     poll = client.get(reverse("planning:generate_status", args=[retry.pk]))
     assert 'class="generating__note" id="generate-cancel-note" hx-swap-oob="true"' in poll.text
     running = client.get(reverse("planning:generate_run", args=[retry.pk]))
