@@ -1,10 +1,13 @@
 {% comment %}
 Mobile Meal Row (Penpot "Mobile Meal Row"): one meal in a day's list, on phone and desktop.
-Thaw, clash, and warning pills sit on the right, then the meal's menu (#37 adds its actions).
-Clash and warning pills open the Meal popup (#60).
+Thaw, clash, and warning pills sit on the right; clash and warning pills open the Meal popup
+(#60). Then the meal's menu (Penpot "Planner · Meal menu"): Open recipe, Change recipe, Servings,
+Eaters, Move, and Remove from planner (#195, this date only, with Undo). The edits open as popups
+from the plan's edit routes (#37, static/js/plan_edit.js) and come back here.
   item   a planning.views.MealItem; the phone hides the row Up next already shows
+  next   this page's URL, to come back to after an edit
 {% endcomment %}
-<c-vars item />
+<c-vars item next="" />
 <li class="meal-row{% if item.up_next %} meal-row--up-next{% endif %}" data-meal-id="{{ item.meal.pk }}">
   <c-meal-thumb size="md" kind="{{ item.meal.recipe_version.recipe.kind }}" />
   <div class="meal-row__text">
@@ -26,8 +29,21 @@ Clash and warning pills open the Meal popup (#60).
       </c-planner.meal-popup>
     {% endif %}
   {% endfor %}
-  <c-menu align="end" label="{{ item.title }}" class="meal-row__menu">
-    <c-slot name="trigger"><button type="button" class="meal-row__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><c-icon name="ellipsis" /><span class="visually-hidden">More for {{ item.title }}</span></button></c-slot>
-    <c-menu-item href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}" icon="book-open">Open recipe</c-menu-item>
-  </c-menu>
+  {% with plan=item.meal.plan meal=item.meal %}
+    <c-menu align="end" label="{{ item.title }}" class="meal-row__menu">
+      <c-slot name="trigger"><button type="button" class="meal-row__more" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"><c-icon name="ellipsis" /><span class="visually-hidden">More for {{ item.title }}</span></button></c-slot>
+      <li class="meal-menu__head" aria-hidden="true">
+        <span class="meal-menu__name">{{ item.title }}</span>
+        <span class="meal-menu__sub">{{ meal.date|date:"D, M j" }} · {{ item.slot_label }}</span>
+      </li>
+      <c-menu-item href="{% url 'catalog:recipe' meal.recipe_version.recipe_id %}" icon="book-open">Open recipe</c-menu-item>
+      <c-menu-item href="{% url 'planning:dated_plan_meal' plan.pk meal.pk 'recipe' %}?revision={{ plan.revision }}&amp;next={{ next|urlencode }}" icon="arrow-left-right" data-plan-edit="">Change recipe</c-menu-item>
+      <c-menu-item href="{% url 'planning:dated_plan_meal' plan.pk meal.pk 'servings' %}?revision={{ plan.revision }}&amp;next={{ next|urlencode }}" icon="utensils" data-plan-edit="">Servings</c-menu-item>
+      <c-menu-item href="{% url 'planning:dated_plan_meal' plan.pk meal.pk 'eaters' %}?revision={{ plan.revision }}&amp;next={{ next|urlencode }}" icon="users" data-plan-edit="">Eaters</c-menu-item>
+      <c-menu-item href="{% url 'planning:dated_plan_meal' plan.pk meal.pk 'move' %}?revision={{ plan.revision }}&amp;next={{ next|urlencode }}" icon="move" data-plan-edit="">Move</c-menu-item>
+      <c-menu-item icon="trash" :danger="True" type="submit" form="meal-remove-{{ meal.pk }}">Remove from planner</c-menu-item>
+      <li class="meal-menu__cancel"><c-button variant="secondary" size="md" class="w-100">Cancel</c-button></li>
+    </c-menu>
+    <c-planner.remove-meal-form :meal="meal" next="{{ next }}" />
+  {% endwith %}
 </li>

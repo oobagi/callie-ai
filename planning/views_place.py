@@ -48,6 +48,7 @@ PLAN_TAB, RECIPE_TAB = "plan", "recipe"
 # Toast tags read by planning.views._toasts: View and Undo, or View only after a Replace (its
 # Undo is in the other plan's History).
 PLACED, PLACED_VIEW = "placed", "placedview"
+RESTORE = "restore"  # Remove from planner's Undo when the meal was its plan's last one (#195)
 WARNING_TITLES = {
     DIET: "Breaks a diet rule",
     FRIDGE_LIFE: "Past its fridge life",
@@ -749,3 +750,52 @@ def add_cook_day(request, pk):
     else:
         messages.success(request, f"Cook day added on {_long(day)}.")
     return _back_to_planner(request, meal)
+
+
+# ---------- Remove from planner (#195) ----------
+
+
+@require_POST
+@login_required
+def remove_meal(request, pk):
+    """Remove from planner: this meal only, with an Undo toast. A plan's last meal takes the
+    plan off the calendar (placement.remove_meal)."""
+    from planning.views import UNDO_EDIT  # views imports this module
+
+    meal = _household_meal(request, pk)
+    try:
+        removal = placement.remove_meal(
+            meal, request.POST.get("revision", ""), Actor(request.user, ChangeSource.MANUAL)
+        )
+    except StaleRevision:
+        messages.error(request, "Plan changed, reload.")
+    except (EditError, PlanValidationError) as exc:
+        messages.error(request, str(exc) or "That meal can't be removed.")
+    else:
+        pk = removal.plan.pk
+        undo = f"{RESTORE}-{pk}" if removal.whole_plan else f"{UNDO_EDIT}-dated:{pk}"
+        messages.success(
+            request, f"Removed {removal.title} from the planner", extra_tags=f"action-{undo}"
+        )
+    return _back_to_planner(request, meal)
+
+
+@require_POST
+@login_required
+def restore_plan(request, pk):
+    """The Undo for a removed last meal: put its plan back on the calendar."""
+    plan = get_object_or_404(MealPlan, pk=pk, household=get_household(request))
+    try:
+        placement.restore_plan(
+            plan, request.POST.get("revision", ""), Actor(request.user, ChangeSource.MANUAL)
+        )
+    except StaleRevision:
+        messages.error(request, "Plan changed, reload.")
+    except EditError as exc:
+        messages.error(request, str(exc))
+    except PlanValidationError:
+        messages.error(request, "Can't undo: this meal no longer works with your household.")
+    else:
+        messages.success(request, "Undone.")
+    planner = f"{reverse('planning:planner')}?{urlencode({'date': plan.start_date.isoformat()})}"
+    return redirect(_next_url(request, planner))

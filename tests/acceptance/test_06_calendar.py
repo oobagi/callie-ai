@@ -9,7 +9,6 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import waits_on
 from .flows import (
     RICE_LINE,
     day_meals,
@@ -90,7 +89,6 @@ def test_replace_takes_the_old_meal_off(site):
 
 
 @pytest.mark.costly
-@waits_on("PR #162")
 def test_undo_brings_back_the_replaced_meal(site):
     """Replace is a change in the old plan's history; its Undo is on the dated plan page."""
     page = site.new_page()

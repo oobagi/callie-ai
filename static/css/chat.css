@@ -166,6 +166,16 @@ html.callie-morph:not(.callie-open) .ask-dock-slot .ask-dock {
   min-height: 100%;
 }
 
+/* What's left of the free trial, above the first turn. */
+.chat-trial {
+  align-self: center;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  text-align: center;
+}
+
 .callie__footer {
   display: flex;
   flex-direction: column;
