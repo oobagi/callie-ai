@@ -36,16 +36,16 @@ def rice_amount(scope):
 def cook_date(page, day):
     """One cook date's section of the week's list. A week can hold several cook dates, each with
     its own rice line, so per-date checks look inside the date's section."""
-    return page.get_by_role("main").get_by_role("region", name=f"{day:%A}, {day:%b} {day.day}")
+    return page.get_by_role("main").get_by_role(
+        "region", name=f"{day:%A}, {day:%b} {day.day}", exact=True
+    )
 
 
 def edit_amount(page, link, amount: str):
     link.click()
     page.get_by_label("Amount", exact=True).fill(amount)
     page.get_by_role("button", name="Save", exact=True).last.click()
-    expect(page.get_by_role("link", name=RICE_LINE)).to_have_attribute(
-        "aria-label", re.compile(rf", {amount} g$")
-    )
+    expect(link).to_have_attribute("aria-label", re.compile(rf", {amount} g$"))
 
 
 def add_item(page, name):
