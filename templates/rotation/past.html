@@ -14,7 +14,7 @@
       <li><span aria-current="page">Past weeks</span></li>
     </ol>
   </nav>
-  <header class="page-header page-header--desktop"><h1>Past weeks</h1></header>
+  <c-page-header title="Past weeks" />
   {% if rows %}
     <ul class="list-card rotation-rows" role="list">
       {% for row in rows %}<li class="rotation-rows__row"><c-rotation.item :row="row" /></li>{% endfor %}

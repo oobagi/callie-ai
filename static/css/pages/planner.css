@@ -686,21 +686,6 @@
 /* ---------- Desktop ---------- */
 
 @media (min-width: 992px) {
-  .planner-header {
-    align-items: center;
-  }
-
-  .planner-header .page-header__summary {
-    margin: var(--space-xs) 0 0;
-    font-size: var(--text-subhead);
-  }
-
-  .planner-header__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-  }
-
   .week-strip,
   .day-cook,
   .day-plans,
