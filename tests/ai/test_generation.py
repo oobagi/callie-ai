@@ -736,6 +736,78 @@ def test_new_recipes_see_catalog_units(home, eaters, library, monkeypatch):
     assert '{"name": "Rice", "unit": "g"}' in prompts[0]
 
 
+def edit_recipe_replies(monkeypatch, edit):
+    """Pass each recipe call's scripted reply through `edit(call, recipes)`, where `call` counts
+    from 0. Returns the keys each call asked for."""
+    asked = []
+    build = scripted.build_recipe
+
+    def recipes_model(context, requests, new_components):
+        def write(messages, info):
+            asked.append([r.key for r in requests])
+            recipes = [build(context, r, new_components) for r in requests]
+            return scripted._respond(info, RecipeBatch(recipes=edit(len(asked) - 1, recipes)))
+
+        return FunctionModel(write)
+
+    monkeypatch.setattr(scripted, "recipes_model", recipes_model)
+    return asked
+
+
+def test_recipes_nobody_asked_for_are_dropped(home, eaters, library, monkeypatch):
+    asked = edit_recipe_replies(monkeypatch, lambda call, recipes: [*recipes, new_dish("ghost")])
+
+    run = generate(home)
+
+    assert run.state == RunState.READY, run.error
+    assert asked == [[scripted.TEST_COMPONENT, scripted.TEST_DISH]]
+    assert run.requests == 2  # the manifest and one recipe call: no retry
+    assert not Recipe.objects.filter(owner=home, versions__title="Ghost").exists()
+
+
+def test_a_repeated_recipe_keeps_the_first(home, eaters, library, monkeypatch):
+    def repeat(call, recipes):
+        return [*recipes, recipes[-1].model_copy(update={"title": "Second copy"})]
+
+    edit_recipe_replies(monkeypatch, repeat)
+
+    run = generate(home)
+
+    assert run.state == RunState.READY, run.error
+    assert run.requests == 2
+    titles = set(Recipe.objects.filter(owner=home).values_list("versions__title", flat=True))
+    assert "Second copy" not in titles
+
+
+def test_a_missing_recipe_is_asked_for_once_more(home, eaters, library, monkeypatch):
+    def drop_dish(call, recipes):
+        return [r for r in recipes if r.key != scripted.TEST_DISH] if call == 0 else recipes
+
+    asked = edit_recipe_replies(monkeypatch, drop_dish)
+
+    run = generate(home)
+
+    assert run.state == RunState.READY, run.error
+    assert asked == [[scripted.TEST_COMPONENT, scripted.TEST_DISH], [scripted.TEST_DISH]]
+    assert run.requests == 3  # the retry counts in the run's usage
+
+
+def test_a_recipe_still_missing_after_the_retry_fails_the_run(home, eaters, library, monkeypatch):
+    def never_the_dish(call, recipes):
+        return [r for r in recipes if r.key != scripted.TEST_DISH] or [new_dish("ghost")]
+
+    asked = edit_recipe_replies(monkeypatch, never_the_dish)
+    before = counts()
+
+    run = generate(home)
+
+    assert run.state == RunState.FAILED
+    assert "Callie wrote different recipes than it asked for." in run.error
+    assert asked == [[scripted.TEST_COMPONENT, scripted.TEST_DISH], [scripted.TEST_DISH]]
+    assert run.requests == 3
+    assert counts() == before
+
+
 def test_twelve_new_recipes_leave_room_under_the_request_limit(home, eaters, library, monkeypatch):
     requests = [RecipeRequest(key=f"n{i}", kind="dish", title=f"New {i}") for i in range(12)]
     use_manifest(

@@ -1,10 +1,11 @@
-{% comment %}Toasts from plan actions; "Archived … · Undo" and "Copy made · Open" carry a button,
-and "Placed on Nov 23–27" carries View and, unless it replaced meals, Undo.{% endcomment %}
+{% comment %}Toasts from plan actions; "Deleted … · Undo", "Archived … · Undo", and "Copy made · Open"
+carry a button, and "Placed on Nov 23–27" carries View and, unless it replaced meals, Undo. An
+edit's Undo posts the revision it undoes and comes back to this page.{% endcomment %}
 {% for toast in toasts %}
   <c-toast tone="{{ toast.tone }}">
     {{ toast.text }}
     {% if toast.action == "Undo" %}
-      <c-slot name="action"><form method="post" action="{{ toast.url }}">{% csrf_token %}<input type="hidden" name="undo" value="1"><c-button type="submit" variant="primary" size="xs">Undo</c-button></form></c-slot>
+      <c-slot name="action"><form method="post" action="{{ toast.url }}">{% csrf_token %}<input type="hidden" name="undo" value="1">{% if toast.revision %}<input type="hidden" name="revision" value="{{ toast.revision }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">{% endif %}<c-button type="submit" variant="primary" size="xs">Undo</c-button></form></c-slot>
     {% elif toast.undo_url %}
       <c-slot name="action"><div class="toast__actions"><a class="toast__link" href="{{ toast.url }}">{{ toast.action }}</a><form method="post" action="{{ toast.undo_url }}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="undo" value="1"><c-button type="submit" variant="primary" size="xs">Undo</c-button></form></div></c-slot>
     {% elif toast.action == "View" %}

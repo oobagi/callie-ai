@@ -849,107 +849,180 @@
     font-weight: 700;
   }
 
-  .next-cook__card {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-lg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    background: var(--surface);
-  }
+}
 
-  .next-cook__head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-lg);
-  }
+/* ---------- Cook Day Card (#194): Next cook day, the cook chip's popover, a phone cook day ---------- */
 
-  .date-tile {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: var(--radius-lg);
-    background: var(--card-muted);
-  }
+.cook-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
 
-  .date-tile__month {
-    color: var(--text-secondary);
-    font-size: var(--text-overline);
-    line-height: var(--leading-overline);
-    font-weight: 700;
-  }
+.cook-card--plain {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
 
-  .date-tile__day {
-    font-size: var(--text-title-3);
-    line-height: 1.25rem;
-    font-weight: 700;
-  }
+.cook-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
 
-  .next-cook__day,
-  .next-cook__meta,
-  .next-cook__more {
-    margin: 0;
-  }
+.date-tile {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-lg);
+  background: var(--card-muted);
+}
 
-  .next-cook__day {
-    font-size: var(--text-title-3);
-    line-height: var(--leading-title-3);
-    font-weight: 600;
-  }
+.date-tile__month {
+  color: var(--text-secondary);
+  font-size: var(--text-overline);
+  line-height: var(--leading-overline);
+  font-weight: 700;
+}
 
-  .next-cook__meta,
-  .next-cook__more {
-    color: var(--text-secondary);
-    font-size: var(--text-footnote);
-    line-height: var(--leading-footnote);
-  }
+.date-tile__day {
+  font-size: var(--text-title-3);
+  line-height: 1.25rem;
+  font-weight: 700;
+}
 
-  .next-cook__steps {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    margin: var(--space-lg) 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-footnote);
-    line-height: var(--leading-footnote);
-  }
+.cook-card__day,
+.cook-card__meta,
+.cook-card__more {
+  margin: 0;
+}
 
-  /* Round 6px dot centered on the line, text 20px in (Penpot). */
-  .next-cook__steps li {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
+.cook-card__day {
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: 600;
+}
 
-  .next-cook__steps li::before {
-    content: "";
-    flex: none;
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 50%;
-    background: var(--text-tertiary);
-  }
+.cook-card__meta,
+.cook-card__more {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
 
-  .next-cook__steps span {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+/* One row per recipe, outlined like a list (design rule: 1px border, faint row lines). */
+.cook-card__recipes {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  list-style: none;
+}
 
-  .next-cook__more {
-    margin: var(--space-sm) 0 0 var(--space-row);
-  }
+.cook-card__recipes li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
 
-  .next-cook__open {
-    width: 100%;
-    margin-top: var(--space-lg);
+.cook-card__recipes li + li {
+  border-top: 1px solid var(--divider);
+}
+
+.cook-card__recipes-more {
+  color: var(--text-secondary);
+}
+
+.cook-card__recipe {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.cook-card__recipe-meta {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.cook-card__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+/* Round 6px dot centered on the line, text 20px in (Penpot). */
+.cook-card__steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cook-card__steps li::before {
+  content: "";
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+
+.cook-card__steps span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cook-card__more {
+  margin: var(--space-sm) 0 0 var(--space-row);
+}
+
+.cook-card__open {
+  width: 100%;
+  margin-top: var(--space-lg);
+}
+
+.planner-day__cook {
+  margin-bottom: var(--space-md);
+}
+
+.cook-chip-host {
+  position: relative;
+}
+
+.cook-chip-host > .cook-chip {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (min-width: 992px) {
+  .planner-day__cook {
+    display: none;
   }
 }
 

@@ -193,7 +193,9 @@ stronger model.
    shortlisted recipe ID or a requested recipe's key.
 4. **Fill gaps:** generate missing recipes in small bounded chunks. Unknown ingredients become
    household-only ingredients ([Recipes](recipes.md#records)). Hallucinated recipe IDs are never
-   silently accepted.
+   silently accepted. Recipes the model wasn't asked for, and repeats, are dropped. If a chunk
+   comes back missing recipes, one more call asks for just those, counted in the run's usage
+   and timeout; still missing fails the run.
 5. **Calculate:** servings, batches, the component graph, automatic freezing, prep order,
    shopping, and warnings, all in Python.
 6. **Validate and preview:** validate the full draft, allow at most one repair retry, then mark
