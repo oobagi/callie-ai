@@ -77,7 +77,8 @@ What a script can't do on the live site. `SITE` is
 
    The "New plan from Callie" row needs a day for its draft: after the task runs, open
    `SITE/rotation/` and confirm "Draft waiting" until you approve it.
-10. **Ownership and limits:** scripted. Hosted, the trial check spends 1 real generation; the 6th-plan check runs locally only, since it needs a demo household and 5 generations.
+10. **Ownership and limits:** scripted. Hosted, the trial check spends 1 real generation. The
+    6th-plan check runs locally only: it needs a demo household and 5 generations.
 11. **Own agent:** the scripts register a client, approve it on the Connect agent page, change a
     meal over MCP, check History and Undo, and check a revoked token is refused, including
     Revoke in Settings. With a real client:
