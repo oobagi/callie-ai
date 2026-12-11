@@ -158,4 +158,8 @@ def test_added_item_check_persists_and_clears(site):
     expect(bought.get_by_role("checkbox", name="Paper towels")).to_be_checked()
 
     page.get_by_role("button", name="Clear bought").click()
+    # It asks first (#shopping-clear).
+    page.get_by_role("dialog", name="Clear bought items?").get_by_role(
+        "button", name="Clear bought"
+    ).click()
     expect(page.get_by_role("checkbox", name="Paper towels")).to_have_count(0)
