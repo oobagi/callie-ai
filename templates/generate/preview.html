@@ -6,6 +6,8 @@ on phones), the cook day, things to check, then Prep and Groceries from the plan
 Save, Edit, and Discard go through ai.drafts; Save and add to rotation is _rotation_action.html.
 A rotation week's draft (`review`, #45) shows Approve instead of Save.
 {% endcomment %}
+{# The run's own pages show it in full, so the shell's status stays off (#223). #}
+{% block run_status %}{% endblock %}
 {% block title %}{{ template.name|default:"New plan" }}{% endblock %}
 {% block topbar_start %}{% if review %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Rotation" href="{% url 'rotation:rotation' %}" />{% else %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endif %}{% endblock %}
 {% block topbar_title %}{{ template.name|default:"New plan" }}{% endblock %}

@@ -4,6 +4,8 @@
 New plan when Callie can't start one: already making a plan, the free plan is used, or out of
 plans this week.
 {% endcomment %}
+{# The run's own pages show it in full, so the shell's status stays off (#223). #}
+{% block run_status %}{% endblock %}
 {% block title %}New plan{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
 {% block topbar_title %}New plan{% endblock %}

@@ -1,0 +1,17 @@
+{% comment %}
+The household's plan run inline on the Planner and the page its draft is headed for (#223): a
+banner like the Live updates banner. No meals, nutrition, or groceries show until the draft is
+saved and placed. The shell's pill polls and swaps this in out of band (`oob`).
+{% endcomment %}
+<div id="run-banner" class="run-banner-slot"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if run_status and surface in run_status.surfaces %}
+    <div class="banner run-banner run-banner--{{ run_status.phase }}{% if run_status.is_ready %} banner--success{% elif run_status.has_ended %} banner--error{% endif %}" role="status">
+      {% if run_status.is_active %}<span class="banner__icon run-spinner" aria-hidden="true"></span>{% elif run_status.is_ready %}<c-icon name="circle-check" class="banner__icon" />{% else %}<c-icon name="triangle-exclamation-point" class="banner__icon" />{% endif %}
+      <div class="banner__text">
+        <p class="banner__title">{{ run_status.title }}</p>
+        <p class="banner__body">{{ run_status.body }}</p>
+      </div>
+      <div class="banner__action run-banner__actions">{% include "generate/_run_actions.html" with size="xs" %}</div>
+    </div>
+  {% endif %}
+</div>

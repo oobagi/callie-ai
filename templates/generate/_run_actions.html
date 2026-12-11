@@ -1,0 +1,17 @@
+{% comment %}
+The run's buttons for the pill and the banner: Review plan once it is ready; Retry and Dismiss
+once it failed or was cancelled; the run's page while it is in flight (not on that page).
+Without script the forms post and come back to this page.
+{% endcomment %}
+{% if run_status.is_ready %}
+  <c-button size="{{ size }}" href="{{ run_status.url }}">{{ run_status.action }}</c-button>
+{% elif run_status.has_ended %}
+  {% if run_status.retry_url %}
+    <form method="post" action="{{ run_status.retry_url }}">{% csrf_token %}<input type="hidden" name="next" value="{{ page_url }}"><c-button type="submit" size="{{ size }}">Retry</c-button></form>
+  {% elif run_status.action and run_status.url != page_path %}
+    <c-button size="{{ size }}" href="{{ run_status.url }}">{{ run_status.action }}</c-button>
+  {% endif %}
+  <form method="post" action="{% url 'planning:run_dismiss' run_status.run.pk %}" hx-post="{% url 'planning:run_dismiss' run_status.run.pk %}" hx-target="#run-status" hx-swap="outerHTML">{% csrf_token %}<input type="hidden" name="next" value="{{ page_url }}"><input type="hidden" name="surface" value="{{ surface }}"><c-button type="submit" variant="secondary" size="{{ size }}">Dismiss</c-button></form>
+{% elif run_status.action and run_status.url != page_path %}
+  <c-button variant="secondary" size="{{ size }}" href="{{ run_status.url }}">{{ run_status.action }}</c-button>
+{% endif %}

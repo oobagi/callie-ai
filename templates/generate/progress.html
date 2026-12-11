@@ -4,6 +4,8 @@
 Generating (#36): Callie, the run's progress rows (polled), and Cancel. The rows keep their size
 as they tick, so nothing moves while the run goes.
 {% endcomment %}
+{# The run's own pages show it in full, so the shell's status stays off (#223). #}
+{% block run_status %}{% endblock %}
 {% block title %}New plan{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
 {% block topbar_title %}New plan{% endblock %}

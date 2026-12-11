@@ -4,6 +4,8 @@
 A plan run that didn't give a draft to review: failed, cancelled, or discarded. Saved plans are
 untouched in every case. Failed and cancelled offer Try again and Edit request.
 {% endcomment %}
+{# The run's own pages show it in full, so the shell's status stays off (#223). #}
+{% block run_status %}{% endblock %}
 {% block title %}New plan{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />{% endblock %}
 {% block topbar_title %}New plan{% endblock %}

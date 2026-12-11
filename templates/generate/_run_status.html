@@ -1,0 +1,3 @@
+{% comment %}The poll and Dismiss response: the shell pill, and the inline banner out of band.{% endcomment %}
+{% include "generate/_run_pill.html" %}
+{% if surface %}{% include "generate/_run_banner.html" with oob=True %}{% endif %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static run_status %}
 {% comment %}
 The Rotation page (#45, docs/schedules.md): the switch, one row per week, Add a plan (a picker with
 "A new plan from Callie" and saved plans), the row menu, and a Past weeks link. _list.html holds
@@ -12,8 +12,10 @@ the switch and rows, which htmx swaps after a drag.
 {% block dock %}{% if rows %}<c-ask-dock section="rotation" />{% else %}<c-ask-dock section="rotation" placeholder="Ask Callie to set up a rotation..." />{% endif %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}"><link rel="stylesheet" href="{% static 'css/pages/rotation.css' %}">{% endblock %}
 {% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
+{% block run_status %}{% run_status_pill "rotation" %}{% endblock %}
 {% block content %}
   <c-page-header title="Rotation" summary="Repeats every week" />
+  {% run_status_banner "rotation" %}
   <div class="rotation-body{% if not rows %} rotation-body--empty{% endif %}" data-callie-refresh="rotation">
     {% if rows %}
       {% include "rotation/_list.html" %}
