@@ -46,6 +46,8 @@ ACCEPTANCE_STRICT=1 ACCEPTANCE_COSTLY=1 .venv/bin/pytest tests/acceptance \
 
 ## Hosted run
 
+Latest results: [Hosted acceptance](acceptance-hosted.md).
+
 What a script can't do on the live site. `SITE` is
 `https://callie-web-704484046063.us-central1.run.app`.
 

@@ -7,9 +7,9 @@ days, a shopping list, and a step-by-step cook day where one pot of rice or one 
 vegetables feeds several meals. Callie is also an assistant you can ask to change things:
 "swap Thursday's dinner", "no cooking on Saturday", "make it vegetarian".
 
-> **Status:** in active development. Callie AI is our final project for CSCI 565 (Server-Side App
-> Development) at CSU Chico, due December 2026. The screens below are the finished designs that
-> the app is being built from.
+> **Status:** live at <https://callie-web-704484046063.us-central1.run.app>. Callie AI is our
+> final project for CSCI 565 (Server-Side App Development) at CSU Chico, due December 11, 2026.
+> Where the build stands: [Handoff](docs/handoff.md).
 
 <p align="center">
   <img src="docs/images/planner-desktop.png" alt="Callie AI weekly planner on desktop" width="72%">
@@ -37,14 +37,14 @@ Cloud.
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|HTTPS| LB[Load balancer]
+    U[Browser] -->|HTTPS| RUN
     subgraph GCP
-        LB --> APP["App servers<br/>nginx → Gunicorn → Django"]
-        APP --> DB[("PostgreSQL<br/>Cloud SQL")]
-        W["Background worker<br/>AI jobs, scheduled plans"] --> DB
+        RUN["Cloud Run, 2 instances<br/>nginx → Gunicorn → Django"]
+        RUN --> DB[("PostgreSQL<br/>Cloud SQL")]
+        W["Worker VM<br/>AI jobs, scheduled plans"] --> DB
     end
     W --> AI[AI model]
-    AG["Your own agent<br/>ChatGPT, Claude"] -->|MCP| LB
+    AG["Your own agent<br/>ChatGPT, Claude"] -->|MCP| RUN
 ```
 
 Long AI calls run in a background worker, never inside a web request. The servers and the
@@ -54,7 +54,13 @@ worker share one database, which also holds sessions and the job queue.
 
 <https://callie-web-704484046063.us-central1.run.app> runs on Google Cloud: Cloud Run for the
 web app, Cloud SQL for PostgreSQL, and a small VM for the worker. How to deploy, check, roll
-back, rotate secrets, and tear it down is in [Deploy](docs/deploy.md).
+back, rotate secrets, and tear it down is in [Deploy](docs/deploy.md). Results on the live site:
+[Hosted acceptance](docs/acceptance-hosted.md).
+
+`/server_info/` shows server and Django facts from an allowlist: instance, git SHA, server
+location, Django and Python versions, and security settings. The handout's example dumps the
+whole settings object; ours leaves out keys, passwords, database credentials, and session data,
+since the repo and the site are public ([why](docs/deploy.md#server-info)).
 
 ## Run it locally
 
