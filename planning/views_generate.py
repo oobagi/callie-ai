@@ -573,6 +573,7 @@ class Check:
     text: str
     action: str = ""
     url: str = ""
+    missing_equipment: tuple = ()
 
 
 def _frozen(preview, cook):
@@ -633,6 +634,7 @@ def _draft_warning(warning, meal) -> dict:
         "label": "Check",
         "text": warning.message,
         "kind": warning.kind,
+        "missing_equipment": warning.missing_equipment,
         "title": WARNING_TITLES.get(warning.kind, "Check this meal"),
         "body": body or warning.message,
         "fix_day": None,
@@ -692,7 +694,14 @@ def _preview(request, household, run, *, start=None, review=None):
     checks = []
     for warning in preview.warnings:
         fix = warning.fixes[0] if warning.fixes else None
-        checks.append(Check(warning.message, fix.label if fix else "", edit_url if fix else ""))
+        checks.append(
+            Check(
+                warning.equipment_context or warning.message,
+                fix.label if fix else "",
+                edit_url if fix else "",
+                warning.missing_equipment,
+            )
+        )
     for error in preview.errors:
         checks.append(Check(str(getattr(error, "message", error)), "Edit plan", edit_url))
     for ingredient in preview.new_ingredients:

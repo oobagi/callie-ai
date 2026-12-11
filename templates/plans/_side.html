@@ -19,11 +19,9 @@
     <div class="plan-side__head">
       <div>
         <h2 class="plan-side__title" id="equipment-title">Equipment</h2>
-        <p class="plan-side__sub">{% with missing=equipment|missing_count %}{% if missing %}You're missing {{ missing }}{% else %}You have all {{ equipment|length }}{% endif %}{% endwith %}</p>
+        {% if not equipment|missing_count %}<p class="plan-side__sub">You have all {{ equipment|length }}</p>{% endif %}
       </div>
     </div>
-    <ul class="list-card equipment-grid" role="list">
-      {% for tile in equipment %}<c-equipment-tile :tile="tile" />{% endfor %}
-    </ul>
+    <c-equipment-group :tiles="equipment" class="list-card equipment-grid" />
   </section>
 {% endif %}

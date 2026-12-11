@@ -96,6 +96,8 @@ class PlanWarning:
     message: str
     fixes: tuple[Fix, ...]
     meal: ViewMeal | None = None
+    missing_equipment: tuple[Equipment, ...] = ()
+    equipment_context: str = ""
 
 
 def tags_for(name: str) -> frozenset[str]:
@@ -282,13 +284,17 @@ def _equipment_warning(meal, under, needs, owned) -> PlanWarning | None:
     }
     if not missing:
         return None
-    names = _join(sorted(item.name for item in missing.values()))
+    items = tuple(sorted(missing.values(), key=lambda item: item.name))
+    names = _join([item.name for item in items])
+    context = f"{_where(meal)}: {meal.recipe_version.title}"
     return PlanWarning(
         EQUIPMENT,
         _row_id(meal),
-        f"{_where(meal)}: {meal.recipe_version.title} needs equipment you don't have: {names}.",
+        f"{context} needs equipment you don't have: {names}.",
         (Fix(EDIT_MEAL, "Change meal"), Fix(EDIT_EQUIPMENT, "Update equipment")),
         meal,
+        items,
+        context,
     )
 
 

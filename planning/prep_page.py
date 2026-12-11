@@ -12,10 +12,8 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
-from functools import lru_cache
 
-from django.contrib.staticfiles import finders
-
+from catalog.equipment import EquipmentTile
 from catalog.models import OwnedEquipment, RecipeIngredient, RecipeKind
 from planning.models import MealPlan, MealSlot, PlanState, PrepKind
 from planning.services.batches import ComputedBatch, PlanValidationError, PlanView, ViewMeal
@@ -95,13 +93,6 @@ class Row:
             return f"step-{self.item.step.pk}"
         meal = self.item.meal
         return f"thaw-{meal.day:%Y%m%d}-{meal.slot}-{meal.slot_index}"
-
-
-@dataclass(frozen=True)
-class EquipmentTile:
-    equipment: object
-    image: str
-    owned: bool
 
 
 @dataclass(frozen=True)
@@ -302,12 +293,6 @@ def _time(item: PrepItem) -> str:
     return f"{item.active_min} min"
 
 
-@lru_cache(maxsize=64)
-def _equipment_image(slug: str) -> str:
-    path = f"img/equipment/{slug}.png"
-    return path if finders.find(path) else ""
-
-
 def equipment_tiles(batches, household) -> list[EquipmentTile]:
     """Every piece of equipment the batches use (components included), with whether the
     household has it. Sorted by name. The Prep page and the plan page share it."""
@@ -320,10 +305,7 @@ def equipment_tiles(batches, household) -> list[EquipmentTile]:
             "equipment_id", flat=True
         )
     )
-    return [
-        EquipmentTile(e, _equipment_image(e.slug), e.pk in owned)
-        for e in sorted(seen.values(), key=lambda e: e.name)
-    ]
+    return [EquipmentTile(e, e.pk in owned) for e in sorted(seen.values(), key=lambda e: e.name)]
 
 
 def build_page(household, date: datetime.date, units: str = METRIC) -> PrepPage:

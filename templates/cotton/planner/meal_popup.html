@@ -17,7 +17,7 @@ planning:meal_remove. Draft meals (no plan yet) get neither Remove nor Add a coo
   <div class="dropdown-menu meal-popup{% if align == 'end' %} dropdown-menu-end{% endif %}">
     {% if warning %}
       <h2 class="meal-popup__title">{{ warning.title }}</h2>
-      <p class="meal-popup__body">{{ warning.body }}</p>
+      <p class="meal-popup__body">{% if warning.missing_equipment %}<c-equipment-warning :items="warning.missing_equipment" />{% else %}{{ warning.body }}{% endif %}</p>
       <div class="meal-popup__actions">
         {% if warning.fix_day and item.meal.plan_id %}
           <form method="post" action="{% url 'planning:meal_cook_day' item.meal.pk %}">
