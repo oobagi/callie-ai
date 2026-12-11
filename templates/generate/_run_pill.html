@@ -9,6 +9,8 @@ inline (`surface`), the pill stays empty and the banner shows instead.
 {% endcomment %}
 <div id="run-status" class="run-status" hx-get="{% url 'planning:run_current' %}?surface={{ surface }}&amp;run={{ run_status.run.pk|default:'' }}&amp;phase={{ run_status.phase|default:'' }}" hx-trigger="{% if run_status.is_active %}every 3s, {% endif %}callie:changed from:body" hx-include="[name=chat_run]" hx-swap="outerHTML">
   {% if run_status and surface not in run_status.surfaces %}
+    {# When the open chat shows this same run's card, the pill doesn't say it twice (it still polls). The rule names the run, so another run's card doesn't hide it. #}
+    <style>.app:has(#callie:not([hidden]) #chat-run-{{ run_status.run.pk }} .run-banner) .run-pill { display: none; }</style>
     <div class="run-pill run-pill--{{ run_status.phase }}" role="status">
       {% if run_status.is_active %}<span class="run-spinner" aria-hidden="true"></span>{% elif run_status.is_ready %}<c-icon name="circle-check" class="run-pill__icon" />{% else %}<c-icon name="triangle-exclamation-point" class="run-pill__icon" />{% endif %}
       {% if run_status.is_active and run_status.url != page_path %}
