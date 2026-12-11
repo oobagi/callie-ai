@@ -41,7 +41,8 @@ bring-your-own-agent option and shows this week's usage ([Accounts](accounts.md#
   to the model as hints; the model reads details through the normal read tools, so context never
   grants access. MCP calls have no page context.
 - **Live page updates.** When a turn finishes, the page gets an htmx event naming what changed
-  (plan, shopping list, rotation) and refreshes those parts. A part with a form being edited is
+  (plan, shopping list, rotation) and refreshes those parts. Sends and finished turns also name
+  `usage`, so the Settings usage meters stay in step with the chat. A part with a form being edited is
   not swapped; it shows the live-update banner with Refresh instead.
 - **Across pages.** The turn runs in the worker, not the page, so navigating mid-turn is safe: the
   panel on the next page reads the conversation and resumes showing the running turn.
@@ -211,8 +212,9 @@ All values are config, tuned from measured runs.
 
 **Free trial (every household by default):**
 
-- 1 AI plan and 3 chat turns for the life of the household, with no weekly refill. Existing
-  households count what they already used. Manual features (recipes, planner, shopping, prep,
+- 1 AI plan and 15 chat turns for the life of the household, with no weekly refill. Existing
+  households count what they already used, so one that used 3 has 12 left. Both counts are
+  defaults in `ai/limits.py`. Manual features (recipes, planner, shopping, prep,
   placing saved plans) stay free.
 - A plan counts once it starts, so a second can't start while it runs. Like the weekly count,
   it gives the plan back only if it failed or was cancelled before its first model request.
@@ -231,7 +233,9 @@ All values are config, tuned from measured runs.
 - `start_run` checks it under the household row lock, so two requests at once can't both take
   the last one. Over the limit, nothing reaches the model and the user sees "You've used your
   free plan. You can still plan by hand." The generate page, the Callie panel, and Settings show
-  what's left ("1 plan and 3 messages left in your free trial").
+  what's left ("1 plan and 15 messages left in your free trial"). The panel and both Settings
+  views read one snapshot (`usage_snapshot`); after a send and when a turn ends (done, failed,
+  cancelled, or with no changes), the panel's line and the Settings meters refresh in place.
 - `Household.ai_plan` is `trial` or `demo`. A demo household skips the trial and keeps the
   weekly limits below. Demo access is granted with `grant_demo_ai`
   ([Deploy](deploy.md#demo-ai-access)).

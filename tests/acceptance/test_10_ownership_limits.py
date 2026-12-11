@@ -1,6 +1,6 @@
 """Scenario 10, Ownership and limits: another household's IDs reveal and change nothing; a second
-AI run while one runs is refused, and so is the 6th plan of the week
-(docs/accounts.md#household-ownership, docs/ai.md#limits)."""
+AI run while one runs is refused; a free-trial household's second plan is refused, and so is a
+demo household's 6th plan of the week (docs/accounts.md#household-ownership, docs/ai.md#limits)."""
 
 import re
 
@@ -93,6 +93,18 @@ def test_second_run_while_one_runs_is_refused(site):
 
 
 @pytest.mark.costly
+@pytest.mark.trial  # tests lift the trial (tests/conftest.py); this one keeps it
+def test_second_plan_on_the_free_trial_is_refused(site):
+    page = site.new_page()
+    create_account(page)
+    generate_plan(site, page, save=False)
+    page.goto("/generate/")
+    if page.get_by_role("button", name="Generate plan").count():
+        page.get_by_role("button", name="Generate plan").click()
+    expect(page.get_by_text("You've used your free plan", exact=True)).to_be_visible()
+
+
+@pytest.mark.local_only  # hosted needs a demo household and 5 real generations
 def test_sixth_plan_of_the_week_is_refused(site):
     page = site.new_page()
     create_account(page)

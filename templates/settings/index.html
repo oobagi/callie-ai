@@ -45,7 +45,7 @@
     {% if can_edit %}
     <section class="settings-group" aria-labelledby="group-plan">
       <c-section-header title="Plan and usage" id="group-plan" />
-      <ul class="list-card">
+      <ul class="list-card" data-callie-refresh="usage">
         <li><c-settings-row label="Callie plan" value="$20/month" href="{% url 'accounts:settings_plan' %}" /></li>
         {% include "settings/_usage_meters.html" %}
         {% if can_manage %}<li><c-settings-row label="Use your own agent" value="Claude, ChatGPT, and other apps" class="settings-row--keep-label" href="{% url 'accounts:settings_agents' %}" /></li>{% endif %}

@@ -39,7 +39,7 @@ from .limits import (
     WEEKLY_BUDGET,
     WEEKLY_PLANS,
     LimitReached,
-    trial_left,
+    usage_snapshot,
     week_start,
     weekly_budget_limit,
 )
@@ -198,6 +198,15 @@ def turn_undo(request: HttpRequest, run_id: int) -> JsonResponse:
 
 # What an Undo on the What changed card refreshes on the page behind (plan changes only).
 UNDO_CHANGED = ["calendar", "plan", "shopping"]
+# The usage meters (Settings) refresh after a send and when a turn ends, so they count the
+# message, its cost, or a message given back.
+USAGE = "usage"
+
+
+def _tell_page(response: HttpResponse, changed: list[str]) -> HttpResponse:
+    """Name the parts of the page behind that should refresh (docs/ai.md#the-agent)."""
+    response["HX-Trigger"] = json.dumps({"callie:changed": {"changed": changed}})
+    return response
 
 
 def _limit_view(household, limit: str) -> dict:
@@ -298,10 +307,12 @@ def _turn_response(
     }
     response = render(request, "ai/chat/_turn.html", context)
     if undone:
-        response["HX-Trigger"] = json.dumps({"callie:changed": {"changed": UNDO_CHANGED}})
-    elif turn["done"] and turn["changed"]:
-        # Pages refresh the parts a turn changed (docs/ai.md#the-agent, "Live page updates").
-        response["HX-Trigger"] = json.dumps({"callie:changed": {"changed": turn["changed"]}})
+        return _tell_page(response, UNDO_CHANGED)
+    if sent or turn["done"]:
+        # Pages refresh the parts a turn changed (docs/ai.md#the-agent, "Live page updates"),
+        # and the usage meters and the trial line count the message.
+        _with_trial(response, run.household)
+        return _tell_page(response, [*turn["changed"], USAGE] if turn["done"] else [USAGE])
     return response
 
 
@@ -318,13 +329,14 @@ def _notice(
 def chat_thread(request: HttpRequest) -> HttpResponse:
     household = get_household(request, Action.EDIT)
     turns = [_turn_view(run) for run in recent_turns(conversation_for(household))]
-    context = {"turns": turns, "tz": household.timezone, "trial": trial_left(household)}
+    context = {"turns": turns, "tz": household.timezone, "trial": usage_snapshot(household).trial}
     return render(request, "ai/chat/_thread.html", context)
 
 
 def _with_trial(response: HttpResponse, household) -> HttpResponse:
-    """Add the thread's free-trial line, swapped in place, so it counts the message just sent."""
-    trial = trial_left(household)
+    """Add the thread's free-trial line, swapped in place, so it counts the message just sent
+    or given back. It reads the snapshot Settings reads."""
+    trial = usage_snapshot(household).trial
     if trial is not None:
         line = render_to_string("ai/chat/_trial.html", {"trial": trial, "oob": True})
         response.content += line.encode()
@@ -344,7 +356,7 @@ def chat_send(request: HttpRequest) -> HttpResponse:
         return _with_trial(notice, household)
     except ValidationError as error:
         return _notice(request, error.messages[0], text[:200])
-    return _with_trial(_turn_response(request, run, sent=True), household)
+    return _turn_response(request, run, sent=True)
 
 
 @_chat_login_required

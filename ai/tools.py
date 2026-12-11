@@ -31,7 +31,6 @@ from typing import Any
 
 import pydantic
 from asgiref.sync import sync_to_async
-from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import transaction
 from django.http import Http404
@@ -47,7 +46,7 @@ from planning.models import ChangeSource
 from planning.services.batches import PlanValidationError
 from planning.services.edits import Actor, EditError, NothingToUndo, StaleRevision
 
-from .limits import callie_budget_left, plans_used_this_week, trial_left, weekly_budget
+from .limits import usage_snapshot
 from .usage import log_tool_call
 from .work import RunWork
 
@@ -280,14 +279,13 @@ async def read_usage_left(ctx: RunContext[CallieDeps]) -> Step:
     household on the free trial also gets `free_trial`: plans and messages left, ever."""
 
     def usage():
-        household = ctx.deps.household
-        budget = weekly_budget()
-        left = callie_budget_left(household)
+        snapshot = usage_snapshot(ctx.deps.household)
+        budget, left = snapshot.budget, snapshot.budget_left
         usage = {
-            "plans_left": max(0, settings.AI_PLANS_PER_WEEK - plans_used_this_week(household)),
+            "plans_left": max(0, snapshot.plans_per_week - snapshot.plans_used),
             "chat_budget_left_percent": int(left * 100 / budget) if budget else 0,
         }
-        trial = trial_left(household)
+        trial = snapshot.trial
         if trial is not None:
             usage["free_trial"] = {
                 "plans_left": trial.plans_left,
