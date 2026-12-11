@@ -15,7 +15,7 @@ Nothing to buy. Clear bought asks first in #shopping-clear, like the rotation's 
   <c-button variant="secondary" size="sm" icon="chevron-left" label="Previous week" href="{{ prev_week_url }}" />
   <c-button variant="secondary" size="sm" icon="chevron-right" label="Next week" href="{{ next_week_url }}" />
 {% endblock %}
-{% block main_class %}page--narrow shop-page{% endblock %}
+{% block main_class %}page--narrow page--section shop-page{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/shopping.css' %}">{% endblock %}
 {% block content %}
   <c-page-header title="Shopping" summary="{{ week_label }}" class="shop-header">

@@ -8,10 +8,12 @@
     {% endif %}
   </span>
   <span class="equipment-warning__key">
-    <c-equipment-legend />
-    {% if compact and items|length > 1 %}
-      <span class="equipment-warning__count" aria-hidden="true">· {{ items|length|add:"-1" }} more</span>
-      <span class="visually-hidden">{% for item in items|slice:"1:" %}{{ item.name }} (missing){% if not forloop.last %}, {% endif %}{% endfor %}</span>
+    {% if compact %}
+      {# The picture already carries the "!", so compact keeps the key as plain text (#222). #}
+      <span class="equipment-warning__missing" aria-hidden="true">Missing{% if items|length > 1 %}<span class="equipment-warning__count"> · {{ items|length|add:"-1" }} more</span>{% endif %}</span>
+      {% if items|length > 1 %}<span class="visually-hidden">{% for item in items|slice:"1:" %}{{ item.name }} (missing){% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    {% else %}
+      <c-equipment-legend />
     {% endif %}
   </span>
 </span>

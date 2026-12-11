@@ -265,9 +265,10 @@ main:focus {
 /* ---------- Page shell ---------- */
 
 /* Two widths: wide for the Planner calendar and dense grids, narrow (reading width) for lists,
-   forms, and prose. Signed-in pages with the sidebar always use the wide frame, centered, and a
-   narrow page keeps its content at reading width on the frame's left edge. So the title, header,
-   and gutters never move when you switch sections (#192). */
+   forms, and prose. A narrow page centers its reading-width content in the pane, so nothing
+   hugs the left with a blank strip on the right (#222). The five section tabs put the page
+   header on the wide frame, so the title and its controls never move when you switch
+   sections (#192); narrow tabs mark that with .page--section. */
 :root {
   --page-padding-top: var(--space-lg);
   --page-header-gap: var(--space-xl);
@@ -326,9 +327,17 @@ main:focus {
     max-width: calc(var(--page-width-wide) + 2 * var(--space-xl));
   }
 
-  /* Zero specificity, so a block's own max-width still wins. */
+  /* Zero specificity, so a block's own width still wins. */
   :where(.app:has(> .sidebar) .page--narrow) > * {
+    width: 100%;
     max-width: var(--page-width-narrow);
+    margin-inline: auto;
+  }
+
+  /* The three narrow section tabs keep their header on the wide frame with Planner and
+     Recipes. Sub-pages keep title, breadcrumb, and content on one centered edge. */
+  .app:has(> .sidebar) .page--section > .page-header {
+    max-width: none;
   }
 }
 
@@ -2250,14 +2259,6 @@ html:has(.ask-dock-slot) {
     background: none;
   }
 
-  /* Narrow pages sit on the left of the wide frame (Page shell), so the dock centers under
-     their reading column, not the frame. Padding percents are of the viewport here. */
-  .app:has(> .sidebar):has(> .page--narrow) .ask-dock-slot {
-    --frame-inset: max(var(--space-xl), calc((100% - var(--sidebar-width) - var(--page-width-wide)) / 2));
-    padding-left: var(--frame-inset);
-    padding-right: max(var(--frame-inset), calc(100% - var(--sidebar-width) - var(--frame-inset) - var(--page-width-narrow)));
-  }
-
   .ask-dock__shortcut {
     display: block;
   }
@@ -3101,6 +3102,16 @@ a.settings-row:focus-visible {
   gap: var(--space-sm);
 }
 
+/* A page's own empty state (Shopping, Rotation, Nutrition): on desktop a short message right
+   under the header and its controls, not halfway down the page (#222). */
+@media (min-width: 992px) {
+  .state.state--page {
+    flex: none;
+    min-height: 0;
+    padding-top: var(--space-xl);
+  }
+}
+
 /* ---------- Motion helpers ---------- */
 
 /* Content that appears: fades and rises in. htmx adds .htmx-added to swapped-in nodes. */
@@ -3749,6 +3760,11 @@ a.settings-row:focus-visible {
   gap: var(--space-xs);
   color: var(--text-secondary);
   font-size: var(--text-caption);
+}
+
+.equipment-warning__missing {
+  margin-top: var(--space-xs);
+  line-height: var(--leading-caption);
 }
 
 .equipment-warning__count {
