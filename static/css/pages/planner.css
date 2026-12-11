@@ -279,10 +279,6 @@
   background: color-mix(in srgb, var(--macro-fats) 70%, var(--text-primary));
 }
 
-.week-strip__day.is-past .week-strip__mark {
-  opacity: 0.5;
-}
-
 /* ---------- Desktop week grid ---------- */
 
 .week-grid {
