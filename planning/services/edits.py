@@ -22,8 +22,8 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from django.db import DataError, transaction
 from django.db.models import Max, Q
 
-from accounts.models import HouseholdMember
-from accounts.scoping import StaleRevision
+from accounts.models import Household, HouseholdMember
+from accounts.scoping import StaleRevision, acting_households
 from catalog.models import RecipeVersion
 from planning.models import (
     ChangeSource,
@@ -71,13 +71,22 @@ class Actor:
     """Who is editing. `user` scopes every lookup to their household.
 
     `source` is a ChangeSource value. `run` is the AI run making the change, if any. `agent` is the
-    connected agent's name for `connected_agent` edits (docs/ai.md#mcp-server).
+    connected agent's name for `connected_agent` edits (docs/ai.md#mcp-server). `system` marks a
+    scheduled write (the rotation) recorded as the household's Owner: it reaches the household
+    the Owner owns even while they are a member elsewhere, and skips the role check.
     """
 
     user: object
     source: str
     run: object | None = None
     agent: str | None = None
+    system: bool = False
+
+    def households(self):
+        """The household ids this actor may edit, as a subquery."""
+        if self.system:
+            return Household.objects.filter(owner=self.user).values("pk")
+        return acting_households(self.user)
 
     def __post_init__(self):
         if self.source not in ChangeSource.values:
@@ -214,7 +223,11 @@ def _lock(plan: Plan, user) -> _Target:
     model = type(plan)
     if user is None or not getattr(user, "is_authenticated", False):
         raise model.DoesNotExist("Plan not found.")
-    row = model.objects.select_for_update().filter(pk=plan.pk, household__owner=user).first()
+    row = (
+        model.objects.select_for_update()
+        .filter(pk=plan.pk, household__in=acting_households(user))
+        .first()
+    )
     if row is None:
         raise model.DoesNotExist("Plan not found.")
     if isinstance(row, MealPlan) and row.state == PlanState.REMOVED:

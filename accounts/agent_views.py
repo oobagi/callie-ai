@@ -18,7 +18,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .connected_agents import revoke_connected_agent
 from .models import AgentScope, ConnectedAgent
-from .scoping import get_household
+from .scoping import Action, get_household
 
 
 def _zone(household):
@@ -57,8 +57,9 @@ def connected_agents(household):
 @login_required
 @require_GET
 def settings_agents(request):
-    """How to connect Claude or ChatGPT, what each scope can do, and the connected agents."""
-    household = get_household(request)
+    """How to connect Claude or ChatGPT, what each scope can do, and the connected agents.
+    Owner only: Adults and Children can't connect or revoke agents."""
+    household = get_household(request, Action.MANAGE)
     return render(
         request,
         "settings/agents.html",
@@ -75,6 +76,7 @@ def settings_agents(request):
 @require_POST
 def settings_agent_revoke(request, agent_id):
     """End one agent's access. Another household's agent is a 404. Returns to `next`."""
+    get_household(request, Action.MANAGE)
     agent = revoke_connected_agent(request.user, agent_id)
     messages.success(request, f"{agent.name} revoked")
     back = request.POST.get("next", "")

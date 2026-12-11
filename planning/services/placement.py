@@ -395,7 +395,9 @@ def apply_placement(preview: Preview, choices: Mapping[str, str] | None, actor: 
     with transaction.atomic():
         household = _check_household(preview.household)
         household = (
-            Household.objects.select_for_update().filter(pk=household.pk, owner=user).first()
+            Household.objects.select_for_update()
+            .filter(pk=household.pk, pk__in=actor.households())
+            .first()
         )
         if household is None:
             raise Household.DoesNotExist("Household not found.")
@@ -468,7 +470,7 @@ def remove_plan(
     with transaction.atomic():
         row = (
             MealPlan.objects.select_for_update()
-            .filter(pk=getattr(plan, "pk", plan), household__owner=user)
+            .filter(pk=getattr(plan, "pk", plan), household__in=actor.households())
             .first()
         )
         if row is None:
@@ -552,7 +554,7 @@ def restore_plan(
     with transaction.atomic():
         row = (
             MealPlan.objects.select_for_update()
-            .filter(pk=getattr(plan, "pk", plan), household__owner=user)
+            .filter(pk=getattr(plan, "pk", plan), household__in=actor.households())
             .first()
         )
         if row is None:

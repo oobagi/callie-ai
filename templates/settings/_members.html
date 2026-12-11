@@ -1,0 +1,40 @@
+{% comment %}
+Members (#210): every login in the household with its role. The Owner also sees pending invites,
+Manage on each member, and Invite someone; everyone else gets Leave. Names and emails are user
+text, so they only go in slots. Dialogs are in settings/_member_dialogs.html.
+{% endcomment %}
+<section class="settings-group" aria-labelledby="group-members">
+  <c-section-header title="Members" id="group-members" />
+  <ul class="list-card member-list">
+    {% for login in logins %}
+      <li>
+        <c-settings.icon-row icon="user">
+          <c-slot name="title">{{ login.name }}{% if login.user == user %} (you){% endif %}</c-slot>
+          {{ login.role.label }}
+          {% if can_manage and login.membership_id %}
+            <c-slot name="action">
+              <button type="button" class="btn btn-secondary btn-xs" data-bs-toggle="modal" data-bs-target="#member-{{ login.membership_id }}">Manage<span class="visually-hidden"> {{ login.name }}</span></button>
+            </c-slot>
+          {% endif %}
+        </c-settings.icon-row>
+      </li>
+    {% endfor %}
+    {% for invite in invites %}
+      <li>
+        <c-settings.icon-row icon="mail">
+          <c-slot name="title">{{ invite.email }}</c-slot>
+          Invited as {{ invite.get_role_display|lower }} · Expires {{ invite.expires_at|date:"M j" }}
+          <c-slot name="action">
+            <button type="button" class="btn btn-secondary btn-xs" data-bs-toggle="modal" data-bs-target="#revoke-invite-{{ invite.pk }}">Revoke<span class="visually-hidden"> invite to {{ invite.email }}</span></button>
+          </c-slot>
+        </c-settings.icon-row>
+      </li>
+    {% endfor %}
+    {% if can_manage %}
+      <li><a class="settings-row settings-row--add" href="{% url 'accounts:settings_invite' %}"><c-icon name="user-plus" /><span>Invite someone</span></a></li>
+    {% endif %}
+  </ul>
+  {% if not can_manage %}
+    <button type="button" class="settings-danger-row member-leave" data-bs-toggle="modal" data-bs-target="#leave-household">Leave household</button>
+  {% endif %}
+</section>

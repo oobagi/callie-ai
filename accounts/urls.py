@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import account_views, agent_views, settings_views, views
+from . import account_views, agent_views, member_views, settings_views, views
 
 app_name = "accounts"
 
@@ -39,6 +39,24 @@ urlpatterns = [
         agent_views.settings_agent_revoke,
         name="settings_agent_revoke",
     ),
+    path("settings/members/invite/", member_views.settings_invite, name="settings_invite"),
+    path(
+        "settings/members/invites/<int:invite_id>/revoke/",
+        member_views.settings_invite_revoke,
+        name="settings_invite_revoke",
+    ),
+    path(
+        "settings/members/<int:member_id>/role/",
+        member_views.settings_member_role,
+        name="settings_member_role",
+    ),
+    path(
+        "settings/members/<int:member_id>/remove/",
+        member_views.settings_member_remove,
+        name="settings_member_remove",
+    ),
+    path("settings/members/leave/", member_views.settings_leave, name="settings_leave"),
+    path("invite/<str:token>/", member_views.invite, name="invite"),
     path("settings/<slug:section>/", settings_views.settings_section, name="settings_section"),
     path("dev/components/", views.ComponentsView.as_view(), name="components"),
 ]

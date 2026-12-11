@@ -27,7 +27,7 @@ from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
-from accounts.scoping import get_household
+from accounts.scoping import Action, get_household
 from ai.drafts import DraftNotReady, discard_draft, draft_preview, save_draft
 from ai.limits import (
     ONE_JOB,
@@ -352,7 +352,7 @@ def _refusal(household):
 @login_required
 def new_plan(request):
     """The New plan form. Generate (POST) is the only thing that starts a paid run."""
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)  # AI plans: Owner or Adult
     members = list(household.members.order_by("position", "pk"))
     if request.method == "POST":
         form = PlanRequestForm(request.POST, members=members)
@@ -418,7 +418,7 @@ def _steps(run) -> list[Step]:
 
 
 def _plan_run(request, run_id) -> tuple:
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)  # AI plans: Owner or Adult
     run = get_run(household, run_id)
     if run.kind != RunKind.NEW_PLAN:
         raise Http404

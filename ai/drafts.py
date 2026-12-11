@@ -23,6 +23,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import ProtectedError, RestrictedError
 
+from accounts.scoping import acting_households
 from catalog.models import FavoriteRecipe, Ingredient, Recipe, RecipeKind
 from planning.models import MealSlot, PlanTemplate
 from planning.services.batches import (
@@ -207,7 +208,11 @@ def _locked_run(run: GenerationRun, actor: Actor) -> GenerationRun:
     user = actor.user
     if user is None or not getattr(user, "is_authenticated", False):
         raise GenerationRun.DoesNotExist("Run not found.")
-    row = GenerationRun.objects.select_for_update().filter(pk=run.pk, household__owner=user).first()
+    row = (
+        GenerationRun.objects.select_for_update()
+        .filter(pk=run.pk, household__in=acting_households(user))
+        .first()
+    )
     if row is None:
         raise GenerationRun.DoesNotExist("Run not found.")
     return row

@@ -296,7 +296,7 @@ def skip_week(
         if on_planner(run):
             if not confirm:
                 raise OnPlanner(run)
-            actor = actor or Actor(household.owner, ChangeSource.MANUAL)
+            actor = actor or Actor(household.owner, ChangeSource.MANUAL, system=True)
             remove_plan(plan, actor, summary=SKIPPED_SUMMARY)
         ai_run = run.generation_run
         if ai_run is not None and ai_run.state in (
@@ -388,7 +388,9 @@ def unskip_week(
                 raise EditError("That week is over.")
             raise EditError("This week has started, so it stays skipped.")
         if skip_took_plan_off(run):
-            _put_back(household, run, actor or Actor(household.owner, ChangeSource.MANUAL))
+            _put_back(
+                household, run, actor or Actor(household.owner, ChangeSource.MANUAL, system=True)
+            )
             return [run]
         ai_run = run.generation_run
         if has_approved_plan(ai_run):
