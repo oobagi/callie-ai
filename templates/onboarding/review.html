@@ -7,7 +7,16 @@
       <c-section-header title="{{ title }}" id="review-{{ forloop.counter }}" />
       <ul class="list-card">
         {% for step, label, value, warnings in rows %}
-          <li><c-settings-row layout="stacked" label="{{ label }}" value="{{ value }}" href="{% url 'accounts:onboarding_step' step %}?return=review" :warnings="warnings" /></li>
+          <li>
+            <c-settings-row layout="stacked" label="{{ label }}" href="{% url 'accounts:onboarding_step' step %}?return=review" :warnings="warnings">
+              <c-slot name="value">
+                {% if step == 'cooking' and equipment %}
+                  <span class="equipment-inline">{% for item in equipment %}<c-equipment-label :item="item" />{% endfor %}</span><br>
+                {% endif %}
+                {{ value }}
+              </c-slot>
+            </c-settings-row>
+          </li>
         {% endfor %}
       </ul>
     </section>

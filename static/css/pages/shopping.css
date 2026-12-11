@@ -219,9 +219,16 @@
   margin: 0;
 }
 
-.shop-edit__reset {
-  align-self: flex-start;
+.shop-edit__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-md);
   margin-top: var(--space-sm);
+}
+
+.shop-edit__reset,
+.shop-edit__remove {
   padding: 0;
   border: 0;
   background: none;
@@ -231,7 +238,13 @@
   font-weight: 600;
 }
 
-.shop-edit__reset:hover {
+.shop-edit__remove {
+  margin-left: auto;
+  color: var(--error);
+}
+
+.shop-edit__reset:hover,
+.shop-edit__remove:hover {
   text-decoration: underline;
 }
 

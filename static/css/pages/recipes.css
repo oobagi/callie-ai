@@ -148,6 +148,10 @@
   margin: var(--space-xs) 0 0;
 }
 
+.recipe-card__tags .equipment-warning {
+  font-size: var(--text-footnote);
+}
+
 .recipe-card__favorite {
   position: absolute;
   top: var(--space-md);
@@ -336,26 +340,6 @@
   flex-wrap: wrap;
   gap: var(--space-sm) var(--space-xl);
   padding: var(--space-lg);
-}
-
-.equipment-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  font-size: var(--text-subhead);
-}
-
-.equipment-item__icon {
-  color: var(--accent-text);
-}
-
-.equipment-item.is-missing .equipment-item__icon {
-  color: var(--error);
-}
-
-.equipment-item__note {
-  color: var(--text-secondary);
-  font-size: var(--text-caption);
 }
 
 .step-list {

@@ -1,6 +1,7 @@
 """Settings: Use your own agent and Connected agents, with Revoke (#67)."""
 
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from asgiref.sync import sync_to_async
@@ -70,7 +71,8 @@ def test_shows_when_each_agent_was_last_used(client, owner):
     give_token(owner, name="ChatGPT")
     now = timezone.now()
     ConnectedAgent.objects.filter(name="Claude").update(last_used_at=now)
-    old = now - timedelta(days=30)
+    # The page shows dates in the household's time zone, which can be a day behind UTC.
+    old = (now - timedelta(days=30)).astimezone(ZoneInfo(owner.household.timezone))
     ConnectedAgent.objects.filter(name="ChatGPT").update(last_used_at=old)
     client.force_login(owner)
     page = client.get(AGENTS).content.decode()

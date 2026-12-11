@@ -14,7 +14,7 @@ One recipe in the grid: title, time and yield, private badge, and the favorite t
     {% if card.is_private or card.missing_equipment %}
       <p class="recipe-card__tags">
         {% if card.is_private %}<c-status-pill tone="green" icon="user">Your copy</c-status-pill>{% endif %}
-        {% if card.missing_equipment %}<c-status-pill tone="yellow">Needs {{ card.missing_equipment.0.name|lower }}</c-status-pill>{% endif %}
+        {% if card.missing_equipment %}<c-equipment-warning :items="card.missing_equipment" :compact="True" />{% endif %}
       </p>
     {% endif %}
   </div>

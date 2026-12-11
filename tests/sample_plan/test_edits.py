@@ -192,6 +192,51 @@ def test_checks_stay_on_rows_that_still_exist(sp, me):
     assert line.checked and line.user_amount == Decimal("2000")
 
 
+def test_undo_restores_checks_and_amounts_on_lines_it_recreates(sp, me):
+    rice = sp.plan.shopping_items.get(cook_date=SAMPLE_SUNDAY, ingredient=sp.raw_rice)
+    rice.checked = True
+    rice.save()
+    tofu = sp.plan.shopping_items.get(cook_date=SAMPLE_SUNDAY, ingredient__slug="sample-firm-tofu")
+    tofu.user_amount = Decimal("750")
+    tofu.save()
+    rinse = PrepTask.objects.get(batch=sp.rice_batch(), step__key="rinse")
+    rinse.checked = True
+    rinse.save()
+    lines = sp.plan.shopping_items.count()
+
+    # Deleting both rice bowls drops the rice and tofu lines and the rice batch's steps.
+    edit(sp, DeleteMeal(sp.meals["rice_600"]), me)
+    edit(sp, DeleteMeal(sp.meals["rice_400"]), me)
+    assert not ShoppingItem.objects.filter(pk__in=[rice.pk, tofu.pk]).exists()
+    assert not PrepTask.objects.filter(pk=rinse.pk).exists()
+
+    undo(sp.plan, sp.plan.revision, me)
+    undo(sp.plan, sp.plan.revision, me)
+
+    assert sp.plan.shopping_items.count() == lines
+    rice = sp.plan.shopping_items.get(cook_date=SAMPLE_SUNDAY, ingredient=sp.raw_rice)
+    tofu = sp.plan.shopping_items.get(cook_date=SAMPLE_SUNDAY, ingredient__slug="sample-firm-tofu")
+    assert rice.checked and rice.user_amount is None
+    assert not tofu.checked and tofu.user_amount == Decimal("750")
+    batch = sp.rice_batch()
+    assert PrepTask.objects.get(batch=batch, step__key="rinse").checked
+    assert batch.state == "in_progress"
+
+
+def test_undo_keeps_checks_made_after_the_edit(sp, me):
+    line = sp.plan.shopping_items.get(cook_date=SAMPLE_SUNDAY, ingredient=sp.raw_rice)
+    line.checked = True
+    line.save()
+    edit(sp, ChangeServings(sp.meals["rice_600"], 6), me)
+    line.refresh_from_db()
+    line.checked = False
+    line.save()
+
+    undo(sp.plan, sp.plan.revision, me)
+    line.refresh_from_db()
+    assert not line.checked
+
+
 def test_editing_a_dated_plan_never_touches_its_saved_plan(sp, me):
     template = sp.template
     meals = list(TemplateMeal.objects.filter(template=template).values())

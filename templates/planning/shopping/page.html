@@ -6,7 +6,7 @@ with the Planner's week picker. Each cook date in the week is its own section.
 Every change is a plain POST that redirects back; htmx swaps #shopping-list in place and
 updates the #shopping-status live region instead.
 Frames: Desktop · Shopping, Mobile · Shopping List, Date Navigator, Edit amount, Add item, and
-Nothing to buy.
+Nothing to buy. Clear bought asks first in #shopping-clear, like the rotation's Skip confirm.
 {% endcomment %}
 {% block title %}Shopping{% endblock %}
 {% block topbar_title %}Shopping{% endblock %}
@@ -34,6 +34,17 @@ Nothing to buy.
 {% block overlays %}
   <c-dialog id="shopping-edit" sheet>
     <div id="shopping-edit-body"></div>
+  </c-dialog>
+  <c-dialog id="shopping-clear" title="Clear bought items?" sheet>
+    Items you added and checked come off the list. Items from your plans stay.
+    <c-slot name="actions">
+      <c-button variant="secondary" size="md" data-bs-dismiss="modal" class="dialog__cancel">Cancel</c-button>
+      <form method="post" action="{% url 'planning:shopping_clear' %}" hx-post="{% url 'planning:shopping_clear' %}" hx-target="#shopping-list" hx-swap="outerHTML" hx-sync="this:drop">
+        {% csrf_token %}
+        <input type="hidden" name="week" value="{{ week }}">
+        <c-button type="submit" variant="danger" size="md">Clear bought</c-button>
+      </form>
+    </c-slot>
   </c-dialog>
   <c-dialog id="shopping-add" title="Add an item" sheet>
     <div id="shopping-add-body">{% include "planning/shopping/add_form.html" with sheet=True %}</div>
