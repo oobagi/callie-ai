@@ -23,6 +23,7 @@ Undo covers plan edits and placements; `turn.kept` names where to change back th
         {% endif %}
       </c-chat.steps>
     {% endif %}
+    {% if turn.plan_run %}{% include "generate/_run_chat.html" with chat_run=turn.plan_run run_status=turn.plan_status %}{% endif %}
     {% if turn.reply %}<p class="chat-reply">{{ turn.reply|linebreaksbr }}</p>{% endif %}
     {% if turn.confirmation %}
       {% url 'ai:chat_answer' turn.id as answer_url %}

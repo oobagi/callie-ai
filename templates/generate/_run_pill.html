@@ -1,0 +1,22 @@
+{% comment %}
+The household's plan run in the shell (#223): a pill over the Ask Callie dock, on every signed-in
+page but the run's own pages. It is the page's one poller: while the run is in flight it asks
+every 3 s (planning:run_current), and the server answers 204 until something changes. Once
+nothing is in flight it drops the timer, so polling stops; it asks once more only when a chat
+turn changes something (`callie:changed`), since a turn may have started a plan. It sends the
+chat's plan cards (hx-include) and swaps them too, so the chat never polls on its own. On a page that shows the run
+inline (`surface`), the pill stays empty and the banner shows instead.
+{% endcomment %}
+<div id="run-status" class="run-status" hx-get="{% url 'planning:run_current' %}?surface={{ surface }}&amp;run={{ run_status.run.pk|default:'' }}&amp;phase={{ run_status.phase|default:'' }}" hx-trigger="{% if run_status.is_active %}every 3s, {% endif %}callie:changed from:body" hx-include="[name=chat_run]" hx-swap="outerHTML">
+  {% if run_status and surface not in run_status.surfaces %}
+    <div class="run-pill run-pill--{{ run_status.phase }}" role="status">
+      {% if run_status.is_active %}<span class="run-spinner" aria-hidden="true"></span>{% elif run_status.is_ready %}<c-icon name="circle-check" class="run-pill__icon" />{% else %}<c-icon name="triangle-exclamation-point" class="run-pill__icon" />{% endif %}
+      {% if run_status.is_active and run_status.url != page_path %}
+        <a class="run-pill__text run-pill__link" href="{{ run_status.url }}">{{ run_status.short }}<c-icon name="chevron-right" /></a>
+      {% else %}
+        <span class="run-pill__text">{{ run_status.short }}</span>
+      {% endif %}
+      {% if not run_status.is_active %}<div class="run-pill__actions">{% include "generate/_run_actions.html" with size="xs" %}</div>{% endif %}
+    </div>
+  {% endif %}
+</div>

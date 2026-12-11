@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static run_status %}
 {% block title %}Saved plans{% endblock %}
 {% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{% url 'planning:planner' %}" />{% endblock %}
 {% block topbar_title %}Saved plans{% endblock %}
 {% block dock %}{% if empty_library %}<c-ask-dock placeholder="Ask Callie..." desktop_placeholder="Ask Callie to find or build a plan..." />{% else %}<c-ask-dock placeholder="Ask Callie to find a plan..." desktop_placeholder="Ask Callie to find or build a plan..." />{% endif %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}">{% endblock %}
 {% block messages %}{% include "plans/_toasts.html" %}{% endblock %}
+{% block run_status %}{% run_status_pill "saved" %}{% endblock %}
 {% block extra_js %}<script src="{% static 'js/plans.js' %}" defer></script>{% endblock %}
 {% block content %}
   <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -17,6 +18,7 @@
   <c-page-header title="Saved plans">
     {% if not empty_library %}<c-button variant="primary" size="md" icon="sparkles" href="{% url 'planning:plan_new' %}">New plan</c-button>{% endif %}
   </c-page-header>
+  {% run_status_banner "saved" %}
   {% if empty_library %}
     <c-empty-state icon="notebook-text" class="plans-empty">
       <c-slot name="title">No saved plans yet</c-slot>

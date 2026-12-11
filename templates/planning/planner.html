@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static run_status %}
 {% comment %}
 Planner: Today and Calendar (#35). One template for both; see planning/views.py.
 Phone: the top bar names the selected day, the week strip picks a day, and the day's Callie
@@ -9,6 +9,7 @@ next cook day on the right.
 {% block title %}Planner{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/planner.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}"><link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}">{% endblock %}
 {% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
+{% block run_status %}{% run_status_pill "planner" %}{% endblock %}
 {% block topbar_title %}{{ selected_word }}{% endblock %}
 {% block topbar_subtitle %}{{ selected_label }}{% endblock %}
 {% block topbar_actions %}
@@ -31,6 +32,7 @@ next cook day on the right.
     <c-button variant="secondary" size="md" href="{% url 'planning:saved_plans' %}">Saved plans</c-button>
     {% if not week_is_empty %}<c-button size="md" icon="sparkles" href="{% url 'planning:generate' %}">New plan</c-button>{% endif %}
   </c-page-header>
+  {% run_status_banner "planner" %}
 
   <div class="planner-week" data-callie-refresh="plan">
     <c-planner.week-strip :days="days" />

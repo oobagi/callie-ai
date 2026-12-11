@@ -1,4 +1,4 @@
-{% load static django_bootstrap5 django_htmx %}
+{% load static django_bootstrap5 django_htmx run_status %}
 {% comment %}
 Blocks for pages:
   title            text before " · Callie AI" in the tab title
@@ -14,6 +14,8 @@ Blocks for pages:
                    without the dock in Penpot (Not found) empty it
   main_class       "page--wide" (grids, the default) or "page--narrow" (reading and forms)
   messages         toasts from django.contrib.messages
+  run_status       the household's plan run in the shell (#223). Pages that show it inline pass
+                   their surface ({% run_status_pill "planner" %}); the run's own pages empty it
   content          the page
   footer           the site footer (signed-out pages)
   overlays         dialogs, sheets, and menus that sit over the page
@@ -72,6 +74,7 @@ highlight the current section.
           <c-toast :tone="message.level_tag">{{ message }}</c-toast>
         {% endfor %}
       {% endblock %}
+      {% block run_status %}{% if user.is_authenticated %}{% run_status_pill %}{% endif %}{% endblock %}
     </div>
     {% block overlays %}{% endblock %}
     {% block callie %}

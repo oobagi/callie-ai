@@ -1,0 +1,10 @@
+{% comment %}
+The household's plan run inline on the Planner and the page its draft is headed for (#223): a
+banner like the Live updates banner. No meals, nutrition, or groceries show until the draft is
+saved and placed. The shell's pill polls and swaps this in out of band (`oob`).
+{% endcomment %}
+<div id="run-banner" class="run-banner-slot"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% if run_status and surface in run_status.surfaces %}
+    {% include "generate/_run_banner_body.html" %}
+  {% endif %}
+</div>

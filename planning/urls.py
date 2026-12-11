@@ -1,7 +1,15 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import nutrition_views, prep_views, views, views_generate, views_place, views_plan
+from . import (
+    nutrition_views,
+    prep_views,
+    views,
+    views_generate,
+    views_place,
+    views_plan,
+    views_run_status,
+)
 from .views_plan import DATED, SAVED
 
 app_name = "planning"
@@ -16,6 +24,8 @@ urlpatterns = [
     path("planner/meals/<int:pk>/remove/", views_place.remove_meal, name="meal_remove"),
     path("plans/dated/<int:pk>/restore/", views_place.restore_plan, name="restore_plan"),
     path("generate/", views_generate.new_plan, name="generate"),
+    path("generate/current/", views_run_status.run_current, name="run_current"),
+    path("generate/<int:run_id>/dismiss/", views_run_status.run_dismiss, name="run_dismiss"),
     path("generate/<int:run_id>/", views_generate.run_page, name="generate_run"),
     path("generate/<int:run_id>/status/", views_generate.run_status, name="generate_status"),
     path("generate/<int:run_id>/cancel/", views_generate.run_cancel, name="generate_cancel"),

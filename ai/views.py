@@ -30,6 +30,7 @@ from django_htmx.http import HttpResponseClientRedirect
 from accounts.scoping import Action, get_household
 from planning.services.batches import PlanValidationError
 from planning.services.edits import EditError
+from planning.views_run_status import chat_status, turn_plan_run
 
 from .limits import (
     ONE_JOB,
@@ -262,6 +263,9 @@ def _turn_view(run) -> dict:
         turn["deletes_account"] = any(call.get("tool") == "delete_account" for call in calls)
     if run.state == RunState.FAILED and run.error == weekly_budget_limit().message:
         turn["limit"] = _limit_view(run.household, WEEKLY_BUDGET)
+    # A plan the turn started shows under its steps, the same run the shell shows (#223).
+    turn["plan_run"] = turn_plan_run(run)
+    turn["plan_status"] = chat_status(turn["plan_run"]) if turn["plan_run"] else None
     return turn
 
 

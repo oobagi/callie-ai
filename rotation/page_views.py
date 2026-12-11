@@ -144,6 +144,8 @@ def _row(row_week, rotation, today) -> Row:
     elif result == RunResult.FAILED:
         row.status, row.failed = "Couldn't make this week's plan", True
         row.can_retry = can_retry(run, today)
+    elif result == RunResult.DRAFT_WAITING and run.generation_run and run.generation_run.is_active:
+        row.status = "Callie is drafting it"
     elif result == RunResult.DRAFT_WAITING:
         row.status = "Draft waiting"
         row.review_url = row.open_url

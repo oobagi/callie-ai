@@ -1,0 +1,12 @@
+{% comment %}
+A chat turn's plan run (#223), under the steps of the turn that started it: "Generating plan..."
+while it runs, then Review plan, or Retry. It never polls: the shell's pill does, sending this
+card's run and phase (the hidden input) and swapping it out of band when it changes. The run
+comes from the turn's log, so a reload shows the same run and starts nothing.
+  chat_run    the run
+  run_status  its status (planning.views_run_status.chat_status), or None once it's saved
+{% endcomment %}
+<div class="chat-run" id="chat-run-{{ chat_run.pk }}"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <input type="hidden" name="chat_run" value="{{ chat_run.pk }}:{{ run_status.phase|default:'' }}">
+  {% if run_status %}{% include "generate/_run_banner_body.html" with in_chat=True page_path="" %}{% endif %}
+</div>
