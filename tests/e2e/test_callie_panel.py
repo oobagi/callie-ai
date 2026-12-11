@@ -462,6 +462,54 @@ def test_settings_update_after_a_turn_without_a_reload(settled):
     assert page.evaluate("window.notReloaded") is True
 
 
+def send_from_panel(page, text):
+    page.keyboard.press("ControlOrMeta+k")
+    page.locator("[data-callie-input]").fill(text)
+    page.keyboard.press("Enter")
+
+
+@pytest.mark.trial
+def test_usage_matches_in_chat_and_settings_after_each_send(settled):
+    """#224: the chat's trial line and both Settings views count each message without a
+    reload, and a Settings form being typed in is left alone."""
+    expect = sync_api.expect
+    page = settled
+    home = page.home
+    panel = page.locator("#callie")
+    trial = panel.locator("#callie-trial")
+    messages = page.locator(".usage-meter", has_text="Free messages")
+
+    page.goto(page.base_url + "/settings/")
+    page.evaluate("window.notReloaded = true")
+    expect(messages).to_contain_text("0 of 15 used")
+    send_from_panel(page, "What's left this week?")
+    expect(trial).to_have_text("1 plan and 14 messages left in your free trial.")
+    expect(messages).to_contain_text("1 of 15 used")
+    work(home)
+    expect(panel.locator(".chat-reply")).to_have_text("Done.")
+    expect(trial).to_have_text("1 plan and 14 messages left in your free trial.")
+    expect(messages).to_contain_text("1 of 15 used")
+    assert page.evaluate("window.notReloaded") is True
+
+    page.goto(page.base_url + "/settings/plan/")
+    page.evaluate("window.notReloaded = true")
+    send_from_panel(page, "And now?")
+    expect(trial).to_have_text("1 plan and 13 messages left in your free trial.")
+    expect(messages).to_contain_text("2 of 15 used")
+    work(home)
+    expect(panel.locator(".chat-reply")).to_have_count(2)
+    expect(messages).to_contain_text("2 of 15 used")
+    assert page.evaluate("window.notReloaded") is True
+
+    # A form mid-edit shows no usage, so a send leaves it and its typing alone.
+    page.goto(page.base_url + "/settings/household/")
+    page.get_by_label("Household name").fill("Lake house")
+    send_from_panel(page, "One more")
+    expect(trial).to_have_text("1 plan and 12 messages left in your free trial.")
+    expect(page.locator("[data-callie-banner]")).to_have_count(0)
+    expect(page.get_by_label("Household name")).to_have_value("Lake house")
+
+
 def test_a_whole_page_swap_checks_the_whole_page_for_edits(planned):
     """When the page's shape changed (an empty week got a plan), the refresh takes all of main,
     so a form mid-edit anywhere there gets the banner instead."""

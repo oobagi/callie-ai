@@ -22,9 +22,10 @@ WEEKLY_BUDGET = "weekly_budget"
 TRIAL_PLANS = "trial_plans"
 TRIAL_TURNS = "trial_turns"
 
-# The free trial, for the life of the household (Jaden's call, #209). Demo households skip it.
+# The free trial, for the life of the household (Jaden's call, #209; 15 messages from #224).
+# Demo households skip it.
 TRIAL_PLAN_LIMIT = 1
-TRIAL_TURN_LIMIT = 3
+TRIAL_TURN_LIMIT = 15
 
 
 class LimitReached(Exception):
@@ -135,7 +136,7 @@ class Trial:
 
     @property
     def summary(self) -> str:
-        """ "1 plan and 3 messages left in your free trial", for the UI."""
+        """ "1 plan and 15 messages left in your free trial", for the UI."""
         plans = f"{self.plans_left} plan{'' if self.plans_left == 1 else 's'}"
         turns = f"{self.turns_left} message{'' if self.turns_left == 1 else 's'}"
         return f"{plans} and {turns} left in your free trial"
@@ -201,6 +202,28 @@ def callie_budget_left(household: Household, now: datetime.datetime | None = Non
         kind=RunKind.AGENT_TURN, week_start=week_start(household, now)
     ).aggregate(spent=Sum("cost"))["spent"] or Decimal(0)
     return max(Decimal(0), weekly_budget() - spent)
+
+
+@dataclass(frozen=True)
+class UsageSnapshot:
+    """What a household has used and has left. The Callie panel and both Settings views read
+    this one snapshot, so their counts agree."""
+
+    plans_used: int  # plan runs this week
+    plans_per_week: int
+    budget: Decimal  # this week's Callie budget, USD
+    budget_left: Decimal
+    trial: Trial | None  # None for a demo household
+
+
+def usage_snapshot(household: Household) -> UsageSnapshot:
+    return UsageSnapshot(
+        plans_used=plans_used_this_week(household),
+        plans_per_week=settings.AI_PLANS_PER_WEEK,
+        budget=weekly_budget(),
+        budget_left=callie_budget_left(household),
+        trial=trial_left(household),
+    )
 
 
 def usage_limits(kind: str, used=None) -> UsageLimits:

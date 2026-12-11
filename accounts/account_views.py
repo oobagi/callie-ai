@@ -1,8 +1,9 @@
 """Settings Plan section and Delete account (#70u).
 
-Usage reads `plans_used_this_week` and `callie_budget_left` (docs/ai.md#limits). The Callie
-budget shows as a meter in words, never dollars. A household on the free trial sees its trial
-plan and messages instead.
+Usage reads `usage_snapshot` (docs/ai.md#limits), the same snapshot the Callie panel reads. The
+Callie budget shows as a meter in words, never dollars. A household on the free trial sees its
+trial plan and messages instead. Both Settings views mark the meters `data-callie-refresh="usage"`,
+so they refresh after each chat message.
 
 Delete account asks for the password on the confirm step (docs/accounts.md#account-deletion).
 allauth's ReauthenticateForm checks it and records the reauthentication, then `delete_account`
@@ -22,13 +23,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
-from ai.limits import (
-    Trial,
-    callie_budget_left,
-    plans_used_this_week,
-    trial_left,
-    weekly_budget,
-)
+from ai.limits import Trial, usage_snapshot
 
 from .deletion import delete_account
 from .models import Household
@@ -46,7 +41,7 @@ class Usage:
 
     @property
     def trial_meters(self) -> list[dict]:
-        """The free trial's plan and messages as meters ("1 of 3 used")."""
+        """The free trial's plan and messages as meters ("3 of 15 used")."""
         if self.trial is None:
             return []
         rows = [
@@ -96,11 +91,12 @@ def callie_words(percent: int) -> str:
 
 def plan_usage(household) -> Usage:
     """This week's plans and Callie budget for `household`, and its free trial if it's on one."""
+    snapshot = usage_snapshot(household)
     return Usage(
-        plans_used=plans_used_this_week(household),
-        plans_per_week=settings.AI_PLANS_PER_WEEK,
-        callie_percent=callie_percent(weekly_budget(), callie_budget_left(household)),
-        trial=trial_left(household),
+        plans_used=snapshot.plans_used,
+        plans_per_week=snapshot.plans_per_week,
+        callie_percent=callie_percent(snapshot.budget, snapshot.budget_left),
+        trial=snapshot.trial,
     )
 
 
