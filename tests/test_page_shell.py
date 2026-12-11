@@ -100,4 +100,4 @@ def test_narrow_pages_center_their_content_under_the_shared_header():
         "    max-width: var(--page-width-narrow);\n"
         "    margin-inline: auto;"
     ) in css
-    assert ".app:has(> .sidebar) .page--narrow > .page-header {\n    max-width: none;" in css
+    assert ".app:has(> .sidebar) .page--section > .page-header {\n    max-width: none;" in css

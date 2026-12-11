@@ -265,10 +265,10 @@ main:focus {
 /* ---------- Page shell ---------- */
 
 /* Two widths: wide for the Planner calendar and dense grids, narrow (reading width) for lists,
-   forms, and prose. Signed-in pages with the sidebar always put the page header on the wide
-   frame, centered, so the title and its controls never move when you switch sections (#192).
-   A narrow page centers its reading-width content in the pane under that header, so nothing
-   hugs the left with a blank strip on the right (#222). */
+   forms, and prose. A narrow page centers its reading-width content in the pane, so nothing
+   hugs the left with a blank strip on the right (#222). The five section tabs put the page
+   header on the wide frame, so the title and its controls never move when you switch
+   sections (#192); narrow tabs mark that with .page--section. */
 :root {
   --page-padding-top: var(--space-lg);
   --page-header-gap: var(--space-xl);
@@ -334,7 +334,9 @@ main:focus {
     margin-inline: auto;
   }
 
-  .app:has(> .sidebar) .page--narrow > .page-header {
+  /* The three narrow section tabs keep their header on the wide frame with Planner and
+     Recipes. Sub-pages keep title, breadcrumb, and content on one centered edge. */
+  .app:has(> .sidebar) .page--section > .page-header {
     max-width: none;
   }
 }

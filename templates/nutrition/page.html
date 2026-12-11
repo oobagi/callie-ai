@@ -11,7 +11,7 @@ boards, and the Nothing planned, No data, and Not on any meals states.
   <c-button variant="secondary" size="sm" icon="chevron-left" label="Previous week" href="{{ previous_url }}" />
   <c-button variant="secondary" size="sm" icon="chevron-right" label="Next week" href="{{ next_url }}" />
 {% endblock %}
-{% block main_class %}page--narrow nutrition-page{% endblock %}
+{% block main_class %}page--narrow page--section nutrition-page{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/nutrition.css' %}">{% endblock %}
 {% block content %}
   <c-page-header title="Nutrition" summary="{{ range_label }}" data-callie-refresh="plan household">

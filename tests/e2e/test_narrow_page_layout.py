@@ -14,6 +14,7 @@ from accounts.models import Household
 from accounts.onboarding import OnboardingAnswers
 from accounts.services import create_account
 from planning.services.shopping import add_custom_item
+from tests.test_recipes import ingredient
 
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -124,3 +125,30 @@ def test_phone_keeps_the_empty_state_and_fits(browse, path, state):
     assert b["scroll_width"] <= 390
     if path == "/nutrition/":
         assert b["state"]["height"] >= 24 * 16
+
+
+@pytest.mark.parametrize("width", [1440, 992])
+@pytest.mark.parametrize("page", ["past", "ingredient", "amount"])
+def test_sub_pages_keep_title_breadcrumb_and_content_on_one_edge(browse, user, width, page):
+    household = Household.objects.get(owner=user)
+    path, content = {
+        "past": ("/rotation/past/", ".rotation-empty"),
+        "ingredient": (
+            f"/ingredients/{ingredient('oat-milk', owner=household, name='Oat milk').pk}/edit/",
+            ".recipe-panel",
+        ),
+        "amount": (
+            f"/shopping/edit/?item={add_custom_item(household, 'Oat milk').pk}",
+            ".shop-edit-page",
+        ),
+    }[page]
+    b = browse(
+        width,
+        path,
+        {"crumbs": "#main .breadcrumbs", "title": "#main .page-header__title", "content": content},
+    )
+    edges = [b[name]["x"] for name in ("crumbs", "title", "content") if b[name]]
+    assert len(edges) >= 2 and max(edges) - min(edges) <= 1, b
+    assert abs(b["content"]["center"] - b["main"]["center"]) <= 1
+    if page == "past":
+        assert 0 <= b["content"]["y"] - b["title"]["bottom"] <= 48
