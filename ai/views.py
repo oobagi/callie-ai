@@ -23,6 +23,7 @@ from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
+from django.template.loader import render_to_string
 from django.views.decorators.http import require_GET, require_POST
 from django_htmx.http import HttpResponseClientRedirect
 
@@ -32,9 +33,12 @@ from planning.services.edits import EditError
 
 from .limits import (
     ONE_JOB,
+    TRIAL_PLANS,
+    TRIAL_TURNS,
     WEEKLY_BUDGET,
     WEEKLY_PLANS,
     LimitReached,
+    trial_left,
     week_start,
     weekly_budget_limit,
 )
@@ -209,6 +213,16 @@ def _limit_view(household, limit: str) -> dict:
             "title": "You've used this week's Callie budget",
             "body": f"Callie frees up {day}. You can still edit plans yourself.",
         }
+    if limit == TRIAL_TURNS:
+        return {
+            "title": "You've used your free messages",
+            "body": "You can still plan by hand: edit plans, recipes, and shopping yourself.",
+        }
+    if limit == TRIAL_PLANS:
+        return {
+            "title": "You've used your free plan",
+            "body": "You can still plan by hand: place a saved plan or add meals yourself.",
+        }
     if limit == ONE_JOB:
         return {
             "title": "Callie is already working on a request",
@@ -300,7 +314,17 @@ def _notice(
 def chat_thread(request: HttpRequest) -> HttpResponse:
     household = get_household(request)
     turns = [_turn_view(run) for run in recent_turns(conversation_for(household))]
-    return render(request, "ai/chat/_thread.html", {"turns": turns, "tz": household.timezone})
+    context = {"turns": turns, "tz": household.timezone, "trial": trial_left(household)}
+    return render(request, "ai/chat/_thread.html", context)
+
+
+def _with_trial(response: HttpResponse, household) -> HttpResponse:
+    """Add the thread's free-trial line, swapped in place, so it counts the message just sent."""
+    trial = trial_left(household)
+    if trial is not None:
+        line = render_to_string("ai/chat/_trial.html", {"trial": trial, "oob": True})
+        response.content += line.encode()
+    return response
 
 
 @_chat_login_required
@@ -312,10 +336,11 @@ def chat_send(request: HttpRequest) -> HttpResponse:
     try:
         run = start_turn(conversation_for(household), text, data.get("context"), actor=request.user)
     except LimitReached as limit:
-        return _notice(request, limit.message, text, _limit_view(household, limit.limit))
+        notice = _notice(request, limit.message, text, _limit_view(household, limit.limit))
+        return _with_trial(notice, household)
     except ValidationError as error:
         return _notice(request, error.messages[0], text[:200])
-    return _turn_response(request, run, sent=True)
+    return _with_trial(_turn_response(request, run, sent=True), household)
 
 
 @_chat_login_required

@@ -26,6 +26,14 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
 
+class AIPlan(models.TextChoices):
+    """Which Callie limits a household gets (docs/ai.md#limits). Every household starts on the
+    free trial; `grant_demo_ai` moves a demo account to the weekly limits."""
+
+    TRIAL = "trial", "Free trial"
+    DEMO = "demo", "Demo"
+
+
 ONBOARDING_DONE = "done"
 ONBOARDING_STEPS = [(step.value, step.value.title()) for step in Step] + [(ONBOARDING_DONE, "Done")]
 
@@ -68,12 +76,19 @@ class Household(models.Model):
         max_length=16, choices=ONBOARDING_STEPS, default=Step.HOUSEHOLD
     )
     onboarding_completed_at = models.DateTimeField(null=True, blank=True)
+    ai_plan = models.CharField(
+        max_length=8, choices=AIPlan.choices, default=AIPlan.TRIAL, db_default=AIPlan.TRIAL
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(snacks__lte=MAX_SNACKS), name="accounts_household_snacks_max"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(ai_plan__in=AIPlan.values),
+                name="accounts_household_ai_plan_valid",
             ),
         ]
 
