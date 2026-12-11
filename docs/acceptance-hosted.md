@@ -38,6 +38,7 @@ fixed both, and the failed tests ran again on b48690b: 7, 9, 10 and 11 passed. S
 lines across the whole week, and shopping weeks run Monday to Sunday, so week 2 also listed week
 1's midweek cook dates. [#230](https://github.com/oobagi/callie-ai/pull/230) counts only each
 Sunday's section, and scenario 6 then passed on b48690b. All 12 scenarios pass on the live site.
+Run record: [#51](https://github.com/oobagi/callie-ai/issues/51#issuecomment-7621561314).
 
 ## Known gaps
 

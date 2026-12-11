@@ -10,7 +10,7 @@ submission.
 | Deployed | main; `/server_info/` shows the `git_sha`. App code last changed in b48690b |
 | Rollback target | 682e8ba, the last build deployed before b48690b; rolling back also drops #228 and #229 ([Rollback](deploy.md#rollback)) |
 | Acceptance | [Hosted results](acceptance-hosted.md): all 12 scenarios pass on the live site, Dec 11 (app code b48690b) |
-| Codespaces | Partial, Dec 10: a fresh Codespace on main booted, ran `make setup` and `make db` on first start, then `make check` (Python 3.14, Django 6.1.2), migrations, `load_seed` (48 recipes), and `pytest tests/test_server.py` (9 passed). The full `pytest` suite ran in CI on every PR, not in that Codespace. |
+| Codespaces | Partial, Dec 10: a fresh Codespace on main booted, ran `make setup` and `make db` on first start, then `make check` (Python 3.14, Django 6.1.2), migrations, `load_seed` (48 recipes), and `pytest tests/test_server.py` (9 passed). The full `pytest` suite ran in CI on every PR, not in that Codespace ([record](https://github.com/oobagi/callie-ai/issues/51#issuecomment-7621593404)). |
 | Instructor access | `bherringcsuchico` has write access, checked Dec 11 |
 
 ## What runs on Google Cloud
