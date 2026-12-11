@@ -348,8 +348,13 @@ def _split(rows: list[ShoppingItem], total: Decimal) -> None:
         row.user_amount = share
 
 
-def add_custom_item(household: Household, name: str, amount: object | None = None) -> ShoppingItem:
-    """Add a household item (no plan). It shows on the default week until "Clear bought"."""
+def add_custom_item(
+    household: Household, name: str, amount: object | None = None, checked: bool = False
+) -> ShoppingItem:
+    """Add a household item (no plan). It shows on the default week until "Clear bought".
+
+    `checked` puts a removed item back as it was (the Remove toast's Undo).
+    """
     name = (name or "").strip()
     if not name:
         raise ShoppingError("Enter an item name.")
@@ -359,7 +364,18 @@ def add_custom_item(household: Household, name: str, amount: object | None = Non
         household=household,
         name=name,
         user_amount=None if amount is None else _amount(amount),
+        checked=checked,
     )
+
+
+def remove_custom_item(household: Household, item_id: int) -> ShoppingItem:
+    """Delete one household item and return it unsaved, so Undo can add it back.
+
+    Raises `ShoppingItem.DoesNotExist` for a plan's line or another household's item.
+    """
+    row = ShoppingItem.objects.get(household=household, plan__isnull=True, pk=item_id)
+    row.delete()
+    return row
 
 
 def clear_bought(household: Household) -> int:

@@ -6,8 +6,6 @@ view's template and keeps the route name.
 {% block title %}{{ page_title }}{% endblock %}
 {% block topbar_title %}{{ page_title }}{% endblock %}
 {% block content %}
-  <header class="page-header page-header--desktop">
-    <h1>{{ page_title }}</h1>
-  </header>
+  <c-page-header title="{{ page_title }}" />
   <c-empty-state icon="hammer" title="{{ page_title }} is on the way">This page isn't built yet.</c-empty-state>
 {% endblock %}

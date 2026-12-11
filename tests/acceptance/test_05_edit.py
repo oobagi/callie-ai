@@ -12,6 +12,8 @@ from playwright.sync_api import expect
 
 from .flows import (
     GENERATION_TIMEOUT,
+    Household,
+    Person,
     ask_callie,
     create_account,
     day_meals,
@@ -26,6 +28,7 @@ MEAT = re.compile(
 )
 
 
+TWO_EATERS = Household(people=[Person("Alex"), Person("Sam")])
 FISH_PROMPT = "Simple dinners all week. Exactly one dinner is tuna pasta salad; no other fish."
 FISH = re.compile(r"tuna|salmon|cod|fish|tilapia|sardine|anchov", re.I)
 TUNA = re.compile(r"^Tuna pasta salad$")
@@ -43,7 +46,7 @@ def wait_until_done(panel):
 def test_manual_eaters_change_undo_and_history(site):
     """Change a dinner's eaters from the plan page menu; History names it; Undo puts it back."""
     page = site.new_page()
-    _, plan = plan_account(site, page)
+    _, plan = plan_account(site, page, TWO_EATERS)
     page.goto(plan)
 
     def open_eaters():

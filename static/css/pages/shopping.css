@@ -1,37 +1,8 @@
 /* Shopping List (#38, #193). Frames: "Desktop · Shopping", "Mobile · Shopping List", Date
    Navigator, Edit amount, Add item, and Nothing to buy. One section per cook date in the week. */
 
-/* Penpot's Shopping board is 800 wide, wider than the other single-column pages. */
-.shop-page {
-  --page-width-narrow: 50rem;
-}
-
-/* Title and the week's dates at the left, the Planner's week picker at the right. On phones
-   the top bar shows the title, the week, and the previous and next buttons. */
-.shop-header {
-  align-items: center;
-  margin-bottom: var(--space-row);
-}
-
-.shop-header h1 {
-  margin: 0;
-  font-size: var(--text-large-title);
-  line-height: var(--leading-large-title);
-  font-weight: var(--weight-large-title);
-}
-
-.shop-header__subtitle {
-  margin: var(--space-xs) 0 0;
-  color: var(--text-secondary);
-  font-size: var(--text-callout);
-  line-height: var(--leading-callout);
-}
-
-@media (max-width: 991.98px) {
-  .app .shop-page {
-    padding-top: var(--space-sm);
-  }
-}
+/* The shared Page Header holds the title, the week's dates, and the Planner's week picker. On
+   phones the top bar shows the title, the week, and the previous and next buttons. */
 
 /* The list */
 .shop-list {
@@ -219,9 +190,16 @@
   margin: 0;
 }
 
-.shop-edit__reset {
-  align-self: flex-start;
+.shop-edit__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-md);
   margin-top: var(--space-sm);
+}
+
+.shop-edit__reset,
+.shop-edit__remove {
   padding: 0;
   border: 0;
   background: none;
@@ -231,7 +209,13 @@
   font-weight: 600;
 }
 
-.shop-edit__reset:hover {
+.shop-edit__remove {
+  margin-left: auto;
+  color: var(--error);
+}
+
+.shop-edit__reset:hover,
+.shop-edit__remove:hover {
   text-decoration: underline;
 }
 
