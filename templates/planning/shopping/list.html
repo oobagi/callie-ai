@@ -28,10 +28,11 @@ cook date with its store sections and Bought. htmx swaps this whole block after 
               <h3 class="section-header__title" id="shop-group-bought">Bought</h3>
               {% if can_clear %}
                 <div class="section-header__action">
-                  <form method="post" action="{% url 'planning:shopping_clear' %}" hx-post="{% url 'planning:shopping_clear' %}" hx-target="#shopping-list" hx-swap="outerHTML">
+                  {# Asks first (#shopping-clear); without JavaScript it clears directly. #}
+                  <form method="post" action="{% url 'planning:shopping_clear' %}">
                     {% csrf_token %}
                     <input type="hidden" name="week" value="{{ week }}">
-                    <button type="submit" class="shop-clear">Clear bought</button>
+                    <button type="submit" class="shop-clear" data-bs-toggle="modal" data-bs-target="#shopping-clear">Clear bought</button>
                   </form>
                 </div>
               {% endif %}

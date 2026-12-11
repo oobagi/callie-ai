@@ -1,5 +1,6 @@
 // Shopping List: opens Edit amount once htmx loads its form, opens the Add an item sheet from the
-// inline box on phones, closes both on save, and puts focus back where it was. Without
+// inline box on phones, asks before Clear bought, closes each on save, and puts focus back where
+// it was. Shows the Remove toast, whose Undo adds the item back. Without
 // JavaScript the amount links to a page of its own and the inline box adds directly.
 // Errors keep focus on the field that has them.
 (function () {
@@ -43,9 +44,27 @@
     }
   });
 
+  var clear = document.getElementById("shopping-clear");
+  var clearModal = clear && window.bootstrap.Modal.getOrCreateInstance(clear);
+
+  // Clear bought opens its confirm instead of submitting (it submits without JavaScript).
+  document.addEventListener("click", function (event) {
+    if (event.target.closest(".shop-clear")) event.preventDefault();
+  });
+
   document.addEventListener("shoppingSaved", function () {
     editModal.hide();
     addModal.hide();
+    if (clearModal) clearModal.hide();
+  });
+
+  // The Remove toast arrives out of band, which base.js's afterSwap doesn't see.
+  document.addEventListener("htmx:oobAfterSwap", function (event) {
+    var stack = event.detail.target;
+    if (!stack.classList || !stack.classList.contains("toast-stack")) return;
+    stack.querySelectorAll(".toast:not(.show):not(.hide)").forEach(function (toast) {
+      window.bootstrap.Toast.getOrCreateInstance(toast).show();
+    });
   });
 
   // On phones the inline box opens the sheet (Penpot "Mobile · Shopping · Add item").

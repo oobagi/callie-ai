@@ -153,6 +153,7 @@ def make_other_household():
     [
         ("shopping_check", {"checked": "true"}),
         ("shopping_amount", {"amount": "3"}),
+        ("shopping_remove", {}),
     ],
 )
 def test_another_households_items_are_404_and_unchanged(client, sp, name, data):
@@ -685,4 +686,67 @@ def test_clear_bought_removes_checked_added_items_and_keeps_plan_lines(client, s
 def test_clear_bought_is_hidden_when_it_would_do_nothing(client, sp):
     rebuild(sp.plan)
     set_item_checked(sp.household, ids_for(client.get(URL), "White rice"), True)
-    assert "Clear bought" not in text(client.get(URL))
+    assert 'class="shop-clear"' not in text(client.get(URL))
+
+
+def test_clear_bought_asks_first(client, sp):
+    rebuild(sp.plan)
+    towels = add_custom_item(sp.household, "Paper towels")
+    set_item_checked(sp.household, [towels.pk], True)
+    page = text(client.get(URL))
+    button = re.search(r'<button[^>]*class="shop-clear"[^>]*>', page)[0]
+    assert 'data-bs-target="#shopping-clear"' in button
+    dialog = page.split('id="shopping-clear"')[1].split("</form>")[0]
+    assert "Clear bought items?" in dialog
+    assert f'hx-post="{reverse("planning:shopping_clear")}"' in dialog
+
+    response = client.post(reverse("planning:shopping_clear"), {}, **HTMX)
+    assert response["HX-Trigger"] == "shoppingSaved"
+    assert not ShoppingItem.objects.filter(pk=towels.pk).exists()
+
+
+def test_remove_an_added_item_from_the_edit_sheet_and_undo(client, sp):
+    rebuild(sp.plan)
+    towels = add_custom_item(sp.household, "Paper towels", "2")
+    set_item_checked(sp.household, [towels.pk], True)
+    edit = text(client.get(reverse("planning:shopping_edit"), {"item": towels.pk}))
+    assert "Remove item" in edit
+
+    response = client.post(reverse("planning:shopping_remove"), {"item": towels.pk}, **HTMX)
+    assert response["HX-Trigger"] == "shoppingSaved"
+    assert "Paper towels" not in rows(response)
+    assert not ShoppingItem.objects.filter(pk=towels.pk).exists()
+    html = text(response)
+    assert 'hx-swap-oob="beforeend:.toast-stack"' in html
+    toast = html.split('hx-swap-oob="beforeend:.toast-stack"')[1]
+    assert "Paper towels removed." in toast
+    undo = re.search(r"<form.*?</form>", toast, re.S)[0]
+    fields = dict(re.findall(r'name="(\w+)" value="([^"]*)"', undo))
+    assert fields["restore"] == "1" and fields["name"] == "Paper towels"
+    assert fields["checked"] == "true"
+
+    response = client.post(reverse("planning:shopping_add"), fields, **HTMX)
+    assert "Paper towels is back." in text(response)
+    back = ShoppingItem.objects.get(household=sp.household, name="Paper towels")
+    assert back.checked and back.user_amount == Decimal("2")
+
+
+def test_plan_lines_cant_be_removed(client, sp):
+    rebuild(sp.plan)
+    rice = ids_for(client.get(URL), "White rice")
+    edit = text(client.get(reverse("planning:shopping_edit"), {"item": rice}))
+    assert "Remove item" not in edit
+    response = client.post(reverse("planning:shopping_remove"), {"item": rice[0]}, **HTMX)
+    assert response.status_code == 404
+    assert ShoppingItem.objects.filter(pk=rice[0]).exists()
+    _household, coffee = make_other_household()
+    response = client.post(reverse("planning:shopping_remove"), {"item": coffee.pk}, **HTMX)
+    assert response.status_code == 404
+    assert ShoppingItem.objects.filter(pk=coffee.pk).exists()
+
+
+def test_remove_without_javascript_redirects_back(client, sp):
+    towels = add_custom_item(sp.household, "Paper towels")
+    response = client.post(reverse("planning:shopping_remove"), {"item": towels.pk})
+    assert response.status_code == 302
+    assert not ShoppingItem.objects.filter(pk=towels.pk).exists()

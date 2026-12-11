@@ -58,6 +58,7 @@ from planning.services.shopping import (
     add_custom_item,
     clear_bought,
     household_shopping,
+    remove_custom_item,
     set_item_checked,
     set_user_amount,
 )
@@ -1020,12 +1021,16 @@ def _left_text(left: int) -> str:
     return f"{left} left to buy." if left != 1 else "1 left to buy."
 
 
-def _respond(request, household, week: str, status: str = "", add_form=None):
-    """The updated list for htmx, or back to the page without JavaScript."""
+def _respond(request, household, week: str, status: str = "", add_form=None, removed=None):
+    """The updated list for htmx, or back to the page without JavaScript.
+
+    `removed` is a household item just removed; its toast offers Undo.
+    """
     if not request.htmx:
         return redirect(_week_url(week))
     context = shopping_context(household, week)
     context["add_form"] = add_form or AddItemForm()
+    context["removed"] = removed
     context["status"] = f"{status} {_left_text(context['left'])}".strip()
     return render(request, "planning/shopping/update.html", context)
 
@@ -1067,15 +1072,23 @@ def shopping_add(request):
     household = get_household(request)
     week = _picked_week(request.POST)
     form = AddItemForm(request.POST)
+    # The Remove toast's Undo sends the item's amount and check too.
+    restore = request.POST.get("restore") == "1"
     if form.is_valid():
         try:
-            item = add_custom_item(household, form.cleaned_data["name"])
+            item = add_custom_item(
+                household,
+                form.cleaned_data["name"],
+                (request.POST.get("amount") or None) if restore else None,
+                checked=restore and request.POST.get("checked") == "true",
+            )
         except ShoppingError as error:
             form.add_error("name", str(error))
         else:
+            done = f"{item.name} is back." if restore else f"{item.name} added."
             if not request.htmx:
-                messages.success(request, f"Added {item.name}.")
-            return _saved(request, household, week, f"{item.name} added.")
+                messages.success(request, done)
+            return _saved(request, household, week, done)
     if not request.htmx:
         for error in form.errors.get("name", []):
             messages.error(request, error)
@@ -1097,11 +1110,31 @@ def shopping_add(request):
 
 @login_required
 @require_POST
+def shopping_remove(request):
+    """Remove one of the household's own items from the edit sheet, with Undo."""
+    household = get_household(request)
+    week = _picked_week(request.POST)
+    ids = _item_ids(request.POST.getlist("item"))
+    if len(ids) != 1:
+        raise Http404
+    try:
+        item = remove_custom_item(household, ids[0])
+    except ShoppingItem.DoesNotExist:
+        raise Http404 from None
+    status = f"{item.name} removed."
+    if not request.htmx:
+        messages.success(request, status)
+        return redirect(_week_url(week))
+    return _saved(request, household, week, status, removed=item)
+
+
+@login_required
+@require_POST
 def shopping_clear(request):
     household = get_household(request)
     cleared = clear_bought(household)
     status = f"Cleared {cleared} bought item{'s' if cleared != 1 else ''}."
-    return _respond(request, household, _picked_week(request.POST), status)
+    return _saved(request, household, _picked_week(request.POST), status)
 
 
 @dataclass(frozen=True)
@@ -1222,8 +1255,8 @@ def shopping_amount(request):
     return render(request, "planning/shopping/edit.html", context, status=400)
 
 
-def _saved(request, household, week: str, status: str):
-    response = _respond(request, household, week, status)
+def _saved(request, household, week: str, status: str, removed=None):
+    response = _respond(request, household, week, status, removed=removed)
     if request.htmx:
         response["HX-Trigger"] = "shoppingSaved"
     return response
