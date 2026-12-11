@@ -16,7 +16,7 @@ from django.utils.http import urlencode
 from django.views import View
 from django.views.generic import TemplateView
 
-from accounts.scoping import get_for_household_or_404, get_household
+from accounts.scoping import Action, get_for_household_or_404, get_household
 from planning.models import PrepKind, PrepTask
 from planning.prep_page import build_page, day_label, next_prep_date
 from planning.services.prep import set_prep_check
@@ -74,7 +74,7 @@ class PrepCheckView(LoginRequiredMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, pk):
-        household = get_household(request)
+        household = get_household(request, Action.CHECK)  # a Child may tick steps
         task = get_for_household_or_404(
             PrepTask.objects.select_related("batch", "meal"),
             household,

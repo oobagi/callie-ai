@@ -279,9 +279,10 @@ The only PRs that change models, strictly in this order. One open at a time.
 | M8 | #65a | `ConnectedAgent` (and the OAuth provider app) | Domain |
 | M9 | #44 | `Rotation.anchor_week`, `Rotation.anchor_position` (nullable or defaulted) | Domain |
 | M10 | #209 | `Household.ai_plan` (defaulted, additive) | AI |
+| M11 | #210 | `Membership`, `Invite` (new tables, additive) | Domain |
 
-M10 was added by the orchestrator for #209 after all nine slots were used; the next model PR
-takes M11.
+M10 and M11 were added by the orchestrator for #209 and #210 after all nine slots were used;
+the next model PR takes M12.
 
 - A missing field rides the owning lane's next train slot, never a new slot. Missing planning
   fields ride M6.

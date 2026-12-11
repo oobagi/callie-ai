@@ -264,6 +264,21 @@ main:focus {
 
 /* ---------- Page shell ---------- */
 
+/* Two widths: wide for the Planner calendar and dense grids, narrow (reading width) for lists,
+   forms, and prose. Signed-in pages with the sidebar always use the wide frame, centered, and a
+   narrow page keeps its content at reading width on the frame's left edge. So the title, header,
+   and gutters never move when you switch sections (#192). */
+:root {
+  --page-padding-top: var(--space-lg);
+  --page-header-gap: var(--space-xl);
+}
+
+@media (min-width: 992px) {
+  :root {
+    --page-padding-top: var(--space-xxl);
+  }
+}
+
 .page {
   flex: 1 0 auto;
   width: 100%;
@@ -283,7 +298,7 @@ main:focus {
 
 /* Signed-in pages keep room for the Ask Callie dock at the bottom. */
 .app .page {
-  padding-top: var(--space-lg);
+  padding-top: var(--page-padding-top);
   padding-bottom: var(--page-bottom);
 }
 
@@ -302,23 +317,42 @@ main:focus {
     padding-inline: var(--space-xl);
   }
 
-  /* Only when the sidebar is there; focused flows empty the nav block. */
+  /* Only when the sidebar is there; focused flows empty the nav block and stay centered. */
   .app:has(> .sidebar) {
     padding-left: var(--sidebar-width);
   }
 
-  .app .page {
-    padding-top: var(--space-xxl);
+  .app:has(> .sidebar) .page--narrow {
+    max-width: calc(var(--page-width-wide) + 2 * var(--space-xl));
+  }
+
+  /* Zero specificity, so a block's own max-width still wins. */
+  :where(.app:has(> .sidebar) .page--narrow) > * {
+    max-width: var(--page-width-narrow);
   }
 }
 
+/* Page Header (cotton/page_header.html): title and summary at the left, controls at the right.
+   The title block keeps its spot whatever the controls' height; the controls center on it. */
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--page-header-gap);
+}
+
+.page-header__text {
+  align-self: flex-start;
+  min-width: 0;
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
 }
 
 /* The phone top bar already shows the title. */
@@ -374,8 +408,10 @@ main:focus {
 }
 
 .page-header__summary {
-  margin-top: var(--space-xs);
+  margin: var(--space-xs) 0 0;
   color: var(--text-secondary);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 .stack {
@@ -2212,6 +2248,14 @@ html:has(.ask-dock-slot) {
     left: var(--sidebar-width);
     padding: 0 var(--space-xl) var(--space-xxxl);
     background: none;
+  }
+
+  /* Narrow pages sit on the left of the wide frame (Page shell), so the dock centers under
+     their reading column, not the frame. Padding percents are of the viewport here. */
+  .app:has(> .sidebar):has(> .page--narrow) .ask-dock-slot {
+    --frame-inset: max(var(--space-xl), calc((100% - var(--sidebar-width) - var(--page-width-wide)) / 2));
+    padding-left: var(--frame-inset);
+    padding-right: max(var(--frame-inset), calc(100% - var(--sidebar-width) - var(--frame-inset) - var(--page-width-narrow)));
   }
 
   .ask-dock__shortcut {

@@ -21,8 +21,10 @@ GEODATA_FIELDS = (
     "city",
     "region",
     "country",
+    "country_name",
     "country_code",
     "continent",
+    "continent_code",
     "latitude",
     "longitude",
     "timezone",
@@ -51,7 +53,8 @@ def _fetch_geodata():
     )
     with urllib.request.urlopen(request, timeout=3) as response:
         data = json.load(response)
-    if not isinstance(data, dict) or data.get("success") is False:
+    # ipapi.co flags errors with "error": true, sometimes with HTTP 200.
+    if not isinstance(data, dict) or data.get("error") or data.get("success") is False:
         return None
     return {
         key: data[key]

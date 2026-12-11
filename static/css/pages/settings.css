@@ -618,3 +618,9 @@ a.settings-danger-row:hover {
 .agent-list--empty .state {
   padding: var(--space-xxl) var(--space-lg);
 }
+
+/* ---------- Members (#210) ---------- */
+
+.member-leave {
+  margin-top: var(--space-md);
+}

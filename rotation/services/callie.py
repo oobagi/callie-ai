@@ -30,6 +30,7 @@ import pydantic
 from django.db import transaction
 
 from accounts.models import Household
+from accounts.scoping import acting_households
 from ai.drafts import discard_draft, save_draft
 from ai.limits import WEEKLY_PLANS, LimitReached
 from ai.models import GenerationRun, RunKind, RunState
@@ -145,7 +146,9 @@ def approve_rotation_draft(
         raise RotationRun.DoesNotExist("Week not found.")
     with transaction.atomic():
         households = Household.objects.select_for_update()
-        household = households.filter(pk=run.rotation.household_id, owner=user).first()
+        household = households.filter(
+            pk=run.rotation.household_id, pk__in=acting_households(user)
+        ).first()
         if household is None:
             raise RotationRun.DoesNotExist("Week not found.")
         today = today or household_today(household)
@@ -192,7 +195,7 @@ def land_approved(household: Household, run: RotationRun) -> MealPlan:
     transaction with the household row locked, for a week that hasn't started. Raises
     `EditError` if the plan can't be placed; the caller's transaction then undoes the Don't
     skip."""
-    actor = Actor(household.owner, ChangeSource.MANUAL)
+    actor = Actor(household.owner, ChangeSource.MANUAL, system=True)
     try:
         with transaction.atomic():
             return _place(household, run, run.generation_run.draft, actor)

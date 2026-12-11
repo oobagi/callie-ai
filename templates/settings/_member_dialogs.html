@@ -1,0 +1,53 @@
+{% comment %}Members dialogs: Manage each member (role, Remove), Revoke each invite, and Leave.{% endcomment %}
+{% for login in logins %}
+  {% if can_manage and login.membership_id %}
+    <c-dialog id="member-{{ login.membership_id }}" title="{{ login.name }}" sheet class="settings-dialog">
+      <form id="member-role-{{ login.membership_id }}" method="post" action="{% url 'accounts:settings_member_role' login.membership_id %}" class="settings-dialog__form">
+        {% csrf_token %}
+        <div class="selection-list" role="radiogroup" aria-label="Role">
+          <c-selection-row name="role" value="adult" title="Adult" icon="user" :selected="login.role == 'adult'">Plans, recipes, shopping, settings, and Callie</c-selection-row>
+          <c-selection-row name="role" value="child" title="Child" icon="list-checks" :selected="login.role == 'child'">Sees the plan and recipes. Checks off shopping and prep.</c-selection-row>
+        </div>
+      </form>
+      <c-slot name="actions">
+        <button type="button" class="btn btn-ghost btn-danger-label btn-md" data-bs-toggle="modal" data-bs-target="#remove-member-{{ login.membership_id }}">Remove</button>
+        <button type="button" class="btn btn-secondary btn-md dialog__cancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" form="member-role-{{ login.membership_id }}" class="btn btn-primary btn-md">Save</button>
+      </c-slot>
+    </c-dialog>
+    <c-dialog id="remove-member-{{ login.membership_id }}" title="Remove {{ login.name }}?" sheet class="settings-dialog">
+      They lose access to {{ household_phrase }} right away. Their login stays, and so does any household of their own.
+      <c-slot name="actions">
+        <button type="button" class="btn btn-secondary btn-md" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{% url 'accounts:settings_member_remove' login.membership_id %}" class="settings-dialog__form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-md">Remove</button>
+        </form>
+      </c-slot>
+    </c-dialog>
+  {% endif %}
+{% endfor %}
+{% for invite in invites %}
+  <c-dialog id="revoke-invite-{{ invite.pk }}" title="Revoke this invite?" sheet class="settings-dialog">
+    The link sent to {{ invite.email }} stops working now. You can invite them again later.
+    <c-slot name="actions">
+      <button type="button" class="btn btn-secondary btn-md" data-bs-dismiss="modal">Cancel</button>
+      <form method="post" action="{% url 'accounts:settings_invite_revoke' invite.pk %}" class="settings-dialog__form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-md">Revoke</button>
+      </form>
+    </c-slot>
+  </c-dialog>
+{% endfor %}
+{% if not can_manage %}
+  <c-dialog id="leave-household" title="Leave {{ household_phrase }}?" sheet class="settings-dialog">
+    You lose access to its plans, recipes, and shopping right away.{% if own_household %} You go back to your own household, just as you left it.{% else %} To come back, you need a new invite.{% endif %}
+    <c-slot name="actions">
+      <button type="button" class="btn btn-secondary btn-md" data-bs-dismiss="modal">Cancel</button>
+      <form method="post" action="{% url 'accounts:settings_leave' %}" class="settings-dialog__form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-md">Leave</button>
+      </form>
+    </c-slot>
+  </c-dialog>
+{% endif %}

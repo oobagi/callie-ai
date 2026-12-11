@@ -20,7 +20,7 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
-from .account_views import plan_usage
+from .account_views import household_phrase, plan_usage
 from .agent_views import connected_agents
 from .forms import (
     ALLERGEN_PRESETS,
@@ -50,9 +50,10 @@ from .forms import (
     restrictions,
     serving_label,
 )
-from .models import HouseholdMember
+from .households import household_logins, pending_invites
+from .models import Household, HouseholdMember
 from .onboarding import Theme, Units
-from .scoping import get_household
+from .scoping import Action, can, current_role, get_household
 from .services import (
     PEOPLE,
     email_change_token,
@@ -234,20 +235,32 @@ def _overview(answers, member_ids):
 @login_required
 @require_http_methods(["GET"])
 def settings_index(request):
+    """Everyone sees Members and their own Account. Household settings and usage need Adult or
+    Owner; connected agents and member management are the Owner's."""
     household = get_household(request)
-    answers, member_ids = household_answers(household)
-    return _page(
-        request,
-        "settings/index.html",
-        {
-            "household": household,
-            "groups": _overview(answers, member_ids),
-            "pending_email": pending_email(request.user),
-            "can_add_person": len(member_ids) < 8,
-            "usage": plan_usage(household),
-            "agents": connected_agents(household),
-        },
-    )
+    role = current_role(request)
+    context = {
+        "household": household,
+        "role": role,
+        "can_edit": can(role, Action.EDIT),
+        "can_manage": can(role, Action.MANAGE),
+        "pending_email": pending_email(request.user),
+        "logins": household_logins(household),
+        "household_phrase": household_phrase(household),
+        # A member's own household, kept while they're away.
+        "own_household": Household.objects.filter(owner=request.user)
+        .exclude(pk=household.pk)
+        .exists(),
+    }
+    if context["can_edit"]:
+        answers, member_ids = household_answers(household)
+        context["groups"] = _overview(answers, member_ids)
+        context["can_add_person"] = len(member_ids) < 8
+        context["usage"] = plan_usage(household)
+    if context["can_manage"]:
+        context["invites"] = pending_invites(household)
+        context["agents"] = connected_agents(household)
+    return _page(request, "settings/index.html", context)
 
 
 @login_required
@@ -276,7 +289,7 @@ def settings_section(request, section):
     page = SECTIONS.get(section)
     if page is None:
         raise Http404
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     answers, member_ids = household_answers(household)
     extra = {"equipment": _equipment()} if issubclass(page.form, CookingStep) else {}
     data = request.POST if request.method == "POST" else None
@@ -314,7 +327,7 @@ def settings_section(request, section):
 @require_http_methods(["GET", "POST"])
 def settings_people(request):
     """Everyone's portion size. Names and food rules are on each person's own page."""
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     answers, member_ids = household_answers(household)
     data = None
     if request.method == "POST":
@@ -400,7 +413,7 @@ def _person_page(request, household, answers, member_ids, index):
 @login_required
 @require_http_methods(["GET", "POST"])
 def settings_person(request, member_id):
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     answers, member_ids = household_answers(household)
     if member_id not in member_ids:
         raise Http404
@@ -410,7 +423,7 @@ def settings_person(request, member_id):
 @login_required
 @require_http_methods(["GET", "POST"])
 def settings_person_add(request):
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     answers, member_ids = household_answers(household)
     if len(member_ids) >= 8 and request.method == "GET":
         messages.error(request, "A household can have up to 8 people.")
@@ -421,7 +434,7 @@ def settings_person_add(request):
 @login_required
 @require_POST
 def settings_person_remove(request, member_id):
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     try:
         member = remove_member(household, member_id)
     except HouseholdMember.DoesNotExist:

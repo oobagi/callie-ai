@@ -252,7 +252,9 @@ async def unskip_rotation_week(ctx: RunContext[CallieDeps], week_start: Week) ->
     """Don't skip a week, so it lands as usual. Only before the week starts."""
 
     def unskip():
-        return edits.unskip_week(_rotation(ctx.deps.household), week_start)
+        return edits.unskip_week(
+            _rotation(ctx.deps.household), week_start, actor=ctx.deps.edit_actor()
+        )
 
     placed = await service(unskip)
     changed = [*CHANGED, "plan", "shopping"] if placed else CHANGED

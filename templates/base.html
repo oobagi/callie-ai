@@ -75,7 +75,7 @@ highlight the current section.
     </div>
     {% block overlays %}{% endblock %}
     {% block callie %}
-      {% if user.is_authenticated %}<c-chat.panel section="{{ nav_section }}" title="{{ page_title }}" :context="callie_context" />{% endif %}
+      {% if user.is_authenticated and household_role != "child" %}<c-chat.panel section="{{ nav_section }}" title="{{ page_title }}" :context="callie_context" />{% endif %}
     {% endblock %}
     {% bootstrap_javascript %}
     <script src="{% static 'js/base.js' %}" defer></script>

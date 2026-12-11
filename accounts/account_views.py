@@ -31,7 +31,8 @@ from ai.limits import (
 )
 
 from .deletion import delete_account
-from .scoping import get_household
+from .models import Household
+from .scoping import Action, get_household
 
 TOO_MANY_TRIES = "Too many tries. Wait a minute and try again."
 
@@ -122,7 +123,7 @@ def _page(request, template, context, status=200):
 @login_required
 @require_http_methods(["GET"])
 def settings_plan(request):
-    household = get_household(request)
+    household = get_household(request, Action.EDIT)
     return _page(
         request,
         "settings/plan.html",
@@ -149,8 +150,9 @@ def household_phrase(household) -> str:
 @login_required
 @require_http_methods(["GET", "POST"])
 def settings_delete(request):
-    """Shows what goes, then deletes the account once the password checks out."""
-    household = get_household(request)
+    """Shows what goes, then deletes the account once the password checks out. Any role may
+    delete their own login; only the Owner's takes the household with it."""
+    household = get_household(request, Action.VIEW)
     form = ReauthenticateForm(user=request.user, data=request.POST or None)
     status = 200
     if request.method == "POST":
@@ -173,6 +175,11 @@ def settings_delete(request):
             "heading": "Delete your account?",
             "form": form,
             "household_phrase": household_phrase(household),
+            "is_owner": household.owner_id == request.user.pk,
+            # A member's own household, kept while they're away, goes with their login.
+            "saved_household": Household.objects.filter(owner=request.user)
+            .exclude(pk=household.pk)
+            .first(),
         },
         status,
     )

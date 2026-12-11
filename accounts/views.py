@@ -37,7 +37,7 @@ from .forms import (
     serving_label,
 )
 from .onboarding import SESSION_KEY, OnboardingAnswers, Step, Units
-from .scoping import get_household
+from .scoping import Action, current_household, get_household
 from .services import create_account
 
 STEPS = list(Step)
@@ -407,6 +407,8 @@ class ConnectAgentView(AuthorizationView):
         if request.GET.get("code_challenge_method") != "S256":
             error = {"error": "invalid_request", "description": "This agent must use PKCE S256."}
             return self.render_to_response({"error": error}, status=400)
+        if request.user.is_authenticated and current_household(request) is not None:
+            get_household(request, Action.MANAGE)  # a member gets 403 before the consent step
         return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -418,8 +420,8 @@ class ConnectAgentView(AuthorizationView):
     def form_valid(self, form):
         allow = form.cleaned_data.get("allow")
         if allow:
-            # Only an owner with a household can connect; staff-only users can't.
-            get_household(self.request)
+            # Only a household's Owner can connect; members and staff-only users can't.
+            get_household(self.request, Action.MANAGE)
         write = self.request.POST.get("access") == "write"
         scope = granted_scope(form.cleaned_data["scope"], write)
         form.cleaned_data["scope"] = scope
