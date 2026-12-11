@@ -38,14 +38,17 @@ def test_two_weeks_each_with_own_shopping_and_prep(site):
     first, second = day_meals(page, week1), day_meals(page, week2)
     assert first and first == second, (first, second)
 
-    # Shopping: each Sunday's week has its own Sunday section with that week's rice. The sample
-    # plan has one rice line; a generated plan can need more than one kind, the same both weeks.
+    # Shopping: each Sunday has its own section with that week's rice. Shopping weeks run Monday
+    # to Sunday, so week 2's list also holds week 1's midweek cook dates; count only the Sunday.
+    # The sample plan has one rice line; a generated plan can need more than one kind.
     counts = []
     for sunday in (week1, week2):
         main = open_shopping(page, sunday)
-        expect(main.get_by_role("region", name=re.compile(r"^Sunday"))).to_be_visible()
-        expect(page.get_by_role("link", name=RICE_LINE).first).to_be_visible()
-        counts.append(page.get_by_role("link", name=RICE_LINE).count())
+        section = main.get_by_role(
+            "region", name=f"{sunday:%A}, {sunday:%b} {sunday.day}", exact=True
+        )
+        expect(section.get_by_role("link", name=RICE_LINE).first).to_be_visible()
+        counts.append(section.get_by_role("link", name=RICE_LINE).count())
     assert counts[0] == counts[1] and (site.hosted or counts[0] == 1), counts
 
     # Prep: each week has its own steps and its own progress.
