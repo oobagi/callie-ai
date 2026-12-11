@@ -291,7 +291,6 @@ def _turn_response(
         "notice": notice,
         "notice_url": notice_url,
         "limit": limit,
-        "undone": undone,
     }
     response = render(request, "ai/chat/_turn.html", context)
     if undone:
