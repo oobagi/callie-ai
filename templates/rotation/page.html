@@ -8,7 +8,7 @@ the switch and rows, which htmx swaps after a drag.
 {% block title %}Rotation{% endblock %}
 {% block topbar_title %}Rotation{% endblock %}
 {% block topbar_subtitle %}Repeats every week{% endblock %}
-{% block main_class %}page--narrow rotation-page{% endblock %}
+{% block main_class %}page--narrow page--section rotation-page{% endblock %}
 {% block dock %}{% if rows %}<c-ask-dock section="rotation" />{% else %}<c-ask-dock section="rotation" placeholder="Ask Callie to set up a rotation..." />{% endif %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}"><link rel="stylesheet" href="{% static 'css/pages/rotation.css' %}">{% endblock %}
 {% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
@@ -19,7 +19,7 @@ the switch and rows, which htmx swaps after a drag.
       {% include "rotation/_list.html" %}
       <a class="rotation-past" href="{% url 'rotation:past' %}">Past weeks<c-icon name="chevron-right" /></a>
     {% else %}
-      <c-empty-state icon="repeat-2" class="rotation-empty">
+      <c-empty-state icon="repeat-2" class="rotation-empty state--page">
         <c-slot name="title">No rotation yet</c-slot>
         Add a few saved plans and Callie puts one on your planner each week.
         <c-slot name="actions"><c-button variant="primary" size="xs" data-bs-toggle="modal" data-bs-target="#rotation-picker">Add a plan</c-button></c-slot>

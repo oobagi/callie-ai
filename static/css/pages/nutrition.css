@@ -4,14 +4,16 @@
   margin-bottom: var(--space-xxl);
 }
 
-/* Empty states fill the space under the header, centered. */
+/* Phone: empty states fill the space under the header, centered. Desktop: see .state--page. */
 .nutrition-page {
   display: flex;
   flex-direction: column;
 }
 
-.nutrition-state {
-  min-height: 24rem;
+@media (max-width: 991.98px) {
+  .nutrition-state {
+    min-height: 24rem;
+  }
 }
 
 .nutrition-section {

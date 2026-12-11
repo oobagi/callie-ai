@@ -82,17 +82,22 @@ def test_no_page_overrides_the_title_spot_or_width():
         assert not re.search(r"-page\s*\{[^}]*max-width", css), name
 
 
-def test_the_dock_centers_under_the_reading_column_on_narrow_pages():
+def test_the_dock_centers_on_the_pane_like_the_content():
+    """Narrow content is centered in the pane (#222), so the dock needs no narrow offset."""
     css = (ROOT / "static/css/base.css").read_text()
-    assert ".app:has(> .sidebar):has(> .page--narrow) .ask-dock-slot {" in css
+    assert ":has(> .page--narrow) .ask-dock-slot" not in css
 
 
-def test_narrow_pages_share_the_wide_frame_next_to_the_sidebar():
+def test_narrow_pages_center_their_content_under_the_shared_header():
     css = (ROOT / "static/css/base.css").read_text()
     assert (
         ".app:has(> .sidebar) .page--narrow {\n"
         "    max-width: calc(var(--page-width-wide) + 2 * var(--space-xl));"
     ) in css
     assert (
-        ":where(.app:has(> .sidebar) .page--narrow) > * {\n    max-width: var(--page-width-narrow);"
+        ":where(.app:has(> .sidebar) .page--narrow) > * {\n"
+        "    width: 100%;\n"
+        "    max-width: var(--page-width-narrow);\n"
+        "    margin-inline: auto;"
     ) in css
+    assert ".app:has(> .sidebar) .page--section > .page-header {\n    max-width: none;" in css
