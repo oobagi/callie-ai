@@ -21,7 +21,7 @@ the switch and rows, which htmx swaps after a drag.
       {% include "rotation/_list.html" %}
       <a class="rotation-past" href="{% url 'rotation:past' %}">Past weeks<c-icon name="chevron-right" /></a>
     {% else %}
-      <c-empty-state icon="repeat-2" class="rotation-empty state--page">
+      <c-empty-state icon="repeat-2" class="rotation-empty state--page" skeleton="list">
         <c-slot name="title">No rotation yet</c-slot>
         Add a few saved plans and Callie puts one on your planner each week.
         <c-slot name="actions"><c-button variant="primary" size="xs" data-bs-toggle="modal" data-bs-target="#rotation-picker">Add a plan</c-button></c-slot>

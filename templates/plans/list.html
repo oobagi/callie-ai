@@ -20,7 +20,7 @@
   </c-page-header>
   {% run_status_banner "saved" %}
   {% if empty_library %}
-    <c-empty-state icon="notebook-text" class="plans-empty">
+    <c-empty-state icon="notebook-text" class="state--page" skeleton="cards">
       <c-slot name="title">No saved plans yet</c-slot>
       Generate a plan, or start from a recipe you like.
       <c-slot name="actions">

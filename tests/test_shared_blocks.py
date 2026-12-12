@@ -133,3 +133,13 @@ def test_empty_state_title_can_be_a_slot():
     )
     assert "No match for &quot;&gt;&lt;script&gt;" in html and "<script>" not in html
     assert "lucide.svg#inbox" in html  # the default icon, as in #148
+
+
+def test_empty_state_skeleton_only_when_asked():
+    html = render(
+        '<c-empty-state icon="search" title="Nothing" skeleton="cards" class="state--page" />'
+    )
+    assert 'class="state-skeleton state-skeleton--cards"' in html
+    assert 'class="state-skeleton__ghost" aria-hidden="true"' in html
+    assert 'class="state state--page"' in html
+    assert "state-skeleton" not in render('<c-empty-state icon="search" title="Nothing" />')

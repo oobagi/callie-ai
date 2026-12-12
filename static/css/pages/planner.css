@@ -680,6 +680,30 @@
   max-width: 19rem;
 }
 
+/* Empty week: the day's sections as faded placeholders, desktop only (#236). */
+.planner-day--placeholder {
+  display: none;
+}
+
+.planner-ghost {
+  margin-top: var(--space-md);
+}
+
+.planner-ghost > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+}
+
+.planner-section-title + .planner-ghost {
+  margin-top: 0;
+}
+
+.planner-ghost > li + li {
+  border-top: 1px solid var(--divider);
+}
+
 /* ---------- Desktop ---------- */
 
 @media (min-width: 992px) {
@@ -847,6 +871,11 @@
 
   .week-grid__empty .state {
     padding: 0;
+  }
+
+  .planner-day.planner-day--placeholder {
+    display: grid;
+    opacity: 0.6;
   }
 
   .planner-day {

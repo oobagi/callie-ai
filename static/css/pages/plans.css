@@ -49,29 +49,6 @@
   list-style: none;
 }
 
-/* Empty states sit a set distance under the toolbar (or the title, for an empty library), as in
-   the frames. */
-.plans-empty,
-.plan-results > .state {
-  flex: none;
-  justify-content: flex-start;
-  padding-top: 6.5rem;
-}
-
-.plans-empty {
-  padding-top: 12.25rem;
-}
-
-@media (min-width: 992px) {
-  .plan-results > .state {
-    padding-top: 7.5rem;
-  }
-
-  .plans-empty {
-    padding-top: 10rem;
-  }
-}
-
 /* Saved Plan Card */
 .plan-card {
   position: relative;

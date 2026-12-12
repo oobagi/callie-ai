@@ -3097,14 +3097,124 @@ a.settings-row:focus-visible {
   gap: var(--space-sm);
 }
 
-/* A page's own empty state (Shopping, Rotation, Nutrition): on desktop a short message right
-   under the header and its controls, not halfway down the page (#222). */
-@media (min-width: 992px) {
-  .state.state--page {
-    flex: none;
-    min-height: 0;
-    padding-top: var(--space-xl);
+/* A page's own empty state (.state--page): centered in the space between the header and the
+   Ask Callie dock (#236). A wrapper around it grows to fill that space. Empty states inside
+   cards, lists, and panels leave this class off and keep their own size. */
+.page :has(.state--page) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* skeleton="list" or "cards": a faded outline of the page's content fills the space, and the
+   message sits on a plain card in the middle, as on the empty Planner week. */
+.state-skeleton {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 26rem;
+  overflow: hidden;
+}
+
+.state-skeleton__ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
+}
+
+.state-skeleton__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.state-skeleton__thumb {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-pressed);
+}
+
+.state-skeleton__lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.state-skeleton__lines > span {
+  width: 60%;
+  height: 0.625rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+}
+
+.state-skeleton__lines > span + span {
+  width: 35%;
+}
+
+/* list: one card of rows, like Shopping and Rotation. */
+.state-skeleton--list .state-skeleton__ghost {
+  border: var(--card-border-width) solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  background: var(--surface);
+}
+
+.state-skeleton--list .state-skeleton__item {
+  padding: var(--space-lg);
+}
+
+.state-skeleton--list .state-skeleton__item + .state-skeleton__item {
+  border-top: 1px solid var(--divider);
+}
+
+/* cards: a grid of cards, like Recipes and Saved plans. */
+.state-skeleton--cards .state-skeleton__ghost {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  align-content: start;
+  gap: var(--space-xl);
+}
+
+@media (max-width: 575.98px) {
+  .state-skeleton--cards .state-skeleton__ghost {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
   }
+}
+
+.state-skeleton--cards .state-skeleton__item {
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--space-md);
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.state-skeleton--cards .state-skeleton__thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.state-skeleton > .state {
+  position: relative;
+  flex: none;
+  align-self: center;
+  padding: var(--space-xl) var(--space-xxl);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.state-skeleton--cards > .state {
+  border: var(--card-border-width) solid var(--border);
 }
 
 /* ---------- Motion helpers ---------- */

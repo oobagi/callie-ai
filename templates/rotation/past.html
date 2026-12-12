@@ -20,7 +20,7 @@
       {% for row in rows %}<li class="rotation-rows__row"><c-rotation.item :row="row" /></li>{% endfor %}
     </ul>
   {% else %}
-    <c-empty-state icon="repeat-2" class="rotation-empty state--page">
+    <c-empty-state icon="repeat-2" class="rotation-empty state--page" skeleton="list">
       <c-slot name="title">No past weeks yet</c-slot>
       Weeks show here once they end.
     </c-empty-state>

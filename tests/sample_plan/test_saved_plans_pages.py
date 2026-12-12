@@ -99,6 +99,7 @@ def test_empty_library_offers_generate_and_recipes(client):
     client.force_login(user)
     page = client.get(LIST).content.decode()
     assert "No saved plans yet" in page
+    assert 'class="state state--page"' in page
     assert reverse("planning:plan_new") in page and reverse("catalog:recipes") in page
     assert "Search plans" not in page
 
