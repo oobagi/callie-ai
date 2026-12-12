@@ -1,6 +1,6 @@
 {% extends "settings/_edit.html" %}
 {% comment %}Invite someone (#210): an email and a role. Owner only, once their own email is confirmed.{% endcomment %}
-{% block summary %}<p class="page-header__summary">They get a link that works once, for 7 days.</p>{% endblock %}
+{% block summary %}<p class="page-header__summary">They get their own login to this household. The link works once, for 7 days.</p>{% endblock %}
 {% block fields %}
   {% if unverified %}
     <c-alert tone="warning" title="Confirm your email first">Invites go out under your name, so confirm {{ request.user.email }} before you send one. We'll email you a link.</c-alert>

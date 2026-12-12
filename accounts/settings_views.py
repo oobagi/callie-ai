@@ -95,6 +95,10 @@ SECTIONS = {
     ),
 }
 
+# People are who Callie cooks for (portions, food rules, no login). Logins are under Who can sign
+# in (member_views). Saves go back to the Settings index, to this group.
+PEOPLE_TITLE = "People you cook for"
+
 # Names for the "Couldn't save" toast, by error key (people keys end in the field).
 FIELD_NAMES = {
     "household_name": "Household name",
@@ -177,7 +181,7 @@ def _overview(answers, member_ids):
         ),
         (
             "people",
-            "People",
+            PEOPLE_TITLE,
             [
                 (
                     reverse("accounts:settings_person", args=[member_id]),
@@ -323,6 +327,10 @@ def settings_section(request, section):
 # --- People -------------------------------------------------------------------------------------
 
 
+def _people_url():
+    return reverse("accounts:settings") + "#group-people"
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def settings_people(request):
@@ -341,10 +349,10 @@ def settings_people(request):
     form = PeopleStep(answers, data)
     if data is not None and form.is_valid():
         save_settings(household, form.result, [PEOPLE], member_ids)
-        messages.success(request, "People saved")
-        return redirect(request.path)
+        messages.success(request, "Portions saved")
+        return redirect(_people_url())
     if form.errors:
-        _failed(request, form.errors, "People")
+        _failed(request, form.errors, "Portion size")
     rows = [
         {**row, "member_id": member_id, "is_owner": i == 0}
         for i, (row, member_id) in enumerate(zip(form.values["rows"], member_ids, strict=True))
@@ -353,7 +361,7 @@ def settings_people(request):
         request,
         "settings/people.html",
         {
-            "title": "People",
+            "title": PEOPLE_TITLE,
             "rows": rows,
             "errors": form.errors,
             "can_add_person": len(rows) < 8,
@@ -381,11 +389,8 @@ def _person_page(request, household, answers, member_ids, index):
         ids = list(member_ids) + ([None] if index is None else [])
         save_settings(household, form.result, [PEOPLE], ids)
         name = form.result.people[-1 if index is None else index].name
-        if index is None:
-            messages.success(request, f"{name} added")
-            return redirect("accounts:settings_people")
-        messages.success(request, f"{name} saved")
-        return redirect(request.path)
+        messages.success(request, f"{name} {'added' if index is None else 'saved'}")
+        return redirect(_people_url())
     if form.errors:
         _failed(request, form.errors, "this person")
     person = None if index is None else answers.people[index]
@@ -396,7 +401,7 @@ def _person_page(request, household, answers, member_ids, index):
         {
             "title": "Add person" if index is None else person.name,
             "parent_url": reverse("accounts:settings_people"),
-            "parent_title": "People",
+            "parent_title": PEOPLE_TITLE,
             "person": person,
             "member_id": None if index is None else member_ids[index],
             "is_owner": index == 0,
@@ -443,7 +448,7 @@ def settings_person_remove(request, member_id):
         messages.error(request, error.messages[0])
         return redirect("accounts:settings_person", member_id)
     messages.success(request, f"{member.name} removed")
-    return redirect("accounts:settings_people")
+    return redirect(_people_url())
 
 
 # --- Account ------------------------------------------------------------------------------------

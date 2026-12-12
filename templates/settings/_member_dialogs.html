@@ -1,4 +1,4 @@
-{% comment %}Members dialogs: Manage each member (role, Remove), Revoke each invite, and Leave.{% endcomment %}
+{% comment %}Who can sign in dialogs: Manage each member (role, Remove), Revoke each invite, and Leave.{% endcomment %}
 {% for login in logins %}
   {% if can_manage and login.membership_id %}
     <c-dialog id="member-{{ login.membership_id }}" title="{{ login.name }}" sheet class="settings-dialog">
@@ -29,7 +29,7 @@
 {% endfor %}
 {% for invite in invites %}
   <c-dialog id="revoke-invite-{{ invite.pk }}" title="Revoke this invite?" sheet class="settings-dialog">
-    The link sent to {{ invite.email }} stops working now. You can invite them again later.
+    {{ invite.email }} was invited as {{ invite.get_role_display|lower }}. The link works until {{ invite.expires_at|date:"M j" }}. Revoke it and it stops working now. You can invite them again later.
     <c-slot name="actions">
       <button type="button" class="btn btn-secondary btn-md" data-bs-dismiss="modal">Cancel</button>
       <form method="post" action="{% url 'accounts:settings_invite_revoke' invite.pk %}" class="settings-dialog__form">

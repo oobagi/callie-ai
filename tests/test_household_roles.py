@@ -178,7 +178,7 @@ def test_a_child_cant_edit_or_use_callie(sp, child, method, name, args, data):
 
 def test_child_settings_show_only_their_login_and_members(sp, child):
     html = signed_in(child).get(reverse("accounts:settings")).content.decode()
-    assert "Members" in html and "Leave household" in html
+    assert "Who can sign in" in html and "Leave household" in html
     assert "Password" in html and "Delete account" in html
     assert "Household name" not in html and "Callie plan" not in html
     assert "Dark mode" not in html and "Invite someone" not in html
@@ -300,7 +300,7 @@ def test_owner_invites_by_email_and_the_token_is_stored_hashed(sp):
     assert token not in invite.token_hash
     assert find_invite(token) == invite
     html = client.get(reverse("accounts:settings")).content.decode()
-    assert "new@example.com" in html and "Invited as child" in html
+    assert "new@example.com" in html and "Invited · Child" in html
 
 
 def test_the_invite_form_defaults_to_adult(sp):
@@ -480,6 +480,7 @@ def test_owner_cant_leave(sp):
 def test_owner_manages_members_from_settings(sp, adult):
     html = signed_in(sp.household.owner).get(reverse("accounts:settings")).content.decode()
     assert "Invite someone" in html and "Ada" in html and "Manage" in html
+    assert f'data-bs-target="#member-{Membership.objects.get(user=adult).pk}"' in html
     assert "Leave household" not in html
 
 

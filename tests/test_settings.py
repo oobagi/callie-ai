@@ -389,8 +389,9 @@ def test_each_cooking_page_keeps_the_others(client, household):
 
 
 def test_portions_save_together(client, household):
-    response = client.post("/settings/people/", {"portion-0": "1½", "portion-1": "1"})
-    assert response.status_code == 302
+    response = client.post("/settings/people/", {"portion-0": "1½", "portion-1": "1"}, follow=True)
+    assert response.redirect_chain == [("/settings/#group-people", 302)]
+    assert "Portions saved" in toasts(response)
     assert [p.portion_size for p in saved(household).people] == [Decimal("1.5"), Decimal("1")]
 
 
@@ -420,6 +421,7 @@ def test_person_page_saves_their_rules(client, household, ava):
         },
         follow=True,
     )
+    assert response.redirect_chain == [("/settings/#group-people", 302)]
     assert "Ava Rose saved" in toasts(response)
     ava.refresh_from_db()
     assert (ava.name, ava.portion_size) == ("Ava Rose", Decimal("0.50"))
@@ -429,6 +431,30 @@ def test_person_page_saves_their_rules(client, household, ava):
         {"name": "Kiwi", "custom": True},
     ]
     assert ava.dislikes == ["Olives"]
+
+
+def test_person_diets_each_have_a_remove_x(client, ava):
+    ava.diet = [{"name": "Vegetarian", "firm": True, "custom": False}]
+    ava.save()
+    html = client.get(f"/settings/people/{ava.pk}/").content.decode()
+    assert 'aria-label="Keep Vegetarian"' in html
+    assert "chip--toned-removable" in html
+    assert "Tap × on a diet to remove it." in html
+    # Unchecking the chip posts no diet, which removes it.
+    client.post(f"/settings/people/{ava.pk}/", {"name": "Ava", "portion": "¾", "none": "1"})
+    ava.refresh_from_db()
+    assert not ava.diet
+
+
+def test_people_and_logins_are_named_apart(client, user, ava):
+    html = client.get("/settings/").content.decode()
+    people = html.index("People you cook for")
+    logins = html.index("Who can sign in")
+    assert people < logins < html.index("group-food")
+    assert "No login needed." in html
+    assert "Members" not in html
+    page = client.get("/settings/people/").content.decode()
+    assert "People you cook for" in page and "need a login." in page
 
 
 def test_person_page_validates_like_onboarding(client, ava):
@@ -451,7 +477,7 @@ def test_add_person(client, household):
     response = client.post(
         "/settings/people/add/", {"name": "Sam", "portion": "1", "none": "1"}, follow=True
     )
-    assert response.redirect_chain == [("/settings/people/", 302)]
+    assert response.redirect_chain == [("/settings/#group-people", 302)]
     assert "Sam added" in toasts(response)
     sam = household.members.get(name="Sam")
     assert (sam.position, sam.allergens, sam.is_owner) == (2, [], False)
@@ -468,6 +494,7 @@ def test_up_to_eight_people(client, household):
 
 def test_remove_person(client, household, ava):
     response = client.post(f"/settings/people/{ava.pk}/remove/", follow=True)
+    assert response.redirect_chain == [("/settings/#group-people", 302)]
     assert "Ava removed" in toasts(response)
     assert list(household.members.values_list("name", flat=True)) == ["Jaden"]
 
