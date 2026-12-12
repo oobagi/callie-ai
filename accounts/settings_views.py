@@ -18,6 +18,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .account_views import household_phrase, plan_usage
@@ -233,10 +234,13 @@ def _overview(answers, member_ids):
 
 
 @login_required
+@never_cache
 @require_http_methods(["GET"])
 def settings_index(request):
     """Everyone sees Members and their own Account. Household settings and usage need Adult or
-    Owner; connected agents and member management are the Owner's."""
+    Owner; connected agents and member management are the Owner's.
+
+    Never cached: the browser's Back would otherwise show values from before a save (#232)."""
     household = get_household(request)
     role = current_role(request)
     context = {
@@ -283,9 +287,10 @@ def settings_theme(request):
 
 
 @login_required
+@never_cache
 @require_http_methods(["GET", "POST"])
 def settings_section(request, section):
-    """One settings page built on an onboarding step form."""
+    """One settings page built on an onboarding step form. A save returns to Settings (#234)."""
     page = SECTIONS.get(section)
     if page is None:
         raise Http404
@@ -297,7 +302,7 @@ def settings_section(request, section):
     if data is not None and form.is_valid():
         save_settings(household, form.result, page.keys, member_ids)
         messages.success(request, f"{page.title} saved")
-        return redirect(request.path)
+        return redirect("accounts:settings")
     if form.errors:
         _failed(request, form.errors, page.title)
     context = {
@@ -540,7 +545,7 @@ def settings_password(request):
         form.save()
         update_session_auth_hash(request, request.user)
         messages.success(request, "Password changed")
-        return redirect(request.path)
+        return redirect("accounts:settings")
     if form.errors:
         first = next(iter(form.errors))
         name = {"oldpassword": "Current password", "password1": "New password"}.get(
