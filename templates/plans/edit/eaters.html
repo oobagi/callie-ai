@@ -4,7 +4,7 @@
   <p class="plan-edit__sub">{{ popup.subtitle }}</p>
   <div class="selection-list" role="group" aria-label="Who's eating">
     {% for member, on, portion in people %}
-      <c-selection-row type="checkbox" name="eaters" value="{{ member.pk }}" title="{% if member.is_owner %}You{% else %}{{ member.name }}{% endif %}" icon="user" :selected="on" data-portion="{{ member.portion_size }}">Portion size {{ portion }}</c-selection-row>
+      <c-selection-row type="checkbox" name="eaters" value="{{ member.pk }}" title="{% if member.pk == you_profile_id %}You{% else %}{{ member.name }}{% endif %}" icon="user" :selected="on" data-portion="{{ member.portion_size }}">Portion size {{ portion }}</c-selection-row>
     {% endfor %}
   </div>
   {% if form.eaters.errors %}<p class="plan-edit__error" role="alert">{{ form.eaters.errors|first }}</p>{% endif %}

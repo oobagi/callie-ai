@@ -29,6 +29,7 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.views.decorators.http import require_POST
 
 from accounts.forms import format_amount, serving_label
+from accounts.profiles import is_you
 from accounts.scoping import StaleRevision, get_for_household_or_404, get_household
 from catalog.models import Category, RecipeVersion
 from catalog.services.recipes import RecipeFilters, Show, recipe_list
@@ -291,12 +292,12 @@ def _join(names):
     return ", ".join(names[:-1]) + f", and {names[-1]}"
 
 
-def _eaters_note(meal, members):
-    """Blank when everyone eats it; "Just you" for the owner alone; else their names."""
+def _eaters_note(meal, members, user):
+    """Blank when everyone eats it; "Just you" for the signed-in login alone; else names."""
     ids = {eater.pk for eater in meal.eaters}
     if not ids or ids == {member.pk for member in members}:
         return ""
-    if len(ids) == 1 and next(iter(meal.eaters)).is_owner:
+    if len(ids) == 1 and is_you(next(iter(meal.eaters)), user):
         return "Just you"
     return _join([member.name for member in members if member.pk in ids])
 
@@ -323,7 +324,7 @@ def _meal_url(page, meal_pk, action):
     return _with(page.url("meal", meal_pk, action), revision=page.plan.revision)
 
 
-def _days(page, view, members, warnings):
+def _days(page, view, members, warnings, user):
     by_day = defaultdict(list)
     for meal in view.meals:
         by_day[meal.day].append(meal)
@@ -340,7 +341,7 @@ def _days(page, view, members, warnings):
             rows.append(
                 MealRow(
                     meal=meal,
-                    eaters_note=_eaters_note(meal, members),
+                    eaters_note=_eaters_note(meal, members, user),
                     where=page.where(day, meal.slot),
                     urls={action: _meal_url(page, meal.row.pk, action) for action in MEAL_ACTIONS},
                     warnings=notes,
@@ -462,7 +463,7 @@ def _render_page(request, page):
         in_rotation=not page.dated and RotationEntry.objects.filter(template=plan).exists(),
         breaks_restrictions=any(w.kind == DIET for w in found),
         confirm_archive=request.GET.get("confirm") == "archive",
-        days=_days(page, view, members, warnings),
+        days=_days(page, view, members, warnings, request.user),
         people=len({eater.pk for meal in view.meals for eater in meal.eaters}),
         cook_days=_cook_days(page, prep),
         equipment=equipment_tiles(batches, household),

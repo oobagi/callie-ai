@@ -32,6 +32,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.vary import vary_on_headers
 from django.views.generic import TemplateView
 
+from accounts.profiles import profile_id
 from accounts.scoping import (
     Action,
     StaleRevision,
@@ -367,11 +368,12 @@ def _relative_word(day: datetime.date, today: datetime.date) -> str:
     return {0: "Today", 1: "Tomorrow", -1: "Yesterday"}.get(gap, f"{day:%A}")
 
 
-def _eaters_label(eaters, members) -> str:
-    """Who's eating, only when it isn't everyone: 'Just you', 'Ava only', 'You and Ava'."""
+def _eaters_label(eaters, members, you=None) -> str:
+    """Who's eating, only when it isn't everyone: 'Just you', 'Ava only', 'You and Ava'.
+    `you` is the signed-in login's own profile pk (`profile_id`)."""
     if not eaters or {m.pk for m in eaters} >= {m.pk for m in members}:
         return ""
-    names = ["you" if m.is_owner else m.name for m in eaters]
+    names = ["you" if m.pk == you else m.name for m in eaters]
     if len(names) == 1:
         return "Just you" if names[0] == "you" else f"{names[0]} only"
     names.sort(key=lambda name: name != "you")
@@ -625,7 +627,9 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                     meal=meal,
                     title=meal.recipe_version.title,
                     slot_label=meal.get_slot_display(),
-                    eaters=_eaters_label(list(meal.eaters.all()), members),
+                    eaters=_eaters_label(
+                        list(meal.eaters.all()), members, profile_id(self.request.user)
+                    ),
                     warnings=warnings.get(meal.pk, []),
                     batch_date=_batch_date(meal),
                     clash=meal.pk in partners,
@@ -694,7 +698,7 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                 context["up_next"].up_next = True
                 context["up_next"].macros = recipe_nutrition(context["up_next"].meal.recipe_version)
         if selected == today and selected_day.meals:
-            context["today_nutrition"] = today_rows(household, today)
+            context["today_nutrition"] = today_rows(household, today, self.request.user)
         if context["day_is_empty"]:
             context["next_up"] = _next_up(household, selected)
         return context

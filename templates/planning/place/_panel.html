@@ -206,7 +206,7 @@ Cancel and Place. Phones: the week strip, then the placement's days (or the clas
       <div class="place-eaters">
         <div class="place-eaters__who">
           <p class="place-eaters__label">Who's eating</p>
-          <ul class="place-eaters__chips" role="list">{% for member in members %}<li class="place-eaters__chip">{% if member.is_owner %}You{% else %}{{ member.name }}{% endif %}</li>{% endfor %}</ul>
+          <ul class="place-eaters__chips" role="list">{% for member in members %}<li class="place-eaters__chip">{% if member.pk == you_profile_id %}You{% else %}{{ member.name }}{% endif %}</li>{% endfor %}</ul>
         </div>
         <div class="place-eaters__servings">
           <p class="place-eaters__label">Servings</p>

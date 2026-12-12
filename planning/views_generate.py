@@ -27,6 +27,7 @@ from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
+from accounts.profiles import member_label
 from accounts.scoping import Action, get_household
 from ai.drafts import DraftNotReady, discard_draft, draft_preview, save_draft
 from ai.limits import (
@@ -260,7 +261,7 @@ class FormView:
         return _join(names) or "No one"
 
 
-def _form_view(form, household, members) -> FormView:
+def _form_view(form, household, members, user) -> FormView:
     """Read the picked values from the bound data, or from the initial values."""
 
     def value(name):
@@ -298,7 +299,7 @@ def _form_view(form, household, members) -> FormView:
             Choice(number, name, str(number) in cook) for number, name in enumerate(WEEKDAYS)
         ],
         eaters=[
-            Choice(member.pk, "You" if member.is_owner else member.name, str(member.pk) in eaters)
+            Choice(member.pk, member_label(member, user), str(member.pk) in eaters)
             for member in members
         ],
     )
@@ -383,7 +384,7 @@ def new_plan(request):
     used = plans_used_this_week(household)
     context = _page(
         "New plan",
-        view=_form_view(form, household, members),
+        view=_form_view(form, household, members, request.user),
         trial=trial_left(household),
         plans_left=max(settings.AI_PLANS_PER_WEEK - used - 1, 0),
         plans_per_week=settings.AI_PLANS_PER_WEEK,
@@ -659,7 +660,7 @@ def _preview(request, household, run, *, start=None, review=None):
         items, rows = [], []
         for entry in day.meals:
             meal = entry.meal
-            note = _eaters_note(meal, members)
+            note = _eaters_note(meal, members, request.user)
             items.append(
                 MealItem(
                     meal=meal,

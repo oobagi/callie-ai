@@ -360,11 +360,14 @@ def test_up_next_is_the_next_meal_by_household_time(sp, owner):
 def test_eaters_show_only_when_not_everyone(sp):
     members = list(sp.household.members.all())
     jo, max_, lily = sp.members["jo"], sp.members["max"], sp.members["lily"]
-    assert _eaters_label(members, members) == ""
-    assert _eaters_label([], members) == ""
-    assert _eaters_label([jo], members) == "Just you"
-    assert _eaters_label([lily], members) == "Lily only"
-    assert _eaters_label([max_, jo], members) == "You and Max"
+    you = jo.pk
+    assert _eaters_label(members, members, you) == ""
+    assert _eaters_label([], members, you) == ""
+    assert _eaters_label([jo], members, you) == "Just you"
+    assert _eaters_label([lily], members, you) == "Lily only"
+    assert _eaters_label([max_, jo], members, you) == "You and Max"
+    # Signed in as Max, Jo is a name and Max is you (#242).
+    assert _eaters_label([max_, jo], members, max_.pk) == "You and Jo"
 
 
 def test_plan_bar_covers_only_its_days(sp):

@@ -7,7 +7,7 @@ Planner's "Today's nutrition" share it.
 <ul class="nutrition-card macro-eaters" role="list">
   {% for row in rows %}
     <li class="macro-eater">
-      <span class="macro-eater__avatar{% if not row.member.is_owner %} macro-eater__avatar--other{% endif %}" aria-hidden="true">{{ row.member.name|slice:":1"|upper }}</span>
+      <span class="macro-eater__avatar{% if row.member.pk != you_profile_id %} macro-eater__avatar--other{% endif %}" aria-hidden="true">{{ row.member.name|slice:":1"|upper }}</span>
       <div class="macro-eater__body">
         <p class="macro-eater__head">
           <span class="macro-eater__name">{{ row.label }}</span>
