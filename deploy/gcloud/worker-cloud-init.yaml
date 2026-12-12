@@ -82,6 +82,9 @@ write_files:
       unset secret_key db_password resend_key anthropic_key token
 
       docker-credential-gcr configure-docker --registries=us-central1-docker.pkg.dev >/dev/null
+      # Every deploy pulls a new ~360 MB image onto a small disk. Drop images no container is
+      # using first, or the disk fills, the pull fails, and no jobs run (Dec 11).
+      docker image prune -a -f >/dev/null || true
       docker pull --quiet "$image"
       docker rm -f callie-worker >/dev/null 2>&1 || true
       # The worker command exists once #7 merges; older images just wait.

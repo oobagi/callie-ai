@@ -104,7 +104,9 @@ It fetches `origin/main` and refuses a dirty tree or a commit not on it, then:
    worker over IAP SSH with OS Login. If SSH fails, it stops and starts the VM, which shuts the
    worker down cleanly. If `deploy/gcloud/worker-cloud-init.yaml` changed since the VM last got
    it (a SHA-256 in metadata), it syncs the file and stops and starts the VM instead, because
-   the boot scripts are written only at boot.
+   the boot scripts are written only at boot. Each worker start deletes images no container
+   is using before it pulls, so old images can't fill the 10 GB disk (that stopped all jobs on
+   Dec 11).
 6. Checks `https://<url>/healthz/` up to 6 times, 10 seconds apart, and fails if it never
    answers 200.
 
