@@ -696,7 +696,8 @@
     position: relative;
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    grid-template-rows: auto auto 1fr;
+    /* Header, plan bars, one row per slot (--week-rows, with the cook day row), then the rest. */
+    grid-template-rows: auto auto repeat(var(--week-rows, 1), auto) 1fr;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius-xl);
@@ -752,13 +753,82 @@
     margin-top: var(--space-sm);
   }
 
+  /* Each day spans the slot rows as a subgrid, so a slot's chips line up across the week. */
   .calendar-day {
+    grid-row: 3 / span var(--week-rows, 1);
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-sm);
+    min-width: 0;
+    padding: var(--space-md) var(--space-sm) var(--space-lg);
+  }
+
+  /* The draft preview puts meals straight in each day, with no slot cells: keep a plain column. */
+  .preview-week .calendar-day {
     grid-row: 3;
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
+  }
+
+  .calendar-day__cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
     min-width: 0;
-    padding: var(--space-md) var(--space-sm) var(--space-lg);
+  }
+
+  /* A lone chip fills its cell, so every chip in a row is as tall as the tallest. */
+  .calendar-day__cell > * {
+    flex: 1 0 auto;
+  }
+
+  .meal-chip-host {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .meal-chip-host > .meal-chip,
+  .meal-chip-host > .meal-popup-host {
+    flex: 1 0 auto;
+    display: flex;
+  }
+
+  /* Content sits at the top, so only the slot line shares the corner with the menu button. */
+  .meal-chip-host .meal-chip {
+    flex: 1 0 auto;
+    align-items: flex-start;
+  }
+
+  .meal-chip-host .meal-chip__slot {
+    padding-right: var(--space-lg);
+  }
+
+  .meal-chip__menu {
+    position: absolute;
+    top: var(--space-xs);
+    right: var(--space-xs);
+  }
+
+  .meal-chip__more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--text-secondary);
+    font-size: var(--text-caption);
+  }
+
+  .meal-chip__more:hover,
+  .meal-chip__more[aria-expanded="true"] {
+    background: var(--surface-pressed);
+    color: var(--text-primary);
   }
 
   .meal-chip,
