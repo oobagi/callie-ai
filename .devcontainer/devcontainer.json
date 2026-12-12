@@ -4,7 +4,7 @@
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
-  "postCreateCommand": "pip install --user uv && cp -n .env.example .env && make setup",
+  "postCreateCommand": "pip install --user uv && cp -n .env.example .env && make setup && sudo .venv/bin/playwright install-deps chromium",
   "postStartCommand": "make db",
   "containerEnv": {
     "ALLOWED_HOSTS": "localhost,127.0.0.1,.app.github.dev",
