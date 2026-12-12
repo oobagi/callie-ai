@@ -200,10 +200,46 @@ def test_household_saves_and_says_so(client, household):
         {"household_name": "Rivera home", "timezone": "Europe/Paris", "units": "metric"},
         follow=True,
     )
-    assert response.redirect_chain == [("/settings/household/", 302)]
+    assert response.redirect_chain == [("/settings/", 302)]
     assert "Household saved" in toasts(response)
     a = saved(household)
     assert (a.household_name, a.timezone, a.units) == ("Rivera home", "Europe/Paris", "metric")
+
+
+def test_settings_show_a_renamed_household_and_are_never_cached(client, household):
+    client.post(
+        "/settings/household/",
+        {"household_name": "Rivera home", "timezone": "UTC", "units": "metric"},
+    )
+    response = client.get("/settings/")
+    html = response.content.decode()
+    assert "Rivera home household" in html  # the account menu
+    assert "The Watsons" not in html
+    # No-store keeps the browser's Back from showing the page as it was before the save (#232).
+    assert "no-store" in response["Cache-Control"]
+    assert "no-store" in client.get("/settings/household/")["Cache-Control"]
+
+
+@pytest.mark.parametrize(
+    "section,data",
+    [
+        ("household", {"household_name": "Rivera home", "timezone": "UTC", "units": "us"}),
+        ("goals", {"goals": ["save_time"]}),
+        ("meals", {"meals": ["dinner"], "snacks": "0"}),
+        ("diet", {"diet": ["Halal"], "strict-Halal": "must"}),
+        ("allergens", {"allergens-everyone": ["Peanuts"]}),
+        ("dislikes", {"dislikes": ["Olives"]}),
+        ("cuisines", {"cuisines": ["Thai"]}),
+        ("equipment", {"equipment": ["oven"]}),
+        ("cook-days", {"cook_days": ["2"]}),
+        ("effort", {"effort": "low"}),
+        ("repetition", {"repeat_tolerance": "low"}),
+    ],
+)
+def test_each_save_says_so_and_returns_to_settings(client, section, data):
+    response = client.post(f"/settings/{section}/", data, follow=True)
+    assert response.redirect_chain == [("/settings/", 302)]
+    assert any(t.endswith("saved") for t in toasts(response)), toasts(response)
 
 
 def test_household_rejects_a_bad_timezone_and_keeps_the_rest(client, household):
@@ -383,6 +419,44 @@ def test_each_cooking_page_keeps_the_others(client, household):
         "high",
         ["air-fryer", "stovetop"],
     )
+
+
+@pytest.fixture
+def new_client(equipment):
+    """A login whose household never answered the cooking questions (#233)."""
+    user = create_account(OnboardingAnswers(), "new@example.com", PASSWORD)
+    client = Client()
+    client.force_login(user)
+    return client, user.household
+
+
+def test_each_cooking_page_saves_alone_when_the_others_were_never_set(new_client):
+    client, household = new_client
+    assert (saved(household).cook_days, saved(household).effort) == (None, None)
+
+    response = client.post("/settings/equipment/", {"equipment": ["oven"]}, follow=True)
+    assert response.redirect_chain == [("/settings/", 302)]
+    assert toasts(response) == ["Equipment saved"]
+    a = saved(household)
+    assert (a.equipment, a.cook_days, a.effort) == (["oven"], None, None)
+
+    assert client.post("/settings/effort/", {"effort": "high"}).status_code == 302
+    a = saved(household)
+    assert (a.cook_days, a.effort) == (None, "high")
+
+    assert client.post("/settings/cook-days/", {"cook_days": ["1", "4"]}).status_code == 302
+    a = saved(household)
+    assert (a.equipment, a.cook_days, a.effort) == (["oven"], [1, 4], "high")
+
+
+def test_a_cooking_page_still_checks_its_own_answer(new_client):
+    client, household = new_client
+    response = client.post("/settings/cook-days/", {})
+    assert response.status_code == 400
+    assert toasts(response) == ["Couldn't save. Check Cook days."]
+    response = client.post("/settings/effort/", {"effort": "extreme"})
+    assert toasts(response) == ["Couldn't save. Check Effort."]
+    assert (saved(household).cook_days, saved(household).effort) == (None, None)
 
 
 # --- People -------------------------------------------------------------------------------------
@@ -761,6 +835,7 @@ def test_password_change_keeps_you_signed_in(client, user):
         },
         follow=True,
     )
+    assert response.redirect_chain == [("/settings/", 302)]
     assert "Password changed" in toasts(response)
     user.refresh_from_db()
     assert user.check_password("new-plum-kettle-50")

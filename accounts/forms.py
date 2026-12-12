@@ -603,6 +603,9 @@ STEP_FORMS = {
 
 
 class CookingPart(CookingStep):
+    """Checks only the part it owns, so a household that never answered the other two can still
+    save this one (#233). Only the owned answer is saved."""
+
     owns: tuple[str, ...] = ()
 
     def read(self, data):
@@ -612,7 +615,9 @@ class CookingPart(CookingStep):
             if key not in self.owns:
                 value = current[key]
                 merged.setlist(key, value if isinstance(value, list) else [value])
-        return super().read(merged)
+        values = super().read(merged)
+        self.errors = {key: error for key, error in self.errors.items() if key in self.owns}
+        return values
 
 
 class EquipmentPart(CookingPart):
