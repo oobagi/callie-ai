@@ -476,6 +476,8 @@ class Day:
     meals: list = field(default_factory=list)
     cook: CookDay | None = None
     plans: list = field(default_factory=list)  # DayPlan: the plans that cover this day
+    # The week grid's cells: this day's MealItems in each of the week's slots, so rows line up.
+    cells: list = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -651,6 +653,12 @@ class PlannerView(LoginRequiredMixin, TemplateView):
                 day.cook = cook_days.get(date) or CookDay(date)
             days.append(day)
 
+        # The week grid lines up by slot: one row per slot any day uses, under a cook day row.
+        week_slots = [slot for slot in MealSlot.values if any(m.slot == slot for m in meals)]
+        for day in days:
+            day.cells = [[i for i in day.meals if i.meal.slot == slot] for slot in week_slots]
+        week_has_cook = any(day.cook for day in days)
+
         selected_day = days[(selected - monday).days]
         context.update(
             nav_section="planner",
@@ -663,6 +671,8 @@ class PlannerView(LoginRequiredMixin, TemplateView):
             selected_label=_day_label(selected),
             is_today=selected == today,
             days=days,
+            week_has_cook=week_has_cook,
+            week_rows=max(len(week_slots) + week_has_cook, 1),
             week_label=_range_label(monday, sunday),
             week_word=self.week_word(monday, today),
             prev_week_url=self.week_url(monday - datetime.timedelta(days=7)),

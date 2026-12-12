@@ -131,6 +131,51 @@ def test_menu_and_warning_popup_offer_remove(sp, owner):
     assert reverse("planning:meal_remove", args=[chili.pk]) in html
 
 
+def test_week_grid_chips_have_the_meal_menu(sp, owner):
+    """#237: Remove from planner sits on each chip in the desktop week grid too."""
+    _, html = planner(owner, MONDAY)
+    week = sp.plan.meals.filter(date__gte=MONDAY)
+    assert html.count('class="meal-chip__more"') == week.count()
+    for meal in week:
+        # One hidden form per meal serves both the grid's and the day list's menus.
+        assert html.count(f'id="meal-remove-{meal.pk}"') == 1
+
+
+def test_week_grid_lines_up_by_slot(sp, owner):
+    """#237: one grid row per slot the week uses, so chips line up across days."""
+    response, html = planner(owner, MONDAY)
+    days = response.context["days"]
+    # Lunch, dinner, and snack (no breakfast this week), under Friday's cook day row.
+    assert response.context["week_has_cook"]
+    assert response.context["week_rows"] == 4
+    assert 'style="--week-rows: 4;"' in html
+    monday, tuesday = days[0], days[1]
+    assert [[i.meal.slot for i in cell] for cell in monday.cells] == [
+        ["lunch"],
+        ["dinner"],
+        ["snack"],
+    ]
+    assert [[i.meal.slot for i in cell] for cell in tuesday.cells] == [["lunch"], ["dinner"], []]
+    assert all(len(day.cells) == 3 for day in days)
+
+
+def test_removing_a_meal_lowers_its_shopping_amounts(sp, owner):
+    def amounts():
+        return {
+            (item.ingredient_id, item.cook_date): item.amount
+            for item in ShoppingItem.objects.filter(plan=sp.plan, ingredient__isnull=False)
+        }
+
+    before = amounts()
+    remove(owner, sp.meals["vegetables_third"])  # Tue dinner, from Sunday's batch
+    after = amounts()
+
+    assert after != before
+    assert set(after) <= set(before)
+    assert all(after[key] <= before[key] for key in after)
+    assert any(key not in after or after[key] < before[key] for key in before)
+
+
 def test_removing_one_date_keeps_the_rest(sp, owner):
     plan = sp.plan
     meal = sp.meals["vegetables_third"]  # Tue dinner

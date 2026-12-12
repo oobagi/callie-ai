@@ -37,7 +37,7 @@ next cook day on the right.
   <div class="planner-week" data-callie-refresh="plan">
     <c-planner.week-strip :days="days" />
 
-    <div class="week-grid{% if week_is_empty %} week-grid--empty{% endif %}">
+    <div class="week-grid{% if week_is_empty %} week-grid--empty{% endif %}" style="--week-rows: {{ week_rows }};">
       {% for day in days %}<div class="week-grid__col{% if day.cook %} is-cook{% endif %}" style="grid-column: {{ forloop.counter }};"></div>{% endfor %}
       {% for day in days %}
         <a class="week-grid__head{% if day.is_selected %} is-selected{% endif %}{% if day.is_today %} is-today{% endif %}" style="grid-column: {{ forloop.counter }};" href="{{ day.url }}"{% if day.is_selected %} aria-current="date"{% endif %}>
@@ -45,7 +45,7 @@ next cook day on the right.
         </a>
       {% endfor %}
       <div class="week-grid__bars">{% for bar in bars %}<c-planner.plan-bar :bar="bar" />{% endfor %}</div>
-      {% for day in days %}<c-planner.calendar-day :day="day" column="{{ forloop.counter }}" />{% endfor %}
+      {% for day in days %}<c-planner.calendar-day :day="day" column="{{ forloop.counter }}" :cook_row="week_has_cook" next="{{ request.get_full_path }}" />{% endfor %}
       {% if week_is_empty %}
         <div class="week-grid__empty">
           <c-empty-state icon="calendar-days" title="Nothing planned this week">
@@ -58,6 +58,8 @@ next cook day on the right.
         </div>
       {% endif %}
     </div>
+    {# Remove from planner: one hidden form per meal, for the grid's and the day list's menus. #}
+    {% for day in days %}{% for item in day.meals %}<c-planner.remove-meal-form :meal="item.meal" next="{{ request.get_full_path }}" />{% endfor %}{% endfor %}
   </div>
 
   {% if week_is_empty %}
