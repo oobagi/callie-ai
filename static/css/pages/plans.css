@@ -1,0 +1,723 @@
+/* Saved plans list and the plan page (#59). Shared pieces (meal rows, history items, equipment
+   tiles, recipe thumbnails) live in base.css. */
+
+/* ---------- Saved plans list ---------- */
+
+.plans-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+.plans-toolbar .search-field {
+  flex: 0 1 22.5rem;
+}
+
+.plans-filters {
+  display: flex;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plans-filter {
+  flex: none;
+  gap: var(--space-sm);
+  height: 2.25rem;
+}
+
+.plans-filter .icon {
+  font-size: var(--text-subhead);
+  line-height: 1;
+}
+
+.plans-new-phone,
+.plan-place-phone {
+  display: none;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Empty states sit a set distance under the toolbar (or the title, for an empty library), as in
+   the frames. */
+.plans-empty,
+.plan-results > .state {
+  flex: none;
+  justify-content: flex-start;
+  padding-top: 6.5rem;
+}
+
+.plans-empty {
+  padding-top: 12.25rem;
+}
+
+@media (min-width: 992px) {
+  .plan-results > .state {
+    padding-top: 7.5rem;
+  }
+
+  .plans-empty {
+    padding-top: 10rem;
+  }
+}
+
+/* Saved Plan Card */
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.plan-card:hover {
+  border-color: var(--segment-divider);
+}
+
+.plan-card__media {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0.125rem;
+  height: 10.9375rem;
+  background: var(--surface);
+}
+
+.plan-card__tile:first-child {
+  grid-row: 1 / 3;
+}
+
+.plan-card__tile:only-child {
+  grid-column: 1 / 3;
+}
+
+.plan-card__media:has(> :nth-child(2):last-child) .plan-card__tile:last-child {
+  grid-row: 1 / 3;
+}
+
+.plan-card__badges {
+  position: absolute;
+  top: var(--space-md);
+  left: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  max-width: calc(100% - 4.5rem);
+}
+
+.plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+  color: var(--text-primary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+}
+
+.plan-badge--planner {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.plan-badge--draft {
+  background: var(--overlay);
+  color: var(--static-white);
+}
+
+.plan-badge--warning {
+  background: var(--warning);
+  color: var(--on-primary); /* dark text on a bright fill, in both themes */
+}
+
+.plan-card__favorite {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  z-index: 2;
+}
+
+.plan-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: var(--icon-small);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.plan-heart[aria-pressed="true"] {
+  color: var(--macro-proteins);
+}
+
+.plan-heart:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.plan-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+}
+
+.plan-card__title {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.plan-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole card opens the plan; the heart sits above the link. */
+.plan-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.plan-card__link:focus-visible {
+  outline: none;
+}
+
+.plan-card:has(.plan-card__link:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.plan-card__meta {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+/* ---------- Plan page ---------- */
+
+/* The plan frame sits the title closer to the breadcrumbs than the list header does. */
+.breadcrumbs:has(+ .plan-header) ol {
+  margin-bottom: var(--space-md);
+}
+
+.plan-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.plan-header__title {
+  margin: 0;
+  font-size: var(--text-large-title);
+  line-height: var(--leading-large-title);
+  font-weight: var(--weight-large-title);
+}
+
+.plan-header__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-xs) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.plan-header__actions {
+  display: flex;
+  flex: none;
+  margin-top: var(--space-row);
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.plan-undo {
+  margin: 0;
+}
+
+.plan-menu__head,
+.plan-menu__cancel {
+  display: none;
+}
+
+.plan-tabs {
+  align-self: flex-start;
+  margin-bottom: var(--space-lg);
+}
+
+.plan-tabs .segmented__option {
+  flex: none;
+}
+
+.plan-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25rem;
+  gap: var(--space-xxl);
+  align-items: start;
+}
+
+.plan-layout__main,
+.plan-layout__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.plan-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+/* The picked tab shows its panel. CSS does it, so the first frame is right and the tabs work
+   without script. */
+.page:has([data-plan-tabs] input[value="meals"]:checked) .plan-panel:not([data-plan-panel="meals"]),
+.page:has([data-plan-tabs] input[value="prep"]:checked) .plan-panel:not([data-plan-panel="prep"]),
+.page:has([data-plan-tabs] input[value="groceries"]:checked)
+  .plan-panel:not([data-plan-panel="groceries"]) {
+  display: none;
+}
+
+/* Unfavorite in the More menu shows the same red heart as the cards. */
+.plan-menu .icon--filled {
+  color: var(--macro-proteins);
+}
+
+.plan-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.plan-day__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.plan-day__title--small {
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+}
+
+.plan-day__summary,
+.plan-day__empty,
+.plan-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.plan-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.plan-side__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.plan-side__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.plan-side__sub {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.plan-side__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+}
+
+.glance-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-row);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.glance-row__label {
+  flex: 1;
+}
+
+.glance-row__value {
+  font-weight: 600;
+}
+
+.equipment-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
+  padding: var(--space-row) var(--space-lg);
+}
+
+.list-card.equipment-grid > li + li {
+  border-top: 0;
+}
+
+.prep-item,
+.grocery-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.prep-list {
+  counter-reset: none;
+}
+
+.prep-item__recipe {
+  flex-basis: 100%;
+  color: var(--accent-text);
+  font-size: var(--text-overline);
+  line-height: var(--leading-overline);
+  font-weight: var(--weight-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+.prep-item__text {
+  flex: 1;
+}
+
+.prep-item__time,
+.grocery-line__amount {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.grocery-line__name {
+  flex: 1;
+}
+
+/* ---------- Plan editor (#37) ---------- */
+
+/* A dated plan's day: "Monday" over "Nov 16". */
+.plan-day__head {
+  margin: 0;
+}
+
+.plan-day__date {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+/* The whole Meal Slot Row opens its menu. */
+.meal-row__menu {
+  display: block;
+}
+
+button.meal-row__link {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.meal-row__menu .dropdown-menu {
+  right: var(--space-lg);
+  z-index: 1050;
+}
+
+/* The card can't clip the open menu, so its rows round their own corners. */
+.plan-day .list-card {
+  overflow: visible;
+}
+
+.plan-day .list-card > li:first-child .meal-row__link {
+  border-top-left-radius: var(--card-radius);
+  border-top-right-radius: var(--card-radius);
+}
+
+.plan-day .list-card > li:last-child .meal-row__link {
+  border-bottom-left-radius: var(--card-radius);
+  border-bottom-right-radius: var(--card-radius);
+}
+
+.meal-row__link .pill {
+  align-self: center;
+}
+
+.meal-menu__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  max-width: 18rem;
+  margin: var(--space-xs) var(--space-xs) var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--warning-muted);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.meal-menu__warning .icon {
+  color: var(--macro-fats);
+}
+
+.grocery-line.is-checked .grocery-line__name {
+  color: var(--text-secondary);
+}
+
+.grocery-line .icon {
+  margin-right: var(--space-xs);
+  color: var(--accent-text);
+}
+
+/* Edit Bar: changes since it was placed, then Undo, History, and Save to library. */
+.edit-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-row);
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+.edit-bar__text {
+  flex: 1;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+/* History drawer (desktop) and its rows. */
+.plan-drawer.offcanvas {
+  --bs-offcanvas-width: 27.5rem;
+  --bs-offcanvas-bg: var(--surface);
+  --bs-offcanvas-color: var(--text-primary);
+  --bs-offcanvas-border-color: var(--border);
+  --bs-offcanvas-transition: transform var(--motion-panel-duration) var(--motion-panel-easing);
+}
+
+.plan-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-xl) var(--space-md);
+}
+
+.plan-drawer__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 600;
+}
+
+.plan-drawer__body {
+  overflow-y: auto;
+  padding: 0 var(--space-xl) var(--space-xl);
+}
+
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+}
+
+.history-row + .history-row {
+  border-top: 1px solid var(--divider);
+}
+
+.history-row > .history-item__icon {
+  align-self: flex-start;
+}
+
+.history-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.history-row__summary {
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.history-row__meta {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.history-row form {
+  margin: 0;
+}
+
+.history-row__undo {
+  padding: var(--space-xs) 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Tablets and phones ---------- */
+
+@media (max-width: 1199.98px) {
+  .plan-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .plans-toolbar {
+    gap: var(--space-lg);
+    margin-bottom: var(--space-lg);
+  }
+
+  .plans-toolbar .search-field {
+    flex-basis: 100%;
+  }
+
+  /* One scrolling row of chips on phones. */
+  .plans-filters {
+    flex-basis: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .plans-new-phone,
+  .plan-place-phone {
+    display: inline-flex;
+    width: 100%;
+    margin-bottom: var(--space-lg);
+  }
+
+  .plan-header,
+  .edit-bar {
+    display: none;
+  }
+
+  .plan-place-phone {
+    margin-bottom: var(--space-xl);
+  }
+
+  .plan-tabs {
+    align-self: stretch;
+    margin-bottom: var(--space-xl);
+  }
+
+  .plan-tabs .segmented__option {
+    flex: 1;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .plan-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+
+  .plan-card__media {
+    height: 10rem;
+  }
+
+  .plan-menu__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: 0 0 var(--space-lg);
+  }
+
+  .plan-menu__name {
+    font-size: var(--text-title-3);
+    line-height: var(--leading-title-3);
+    font-weight: 600;
+  }
+
+  .plan-menu__sub {
+    color: var(--text-secondary);
+    font-size: var(--text-subhead);
+  }
+
+  .plan-menu__cancel {
+    display: block;
+    padding-top: var(--space-lg);
+  }
+}
+
+/* The phone top bar's actions show only there; the desktop header has its own. */
+.top-bar .plan-undo,
+.top-bar .plan-menu {
+  display: inline-flex;
+}

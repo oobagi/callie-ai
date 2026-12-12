@@ -1,0 +1,12 @@
+{% comment %}
+Search Field: a 36 px pill with a search icon, used at the top of list pages.
+  name, label   required; label is the accessible name and placeholder
+  value         the current query
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+Write value="{{ query }}" instead.
+{% endcomment %}
+<c-vars name label value="" class="" />
+<div class="search-field {{ class }}" role="presentation">
+  <c-icon name="search" class="search-field__icon" />
+  <input class="search-field__input" type="search" name="{{ name }}" value="{{ value }}" placeholder="{{ label }}" aria-label="{{ label }}" autocomplete="off" {{ attrs }}>
+</div>

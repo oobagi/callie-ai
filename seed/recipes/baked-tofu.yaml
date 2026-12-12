@@ -1,0 +1,45 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: baked-tofu
+title: Crispy baked tofu
+kind: component
+summary: Pressed tofu cubes baked crisp for bowls and stir-fries.
+yield: {amount: 600, unit: g}
+serving_amount: {amount: 120, unit: g}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: []
+  category: [protein]
+ingredients:
+  - {ingredient: tofu-firm, amount: 800, unit: g}
+  - {ingredient: cornstarch, amount: 15, unit: g}
+  - {ingredient: canola-oil, amount: 30, unit: mL}
+  - {ingredient: garlic-powder, amount: 3, unit: g}
+  - {ingredient: salt, amount: 4, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 400°F (200°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: press
+    text: Wrap the tofu in a towel and press it under something heavy.
+    active_minutes: 3
+    hands_off_minutes: 15
+    after: []
+  - id: coat
+    text: Cut into cubes, toss with the oil, then with the cornstarch, garlic powder, and salt.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [press]
+  - id: bake
+    text: Spread on the sheet pan and bake until crisp, flipping once halfway.
+    active_minutes: 2
+    hands_off_minutes: 30
+    after: [preheat, coat]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

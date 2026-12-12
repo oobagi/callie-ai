@@ -1,0 +1,11 @@
+{% comment %}Site Footer on signed-out pages: a muted rounded panel with the mark, About, and GitHub.{% endcomment %}
+{% load static %}
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="site-footer__note"><img src="{% static 'img/callie.png' %}" width="24" height="21" alt="">© 2026 Callie AI</p>
+    <nav class="site-footer__links" aria-label="Footer">
+      <a href="{% url 'accounts:about' %}">About</a>
+      <a href="https://github.com/oobagi/callie-ai">GitHub</a>
+    </nav>
+  </div>
+</footer>

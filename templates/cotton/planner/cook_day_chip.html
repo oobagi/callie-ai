@@ -1,0 +1,20 @@
+{% comment %}
+Cook Day Chip (Penpot "Cook Day Chip"): tops a cook day's column. It opens that date's Cook Day
+Card (#194): every recipe prepped that day, from any plan, with Open prep.
+  cook   a planning.views.CookDay
+  align  start | end: which side of the chip the card lines up with
+{% endcomment %}
+<c-vars cook align="start" />
+<div class="dropdown meal-popup-host cook-chip-host">
+  <button type="button" class="cook-chip" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+    <span class="cook-chip__icon" aria-hidden="true"><c-icon name="flame" /></span>
+    <span class="cook-chip__text">
+      <span class="cook-chip__label">Cook day</span>
+      <span class="cook-chip__time">{% if cook.minutes %}About {{ cook.duration }}{% else %}Prep{% endif %}</span>
+    </span>
+    <span class="visually-hidden">, {{ cook.date|date:"l, F j" }}</span>
+  </button>
+  <div class="dropdown-menu meal-popup cook-popup{% if align == 'end' %} dropdown-menu-end{% endif %}">
+    <c-planner.cook-day-card :cook="cook" :plain="True" />
+  </div>
+</div>

@@ -1,0 +1,7 @@
+{% if usage.trial %}
+{% for meter in usage.trial_meters %}<li><c-settings.usage-meter label="{{ meter.label }}" value="{{ meter.value }}" percent="{{ meter.percent }}" note="{% if forloop.last %}Your free trial. It doesn't refill. You can still plan by hand.{% endif %}" small /></li>
+{% endfor %}
+{% else %}
+<li><c-settings.usage-meter label="Plans this week" value="{{ usage.plans_label }}" percent="{{ usage.plans_percent }}" note="Resets Monday" small /></li>
+<li><c-settings.usage-meter label="Callie this week" value="{{ usage.callie_label }}" percent="{{ usage.callie_percent }}" note="Chat turns and plan changes. Resets Monday." /></li>
+{% endif %}

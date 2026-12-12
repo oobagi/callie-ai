@@ -1,0 +1,18 @@
+{% load quantities %}
+{% if dated %}
+  <p class="plan-note">This plan's lines on your <a href="{% url 'planning:shopping' %}">shopping list</a>. Check them off there.</p>
+{% else %}
+  <p class="plan-note">An estimate for one placement. Place the plan to get a list you can check off.</p>
+{% endif %}
+{% for group in groceries %}
+  <div class="plan-day">
+    <h2 class="plan-day__title plan-day__title--small">{{ group.label }}</h2>
+    <ul class="list-card grocery-list" role="list">
+      {% for line in group.lines %}
+        <li class="grocery-line{% if line.checked %} is-checked{% endif %}"><span class="grocery-line__name">{% if line.checked %}<c-icon name="check" /><span class="visually-hidden">Checked: </span>{% endif %}{{ line.name }}</span><span class="grocery-line__amount">{% if line.amount is not None %}{% quantity line.amount line.unit_dimension %}{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+{% empty %}
+  <c-empty-state icon="shopping-basket"><c-slot name="title">Nothing to buy</c-slot>This plan has no ingredients yet.</c-empty-state>
+{% endfor %}

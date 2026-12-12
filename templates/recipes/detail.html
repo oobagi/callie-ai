@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static quantities recipes %}
+{% block title %}{{ version.title }}{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Recipes" href="{% url 'catalog:recipes' %}" />{% endblock %}
+{% block topbar_title %}{{ version.title }}{% endblock %}
+{% block topbar_subtitle %}{% if not is_component %}Serves {{ version.yield_amount|floatformat:"-2" }}{% endif %}{% endblock %}
+{% block topbar_actions %}
+  <c-button variant="secondary" size="sm" icon="pencil" label="Edit recipe" href="{% url 'catalog:recipe_edit' recipe.pk %}" />
+  {% include "recipes/_favorite.html" with title=version.title size="bar" %}
+{% endblock %}
+{% block dock %}<c-ask-dock placeholder="Ask Callie about this dish..." desktop_placeholder="Ask Callie about this recipe..." />{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/recipes.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}">{% endblock %}
+{% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
+{% block content %}
+  {% include "recipes/_breadcrumb.html" with current=version.title %}
+  <header class="recipe-header" data-callie-refresh="recipes">
+    <h1 class="recipe-header__title">{{ version.title }}</h1>
+    {% if version.summary %}<p class="recipe-header__summary">{{ version.summary }}</p>{% endif %}
+    <ul class="recipe-facts" role="list">
+      {% if total_minutes %}<c-status-pill as="li" icon="timer">{{ total_minutes }} min</c-status-pill>{% endif %}
+      {% if hands_off_minutes %}<c-status-pill as="li" icon="hourglass">{{ hands_off_minutes }} min hands-off</c-status-pill>{% endif %}
+      {% if rule.can_freeze %}<c-status-pill as="li" icon="snowflake">Freezes</c-status-pill>{% endif %}
+      {% if version.household_id %}<c-status-pill as="li" tone="green" icon="user">Your copy</c-status-pill>{% endif %}
+    </ul>
+  </header>
+
+  {% include "recipes/_actions.html" %}
+
+  <c-nutrition.macro-bar :macros="nutrition" data-callie-refresh="recipes" />
+
+  <section class="recipe-section" aria-labelledby="ingredients-title" data-callie-refresh="recipes">
+    <c-section-header title="Ingredients" id="ingredients-title" />
+    <div class="recipe-panel">
+      <table class="amount-table">
+        <thead>
+          <tr>
+            <th scope="col">Ingredient</th>
+            <th scope="col" class="amount-table__num">Per serving</th>
+            <th scope="col" class="amount-table__num">Batch ({% if is_component %}{% quantity batch_amount batch_dimension %}{% else %}{{ batch_amount|floatformat:"-2" }}{% endif %})</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ingredient_rows %}
+            <tr>
+              <th scope="row">
+                {{ row.name }}
+                {% if row.ingredient.owner_id %}
+                  <button type="button" class="link-button" data-bs-toggle="modal" data-bs-target="#ingredient-{{ row.ingredient.pk }}">
+                    <c-icon name="pencil" /><span class="visually-hidden">Edit {{ row.name }}</span>
+                  </button>
+                {% endif %}
+              </th>
+              <td class="amount-table__num t-secondary">{% quantity row.per_serving row.dimension %}</td>
+              <td class="amount-table__num t-bold">{% quantity row.batch row.dimension %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="t-secondary">No ingredients listed.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if component_rows %}
+    <section class="recipe-section" aria-labelledby="components-title" data-callie-refresh="recipes">
+      <c-section-header title="Made ahead" id="components-title" />
+      <div class="recipe-panel">
+        <table class="amount-table">
+          <thead>
+            <tr>
+              <th scope="col">Component</th>
+              <th scope="col" class="amount-table__num">Per serving</th>
+              <th scope="col" class="amount-table__num">Batch</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in component_rows %}
+              <tr>
+                <th scope="row"><a href="{% url 'catalog:recipe' row.child.recipe_id %}">{{ row.name }}</a></th>
+                <td class="amount-table__num t-secondary">{% quantity row.per_serving row.dimension %}</td>
+                <td class="amount-table__num t-bold">{% quantity row.batch row.dimension %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if equipment %}
+    <section class="recipe-section" aria-labelledby="equipment-title" data-callie-refresh="recipes">
+      <c-section-header title="Equipment" id="equipment-title" />
+      <c-equipment-group :tiles="equipment" class="recipe-panel equipment-list" />
+    </section>
+  {% endif %}
+
+  <section class="recipe-section" aria-labelledby="steps-title" data-callie-refresh="recipes">
+    <c-section-header title="Steps" id="steps-title" />
+    <ol class="recipe-panel step-list">
+      {% for step in steps %}
+        <li class="step">
+          <span class="step__number" aria-hidden="true">{{ forloop.counter }}</span>
+          <div class="step__text">
+            <p>{{ step.text }}</p>
+            {% if step.active_minutes or step.hands_off_minutes %}
+              <p class="step__time">{% if step.active_minutes %}{{ step.active_minutes }} min active{% endif %}{% if step.active_minutes and step.hands_off_minutes %} · {% endif %}{% if step.hands_off_minutes %}{{ step.hands_off_minutes }} min hands-off{% endif %}</p>
+            {% endif %}
+          </div>
+        </li>
+      {% empty %}
+        <li class="step t-secondary">No steps listed.</li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="recipe-section" aria-labelledby="storage-title" data-callie-refresh="recipes">
+    <c-section-header title="Storage" id="storage-title" />
+    <div class="recipe-panel">
+      <dl class="storage-list">
+        <div class="storage-row"><dt><c-icon name="refrigerator" />Fridge</dt><dd>{{ rule.fridge_days|keeps_for }}</dd></div>
+        <div class="storage-row"><dt><c-icon name="snowflake" />Freezer</dt><dd>{% if rule.can_freeze %}{{ rule.freezer_days|keeps_for }}{% else %}Don't freeze{% endif %}</dd></div>
+        {% if rule.reheat_note %}<div class="storage-row"><dt><c-icon name="flame" />Reheat</dt><dd>{{ rule.reheat_note }}</dd></div>{% endif %}
+      </dl>
+      {% if sources %}
+        <p class="storage-source">Source: {% for source in sources %}<a href="{{ source.url }}" rel="noopener noreferrer" target="_blank">{{ source.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="recipe-section" aria-labelledby="uses-title" data-callie-refresh="recipes">
+    <c-section-header title="Upcoming uses" id="uses-title" />
+    {% if meals or rotation %}
+      <ul class="recipe-panel use-list" role="list">
+        {% for meal in meals %}
+          <li class="use-row">
+            <span class="use-row__title">{{ meal.date|date:"D, M j" }} · {{ meal.get_slot_display }}</span>
+            {% if meal.plan.name %}<span class="use-row__sub">In {{ meal.plan.name }}</span>{% endif %}
+          </li>
+        {% endfor %}
+        {% for row in rotation %}
+          <li class="use-row">
+            <span class="use-row__title">Rotation</span>
+            <span class="use-row__sub">{% if row.entry.template.name %}In {{ row.entry.template.name }} · {% endif %}{% if rotation_on %}Next: {{ row.week_start|date:"M j" }}–{{ row.week_end|date:"M j" }}{% else %}Rotation is off{% endif %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="t-secondary">Not on any upcoming day.</p>
+    {% endif %}
+  </section>
+{% endblock %}
+{% block overlays %}
+  {% include "planning/place/_dialog.html" %}
+  {% for ingredient, form in ingredient_dialogs %}
+    {% include "recipes/_ingredient_dialog.html" %}
+  {% endfor %}
+{% endblock %}

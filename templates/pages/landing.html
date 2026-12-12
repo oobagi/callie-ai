@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Cook once. Eat all week.{% endblock %}
+{% block meta %}<meta name="description" content="Callie plans the week, writes the list, and walks you through cook day.">{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="hero__text">
+      <h1 class="hero__title">Cook once.<br>Eat all week.</h1>
+      <p class="hero__lead">Callie plans the week, writes the list, and walks you through cook day.</p>
+      <div class="hero__actions">
+        <c-button variant="primary" size="md" href="{% url 'account_signup' %}" class="hero__start">Get started</c-button>
+        <c-button variant="secondary" size="md" href="{% url 'account_login' %}" class="hero__login">Log in</c-button>
+        <c-button variant="ghost" href="{% url 'account_login' %}" class="hero__have-account">I already have an account</c-button>
+      </div>
+    </div>
+    {# A picture of the product, not real data. Hidden from screen readers. #}
+    <div class="preview preview--desktop" aria-hidden="true">
+      <div class="preview__canvas">
+        <div class="preview__backdrop"></div>
+        <div class="preview__card preview__week">
+          <p class="t-overline t-secondary">This week · Nov 16–20</p>
+          <div class="preview__meal">
+            <span class="preview__thumb"><c-icon name="coffee" /></span>
+            <span><span class="preview__kind t-overline">Breakfast</span><span class="preview__name">Overnight oats</span></span>
+          </div>
+          <div class="preview__meal">
+            <span class="preview__thumb"><c-icon name="egg-fried" /></span>
+            <span><span class="preview__kind t-overline">Lunch</span><span class="preview__name">Teriyaki chicken rice bowl</span></span>
+          </div>
+          <div class="preview__meal">
+            <span class="preview__thumb"><c-icon name="flame" /></span>
+            <span><span class="preview__kind t-overline">Dinner</span><span class="preview__name">Shrimp fried rice</span></span>
+          </div>
+        </div>
+        <div class="preview__card preview__shopping">
+          <p class="t-overline t-secondary">Shopping · 13 to buy</p>
+          <div class="preview__item is-checked"><span class="preview__check"></span><span>Green onions</span><span class="preview__qty">1 bunch</span></div>
+          <div class="preview__item is-checked"><span class="preview__check"></span><span>Broccoli</span><span class="preview__qty">2 heads</span></div>
+          <div class="preview__item"><span class="preview__check"></span><span>Cucumber</span><span class="preview__qty">2</span></div>
+          <div class="preview__item"><span class="preview__check"></span><span>Ginger</span><span class="preview__qty">1 knob</span></div>
+        </div>
+        <div class="preview__card preview__cook">
+          <p class="t-overline t-secondary">Sun · Cook day</p>
+          <p class="preview__value">1h 50m active</p>
+          <div class="preview__track"><div class="preview__fill"></div></div>
+          <p class="t-caption t-secondary">Start the rice first</p>
+        </div>
+        <img class="preview__mascot" src="{% static 'img/callie.png' %}" width="160" height="136" alt="">
+      </div>
+    </div>
+    <div class="preview preview--phone" aria-hidden="true">
+      <div class="preview__canvas">
+        <div class="preview__backdrop"></div>
+        <div class="preview__card preview__cook">
+          <span class="preview__thumb preview__thumb--flame"><c-icon name="flame" /></span>
+          <span><span class="preview__kind t-overline t-secondary">Cook day</span><span class="preview__name">Sun · 1h 50m</span></span>
+        </div>
+        <div class="preview__card preview__week">
+          <p class="t-overline t-secondary">This week · Nov 16–20</p>
+          <div class="preview__meal">
+            <span class="preview__thumb"><c-icon name="coffee" /></span>
+            <span><span class="preview__kind t-overline">Breakfast</span><span class="preview__name">Overnight oats</span></span>
+          </div>
+          <div class="preview__meal">
+            <span class="preview__thumb"><c-icon name="egg-fried" /></span>
+            <span><span class="preview__kind t-overline">Lunch</span><span class="preview__name">Teriyaki bowl</span></span>
+          </div>
+          <div class="preview__meal">
+            <span class="preview__thumb"><c-icon name="flame" /></span>
+            <span><span class="preview__kind t-overline">Dinner</span><span class="preview__name">Shrimp fried rice</span></span>
+          </div>
+        </div>
+        <div class="preview__card preview__shopping">
+          <p class="t-overline t-secondary">13 to buy</p>
+          <div class="preview__item is-checked"><span class="preview__check"></span><span>Broccoli</span><span class="preview__qty">2 heads</span></div>
+          <div class="preview__item"><span class="preview__check"></span><span>Cucumber</span><span class="preview__qty">2</span></div>
+          <div class="preview__item"><span class="preview__check"></span><span>Ginger</span><span class="preview__qty">1 knob</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section aria-label="What you get">
+    <ol class="features">
+      <li class="feature">
+        <span class="feature__number" aria-hidden="true">01</span>
+        <h2 class="feature__title">A week of meals in a minute</h2>
+        <p class="t-footnote t-secondary">Tell Callie who's eating and what you like. It drafts a full week you can edit.</p>
+      </li>
+      <li class="feature">
+        <span class="feature__number" aria-hidden="true">02</span>
+        <h2 class="feature__title">One list for the store</h2>
+        <p class="t-footnote t-secondary">Every ingredient across the week, merged and sorted by aisle.</p>
+      </li>
+      <li class="feature">
+        <span class="feature__number" aria-hidden="true">03</span>
+        <h2 class="feature__title">Cook day, step by step</h2>
+        <p class="t-footnote t-secondary">A cook-day checklist that batches the rice, sauces, and proteins.</p>
+      </li>
+    </ol>
+  </section>
+{% endblock %}

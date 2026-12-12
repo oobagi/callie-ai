@@ -1,0 +1,28 @@
+{% comment %}
+Plan bar: a placed plan as a green bar over its days, like a multi-day calendar event
+(docs/experience.md#pages). It squares off with a chevron where the plan runs past the week.
+Plans that overlap it show as a "+1" chip where the first one starts, which opens "This week's
+plans".
+  bar   a planning.views.PlanBar
+{% endcomment %}
+<c-vars bar />
+<div class="plan-bar plan-bar--md{% if bar.from_last_week %} plan-bar--from-last{% endif %}{% if bar.into_next_week %} plan-bar--into-next{% endif %}" style="grid-column: {{ bar.column }} / span {{ bar.span }}; --plan-bar-span: {{ bar.span }};">
+  <a class="plan-bar__link" href="{{ bar.url }}">
+    {% if bar.from_last_week %}<c-icon name="chevron-left" class="plan-bar__edge" />{% else %}<c-icon name="notebook-text" class="plan-bar__icon" />{% endif %}
+    <span class="plan-bar__name">{{ bar.plan.name|default:"Plan" }}</span>
+    <c-icon name="chevron-right" class="plan-bar__chevron" />
+    <span class="visually-hidden">, {{ bar.range_label }}</span>
+  </a>
+  {% if bar.overlaps %}
+    <div class="plan-bar__more dropdown" style="--plan-bar-offset: {{ bar.overlaps.0.offset }};">
+      <button type="button" class="plan-bar__plus" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="This week's plans, {{ bar.overlaps|length }} more">+{{ bar.overlaps|length }}</button>
+      <div class="dropdown-menu plan-bar__menu">
+        <p class="plan-bar__menu-title">This week's plans</p>
+        <a class="plan-bar__plan" href="{{ bar.url }}"><c-icon name="notebook-text" /><span><span class="plan-bar__plan-name">{{ bar.plan.name|default:"Plan" }}</span><span class="plan-bar__plan-range">{{ bar.range_label }}</span></span></a>
+        {% for other in bar.overlaps %}
+          <a class="plan-bar__plan" href="{{ other.url }}"><c-icon name="notebook-text" /><span><span class="plan-bar__plan-name">{{ other.plan.name|default:"Plan" }}</span><span class="plan-bar__plan-range">{{ other.range_label }}</span></span></a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>

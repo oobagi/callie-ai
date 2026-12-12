@@ -1,0 +1,15 @@
+{% extends "onboarding/base.html" %}
+{% block title %}You're all set{% endblock %}
+{% block content %}
+  <div class="onboarding-moment">
+    <c-callie-prompt size="lg">
+      <c-slot name="heading">You're all set{% if first_name %}, {{ first_name }}{% endif %}! Your planner is ready when you are.</c-slot>
+    </c-callie-prompt>
+  </div>
+  <div class="onboarding-footer">
+    <div class="onboarding-footer__inner">
+      <span class="onboarding-footer__secondary"></span>
+      <c-button href="{% url 'planning:planner' %}" class="onboarding-footer__continue">Open the planner</c-button>
+    </div>
+  </div>
+{% endblock %}

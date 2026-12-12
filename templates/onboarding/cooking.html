@@ -1,0 +1,7 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}How do you like to cook?{% endblock %}
+{% block fields %}
+  {% include "onboarding/fields/equipment.html" %}
+  {% include "onboarding/fields/cook_days.html" %}
+  {% include "onboarding/fields/effort.html" %}
+{% endblock %}

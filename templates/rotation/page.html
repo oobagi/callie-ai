@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static run_status %}
+{% comment %}
+The Rotation page (#45, docs/schedules.md): the switch, one row per week, Add a plan (a picker with
+"A new plan from Callie" and saved plans), the row menu, and a Past weeks link. _list.html holds
+the switch and rows, which htmx swaps after a drag.
+{% endcomment %}
+{% block title %}Rotation{% endblock %}
+{% block topbar_title %}Rotation{% endblock %}
+{% block topbar_subtitle %}Repeats every week{% endblock %}
+{% block main_class %}page--narrow page--section rotation-page{% endblock %}
+{% block dock %}{% if rows %}<c-ask-dock section="rotation" />{% else %}<c-ask-dock section="rotation" placeholder="Ask Callie to set up a rotation..." />{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}"><link rel="stylesheet" href="{% static 'css/pages/rotation.css' %}">{% endblock %}
+{% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
+{% block run_status %}{% run_status_pill "rotation" %}{% endblock %}
+{% block content %}
+  <c-page-header title="Rotation" summary="Repeats every week" />
+  {% run_status_banner "rotation" %}
+  <div class="rotation-body{% if not rows %} rotation-body--empty{% endif %}" data-callie-refresh="rotation">
+    {% if rows %}
+      {% include "rotation/_list.html" %}
+      <a class="rotation-past" href="{% url 'rotation:past' %}">Past weeks<c-icon name="chevron-right" /></a>
+    {% else %}
+      <c-empty-state icon="repeat-2" class="rotation-empty state--page">
+        <c-slot name="title">No rotation yet</c-slot>
+        Add a few saved plans and Callie puts one on your planner each week.
+        <c-slot name="actions"><c-button variant="primary" size="xs" data-bs-toggle="modal" data-bs-target="#rotation-picker">Add a plan</c-button></c-slot>
+      </c-empty-state>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block overlays %}
+  <c-dialog id="rotation-picker" title="Add a plan" :sheet="True" class="rotation-picker">
+    <button type="button" class="rotation-picker__callie" data-open-callie>
+      <span class="rotation-item__thumb rotation-item__thumb--callie" aria-hidden="true"><img src="{% static 'img/callie-tight.png' %}" width="36" height="31" alt=""></span>
+      <span class="rotation-picker__text">
+        <span class="rotation-picker__title">A new plan from Callie</span>
+        <span class="rotation-picker__sub">Callie drafts a fresh plan each time it comes up</span>
+      </span>
+      <c-icon name="chevron-right" class="rotation-picker__chevron" />
+    </button>
+    <c-search-field name="q" label="Search saved plans" class="rotation-picker__search" data-picker-search />
+    <div class="rotation-picker__filters" role="group" aria-label="Show">
+      <c-chip :selected="True" data-picker-filter="all"><c-icon name="layout-grid" />All</c-chip>
+      <c-chip data-picker-filter="favorites"><c-icon name="heart" />Favorites</c-chip>
+    </div>
+    {% if plans %}
+      <ul class="list-card rotation-picker__plans" role="list">
+        {% for plan in plans %}
+          <li data-picker-plan data-name="{{ plan.name|lower }}"{% if plan.is_favorite %} data-favorite{% endif %}>
+            <form method="post" action="{% url 'rotation:add' %}">
+              {% csrf_token %}
+              <input type="hidden" name="template" value="{{ plan.pk }}">
+              <input type="hidden" name="here" value="1">
+              <button type="submit" class="rotation-picker__plan">
+                {% with meal=plan.meals.all.0 %}{% if meal %}<c-recipe-thumb :version="meal.recipe_version" />{% else %}<span class="recipe-thumb recipe-thumb--row" aria-hidden="true"><c-icon name="notebook-text" /></span>{% endif %}{% endwith %}
+                <span class="rotation-picker__text">
+                  <span class="rotation-picker__days">{{ plan.days }} day{{ plan.days|pluralize }}</span>
+                  <span class="rotation-picker__name">{{ plan.name|default:"Untitled plan" }}</span>
+                </span>
+                <c-icon name="chevron-right" class="rotation-picker__chevron" />
+              </button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="rotation-picker__none" data-picker-none hidden>No saved plans match.</p>
+    {% else %}
+      <p class="rotation-picker__none">No saved plans yet. Save a plan to add it here.</p>
+    {% endif %}
+    <c-slot name="actions"><c-button variant="secondary" size="md" class="dialog__cancel" data-bs-dismiss="modal">Cancel</c-button></c-slot>
+  </c-dialog>
+
+  <c-dialog id="rotation-callie" title="New plan from Callie" :sheet="True" class="rotation-callie">
+    <form id="rotation-callie-form" method="post" action="{% url 'rotation:add' %}">
+      {% csrf_token %}
+      <input type="hidden" name="here" value="1">
+      <label class="rotation-callie__label" for="rotation-prompt">What should Callie plan?</label>
+      <textarea class="form-control" id="rotation-prompt" name="prompt" rows="3" maxlength="500" required placeholder="Light dinners, lots of vegetables"></textarea>
+      <p class="rotation-callie__hint">Uses 1 plan from your weekly limit each time.</p>
+    </form>
+    <c-slot name="actions">
+      <c-button variant="secondary" size="md" class="dialog__cancel" data-bs-dismiss="modal">Cancel</c-button>
+      <c-button type="submit" variant="primary" size="md" form="rotation-callie-form">Add to rotation</c-button>
+    </c-slot>
+  </c-dialog>
+  {# rotation.js shows this when a drag can't be saved, after putting the row back. #}
+  <template id="rotation-move-error"><c-toast tone="error">Couldn't move that plan. Try again.</c-toast></template>
+{% endblock %}
+{% block extra_js %}
+  <script src="{% static 'vendor/sortable-1.15.6.min.js' %}" defer></script>
+  <script src="{% static 'js/rotation.js' %}" defer></script>
+{% endblock %}

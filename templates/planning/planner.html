@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static run_status %}
+{% comment %}
+Planner: Today and Calendar (#35). One template for both; see planning/views.py.
+Phone: the top bar names the selected day, the week strip picks a day, and the day's Callie
+Summary, cook day, meals, and plans follow. Desktop: the week grid, then the day's meals with the summary and the
+next cook day on the right.
+{% endcomment %}
+{% block title %}Planner{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/planner.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}"><link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}">{% endblock %}
+{% block messages %}{% load placement %}{% place_toasts %}{% endblock %}
+{% block run_status %}{% run_status_pill "planner" %}{% endblock %}
+{% block topbar_title %}{{ selected_word }}{% endblock %}
+{% block topbar_subtitle %}{{ selected_label }}{% endblock %}
+{% block topbar_actions %}
+  <c-button variant="secondary" size="sm" icon="chevron-left" label="Previous week" href="{{ prev_day_url }}" />
+  <c-button variant="secondary" size="sm" icon="chevron-right" label="Next week" href="{{ next_day_url }}" />
+{% endblock %}
+{% block dock %}
+  {% if week_is_empty %}
+    <c-ask-dock section="planner" placeholder="Ask Callie to plan a week..." desktop_placeholder="Ask Callie to plan your week..." />
+  {% elif cook_today and is_today %}
+    <c-ask-dock section="planner" placeholder="Ask Callie about cook day..." />
+  {% else %}
+    <c-ask-dock section="planner" />
+  {% endif %}
+{% endblock %}
+{% block content %}
+  {{ callie_context|json_script:"callie-context" }}
+  <c-page-header title="Planner" summary="{{ week_label }}">
+    <c-date-nav label="{{ week_word|default:week_label }}" prev_href="{{ prev_week_url }}" next_href="{{ next_week_url }}" pill />
+    <c-button variant="secondary" size="md" href="{% url 'planning:saved_plans' %}">Saved plans</c-button>
+    {% if not week_is_empty %}<c-button size="md" icon="sparkles" href="{% url 'planning:generate' %}">New plan</c-button>{% endif %}
+  </c-page-header>
+  {% run_status_banner "planner" %}
+
+  <div class="planner-week" data-callie-refresh="plan">
+    <c-planner.week-strip :days="days" />
+
+    <div class="week-grid{% if week_is_empty %} week-grid--empty{% endif %}">
+      {% for day in days %}<div class="week-grid__col{% if day.cook %} is-cook{% endif %}" style="grid-column: {{ forloop.counter }};"></div>{% endfor %}
+      {% for day in days %}
+        <a class="week-grid__head{% if day.is_selected %} is-selected{% endif %}{% if day.is_today %} is-today{% endif %}" style="grid-column: {{ forloop.counter }};" href="{{ day.url }}"{% if day.is_selected %} aria-current="date"{% endif %}>
+          <span>{{ day.date|date:"D" }}</span><span>{{ day.date.day }}</span>
+        </a>
+      {% endfor %}
+      <div class="week-grid__bars">{% for bar in bars %}<c-planner.plan-bar :bar="bar" />{% endfor %}</div>
+      {% for day in days %}<c-planner.calendar-day :day="day" column="{{ forloop.counter }}" />{% endfor %}
+      {% if week_is_empty %}
+        <div class="week-grid__empty">
+          <c-empty-state icon="calendar-days" title="Nothing planned this week">
+            Plan a new week, or place a saved plan on the calendar.
+            <c-slot name="actions">
+              <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
+              <c-button variant="secondary" size="xs" href="{{ place_url }}" hx-get="{{ place_url }}" hx-target="#place-dialog-body" hx-push-url="false">Place a saved plan</c-button>
+            </c-slot>
+          </c-empty-state>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if week_is_empty %}
+    <c-empty-state icon="calendar-days" class="planner-empty" title="Nothing planned this week">
+      Plan a new week, or place a saved plan on the calendar.
+      <c-slot name="actions">
+        <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
+        <c-button variant="secondary" size="xs" href="{{ place_url }}" hx-get="{{ place_url }}" hx-target="#place-dialog-body" hx-push-url="false">Place a saved plan</c-button>
+      </c-slot>
+    </c-empty-state>
+  {% else %}
+    <div class="planner-day{% if day_is_empty %} planner-day--empty{% endif %}">
+      <div class="planner-day__main">
+        {% if day_is_empty %}
+          <c-empty-state icon="calendar-days" class="planner-day__nothing" title="Nothing to cook {% if is_today %}today{% else %}on {{ selected_label }}{% endif %}">
+            {% if next_up %}Next up: {{ next_up }}.{% endif %}
+            <c-slot name="actions">
+              <c-button size="xs" href="{% url 'planning:generate' %}">New plan</c-button>
+              <c-button variant="secondary" size="xs" href="{{ place_url }}" hx-get="{{ place_url }}" hx-target="#place-dialog-body" hx-push-url="false">Place a saved plan</c-button>
+            </c-slot>
+          </c-empty-state>
+        {% else %}
+          {% if is_today %}{% include "planning/_summary.html" with class="callie-summary--phone" %}{% endif %}
+          {% if selected_day.cook and not is_today %}<c-planner.day-cook :cook="selected_day.cook" href="{{ prep_url }}" />{% endif %}
+          {% if up_next %}<div class="planner-day__next"><c-planner.meal-card :item="up_next" kicker="Up next" /></div>{% endif %}
+          <div class="planner-day__heading">
+            <h2 class="planner-day__title"><span class="planner-day__title-desktop">{{ selected_word }}</span><span class="planner-day__title-phone">Meals {% if is_today or selected_word == "Tomorrow" %}{{ selected_word|lower }}{% else %}on {{ selected_word }}{% endif %}</span></h2>
+            <p class="planner-day__date">{{ selected_label }}</p>
+          </div>
+          <ul class="meal-list" data-callie-refresh="plan">
+            {% for item in selected_day.meals %}<c-planner.meal-row :item="item" next="{{ request.get_full_path }}" />{% endfor %}
+            <li class="meal-list__add"><a href="{{ add_meal_url }}" hx-get="{{ add_meal_url }}" hx-target="#place-dialog-body" hx-push-url="false"><c-icon name="plus" />Add a meal</a></li>
+          </ul>
+        {% endif %}
+        {% if selected_day.plans %}<c-planner.day-plans :plans="selected_day.plans" />{% endif %}
+      </div>
+      <aside class="planner-day__side">
+        {% if is_today and not day_is_empty %}{% include "planning/_summary.html" with class="callie-summary--desktop" %}{% endif %}
+        {% if today_nutrition %}
+          <section class="today-nutrition" aria-labelledby="today-nutrition-title">
+            <c-section-header title="Today's nutrition" id="today-nutrition-title"><a class="today-nutrition__details" href="{% url 'planning:nutrition' %}">Details</a></c-section-header>
+            <c-nutrition.eater-rows :rows="today_nutrition" />
+          </section>
+        {% endif %}
+        {% if next_cook %}
+          <section class="next-cook">
+            <h2 class="planner-section-title">Next cook day</h2>
+            <c-planner.cook-day-card :cook="next_cook" />
+          </section>
+        {% endif %}
+      </aside>
+    </div>
+  {% endif %}
+{% endblock %}
+{% block overlays %}{% include "planning/place/_dialog.html" %}<div id="plan-edit"></div>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/plan_edit.js' %}" defer></script>{% endblock %}

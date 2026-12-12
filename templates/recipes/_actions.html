@@ -1,0 +1,19 @@
+{% comment %}
+Recipe page actions: Place, Add to rotation (#45), Edit, and Favorite.
+Phones show Edit and Favorite in the top bar instead, so those two are desktop only. Place (#60)
+shows on phones too, full width; it opens the Place dialog (planning/place/_dialog.html).
+{% endcomment %}
+<div class="recipe-actions{% if is_component %} d-none d-lg-flex{% endif %}">
+  {% if not is_component %}
+    {% url 'planning:place' as place_url %}
+    <c-button variant="primary" size="md" icon="calendar-plus" href="{{ place_url }}?recipe={{ recipe.pk }}&amp;next={{ request.path|urlencode }}" hx-get="{{ place_url }}?recipe={{ recipe.pk }}&amp;next={{ request.path|urlencode }}" hx-target="#place-dialog-body" hx-push-url="false" class="recipe-actions__place">Place</c-button>
+    <form method="post" action="{% url 'rotation:add' %}" class="recipe-actions__rotation">
+      {% csrf_token %}
+      <input type="hidden" name="recipe" value="{{ recipe.pk }}">
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <c-button type="submit" variant="secondary" size="md" icon="calendar-sync">Add to rotation</c-button>
+    </form>
+  {% endif %}
+  <c-button variant="secondary" size="md" icon="pencil" href="{% url 'catalog:recipe_edit' recipe.pk %}" class="d-none d-lg-inline-flex">Edit</c-button>
+  <span class="d-none d-lg-inline-flex">{% include "recipes/_favorite.html" with title=version.title %}</span>
+</div>

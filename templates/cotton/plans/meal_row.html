@@ -1,0 +1,67 @@
+{% comment %}
+Meal Slot Row (Penpot "Meal Slot Row"): picture, slot label, recipe, who eats it, warnings, and
+a chevron. The row opens the meal's menu (Penpot "Planner · Meal menu"): Open recipe, then Change
+recipe, Servings, Eaters, Move, and Delete meal, plus a fix for each warning. Edits open as
+popups (plan_edit.js); without script each is its own page.
+  row       a MealRow from planning.views_plan
+  locked    no edits (a removed plan)
+  revision  the plan revision the page shows
+A row without edit URLs (the New plan preview) links to the recipe instead.
+{% endcomment %}
+<c-vars row :locked="False" revision="" />
+<li class="meal-row">
+{% if not row.urls %}
+  <a class="meal-row__link" href="{% url 'catalog:recipe' row.version.recipe_id %}">
+    <c-recipe-thumb :version="row.version" class="meal-row__thumb" />
+    <span class="meal-row__text">
+      <span class="meal-row__slot">{{ row.slot_label }}</span>
+      <span class="meal-row__title">{{ row.version.title }}</span>
+      {% if row.eaters_note %}<span class="meal-row__eaters"><c-icon name="user" />{{ row.eaters_note }}</span>{% endif %}
+    </span>
+    <c-icon name="chevron-right" class="meal-row__chevron" />
+  </a>
+{% else %}
+  <c-menu align="end" label="{{ row.version.title }}" class="meal-row__menu">
+    <c-slot name="trigger">
+      <button type="button" class="meal-row__link" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+        <c-recipe-thumb :version="row.version" class="meal-row__thumb" />
+        <span class="meal-row__text">
+          <span class="meal-row__slot">{{ row.slot_label }}</span>
+          <span class="meal-row__title">{{ row.version.title }}</span>
+          {% if row.eaters_note %}<span class="meal-row__eaters"><c-icon name="user" />{{ row.eaters_note }}</span>{% endif %}
+        </span>
+        {% for warning in row.warnings %}<span class="pill pill--warning"><c-icon name="triangle-exclamation-point" />{{ warning.label }}</span>{% endfor %}
+        <c-icon name="chevron-right" class="meal-row__chevron" />
+      </button>
+    </c-slot>
+    <li class="meal-menu__head" aria-hidden="true">
+      <span class="meal-menu__name">{{ row.version.title }}</span>
+      <span class="meal-menu__sub">{{ row.where }}</span>
+    </li>
+    {% for warning in row.warnings %}
+      <li class="meal-menu__warning"><c-icon name="triangle-exclamation-point" /><span>{{ warning.text }}</span></li>
+      {% if not locked %}
+        {% for fix in warning.fixes %}
+          {% if fix.ask %}
+            <c-menu-item icon="sparkles" data-ask-callie="">{{ fix.label }}</c-menu-item>
+          {% else %}
+            <c-menu-item icon="wrench" href="{{ fix.url }}" data-plan-edit="">{{ fix.label }}</c-menu-item>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+    <c-menu-item icon="book-open" href="{% url 'catalog:recipe' row.version.recipe_id %}">Open recipe</c-menu-item>
+    {% if not locked %}
+      <c-menu-item icon="arrow-left-right" href="{{ row.urls.recipe }}" data-plan-edit="">Change recipe</c-menu-item>
+      <c-menu-item icon="utensils" href="{{ row.urls.servings }}" data-plan-edit="">Servings</c-menu-item>
+      <c-menu-item icon="users" href="{{ row.urls.eaters }}" data-plan-edit="">Eaters</c-menu-item>
+      <c-menu-item icon="move" href="{{ row.urls.move }}" data-plan-edit="">Move</c-menu-item>
+      <c-menu-item icon="trash" :danger="True" type="submit" form="meal-delete-{{ row.pk }}">Delete meal</c-menu-item>
+    {% endif %}
+    <li class="meal-menu__cancel"><c-button variant="secondary" size="md" class="w-100">Cancel</c-button></li>
+  </c-menu>
+  {% if not locked %}
+    <form id="meal-delete-{{ row.pk }}" method="post" action="{{ row.urls.delete }}" hidden>{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"></form>
+  {% endif %}
+{% endif %}
+</li>

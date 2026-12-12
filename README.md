@@ -7,9 +7,9 @@ days, a shopping list, and a step-by-step cook day where one pot of rice or one 
 vegetables feeds several meals. Callie is also an assistant you can ask to change things:
 "swap Thursday's dinner", "no cooking on Saturday", "make it vegetarian".
 
-> **Status:** in active development. Callie AI is our final project for CSCI 565 (Server-Side App
-> Development) at CSU Chico, due December 2026. The screens below are the finished designs that
-> the app is being built from.
+> **Status:** live at <https://callie-web-704484046063.us-central1.run.app>. Callie AI is our
+> final project for CSCI 565 (Server-Side App Development) at CSU Chico, due December 11, 2026.
+> Where the build stands: [Handoff](docs/handoff.md).
 
 <p align="center">
   <img src="docs/images/planner-desktop.png" alt="Callie AI weekly planner on desktop" width="72%">
@@ -37,30 +37,65 @@ Cloud.
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|HTTPS| LB[Load balancer]
+    U[Browser] -->|HTTPS| RUN
     subgraph GCP
-        LB --> APP["App servers<br/>nginx → Gunicorn → Django"]
-        APP --> DB[("PostgreSQL<br/>Cloud SQL")]
-        W["Background worker<br/>AI jobs, scheduled plans"] --> DB
+        RUN["Cloud Run, 2 instances<br/>nginx → Gunicorn → Django"]
+        RUN --> DB[("PostgreSQL<br/>Cloud SQL")]
+        W["Worker VM<br/>AI jobs, scheduled plans"] --> DB
     end
     W --> AI[AI model]
-    AG["Your own agent<br/>ChatGPT, Claude"] -->|MCP| LB
+    AG["Your own agent<br/>ChatGPT, Claude"] -->|MCP| RUN
 ```
 
 Long AI calls run in a background worker, never inside a web request. The servers and the
 worker share one database, which also holds sessions and the job queue.
+
+## Live site
+
+<https://callie-web-704484046063.us-central1.run.app> runs on Google Cloud: Cloud Run for the
+web app, Cloud SQL for PostgreSQL, and a small VM for the worker. How to deploy, check, roll
+back, rotate secrets, and tear it down is in [Deploy](docs/deploy.md). Results on the live site:
+[Hosted acceptance](docs/acceptance-hosted.md).
+
+`/server_info/` shows server and Django facts from an allowlist: instance, git SHA, server
+location, Django and Python versions, and security settings. The handout's example dumps the
+whole settings object; ours leaves out keys, passwords, database credentials, and session data,
+since the repo and the site are public ([why](docs/deploy.md#server-info)).
 
 ## Run it locally
 
 Requires [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```sh
-cp .env.example .env
+git clone https://github.com/oobagi/callie-ai.git && cd callie-ai
+cp .env.example .env       # local settings; AI_MODEL=test needs no AI key
 make setup                 # create .venv and install pinned packages
-source .venv/bin/activate
-make check                 # confirm the environment works
 make db                    # start local PostgreSQL in Docker
+make check                 # confirm the environment works
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py createcachetable
+.venv/bin/python manage.py load_seed    # recipes and ingredients
+make test                  # pytest
+make run                   # http://localhost:8000
+make worker                # second terminal: runs plan generation and other jobs
 ```
+
+Open <http://localhost:8000/join/> to set up a household and sign up, or run
+`.venv/bin/python manage.py createsuperuser` for an admin login at `/admin/`. Reset emails print
+in the `make run` terminal.
+
+## Run it in Codespaces
+
+Open the repo on GitHub, then **Code**, **Codespaces**, **Create codespace on main**. The first
+boot installs uv, copies `.env.example` to `.env`, and runs `make setup`. Every start runs
+`make db`. No secrets are needed.
+
+Codespaces serves port 8000 at an `https://<codespace>-8000.app.github.dev` address. The dev
+container already allows that address and its form posts, so `.env` needs no edits.
+
+In the terminal, run the same commands as locally from `make check` on. When `make run`
+starts, Codespaces opens the forwarded port 8000 in the browser; the **Ports** tab has the link
+too.
 
 ## Documentation
 

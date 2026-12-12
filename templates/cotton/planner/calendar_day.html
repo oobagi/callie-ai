@@ -1,0 +1,11 @@
+{% comment %}
+Calendar Day (Penpot "Calendar Day"): one day's column body in the week grid: the cook day
+chip, then its meals. The grid draws the header and the column background.
+  day       a planning.views.Day
+  column    1 (Monday) to 7
+{% endcomment %}
+<c-vars day column="1" />
+<div class="calendar-day" style="grid-column: {{ column }};">
+  {% if day.cook %}<c-planner.cook-day-chip :cook="day.cook" align="{% if column|add:0 > 4 %}end{% else %}start{% endif %}" />{% endif %}
+  {% for item in day.meals %}<c-planner.meal-chip :item="item" :past="day.is_past" align="{% if column|add:0 > 4 %}end{% else %}start{% endif %}" />{% endfor %}
+</div>

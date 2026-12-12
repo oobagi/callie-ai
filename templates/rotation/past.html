@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}Past weeks (#45): earlier rotation weeks and their results, newest first.{% endcomment %}
+{% block title %}Past weeks{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Rotation" href="{% url 'rotation:rotation' %}" />{% endblock %}
+{% block topbar_title %}Past weeks{% endblock %}
+{% block main_class %}page--narrow rotation-page rotation-page--past{% endblock %}
+{% block dock %}<c-ask-dock section="rotation" placeholder="Ask Callie about a week..." />{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/rotation.css' %}">{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="{% url 'rotation:rotation' %}">Rotation</a></li>
+      <li><span aria-current="page">Past weeks</span></li>
+    </ol>
+  </nav>
+  <c-page-header title="Past weeks" />
+  {% if rows %}
+    <ul class="list-card rotation-rows" role="list">
+      {% for row in rows %}<li class="rotation-rows__row"><c-rotation.item :row="row" /></li>{% endfor %}
+    </ul>
+  {% else %}
+    <c-empty-state icon="repeat-2" class="rotation-empty state--page">
+      <c-slot name="title">No past weeks yet</c-slot>
+      Weeks show here once they end.
+    </c-empty-state>
+  {% endif %}
+{% endblock %}

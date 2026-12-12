@@ -1,0 +1,49 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: korean-beef-rice-bowl
+title: Korean-style beef rice bowl
+kind: dish
+summary: Sweet and savory ground beef over rice with carrots, scallions, and sesame.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [korean]
+  category: [bowl]
+ingredients:
+  - {ingredient: ground-beef-85-lean-raw, amount: 680, unit: g}
+  - {ingredient: soy-sauce, amount: 60, unit: mL}
+  - {ingredient: brown-sugar, amount: 30, unit: g}
+  - {ingredient: sesame-oil, amount: 15, unit: mL}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: ginger-root, amount: 10, unit: g}
+  - {ingredient: scallions, amount: 30, unit: g}
+  - {ingredient: sesame-seeds, amount: 8, unit: g}
+  - {ingredient: carrot, amount: 200, unit: g}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: prep
+    text: Grate the carrot, slice the scallions, and mince the garlic and ginger.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: brown
+    text: Brown the beef, breaking it up, until it reaches 160°F (71°C), then pour off most of the fat.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: [prep]
+  - id: sauce
+    text: Add the garlic, ginger, soy sauce, brown sugar, and sesame oil and simmer until glossy.
+    active_minutes: 2
+    hands_off_minutes: 3
+    after: [brown]
+  - id: assemble
+    text: Pack the rice, beef, and carrot in four containers and top with scallions and sesame seeds.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [sauce]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

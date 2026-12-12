@@ -1,0 +1,228 @@
+/* Shopping List (#38, #193). Frames: "Desktop · Shopping", "Mobile · Shopping List", Date
+   Navigator, Edit amount, Add item, and Nothing to buy. One section per cook date in the week. */
+
+/* The shared Page Header holds the title, the week's dates, and the Planner's week picker. On
+   phones the top bar shows the title, the week, and the previous and next buttons. */
+
+/* The list */
+.shop-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+/* Penpot puts a row gap, not a section gap, under the add field. */
+.shop-list > .shop-add {
+  margin-bottom: calc(var(--space-row) - var(--space-xl));
+}
+
+/* A cook date: its heading, then its store sections and Bought. */
+.shop-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.shop-day__title {
+  margin: 0;
+  font-size: var(--text-title-1);
+  line-height: var(--leading-title-1);
+  font-weight: 700;
+}
+
+.shop-day__date {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.shop-day + .shop-day {
+  margin-top: var(--space-xl);
+}
+
+.shop-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  /* Drawn inside, as in Penpot, so four 58 px rows make a 232 px card. */
+  box-shadow: inset 0 0 0 var(--card-border-width) var(--border);
+}
+
+/* Bought: the whole section dims, and its rows use secondary text. */
+.shop-group--bought {
+  opacity: 0.8;
+}
+
+.shop-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 600;
+}
+
+.shop-clear:hover {
+  text-decoration: underline;
+}
+
+/* Shopping Item (<c-shopping.item>): 16 padding, 26 check, 16 gap, amount at the right. */
+.shop-item {
+  display: flex;
+  align-items: stretch;
+}
+
+.shop-item + .shop-item {
+  box-shadow: inset 0 1px var(--divider);
+}
+
+.shop-item__form {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.shop-item__check {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-lg);
+  min-width: 0;
+  padding: var(--space-lg) var(--space-sm) var(--space-lg) var(--space-lg);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  text-align: left;
+}
+
+.shop-item__check:focus-visible,
+.shop-item__amount:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--space-xs));
+}
+
+.shop-item__box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  border: var(--checkbox-border-width) solid var(--border);
+  border-radius: var(--checkbox-radius);
+  color: transparent;
+  font-size: var(--text-footnote);
+}
+
+.shop-item__name {
+  overflow-wrap: anywhere;
+}
+
+.shop-item__amount {
+  display: flex;
+  flex: none;
+  align-items: center;
+  max-width: 45%;
+  padding: var(--space-lg) var(--space-lg) var(--space-lg) var(--space-sm);
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+  text-align: right;
+  text-decoration: none;
+}
+
+.shop-item__amount:hover {
+  text-decoration: underline;
+}
+
+.shop-item.is-checked .shop-item__box {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.shop-item.is-checked .shop-item__name,
+.shop-item.is-checked .shop-item__amount {
+  color: var(--text-secondary);
+}
+
+/* Add an item, in the phone sheet */
+.shop-add--sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.shop-add__hint {
+  margin: 0;
+}
+
+.shop-add--sheet .field {
+  margin: 0;
+}
+
+/* Edit amount */
+.shop-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.shop-edit__planned {
+  margin: 0;
+}
+
+.shop-edit__fields.has-unit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.75rem;
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.shop-edit .field {
+  margin: 0;
+}
+
+.shop-edit__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+}
+
+.shop-edit__reset,
+.shop-edit__remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 600;
+}
+
+.shop-edit__remove {
+  margin-left: auto;
+  color: var(--error);
+}
+
+.shop-edit__reset:hover,
+.shop-edit__remove:hover {
+  text-decoration: underline;
+}
+
+.shop-edit .dialog__actions {
+  margin-top: var(--space-md);
+}
+
+.shop-edit-page {
+  padding: var(--space-xl);
+}

@@ -1,0 +1,12 @@
+{% comment %}
+The five sections, in order. `variant` is "rail" (desktop sidebar) or "list" (phone menu).
+Icons match Penpot's Lucide set.
+{% endcomment %}
+<c-vars variant="rail" current="" />
+<ul class="nav-links nav-links--{{ variant }}">
+  <c-nav-link section="planner" icon="calendar-days" href="{% url 'planning:planner' %}" :current="current">Planner</c-nav-link>
+  <c-nav-link section="shopping" icon="shopping-basket" href="{% url 'planning:shopping' %}" :current="current">Shopping</c-nav-link>
+  <c-nav-link section="recipes" icon="book-open" href="{% url 'catalog:recipes' %}" :current="current">Recipes</c-nav-link>
+  <c-nav-link section="rotation" icon="calendar-clock" href="{% url 'rotation:rotation' %}" :current="current">Rotation</c-nav-link>
+  <c-nav-link section="nutrition" icon="chart-pie" href="{% url 'planning:nutrition' %}" :current="current">Nutrition</c-nav-link>
+</ul>

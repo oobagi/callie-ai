@@ -1,0 +1,15 @@
+{% extends "onboarding/base.html" %}
+{% block title %}Create account{% endblock %}
+{% block prompt_title %}Last step: save your plan.{% endblock %}
+{% block prompt_body %}Create an account so your answers are kept.{% endblock %}
+{% block fields %}
+  <c-form-error-summary :form="form" />
+  <c-input name="name" label="Your name" value="{{ form.name.value|default:'' }}" autocomplete="name" maxlength="150" error="{{ form.name.errors|join:' ' }}" />
+  <c-input name="email" type="email" label="Email" value="{{ form.email.value|default:'' }}" autocomplete="email" error="{{ form.email.errors|join:' ' }}" />
+  <c-password-field :field="form.password" label="Password" autocomplete="new-password" hint="At least 8 characters." />
+{% endblock %}
+{% block footer_actions %}
+  <c-onboarding.footer label="Create account">
+    <c-slot name="secondary"><a class="btn btn-ghost btn-md onboarding-footer__skip" href="{% url 'account_login' %}">I already have an account</a></c-slot>
+  </c-onboarding.footer>
+{% endblock %}

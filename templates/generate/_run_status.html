@@ -1,0 +1,5 @@
+{% comment %}The poll and Dismiss response: the shell pill, then the inline banner and changed chat
+cards out of band.{% endcomment %}
+{% include "generate/_run_pill.html" %}
+{% if surface %}{% include "generate/_run_banner.html" with oob=True %}{% endif %}
+{% for card in chat_cards %}{% include "generate/_run_chat.html" with chat_run=card.run run_status=card.status oob=True %}{% endfor %}

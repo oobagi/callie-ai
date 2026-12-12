@@ -1,0 +1,15 @@
+{% comment %}
+Meal Chip (Penpot "Meal Chip"): one meal in a Calendar Day. Past days fade. A meal with a
+clash or a warning opens its Meal popup (#60) instead of the recipe.
+  item   a planning.views.MealItem
+  past   the day is before today
+  align  start | end: which side of the chip the popup lines up with
+{% endcomment %}
+<c-vars item :past="False" align="start" />
+{% if item.clash or item.warnings %}
+  <c-planner.meal-popup :item="item" :warning="item.first_warning" align="{{ align }}">
+    <c-slot name="trigger"><button type="button" class="meal-chip meal-chip--issue{% if past %} is-past{% endif %}{% if item.clash %} meal-chip--clash{% endif %}" data-meal-id="{{ item.meal.pk }}" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">{% include "planning/_meal_chip_text.html" %}</button></c-slot>
+  </c-planner.meal-popup>
+{% else %}
+  <a class="meal-chip{% if past %} is-past{% endif %}" href="{% url 'catalog:recipe' item.meal.recipe_version.recipe_id %}" data-meal-id="{{ item.meal.pk }}">{% include "planning/_meal_chip_text.html" %}</a>
+{% endif %}

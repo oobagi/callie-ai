@@ -1,0 +1,25 @@
+{% comment %}
+Penpot "Chat/Confirm Card": an action that asks first. The slot is the question; `detail` is an
+optional line under it. Cancel and Confirm post `approve` (no or yes) to `action` and swap
+`target` with the turn that comes back.
+  password  a password form field to ask for in the card (deleting the account, changing the
+            login email). It posts to the app only; the turn and the model never see it.
+  danger    Confirm is red (deleting the account)
+  confirm   the Confirm button's words
+{% endcomment %}
+<c-vars action target detail="" :password="None" :danger="False" confirm="Confirm" class="" />
+<form class="chat-confirm {{ class }}" method="post" action="{{ action }}" hx-post="{{ action }}" hx-target="{{ target }}" hx-swap="outerHTML" {{ attrs }}>
+  {% csrf_token %}
+  <span class="chat-confirm__badge"><c-icon name="hand" />Needs your OK</span>
+  <div class="chat-confirm__text">
+    <p class="chat-confirm__question">{{ slot }}</p>
+    {% if detail %}<p class="chat-confirm__detail">{{ detail }}</p>{% endif %}
+  </div>
+  {% if password %}
+    <div class="chat-confirm__password"><c-password-field :field="password" hint="Typed here, never sent to Callie." /></div>
+  {% endif %}
+  <div class="chat-confirm__actions">
+    <c-button type="submit" variant="secondary" size="md" name="approve" value="no">Cancel</c-button>
+    <c-button type="submit" variant="{% if danger %}danger{% else %}primary{% endif %}" size="md" name="approve" value="yes">{{ confirm }}</c-button>
+  </div>
+</form>

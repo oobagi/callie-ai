@@ -1,0 +1,9 @@
+{% comment %}
+Polls `url` with htmx until `done` is true. Put it inside an aria-live container.
+The status view renders this same component again; once it renders with done, the new
+element has no trigger, so polling stops.
+  <c-poll :url="status_url" :done="done">status markup</c-poll>
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars url done="" interval="1s" />
+<div {% if not done %}hx-get="{{ url }}" hx-trigger="every {{ interval }}" hx-swap="outerHTML"{% endif %} {{ attrs }}>{{ slot }}</div>

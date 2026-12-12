@@ -52,11 +52,26 @@ Data rules (entities, states, invariants) live in [Data](data.md). The stack is 
   needs. This deliberately differs from the approved proposal, and the owner will tell the
   instructor.
 
+## Cloud
+
+Recorded Dec 9 for #46. Jaden chose Standard over Full on Dec 9. Details and costs are in
+[Deploy](deploy.md).
+
+| Item | Choice |
+| --- | --- |
+| Project | `csci565-jwatson2-f26` on Jaden's school account, $50 credit; gcloud configuration `csci565` |
+| Region | `us-central1` for everything (cheapest tier, every service we need) |
+| Web | Cloud Run `callie-web`, 1 vCPU, 512 MiB, min and max 2 instances, request-based billing, default `run.app` URL |
+| Worker host | One free-tier `e2-micro` VM, Container-Optimized OS with cloud-init: the procrastinate worker plus the Auth Proxy. Not on Cloud Run, because request-based billing throttles CPU between requests. An ephemeral external IP gives it outbound access, so no NAT. |
+| Database | Cloud SQL PostgreSQL 18, `--edition=ENTERPRISE` (18 defaults to Enterprise Plus, which has no shared-core tier), `db-f1-micro`, 10 GB SSD, automatic backups, no authorized networks |
+| Images and secrets | Artifact Registry repo in `us-central1`, keep 3 images; Secret Manager |
+| Domain and email | None. No domain means no sending domain, so reset email waits on #61. |
+| Spend | About $1.17 a day, about $19 from Dec 10 through Dec 25 ([Cost](deploy.md#cost)) |
+| Spending controls | $50 budget with alerts at 25, 50, 75, 90, and 100% of spend and 90% of forecast; teardown by Sat Dec 26 ([Teardown](deploy.md#teardown)) |
+| Not chosen | Full (load balancer, instance group, NAT, domain), about $2.05 a day. Standard is a Cloud Run hybrid, not the handout's Full Deployment, so Jaden tells the instructor. |
+
 ## Open items
 
 | Item | Needed by |
 | --- | --- |
-| Default AI model (after the [provider evaluation](ai.md#provider-evaluation)) and API keys | [Our checklist](plan.md#our-checklist) |
-| Cloud account/project, domain, region, database sizing, estimated cloud/API spend, spending controls, email provider for password reset | [Our checklist](plan.md#our-checklist); project, billing, and budget alert are set in [Team plan](plan.md#accounts-and-cloud) |
-| Write the `/server_info/` redaction rationale in `docs/deploy.md` and the README | #50, #51 |
 | Presentation slot and format, if any (deliverables and demo video are due Dec 11) | [Team plan](plan.md#deadlines) |

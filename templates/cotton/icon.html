@@ -1,0 +1,31 @@
+{% load static %}{% comment %}
+Icon: a Lucide icon (the set Penpot uses) as inline SVG from the vendored sprite
+static/icons/lucide.svg. It is 1em square, so the text size around it sets its size, and it
+takes the text color. The box is fixed in the server HTML, so nothing moves when the sprite loads.
+  name    Lucide icon name; it must be in the sprite (add one with scripts/vendor_icons.py)
+  label   accessible name when the icon stands alone; without it the icon is hidden from
+          screen readers
+  filled  fills the shape with the text color (a favorited heart)
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+
+Converting from Bootstrap Icons (bi-* to name):
+  arrow-left > arrow-left          arrow-repeat > refresh-cw      arrow-up > arrow-up
+  basket > shopping-basket         book > book-open               bookmark > bookmark
+  box (fridge) > refrigerator      box-arrow-right > log-out      calendar3 > calendar-days
+  calendar4-week > calendar-days   check-circle > circle-check    check-lg > check
+  chevron-* > chevron-*            clock > clock                  clock-history > rotate-ccw-clock
+  copy > copy                      cup-hot > coffee               dash-lg > minus
+  egg-fried > egg-fried            exclamation-circle > circle-exclamation-point
+  exclamation-triangle > triangle-exclamation-point               eye > eye
+  eye-slash > eye-off              file-earmark-x > file-x        fire > flame
+  gear > settings                  grid > layout-grid             hammer > hammer
+  heart, heart-fill > heart (filled)                              hourglass-split > hourglass
+  info-circle > info               layers > layers                lightning > zap
+  list > menu                      moon > moon                    pencil > pencil
+  person > user                    pie-chart > chart-pie          play-fill > play
+  plus, plus-lg > plus             search > search               snow > snowflake
+  stars > sparkles                 stopwatch > timer              sun > sun
+  three-dots > ellipsis            tools > cooking-pot            trash, trash3 > trash
+  x-lg > x
+Rotation in the nav is calendar-clock.
+{% endcomment %}<c-vars name label="" :filled="False" class="" /><svg class="icon{% if filled %} icon--filled{% endif %}{% if class %} {{ class }}{% endif %}" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" {% if label %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %} {{ attrs }}><use href="{% static 'icons/lucide.svg' %}#{{ name }}"></use></svg>

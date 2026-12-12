@@ -1,0 +1,6 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}Which meals should I plan each day?{% endblock %}
+{% block prompt_body %}Pick at least one.{% endblock %}
+{% block fields %}
+  {% include "onboarding/fields/meals.html" %}
+{% endblock %}

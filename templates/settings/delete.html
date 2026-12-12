@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Delete account · Settings{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back" href="{% url 'accounts:settings' %}" />{% endblock %}
+{% block topbar_title %}Delete account{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
+{% block content %}
+  {% url 'accounts:settings' as settings_url %}
+  <div class="settings-page settings-page--form">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ settings_url }}">Settings</a></li>
+        <li aria-current="page">Delete account</li>
+      </ol>
+    </nav>
+    <header class="settings-header">
+      <h1 class="t-large-title settings-page__title">Delete your account?</h1>
+      <p class="page-header__summary">{{ user.email }}</p>
+    </header>
+    <form method="post" class="settings-form" novalidate>
+      {% csrf_token %}
+      {% if is_owner %}
+        <p class="settings-lead" id="delete-lead">This permanently deletes {{ household_phrase }} and everything in it:</p>
+        <ul class="settings-effects" aria-labelledby="delete-lead">
+          <li><c-icon name="calendar-x" />Saved and dated plans, your private recipes, and their history</li>
+          <li><c-icon name="list-checks" />Shopping and prep progress</li>
+          <li><c-icon name="calendar-sync" />Your rotation. It stops right away.</li>
+          <li><c-icon name="users" />Everyone's membership and any pending invites</li>
+          <li><c-icon name="plug" />Connected agents and sessions. Access is revoked.</li>
+        </ul>
+        <p class="settings-note">Starter recipes stay for everyone else. This can't be undone.</p>
+      {% else %}
+        <p class="settings-lead">This permanently deletes your login and signs you out everywhere. You leave {{ household_phrase }}; its plans, recipes, and progress stay for everyone else.</p>
+        {% if saved_household %}<p class="settings-note">Your own saved household is deleted too.</p>{% endif %}
+        <p class="settings-note">This can't be undone.</p>
+      {% endif %}
+      <c-password-field :field="form.password" label="Enter your password to confirm" autocomplete="current-password" />
+      <div class="settings-actions">
+        <c-button variant="ghost" size="md" href="{{ settings_url }}">Cancel</c-button>
+        <c-button variant="danger" size="md" type="submit">Delete account</c-button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

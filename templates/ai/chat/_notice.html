@@ -1,0 +1,11 @@
+{% comment %}
+A message Callie couldn't start: what the user typed, and why. A limit says which one and when it
+frees up (`limit`); bad input shows `message`.
+{% endcomment %}
+<div class="chat-turn">
+  {% if text %}<c-chat.user-message>{{ text }}</c-chat.user-message>{% endif %}
+  <c-chat.callie-message>
+    {% if limit %}{% include "ai/chat/_limit.html" %}{% else %}<c-alert tone="error">{{ message }}</c-alert>{% endif %}
+  </c-chat.callie-message>
+</div>
+<div id="callie-empty" hx-swap-oob="delete"></div>

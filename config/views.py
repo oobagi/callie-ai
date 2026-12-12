@@ -1,5 +1,7 @@
+import functools
 import json
 import logging
+import os
 import platform
 import socket
 import urllib.request
@@ -19,8 +21,10 @@ GEODATA_FIELDS = (
     "city",
     "region",
     "country",
+    "country_name",
     "country_code",
     "continent",
+    "continent_code",
     "latitude",
     "longitude",
     "timezone",
@@ -49,7 +53,8 @@ def _fetch_geodata():
     )
     with urllib.request.urlopen(request, timeout=3) as response:
         data = json.load(response)
-    if not isinstance(data, dict) or data.get("success") is False:
+    # ipapi.co flags errors with "error": true, sometimes with HTTP 200.
+    if not isinstance(data, dict) or data.get("error") or data.get("success") is False:
         return None
     return {
         key: data[key]
@@ -80,12 +85,35 @@ def server_geodata():
     return geodata
 
 
+CLOUD_RUN_INSTANCE_URL = "http://metadata.google.internal/computeMetadata/v1/instance/id"
+
+
+def instance_name() -> str:
+    """INSTANCE_NAME if set. On Cloud Run every container's hostname is "localhost", so use the
+    revision and the start of the instance id from the metadata server. Else the hostname."""
+    if settings.INSTANCE_NAME:
+        return settings.INSTANCE_NAME
+    revision = os.environ.get("K_REVISION")
+    return _cloud_run_instance(revision) if revision else socket.gethostname()
+
+
+@functools.cache
+def _cloud_run_instance(revision: str) -> str:
+    request = urllib.request.Request(CLOUD_RUN_INSTANCE_URL, headers={"Metadata-Flavor": "Google"})
+    try:
+        with urllib.request.urlopen(request, timeout=1) as response:
+            return f"{revision}/{response.read().decode()[:12]}"
+    except Exception:
+        logger.warning("Server info: instance id lookup failed", exc_info=True)
+        return revision
+
+
 @never_cache
 def server_info(request):
     """Allowlisted server and Django facts. Never secrets, credentials, or raw settings."""
     database = settings.DATABASES["default"]
     info = {
-        "instance": settings.INSTANCE_NAME or socket.gethostname(),
+        "instance": instance_name(),
         "git_sha": settings.GIT_SHA or None,
         "server_geodata": server_geodata(),
         "django": {

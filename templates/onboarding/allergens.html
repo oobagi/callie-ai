@@ -1,0 +1,6 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}Any allergies or foods I should never use?{% endblock %}
+{% block prompt_body %}{% if values.targets|length > 1 %}Set them for everyone, then add anything one person avoids.{% endif %}{% endblock %}
+{% block fields %}
+  {% include "onboarding/fields/allergens.html" %}
+{% endblock %}

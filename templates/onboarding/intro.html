@@ -1,0 +1,13 @@
+{% extends "onboarding/base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+  <div class="onboarding-moment">
+    <c-callie-prompt size="lg" title="Hi, I'm Callie! Ten quick steps, then your planner is ready." />
+  </div>
+  <div class="onboarding-footer">
+    <div class="onboarding-footer__inner">
+      <span class="onboarding-footer__secondary"></span>
+      <c-button href="{{ next_url }}" class="onboarding-footer__continue">Continue</c-button>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% comment %}
+The phone Menu, opened by the top bar's menu button: the five sections, then the account row
+to Settings and Log out.
+{% endcomment %}
+<c-vars user current="" />
+<div class="offcanvas offcanvas-start nav-menu" id="nav-menu" tabindex="-1" aria-labelledby="nav-menu-title">
+  <div class="nav-menu__header">
+    {% load static %}<img src="{% static 'img/callie.png' %}" width="40" height="35" alt="">
+    <h2 class="nav-menu__title" id="nav-menu-title">Callie AI</h2>
+    <c-button variant="secondary" size="sm" icon="x" label="Close menu" data-bs-dismiss="offcanvas" />
+  </div>
+  <nav aria-label="Main">
+    <c-nav-links variant="list" :current="current" />
+  </nav>
+  <div class="nav-menu__account">
+    <a class="account-row{% if current == 'settings' %} is-current{% endif %}" href="{% url 'accounts:settings' %}"{% if current == 'settings' %} aria-current="page"{% endif %}>
+      <c-avatar :user="user" />
+      <span class="account-row__text">
+        <span class="account-row__name">{% firstof user.get_full_name user.email user.get_username %}</span>
+        <span class="account-row__sub">Settings</span>
+      </span>
+      <c-icon name="chevron-right" class="account-row__chevron" />
+    </a>
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <c-button type="submit" variant="secondary" size="md" icon="log-out" class="btn-danger-label w-100">Log out</c-button>
+    </form>
+  </div>
+</div>

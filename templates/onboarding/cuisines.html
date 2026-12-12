@@ -1,0 +1,6 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}What do you love to eat?{% endblock %}
+{% block prompt_body %}Optional. Helps me pick recipes.{% endblock %}
+{% block fields %}
+  {% include "onboarding/fields/cuisines.html" %}
+{% endblock %}

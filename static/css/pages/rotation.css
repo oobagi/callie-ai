@@ -1,0 +1,359 @@
+/* Rotation page and Past weeks (#45). Penpot: Rotation, Rotation · Off / Draft waiting / Week
+   failed / Empty, Past weeks, Add a plan, New plan from Callie, Rotation Item. */
+
+/* With no rows, the refresh wrapper fills the page so the empty state stays centered. */
+.rotation-body--empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.rotation-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* ---------- Switch ---------- */
+
+.rotation-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--card-padding);
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.rotation-switch__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.rotation-switch__title {
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 600;
+}
+
+.rotation-switch__sub {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.rotation-switch .form-switch {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}
+
+.rotation-switch .form-switch .form-check-input {
+  width: 3.25rem;
+  height: 2rem;
+  margin: 0;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.rotation-switch .form-switch .form-check-input:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+/* ---------- Rows ---------- */
+
+.rotation-rows__row {
+  background: var(--surface);
+}
+
+.rotation-rows__row.sortable-ghost {
+  opacity: 0.4;
+}
+
+.rotation-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 5rem;
+  padding: var(--space-lg);
+}
+
+.rotation-item__handle {
+  flex: none;
+  display: flex;
+  color: var(--text-secondary);
+  font-size: var(--icon-standard);
+  cursor: grab;
+  touch-action: none;
+}
+
+.rotation-item__thumb.recipe-thumb--row,
+.rotation-item__thumb {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-lg);
+}
+
+.rotation-item__thumb--callie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-muted);
+}
+
+.rotation-item__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rotation-item__name {
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+a.rotation-item__name:hover {
+  text-decoration: underline;
+}
+
+.rotation-item__week,
+.rotation-item__reason {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.is-failed .rotation-item__week {
+  color: var(--error);
+}
+
+.rotation-item.is-dim .rotation-item__thumb,
+.rotation-item.is-dim .rotation-item__text {
+  opacity: 0.5;
+}
+
+.rotation-item__action {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.rotation-item__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)) 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--icon-standard);
+}
+
+.rotation-item__more:hover {
+  background: var(--card-muted);
+}
+
+.rotation-item__link {
+  color: var(--accent-text);
+  font-size: var(--text-callout);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rotation-item__link:hover {
+  text-decoration: underline;
+}
+
+.rotation-add {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-lg);
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: var(--text-callout);
+  font-weight: 600;
+  text-align: left;
+}
+
+.rotation-add .icon {
+  font-size: var(--icon-standard);
+}
+
+.rotation-add:hover {
+  background: var(--card-muted);
+}
+
+.rotation-list__after {
+  margin: calc(-1 * var(--space-sm)) 0 0;
+  padding-inline: var(--space-lg);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+/* Off: the list dims; the switch stays clear. */
+.rotation-list.is-off .rotation-rows,
+.rotation-list.is-off .rotation-list__after {
+  opacity: 0.55;
+}
+
+.rotation-past {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  align-self: flex-start;
+  margin-top: var(--space-xl);
+  padding-inline: var(--space-lg);
+  color: var(--accent-text);
+  font-size: var(--text-callout);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rotation-past:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Add a plan picker ---------- */
+
+.rotation-picker .dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.rotation-picker__callie,
+.rotation-picker__plan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  width: 100%;
+  padding: var(--space-lg);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.rotation-picker__callie {
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--card-radius);
+}
+
+.rotation-picker__callie:hover,
+.rotation-picker__plan:hover {
+  background: var(--card-muted);
+}
+
+.rotation-picker__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rotation-picker__title,
+.rotation-picker__name {
+  font-size: var(--text-callout);
+  font-weight: 500;
+}
+
+.rotation-picker__sub {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+.rotation-picker__days {
+  color: var(--accent-text);
+  font-size: var(--text-overline);
+  font-weight: 700;
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+.rotation-picker__chevron {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.rotation-picker__filters {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.rotation-picker__filters .chip .icon {
+  margin-right: var(--space-xs);
+}
+
+.rotation-picker__none {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+/* ---------- New plan from Callie ---------- */
+
+.rotation-callie__label {
+  display: block;
+  margin: 0 0 var(--space-sm) var(--label-indent-input);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+}
+
+.rotation-callie__hint {
+  margin: var(--space-sm) 0 0 var(--label-indent-input);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+
+.rotation-picker__search {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .rotation-picker .modal-dialog {
+    max-width: 35rem;
+  }
+}
+
+/* Phones: a smaller handle and tighter gaps, so the text keeps its width. */
+@media (max-width: 767.98px) {
+  .rotation-item {
+    gap: var(--space-sm);
+  }
+
+  .rotation-item__handle {
+    font-size: var(--icon-small);
+  }
+}
+
+/* Phones: a failed week's Try again sits under its text (Penpot Mobile · Rotation · Week failed). */
+@media (max-width: 767.98px) {
+  .rotation-item.is-failed {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: start;
+    column-gap: var(--space-sm);
+    row-gap: var(--space-sm);
+  }
+
+  .rotation-item.is-failed .rotation-item__action {
+    grid-column: 3;
+  }
+}

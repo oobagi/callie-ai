@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% comment %}
+Stand-in for a section that isn't built yet. The issue that builds the page replaces the
+view's template and keeps the route name.
+{% endcomment %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block topbar_title %}{{ page_title }}{% endblock %}
+{% block content %}
+  <c-page-header title="{{ page_title }}" />
+  <c-empty-state icon="hammer" title="{{ page_title }} is on the way">This page isn't built yet.</c-empty-state>
+{% endblock %}

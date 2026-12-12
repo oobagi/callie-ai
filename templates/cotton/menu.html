@@ -1,0 +1,19 @@
+{% comment %}
+A popover list of actions. On phones the same items show as a sheet from the bottom.
+  trigger   named slot: the control that opens it; give it
+            data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+  align     start (default) | end
+  up        opens above the trigger
+  label     accessible name for the list
+  title     heading and close button shown only when it opens as a sheet on phones
+The slot holds <c-menu-item> rows.
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars align="start" :up="False" label="" title="" class="" />
+<div class="menu {% if up %}dropup{% else %}dropdown{% endif %} {{ class }}" {{ attrs }}>
+  {{ trigger }}
+  <ul class="dropdown-menu{% if align == 'end' %} dropdown-menu-end{% endif %}"{% if label %} aria-label="{{ label }}"{% endif %}>
+    {% if title %}<li class="menu__sheet-head"><span class="menu__sheet-grabber" aria-hidden="true"></span><span class="menu__sheet-title">{{ title }}</span><button type="button" class="menu__sheet-close" aria-label="Close"><c-icon name="x" /></button></li>{% endif %}
+    {{ slot }}
+  </ul>
+</div>

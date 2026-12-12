@@ -1,0 +1,6 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}Anything you'd rather not eat?{% endblock %}
+{% block prompt_body %}Optional. Avoided when practical.{% endblock %}
+{% block fields %}
+  {% include "onboarding/fields/dislikes.html" %}
+{% endblock %}

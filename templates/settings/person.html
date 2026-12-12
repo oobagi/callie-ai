@@ -1,0 +1,74 @@
+{% extends "settings/_edit.html" %}
+{% block fields %}
+  <c-input name="name" label="Name" value="{{ values.name }}" placeholder="Name" maxlength="80" autocomplete="off" error="{{ errors.name }}" />
+  <div class="setting-row">
+    <div class="setting-row__text">
+      <label class="setting-row__title" for="id_portion">Portion size</label>
+      <span class="setting-row__sub" id="portion-label">1 is a standard adult serving.</span>
+    </div>
+    <c-number-stepper name="portion" value="{{ values.portion }}" label="Portion size" min="0.25" max="5" step="0.25" :fraction="True" error="{{ errors.portion_size }}" />
+  </div>
+  <c-onboarding.field-error id="id_portion_error" message="{{ errors.portion_size }}" />
+
+  <div class="settings-subhead">
+    <h2 class="settings-subhead__title">{% if person %}{{ values.name|default:person.name }}'s food rules{% else %}Their food rules{% endif %}</h2>
+    <p class="settings-hint">Added on top of the household's. Household musts always apply.</p>
+  </div>
+
+  <div class="settings-fieldset">
+    <fieldset class="chip-group"{% if errors.diet %} aria-describedby="diet_error"{% endif %}>
+      <legend class="form-label">Diet</legend>
+      {% for entry in values.diet %}
+        <c-chip name="diet" value="{{ entry.name }}" selected="1" class="chip--{{ entry.tone }}" data-strict-toggle="{{ forloop.counter0 }}">{{ entry.name }}</c-chip>
+      {% endfor %}
+      <c-onboarding.chip-add name="diet_new" action="add-diet" label="Add an eating pattern" text="{% if values.diet %}Add{% else %}Add a pattern{% endif %}" placeholder="Like pescatarian" />
+    </fieldset>
+    <c-onboarding.field-error id="diet_error" message="{{ errors.diet }}" />
+    {% if values.diet %}
+      <div class="strict-list" data-strict-list>
+      <ul class="list-card">
+        {% for entry in values.diet %}
+          <li class="list-card__row strict-row" data-strict-row="{{ forloop.counter0 }}">
+            <span class="strict-row__name" id="strict-label-{{ forloop.counter0 }}">{{ entry.name }}</span>
+            <c-segmented-tabs labelledby="strict-label-{{ forloop.counter0 }}" compact>
+              <c-segmented-tab name="strict-{{ entry.name }}" value="must" checked="{% if entry.firm %}1{% endif %}">Must</c-segmented-tab>
+              <c-segmented-tab name="strict-{{ entry.name }}" value="prefer" checked="{% if not entry.firm %}1{% endif %}">Prefer</c-segmented-tab>
+            </c-segmented-tabs>
+          </li>
+        {% endfor %}
+      </ul>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="settings-fieldset">
+    <fieldset class="chip-group" data-panel="person"{% if errors.allergens %} aria-describedby="allergens_error"{% endif %}>
+      <legend class="form-label">Allergens and exclusions</legend>
+      <c-chip name="none" value="1" selected="{% if values.none %}1{% endif %}" data-none-chip>None known</c-chip>
+      {% for name in values.allergens %}
+        <c-chip name="allergens" value="{{ name }}" selected="1" class="chip--coral" data-allergen-chip>{{ name }}</c-chip>
+      {% endfor %}
+      <c-onboarding.chip-add name="allergen_new" action="add-allergens" label="Add a food to avoid" placeholder="Like shellfish" />
+    </fieldset>
+    {% if not values.none and not values.allergens %}<p class="settings-hint">Not answered yet. Pick No allergies if there aren't any.</p>{% endif %}
+    <c-onboarding.field-error id="allergens_error" message="{{ errors.allergens }}" />
+  </div>
+
+  <fieldset class="chip-group">
+    <legend class="form-label">Dislikes</legend>
+    {% include "settings/_chosen_chips.html" with names=values.dislikes field="dislikes" %}
+    <c-onboarding.chip-add name="dislike_new" action="add-dislikes" label="Add a food" text="Add a food" placeholder="Like olives" />
+  </fieldset>
+
+  {% if person and not is_owner %}
+    <button type="button" class="settings-danger-row" data-bs-toggle="modal" data-bs-target="#remove-person-{{ member_id }}">
+      <c-icon name="trash" /><span>Remove {{ person.name }}</span>
+    </button>
+  {% endif %}
+{% endblock %}
+{% block save_label %}{% if person %}Save{% else %}Add person{% endif %}{% endblock %}
+{% block more_overlays %}
+  {% if person and not is_owner %}
+    {% include "settings/_remove_person.html" with name=person.name member_id=member_id %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,1168 @@
+/*
+ * Planner: Today and Calendar (#35). Sizes follow the Penpot "Planner" boards.
+ * Phone: week strip, Callie Summary, cook day, Up next, the day's meals, the day's plans. Desktop (992+): week grid, then
+ * the day's meals beside the summary and the next cook day.
+ */
+
+/* ---------- Shared pieces ---------- */
+
+.meal-thumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-muted);
+  color: var(--text-tertiary);
+}
+
+.meal-thumb--sm {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--space-sm);
+  font-size: var(--icon-small);
+}
+
+.meal-thumb--md {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--icon-standard);
+}
+
+.meal-thumb--photo {
+  width: 100%;
+  height: 7rem;
+  font-size: var(--icon-large);
+}
+
+.pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.pill--thaw,
+.pill--warning {
+  background: var(--warning-muted);
+}
+
+.pill--warning .icon {
+  color: var(--macro-fats);
+}
+
+/* ---------- Plan bar ---------- */
+
+.plan-bar {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  margin-inline: var(--space-sm);
+  border-radius: var(--radius-full);
+  /* The tint sits on solid surface so a tinted day cell behind it can't dim the name. */
+  background: linear-gradient(var(--primary-muted), var(--primary-muted)), var(--surface);
+}
+
+.plan-bar--from-last {
+  margin-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.plan-bar--into-next {
+  margin-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.plan-bar__link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-sm);
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.plan-bar__link:hover {
+  color: var(--accent-text);
+}
+
+.plan-bar__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-bar__icon,
+.plan-bar__edge {
+  flex: none;
+}
+
+.plan-bar__chevron {
+  flex: none;
+  font-size: 0.625rem;
+  -webkit-text-stroke: 0.5px;
+}
+
+/* A bar running into next week puts its chevron at the far end. */
+.plan-bar--into-next .plan-bar__chevron {
+  margin-left: auto;
+}
+
+.plan-bar--md {
+  height: 1.625rem;
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.plan-bar--md .plan-bar__icon {
+  font-size: 0.875rem;
+}
+
+.plan-bar__more {
+  position: absolute;
+  top: 50%;
+  left: calc(100% * var(--plan-bar-offset) / var(--plan-bar-span) + var(--space-sm));
+  transform: translateY(-50%);
+}
+
+.plan-bar__plus {
+  display: inline-flex;
+  align-items: center;
+  height: 1.375rem;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--accent-text);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.plan-bar__menu {
+  min-width: 15rem;
+  padding: var(--space-md) var(--space-sm);
+}
+
+.plan-bar__menu-title {
+  margin: 0 var(--space-sm) var(--space-sm);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+}
+
+.plan-bar__plan {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-sm);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.plan-bar__plan:hover {
+  background: var(--surface-pressed);
+  color: var(--text-primary);
+}
+
+.plan-bar__plan > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-bar__plan-name {
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+}
+
+.plan-bar__plan-range {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+/* ---------- Phone week strip ---------- */
+
+/* Seven equal day links: 48x70 at 360, 52x70 at 390, 58x70 at 430. */
+.week-strip {
+  display: flex;
+  padding-top: var(--space-xs);
+  margin-inline: calc(-1 * var(--space-xs));
+}
+
+.week-strip__day {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.week-strip__pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 2.75rem;
+  padding: var(--space-sm) 0;
+  border-radius: var(--radius-lg);
+}
+
+.week-strip__weekday {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.week-strip__date {
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: 600;
+}
+
+.week-strip__day.is-past .week-strip__date {
+  color: var(--text-tertiary);
+}
+
+.week-strip__day.is-today .week-strip__weekday,
+.week-strip__day.is-today .week-strip__date {
+  color: var(--accent-text);
+}
+
+.week-strip__day:hover .week-strip__pill {
+  background: var(--surface-pressed);
+}
+
+.week-strip__day.is-selected .week-strip__pill {
+  background: var(--primary);
+}
+
+.week-strip__day.is-selected .week-strip__weekday,
+.week-strip__day.is-selected .week-strip__date {
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+/* The mark keeps its row on days with nothing, so the strip never changes height. */
+.week-strip__mark {
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+}
+
+.week-strip__mark--meals {
+  width: 0.375rem;
+  background: var(--accent-text);
+}
+
+/* Amber mixed toward the text color: 3.7:1 on the light background, 10:1 on dark. */
+.week-strip__mark--cook {
+  width: 1rem;
+  background: color-mix(in srgb, var(--macro-fats) 70%, var(--text-primary));
+}
+
+/* ---------- Desktop week grid ---------- */
+
+.week-grid {
+  display: none;
+}
+
+/* ---------- Callie Summary ---------- */
+
+.callie-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.callie-summary__mascot {
+  flex: none;
+  width: 4rem;
+  height: auto;
+  margin-top: var(--space-xs);
+}
+
+/* The chef hat sits level with the bubble's top edge. */
+.callie-summary__mascot--cooking {
+  margin-top: 0;
+}
+
+.callie-summary__bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+/* The tail points at Callie. */
+.callie-summary__bubble::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  left: -0.4375rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-left: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  transform: rotate(45deg);
+}
+
+.callie-summary__line,
+.callie-summary__title,
+.callie-summary__sub {
+  margin: 0;
+}
+
+.callie-summary__line {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.callie-summary__line a {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25rem;
+}
+
+.callie-summary__title {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 600;
+}
+
+.callie-summary__sub {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.callie-summary__action {
+  margin-top: var(--space-md);
+  width: 100%;
+}
+
+/* ---------- The day ---------- */
+
+.planner-day {
+  display: flex;
+  flex-direction: column;
+}
+
+.planner-day__main {
+  display: flex;
+  flex-direction: column;
+}
+
+.callie-summary--phone {
+  margin-top: var(--space-xl);
+}
+
+.planner-day__next {
+  margin-top: var(--space-xl);
+}
+
+.meal-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.meal-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-row);
+}
+
+.meal-card__slot,
+.meal-row__slot {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: var(--text-overline);
+  line-height: var(--leading-overline);
+  font-weight: var(--weight-overline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+.meal-card__slot {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.meal-card__title {
+  margin: 0;
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: 700;
+}
+
+.meal-card__title a,
+.meal-row__title {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.meal-card__title a:hover,
+.meal-row__title:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.meal-card__meta {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.meal-card__macros {
+  margin: var(--space-md) 0 0;
+}
+
+.meal-card__eaters,
+.meal-row__eaters {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+/* The selected day's cook day and plans (phone). Desktop shows them in the week grid. */
+.day-cook,
+.day-plans__plan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  min-height: 2.75rem;
+  padding: var(--space-lg);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.day-cook:hover,
+.day-plans__plan:hover {
+  color: var(--text-primary);
+}
+
+.day-cook {
+  margin-top: var(--space-xl);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.day-cook__icon,
+.day-plans__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-lg);
+  font-size: var(--icon-standard);
+}
+
+.day-cook__icon {
+  background: var(--warning-muted);
+  color: var(--macro-fats);
+}
+
+.day-plans__icon {
+  background: var(--card-muted);
+  color: var(--accent-text);
+}
+
+.day-cook__text,
+.day-plans__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.day-cook__title,
+.day-plans__name {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.day-cook__meta,
+.day-plans__range {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.day-cook__chevron,
+.day-plans__chevron {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--icon-small);
+}
+
+.day-plans {
+  margin-top: var(--space-xl);
+}
+
+.day-plans__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.day-plans__list {
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.day-plans__list li + li {
+  border-top: 1px solid var(--divider);
+}
+
+.planner-day__heading {
+  margin-top: var(--space-xl);
+}
+
+.planner-day__title {
+  margin: 0;
+  font-size: var(--text-title-2);
+  line-height: var(--leading-title-2);
+  font-weight: 700;
+}
+
+.planner-day__title-desktop,
+.planner-day__date {
+  display: none;
+}
+
+.meal-list {
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.meal-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+}
+
+.meal-row + .meal-row,
+.meal-list__add {
+  border-top: 1px solid var(--divider);
+}
+
+/* The phone shows this meal in the Up next card instead. */
+.meal-row--up-next {
+  display: none;
+}
+
+.meal-row--up-next + .meal-row {
+  border-top: 0;
+}
+
+.meal-row .meal-thumb {
+  border-radius: var(--space-sm);
+}
+
+.meal-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.meal-row__title {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: 500;
+}
+
+.meal-equipment .pill {
+  max-width: 100%;
+  margin-top: var(--space-xs);
+  border-radius: var(--radius-lg);
+}
+
+.meal-row__menu {
+  flex: none;
+}
+
+.meal-row__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--text-subhead);
+}
+
+.meal-row__more:hover {
+  background: var(--surface-pressed);
+}
+
+.meal-list__add a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  color: var(--accent-text);
+  font-size: var(--text-subhead);
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.planner-day__side {
+  display: none;
+}
+
+.planner-day__nothing,
+.planner-empty,
+.planner-day--empty,
+.planner-day--empty .planner-day__main {
+  flex: 1 0 auto;
+}
+
+.planner-empty .state__text,
+.planner-day__nothing .state__text {
+  max-width: 19rem;
+}
+
+/* ---------- Desktop ---------- */
+
+@media (min-width: 992px) {
+  .week-strip,
+  .day-cook,
+  .day-plans,
+  .callie-summary--phone,
+  .planner-day__next,
+  .planner-empty {
+    display: none;
+  }
+
+  .week-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  .week-grid--empty {
+    min-height: 35rem;
+  }
+
+  .week-grid__col {
+    grid-row: 1 / -1;
+  }
+
+  .week-grid__col + .week-grid__col {
+    border-left: 1px solid var(--border);
+  }
+
+  .week-grid__col.is-cook {
+    background: var(--warning-muted);
+  }
+
+  .week-grid__head {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    height: 2.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: var(--text-footnote);
+    line-height: var(--leading-footnote);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .week-grid__head:hover {
+    color: var(--text-primary);
+  }
+
+  .week-grid__head.is-selected {
+    border-bottom: 2px solid var(--primary);
+    color: var(--accent-text);
+  }
+
+  .week-grid__bars {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    height: 1.625rem;
+    margin-top: var(--space-sm);
+  }
+
+  .calendar-day {
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+    padding: var(--space-md) var(--space-sm) var(--space-lg);
+  }
+
+  .meal-chip,
+  .cook-chip {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .meal-chip:hover,
+  .cook-chip:hover {
+    border-color: var(--text-tertiary);
+    color: var(--text-primary);
+  }
+
+  .meal-chip.is-past {
+    opacity: 0.5;
+  }
+
+  .meal-chip__text,
+  .cook-chip__text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .meal-chip__slot,
+  .cook-chip__label {
+    color: var(--text-secondary);
+    font-size: var(--text-overline);
+    line-height: var(--leading-overline);
+  }
+
+  .meal-chip__title,
+  .cook-chip__time {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    font-weight: 600;
+  }
+
+  .meal-chip__eaters,
+  .meal-chip__warning {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--text-secondary);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .meal-chip__warning .icon {
+    color: var(--macro-fats);
+  }
+
+  .cook-chip__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--space-sm);
+    background: var(--warning);
+    color: var(--on-primary);
+    font-size: var(--icon-small);
+  }
+
+  .week-grid__empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: var(--space-xl) var(--space-xxl);
+    background: var(--surface);
+    transform: translate(-50%, -50%);
+  }
+
+  .week-grid__empty .state {
+    padding: 0;
+  }
+
+  .planner-day {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    align-items: start;
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+  }
+
+  .planner-day__heading {
+    margin-top: var(--space-xs);
+  }
+
+  .planner-day__title-phone {
+    display: none;
+  }
+
+  .planner-day__title-desktop {
+    display: inline;
+  }
+
+  .planner-day__date {
+    display: block;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-subhead);
+    line-height: var(--leading-subhead);
+  }
+
+  .meal-row--up-next {
+    display: flex;
+  }
+
+  .meal-row--up-next + .meal-row {
+    border-top: 1px solid var(--divider);
+  }
+
+  .planner-day__nothing {
+    flex: none;
+    padding-top: var(--space-xxxl);
+  }
+
+  .planner-day__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xxl);
+    margin-top: var(--space-xs);
+  }
+
+  .today-nutrition__details {
+    color: var(--accent-text);
+    font-size: var(--text-subhead);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .today-nutrition__details:hover {
+    text-decoration: underline;
+  }
+
+  .planner-section-title {
+    margin: 0 0 var(--space-md);
+    font-size: var(--text-title-2);
+    line-height: var(--leading-title-2);
+    font-weight: 700;
+  }
+
+}
+
+/* ---------- Cook Day Card (#194): Next cook day and the cook chip's popover ---------- */
+
+.cook-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.cook-card--plain {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.cook-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.date-tile {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-lg);
+  background: var(--card-muted);
+}
+
+.date-tile__month {
+  color: var(--text-secondary);
+  font-size: var(--text-overline);
+  line-height: var(--leading-overline);
+  font-weight: 700;
+}
+
+.date-tile__day {
+  font-size: var(--text-title-3);
+  line-height: 1.25rem;
+  font-weight: 700;
+}
+
+.cook-card__day,
+.cook-card__meta,
+.cook-card__more {
+  margin: 0;
+}
+
+.cook-card__day {
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: 600;
+}
+
+.cook-card__meta,
+.cook-card__more {
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+/* One row per recipe, outlined like a list (design rule: 1px border, faint row lines). */
+.cook-card__recipes {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  list-style: none;
+}
+
+.cook-card__recipes li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.cook-card__recipes li + li {
+  border-top: 1px solid var(--divider);
+}
+
+.cook-card__recipes-more {
+  color: var(--text-secondary);
+}
+
+.cook-card__recipe {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.cook-card__recipe-meta {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.cook-card__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+/* Round 6px dot centered on the line, text 20px in (Penpot). */
+.cook-card__steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cook-card__steps li::before {
+  content: "";
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+
+.cook-card__steps span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cook-card__more {
+  margin: var(--space-sm) 0 0 var(--space-row);
+}
+
+.cook-card__open {
+  width: 100%;
+  margin-top: var(--space-lg);
+}
+
+.cook-chip-host {
+  position: relative;
+}
+
+.cook-chip-host > .cook-chip {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- Meal popups (#60) ---------- */
+
+.pill--clash {
+  background: var(--error-muted);
+  color: var(--error);
+}
+
+button.pill {
+  border: 0;
+  cursor: pointer;
+}
+
+button.pill:hover {
+  filter: brightness(0.96);
+}
+
+/* Above the Ask Callie dock (1030). */
+.meal-popup {
+  --bs-dropdown-zindex: 1040;
+  --bs-dropdown-min-width: 0;
+  width: 23.75rem;
+  max-width: calc(100vw - 2 * var(--space-lg));
+  padding: var(--space-xl);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-dialog);
+  white-space: normal;
+}
+
+.meal-popup__title {
+  margin: 0 0 var(--space-md);
+  font-size: var(--text-title-3);
+  line-height: var(--leading-title-3);
+  font-weight: 600;
+}
+
+.meal-popup__body {
+  margin: 0 0 var(--space-lg);
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.meal-popup .selection-list {
+  margin-bottom: var(--space-lg);
+}
+
+.meal-popup__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.meal-popup__actions--row {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+@media (max-width: 767.98px) {
+  .meal-popup {
+    width: auto;
+    max-width: none;
+    box-shadow: 0 0 0 100vmax var(--overlay);
+  }
+
+  .meal-popup__actions--row > * {
+    flex: 1;
+  }
+}
+
+@media (min-width: 992px) {
+  .meal-popup-host > .meal-chip {
+    width: 100%;
+    font: inherit;
+    text-align: left;
+  }
+
+  .meal-chip--clash {
+    border-color: var(--error);
+  }
+
+  .meal-chip__warning--clash .icon {
+    color: var(--error);
+  }
+}

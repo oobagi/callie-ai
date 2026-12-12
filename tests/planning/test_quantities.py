@@ -6,11 +6,16 @@ from django.template import Context, Engine
 from planning.services.quantities import (
     COUNT,
     MASS,
+    METRIC,
+    US,
     VOLUME,
     DimensionMismatch,
     Quantity,
     QuantityError,
+    display_units,
     format_quantity,
+    parse_quantity,
+    split_quantity,
 )
 
 
@@ -41,13 +46,25 @@ from planning.services.quantities import (
         # US volume
         ("2.5", VOLUME, "us", "0.51 tsp"),
         ("5", VOLUME, "us", "1 tsp"),
+        ("13.8", VOLUME, "us", "2.8 tsp"),  # just under 1 tbsp
         ("14.7867648", VOLUME, "us", "1 tbsp"),
+        ("55", VOLUME, "us", "3.7 tbsp"),  # just under 1/4 cup
         ("30", VOLUME, "us", "2 tbsp"),
         ("59.15", VOLUME, "us", "0.25 cup"),
         ("240", VOLUME, "us", "1 cup"),
         ("500", VOLUME, "us", "2.1 cups"),
-        ("946.36", VOLUME, "us", "32 fl oz"),
-        ("1000", VOLUME, "us", "34 fl oz"),
+        # US volume stays in cups up to 16 cups (#96)
+        ("922.7", VOLUME, "us", "3.9 cups"),  # just under 4 cups
+        ("946.352946", VOLUME, "us", "4 cups"),
+        ("1000", VOLUME, "us", "4.2 cups"),  # just over 4 cups
+        ("2000", VOLUME, "us", "8.5 cups"),  # the issue's example
+        ("3785.411784", VOLUME, "us", "16 cups"),
+        # Then quarts, then gallons from 4 gallons
+        ("3786", VOLUME, "us", "4 qt"),  # just over 16 cups
+        ("4000", VOLUME, "us", "4.2 qt"),
+        ("10000", VOLUME, "us", "11 qt"),
+        ("15141.647136", VOLUME, "us", "4 gal"),
+        ("20000", VOLUME, "us", "5.3 gal"),
         # Counts stay counts in both systems
         ("3", COUNT, "metric", "3"),
         ("3", COUNT, "us", "3"),
@@ -152,7 +169,8 @@ def test_tag_accepts_quantity(engine):
     [
         ("14.7", VOLUME, "1 tbsp"),  # 2.98 tsp rounds to 3 tsp
         ("58.9", VOLUME, "0.25 cup"),  # 3.98 tbsp rounds to 4 tbsp
-        ("946", VOLUME, "32 fl oz"),  # 3.998 cups rounds to 4 cups
+        ("3780", VOLUME, "16 cups"),  # 15.98 cups stays in cups at 16 cups
+        ("15100", VOLUME, "4 gal"),  # 15.96 qt rounds to 16 qt
     ],
 )
 def test_rounding_up_moves_to_next_unit(amount, dimension, expected):
@@ -166,3 +184,89 @@ def test_tag_loads_from_installed_planning_app():
         Context({"amount": Decimal("1000"), "display_units": "us"})
     )
     assert out == "2.2 lb"
+
+
+# Parsing typed amounts (recipe edit form)
+
+
+@pytest.mark.parametrize(
+    ("text", "dimension", "base"),
+    [
+        ("250 g", MASS, "250"),
+        ("1.5 kg", MASS, "1500"),
+        ("2 oz", MASS, "56.69904625"),
+        ("1 lb", MASS, "453.59237"),
+        ("2oz", MASS, "56.69904625"),
+        ("60 mL", VOLUME, "60"),
+        ("1 L", VOLUME, "1000"),
+        ("1/4 cup", VOLUME, "59.1470591250"),
+        ("¼ cup", VOLUME, "59.1470591250"),
+        ("1 1/2 cups", VOLUME, "354.882354750"),
+        ("1½ tsp", VOLUME, "7.393382390625"),
+        ("2 fl oz", VOLUME, "59.1470591250"),
+        ("3", COUNT, "3"),
+        ("½", COUNT, "0.5"),
+        ("1,000 g", MASS, "1000"),
+    ],
+)
+def test_parse_quantity(text, dimension, base):
+    assert parse_quantity(text, dimension).amount == Decimal(base)
+
+
+@pytest.mark.parametrize(
+    ("text", "dimension"),
+    [
+        ("2", MASS),
+        ("2 cups", MASS),
+        ("2 g", VOLUME),
+        ("lots", COUNT),
+        ("0 g", MASS),
+        ("", COUNT),
+        ("1 2 cups", VOLUME),
+        ("2 3", COUNT),
+        ("1/2 1/2 cup", VOLUME),
+        ("1.5 1/2 cup", VOLUME),
+        ("1 2 3/4 cup", VOLUME),
+        ("\u00b2 1/2", COUNT),
+    ],
+)
+def test_parse_quantity_rejects(text, dimension):
+    with pytest.raises(QuantityError):
+        parse_quantity(text, dimension)
+
+
+@pytest.mark.parametrize("units", [METRIC, US])
+@pytest.mark.parametrize("amount", ["56.7", "7.5", "226.8", "1500", "30"])
+def test_formatted_text_parses_back_in_the_same_dimension(units, amount):
+    for dimension in (MASS, VOLUME):
+        shown = format_quantity(Decimal(amount), dimension, units)
+        assert parse_quantity(shown, dimension).dimension == dimension
+
+
+@pytest.mark.parametrize(
+    ("amount", "dimension", "units", "expected"),
+    [
+        ("2.5", COUNT, METRIC, ("2.5", "")),
+        ("1100", MASS, METRIC, ("1.1", "kg")),
+        ("236.5882365", VOLUME, US, ("1", "cups")),
+        ("473.176473", VOLUME, US, ("2", "cups")),
+    ],
+)
+def test_split_quantity_uses_the_unit_tables_symbols(amount, dimension, units, expected):
+    assert split_quantity(Decimal(amount), dimension, units) == expected
+
+
+def test_one_cup_still_formats_singular():
+    assert format_quantity(Decimal("236.5882365"), VOLUME, US) == "1 cup"
+
+
+def test_display_units_lists_the_ladder_smallest_first():
+    assert [symbol for symbol, _ in display_units(VOLUME, US)] == [
+        "tsp",
+        "tbsp",
+        "cups",
+        "qt",
+        "gal",
+    ]
+    assert display_units(MASS, METRIC)[1] == ("kg", Decimal(1000))
+    assert display_units(COUNT, US) == []

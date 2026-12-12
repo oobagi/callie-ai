@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+The plan page for a saved plan, draft, or dated plan (docs/experience.md#pages,
+docs/library.md#editing). Built from partials: _actions.html (Undo, More, Place or Remove),
+_edit_bar.html (a dated plan's changes, Undo, History, Save to library), _meals.html, _prep.html,
+_groceries.html, _side.html, _history.html, and the popups in _popups.html. Meal edits open from
+each meal's menu (cotton/plans/meal_row.html) and load from views_plan.py.
+{% endcomment %}
+{% block title %}{{ page.name }}{% endblock %}
+{% block topbar_start %}
+  {% if dated %}
+    <c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Planner" href="{{ planner_url }}" />
+  {% else %}
+    <c-button variant="secondary" size="sm" icon="chevron-left" label="Back to Saved plans" href="{% url 'planning:saved_plans' %}" />
+  {% endif %}
+{% endblock %}
+{% block topbar_title %}{{ page.name }}{% endblock %}
+{% block topbar_subtitle %}{{ page.subtitle }}{% endblock %}
+{% block topbar_actions %}{% include "plans/_actions.html" with place="bar" %}{% endblock %}
+{% block dock %}<c-ask-dock placeholder="Ask Callie about this plan..." desktop_placeholder="Ask Callie to change this plan..." />{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/plans.css' %}"><link rel="stylesheet" href="{% static 'css/pages/plan_edit.css' %}"><link rel="stylesheet" href="{% static 'css/pages/place.css' %}">{% endblock %}
+{% block messages %}{% include "plans/_toasts.html" %}{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {% if dated %}
+        <li><a href="{{ planner_url }}">Planner</a></li>
+      {% else %}
+        <li><a href="{% url 'planning:saved_plans' %}">Saved plans</a></li>
+      {% endif %}
+      <li><span aria-current="page">{{ page.name }}</span></li>
+    </ol>
+  </nav>
+  <header class="plan-header">
+    <div class="plan-header__text">
+      <h1 class="plan-header__title">{{ page.name }}</h1>
+      <p class="plan-header__summary">
+        {% if removed %}<span class="plan-badge">Removed</span>{% elif not dated and plan.is_draft %}<span class="plan-badge plan-badge--draft">Draft</span>{% elif not dated and plan.is_archived %}<span class="plan-badge">Archived</span>{% endif %}
+        {% if breaks_restrictions %}<span class="plan-badge plan-badge--warning"><c-icon name="triangle-exclamation-point" />Check diet</span>{% endif %}
+        {% if dated %}{{ page.range_label }}{% else %}{{ plan.days }} day{{ plan.days|pluralize }}{% endif %}
+      </p>
+    </div>
+    <div class="plan-header__actions">{% include "plans/_actions.html" with place="header" %}</div>
+  </header>
+  {% if dated %}
+    {% include "plans/_edit_bar.html" %}
+  {% elif not plan.is_draft and not plan.is_archived %}
+    {% url 'planning:plan_place' plan.pk as place_url %}
+    <c-button variant="primary" size="md" icon="calendar-plus" href="{{ place_url }}?next={{ request.path|urlencode }}" hx-get="{{ place_url }}?next={{ request.path|urlencode }}" hx-target="#place-dialog-body" hx-push-url="false" class="plan-place-phone">Place</c-button>
+  {% endif %}
+
+  <c-segmented-tabs label="Plan sections" class="plan-tabs" data-plan-tabs="">
+    <c-segmented-tab name="section" value="meals" checked="1">Meals</c-segmented-tab>
+    <c-segmented-tab name="section" value="prep">Prep</c-segmented-tab>
+    <c-segmented-tab name="section" value="groceries">Groceries</c-segmented-tab>
+  </c-segmented-tabs>
+
+  <div class="plan-layout" data-callie-refresh="plan">
+    <div class="plan-layout__main">
+      <section class="plan-panel" id="plan-meals" data-plan-panel="meals" aria-label="Meals">{% include "plans/_meals.html" %}</section>
+      <section class="plan-panel" id="plan-prep" data-plan-panel="prep" aria-label="Prep">{% include "plans/_prep.html" %}</section>
+      <section class="plan-panel" id="plan-groceries" data-plan-panel="groceries" aria-label="Groceries">{% include "plans/_groceries.html" %}</section>
+    </div>
+    <aside class="plan-layout__side" aria-label="About this plan">
+      {% include "plans/_side.html" %}
+      {% include "plans/_history.html" %}
+    </aside>
+  </div>
+{% endblock %}
+{% block overlays %}{% include "plans/_popups.html" %}<div id="plan-edit"></div>{% if not dated %}{% include "planning/place/_dialog.html" %}{% endif %}{% endblock %}
+{% block extra_js %}<script src="{% static 'js/plans.js' %}" defer></script><script src="{% static 'js/plan_edit.js' %}" defer></script>{% endblock %}

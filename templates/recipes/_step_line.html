@@ -1,0 +1,18 @@
+<li class="line step-row{% if form.DELETE.value %} is-removed{% endif %}" data-formset-row{% if form.DELETE.value %} hidden{% endif %}>
+  <span class="step-row__number" aria-hidden="true"></span>
+  <div class="line__fields step-row__fields">
+    <label class="visually-hidden" for="{{ form.text.auto_id }}">Step</label>
+    {{ form.text }}
+    <div class="step-row__minutes">
+      <label for="{{ form.active_minutes.auto_id }}">Active</label>{{ form.active_minutes }}
+      <label for="{{ form.hands_off_minutes.auto_id }}">Hands-off</label>{{ form.hands_off_minutes }}
+      <span class="t-secondary">min</span>
+    </div>
+    {{ form.key }}
+  </div>
+  <span hidden>{{ form.DELETE }}</span>
+  <button type="button" class="line__remove" data-formset-remove aria-label="Remove step"><c-icon name="x" /></button>
+  {% if form.errors %}
+    <div class="line__errors" role="alert">{% for field in form %}{% for error in field.errors %}<span>{{ error }}</span>{% endfor %}{% endfor %}</div>
+  {% endif %}
+</li>

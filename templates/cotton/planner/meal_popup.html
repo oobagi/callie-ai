@@ -1,0 +1,67 @@
+{% comment %}
+Meal popup (#60; Penpot "Clash popover", "Diet warning", "Fridge life warning"): what to do
+about a meal that shares its slot with another plan's meal, or that has a warning. A popover by
+the meal on desktop; on phones the Menu's sheet styles make it a sheet.
+  item     a planning.views.MealItem
+  warning  one of item.warnings to explain; without it the popup resolves the clash
+  align    start (default) | end
+  trigger  named slot: the control that opens it; give it data-bs-toggle="dropdown",
+           data-bs-auto-close="outside", and aria-expanded="false"
+Clash choices post to planning:meal_clash; Add a cook day posts to planning:meal_cook_day.
+A warning popup on a saved meal ends with Remove from planner (#195), which posts to
+planning:meal_remove. Draft meals (no plan yet) get neither Remove nor Add a cook day.
+{% endcomment %}
+<c-vars item :warning="None" align="start" class="" />
+<div class="menu dropdown meal-popup-host {{ class }}">
+  {{ trigger }}
+  <div class="dropdown-menu meal-popup{% if align == 'end' %} dropdown-menu-end{% endif %}">
+    {% if warning %}
+      <h2 class="meal-popup__title">{{ warning.title }}</h2>
+      <p class="meal-popup__body">{% if warning.missing_equipment %}<c-equipment-warning :items="warning.missing_equipment" />{% else %}{{ warning.body }}{% endif %}</p>
+      <div class="meal-popup__actions">
+        {% if warning.fix_day and item.meal.plan_id %}
+          <form method="post" action="{% url 'planning:meal_cook_day' item.meal.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="day" value="{{ warning.fix_day|date:'Y-m-d' }}">
+            <input type="hidden" name="revision" value="{{ item.meal.plan.revision }}">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <c-button type="submit" size="md" class="w-100">Add a cook day</c-button>
+          </form>
+        {% endif %}
+        <c-button variant="{% if warning.fix_day and item.meal.plan_id %}secondary{% else %}primary{% endif %}" size="md" href="{{ warning.ask_url }}" class="w-100">Ask Callie</c-button>
+        {% if item.meal.plan_id %}<c-button variant="secondary" size="md" href="{% url 'planning:dated_plan' item.meal.plan_id %}" class="w-100">Edit meal</c-button>{% endif %}
+      </div>
+      {% if item.meal.plan_id %}
+      <form method="post" action="{% url 'planning:meal_remove' item.meal.pk %}" class="meal-popup__remove">
+        {% csrf_token %}
+        <input type="hidden" name="revision" value="{{ item.meal.plan.revision }}">
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <c-button type="submit" variant="ghost" size="md" icon="trash" class="btn-danger-label w-100">Remove from planner</c-button>
+      </form>
+      {% endif %}
+    {% else %}
+      <form method="post" action="{% url 'planning:meal_clash' item.meal.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% for meal in item.clash_existing %}<input type="hidden" name="seen" value="{{ meal.pk }}">{% endfor %}
+        {% for meal in item.clash_new %}<input type="hidden" name="seen" value="{{ meal.pk }}">{% endfor %}
+        <h2 class="meal-popup__title">Two meals in this slot</h2>
+        <p class="meal-popup__body">
+          {% for meal in item.clash_existing %}{{ meal.recipe_version.title }} ({{ meal.plan.name }}){% if not forloop.last %}, {% endif %}{% endfor %}
+          and
+          {% for meal in item.clash_new %}{{ meal.recipe_version.title }} ({{ meal.plan.name }}){% if not forloop.last %}, {% endif %}{% endfor %}
+          are both on {{ item.meal.date|date:"D, M j" }} {{ item.slot_label|lower }}.
+        </p>
+        <div class="selection-list" role="radiogroup" aria-label="What to keep">
+          <c-selection-row name="choice" value="keep_existing" title="Keep existing">Remove {% for meal in item.clash_new %}{{ meal.recipe_version.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</c-selection-row>
+          <c-selection-row name="choice" value="replace" title="Replace">Remove {% for meal in item.clash_existing %}{{ meal.recipe_version.title }}{% if not forloop.last %}, {% endif %}{% endfor %}</c-selection-row>
+          <c-selection-row name="choice" value="keep_both" title="Keep both" :selected="True">Both meals stay in the slot</c-selection-row>
+        </div>
+        <div class="meal-popup__actions meal-popup__actions--row">
+          <c-button variant="secondary" size="md" data-popup-close="">Cancel</c-button>
+          <c-button type="submit" size="md">Apply</c-button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>

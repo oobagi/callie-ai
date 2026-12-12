@@ -1,0 +1,10 @@
+{% comment %}
+One row in a menu: a link with `href`, otherwise a button.
+  icon     a Lucide name (see cotton/icon.html)
+  danger   red label for destructive actions
+Never pass user text through a `:` attribute: extra attributes print in {{ attrs }} unescaped.
+{% endcomment %}
+<c-vars href="" icon="" type="button" :danger="False" :filled="False" class="" />
+<li>
+  <{% if href %}a href="{{ href }}"{% else %}button type="{{ type }}"{% endif %} class="dropdown-item{% if danger %} dropdown-item--danger{% endif %} {{ class }}" {{ attrs }}>{% if icon %}<c-icon name="{{ icon }}" :filled="filled" />{% endif %}<span>{{ slot }}</span></{% if href %}a{% else %}button{% endif %}>
+</li>

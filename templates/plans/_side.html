@@ -1,0 +1,27 @@
+{% load plans %}
+<section class="plan-side" aria-labelledby="glance-title">
+  <div class="plan-side__head">
+    <div>
+      <h2 class="plan-side__title" id="glance-title">At a glance</h2>
+      <p class="plan-side__sub">For {{ people }} {% if people == 1 %}person{% else %}people{% endif %}</p>
+    </div>
+  </div>
+  <ul class="list-card glance-list" role="list">
+    {% for cook in cook_days %}
+      <li class="glance-row"><c-icon name="flame" /><span class="glance-row__label">{{ cook.label }}</span><span class="glance-row__value">{{ cook.minutes|duration }}</span></li>
+    {% empty %}
+      <li class="glance-row"><c-icon name="flame" /><span class="glance-row__label">No cook day yet</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% if equipment %}
+  <section class="plan-side" aria-labelledby="equipment-title">
+    <div class="plan-side__head">
+      <div>
+        <h2 class="plan-side__title" id="equipment-title">Equipment</h2>
+        {% if not equipment|missing_count %}<p class="plan-side__sub">You have all {{ equipment|length }}</p>{% endif %}
+      </div>
+    </div>
+    <c-equipment-group :tiles="equipment" class="list-card equipment-grid" />
+  </section>
+{% endif %}

@@ -37,9 +37,10 @@ household-private recipes.
 
 - RecipeVersion is immutable. Editing a seed or saved recipe creates a new household-private
   version; seeds never change for other households.
-- Meals keep the version they were placed with. New placements and AI picks use the latest
-  version.
-- Favorites point at the recipe and open its latest version.
+- Meals keep the version they were placed with. New placements and AI picks use the
+  household's current version: its own newest edit if it has one, else the newest seed
+  version. A seed update never hides a household's own edit.
+- Favorites point at the recipe and open its current version for the household.
 
 ## Starter collection
 

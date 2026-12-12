@@ -1,0 +1,6 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}First, tell me about your household.{% endblock %}
+{% block prompt_body %}Units only change how amounts look.{% endblock %}
+{% block fields %}
+  {% include "onboarding/fields/household.html" %}
+{% endblock %}

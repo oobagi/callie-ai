@@ -1,0 +1,24 @@
+{% comment %}
+Rotation Item (Penpot "Rotation Item"): the plan's picture, its name, and "Nov 16–22 · This week".
+  row     a rotation.page_views.Row
+  handle  shows the drag handle (the Rotation page; Past weeks has none)
+The default slot is the trailing action: Review, Try again, or the row menu.
+{% endcomment %}
+{% load static %}
+<c-vars row :handle="False" class="" />
+<div class="rotation-item{% if row.dim %} is-dim{% endif %}{% if row.failed %} is-failed{% endif %} {{ class }}">
+  {% if handle %}<span class="rotation-item__handle" aria-hidden="true"><c-icon name="grip-vertical" /></span>{% endif %}
+  {% if row.is_callie or not row.entry %}
+    <span class="rotation-item__thumb rotation-item__thumb--callie" aria-hidden="true"><img src="{% static 'img/callie-tight.png' %}" width="36" height="31" alt=""></span>
+  {% elif row.version %}
+    <c-recipe-thumb :version="row.version" class="rotation-item__thumb" />
+  {% else %}
+    <span class="recipe-thumb recipe-thumb--row rotation-item__thumb" aria-hidden="true"><c-icon name="notebook-text" /></span>
+  {% endif %}
+  <div class="rotation-item__text">
+    {% if row.open_url and not handle %}<a class="rotation-item__name" href="{{ row.open_url }}">{{ row.name }}</a>{% else %}<span class="rotation-item__name">{{ row.name }}</span>{% endif %}
+    <span class="rotation-item__week">{{ row.week }}{% if row.status %} · {{ row.status }}{% endif %}</span>
+    {% if row.failed and row.run.reason %}<span class="rotation-item__reason">{{ row.run.reason }}</span>{% endif %}
+  </div>
+  {% if slot.strip %}<div class="rotation-item__action">{{ slot }}</div>{% endif %}
+</div>

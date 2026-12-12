@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% comment %}
+Django renders this with an empty context (no request or user), so it shows no nav and links
+by path.
+{% endcomment %}
+{% block title %}Something went wrong{% endblock %}
+{% block nav %}{% endblock %}
+{% block dock %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+  <c-empty-state icon="triangle-exclamation-point" title="Something went wrong" level="1">
+    Your saved plans and lists are safe. Try again in a moment.
+    <c-slot name="actions">
+      <c-button variant="primary" size="xs" href="{% url 'planning:planner' %}">Back to Planner</c-button>
+      <a class="btn btn-secondary btn-xs" href="">Try again</a>
+    </c-slot>
+  </c-empty-state>
+{% endblock %}

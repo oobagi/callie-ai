@@ -1,0 +1,1 @@
+{% if rotation_run.result == "draft_waiting" %}{{ rotation_week }} draft is <a href="{{ rotation_url }}">ready to review</a>.{% else %}Couldn't make {{ rotation_week_lower }} plan.{% if rotation_reason %} {{ rotation_reason }}.{% endif %} <a href="{{ rotation_url }}">Try again</a>.{% endif %}

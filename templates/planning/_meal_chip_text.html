@@ -1,0 +1,8 @@
+<c-meal-thumb size="sm" kind="{{ item.meal.recipe_version.recipe.kind }}" />
+<span class="meal-chip__text">
+  <span class="meal-chip__slot">{{ item.slot_label }}</span>
+  <span class="meal-chip__title">{{ item.title }}</span>
+  {% if item.eaters %}<span class="meal-chip__eaters"><c-icon name="user" />{{ item.eaters }}</span>{% endif %}
+  {% if item.clash %}<span class="meal-chip__warning meal-chip__warning--clash"><c-icon name="layers" />Clash</span>{% endif %}
+  {% for warning in item.warnings %}<span class="meal-chip__warning">{% if warning.missing_equipment %}<c-equipment-warning :items="warning.missing_equipment" :compact="True" />{% else %}<c-icon name="triangle-exclamation-point" />{{ warning.label }}<span class="visually-hidden">: {{ warning.text }}</span>{% endif %}</span>{% endfor %}
+</span>

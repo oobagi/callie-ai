@@ -17,7 +17,7 @@ Django table split may differ as long as these contracts hold.
 
 | Entity | Purpose and relationships |
 | --- | --- |
-| Household | Owner User; timezone, display units, theme, planning goals, cook days, Effort (low, medium, high), owned equipment, onboarding progress. |
+| Household | Owner User; timezone, display units, theme, planning goals, cook days, Effort (low, medium, high), owned equipment, onboarding progress, AI plan (free trial or demo, [AI limits](ai.md#limits)). |
 | HouseholdMember | Household; name, portion size, preferences/exclusions; `is_owner` (the account holder's own profile, exactly one per household). |
 | Ingredient | Name, aliases, category, unit dimension (mass, volume, or count), exclusion tags. Shared catalog, or household-only when created for an AI recipe. Optional nutrient values (kcal, carbs, protein, fat per 100 g, 100 mL, or 1 count) with FDC ID and portion weight; shared catalog only ([Nutrition](nutrition.md#data-source)). |
 | Equipment | Shared list of equipment; each household marks what it has. |
@@ -39,7 +39,7 @@ Django table split may differ as long as these contracts hold.
 | GenerationRun | Household, actor; kind (new plan, agent turn, rotation run), conversation for agent turns, request snapshot, state, draft, tool-call log (tool, arguments, result), a pending confirmation if any, models, tokens, cost, latency, error summary, cancel flag. |
 | Conversation | Household; the Callie chat's message history, trimmed to a bounded window. |
 | ConnectedAgent | Household + OAuth client; name, scope (read, or read and write), last used, revoked. |
-| Rotation | Household (one per household); on/off, the Monday it was turned on. |
+| Rotation | Household (one per household); on/off, the Monday it was turned on; after a row edit, the week and row the order follows on from (anchor week, anchor position). |
 | RotationEntry | Rotation + position; either a PlanTemplate or a Callie request (prompt, days, meals) for a fresh draft. |
 | RotationRun | Rotation + week start (unique together); skipped flag; result (placed, skipped, draft waiting, not approved, failed; a draft still waiting when its week ends becomes not approved); `meal_plan` (one-to-one, nullable) and `generation_run` (nullable) for what it made. |
 
@@ -71,7 +71,7 @@ The M4 migration creates these relationships before downstream services use them
 
 - Store metric: grams, millilitres, and counts, as decimals.
 - Display follows the household setting. Metric shows g/kg and mL/L. US shows mass as oz/lb and
-  volume as cups/tbsp/tsp/fl oz. Conversion and rounding happen only at display time.
+  volume as tsp/tbsp/cups (cups up to 16), then qt and gal. Conversion and rounding happen only at display time.
 - No mass↔volume conversion and no ingredient densities. Counts stay counts.
 - Quantities merge only within one dimension; an amount in an incompatible unit stays a separate
   line.

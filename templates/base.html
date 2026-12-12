@@ -1,0 +1,88 @@
+{% load static django_bootstrap5 django_htmx run_status %}
+{% comment %}
+Blocks for pages:
+  title            text before " · Callie AI" in the tab title
+  meta             extra tags in the head
+  extra_css        page stylesheets (static/css/pages/<area>.css)
+  body_class       classes on the body
+  nav              the whole nav shell; override with nothing for focused flows
+  topbar_start     phone top bar, left: the menu button, or a back link on detail pages
+  topbar_title     phone top bar title
+  topbar_subtitle  phone top bar line under the title ("Serves 4")
+  topbar_actions   phone top bar, right: page controls such as week buttons
+  dock             the Ask Callie dock. Detail pages swap in their own placeholder; pages
+                   without the dock in Penpot (Not found) empty it
+  main_class       "page--wide" (grids, the default) or "page--narrow" (reading and forms)
+  messages         toasts from django.contrib.messages
+  run_status       the household's plan run in the shell (#223). Pages that show it inline pass
+                   their surface ({% run_status_pill "planner" %}); the run's own pages empty it
+  content          the page
+  footer           the site footer (signed-out pages)
+  overlays         dialogs, sheets, and menus that sit over the page
+  callie           the Callie panel (signed in). Views set `callie_context` for the chip and
+                   the IDs each message carries; the Callie page renders it open
+  extra_js         page scripts (static/js/<area>.js)
+Views set `nav_section` (planner, shopping, recipes, rotation, nutrition, settings) to
+highlight the current section.
+{% endcomment %}
+<!doctype html>
+<html lang="en" data-bs-theme="{{ theme|default:'light' }}"{% if user.is_authenticated %} data-theme-locked{% endif %}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Meal prep, planned{% endblock %} · Callie AI</title>
+    {% block meta %}{% endblock %}
+    <link rel="icon" href="{% static 'img/callie-64.png' %}">
+    <link rel="preload" href="{% static 'fonts/inter-4.1-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <script src="{% static 'js/theme.js' %}"></script>
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% if user.is_authenticated %}<link rel="stylesheet" href="{% static 'css/chat.css' %}">{% endif %}
+    {% block extra_css %}{% endblock %}
+    {% htmx_script %}
+  </head>
+  <body class="{% if user.is_authenticated %}app{% else %}site{% endif %} {% block body_class %}{% endblock %}" hx-headers='{"x-csrftoken": "{{ csrf_token }}"}'>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {% block nav %}
+      {% if user.is_authenticated %}
+        <c-sidebar :user="user" :current="nav_section" />
+        <c-top-bar>
+          <c-slot name="start">{% block topbar_start %}<c-button variant="secondary" size="sm" icon="menu" label="Menu" data-bs-toggle="offcanvas" data-bs-target="#nav-menu" aria-controls="nav-menu" />{% endblock %}</c-slot>
+          <c-slot name="title">{% block topbar_title %}{% endblock %}</c-slot>
+          <c-slot name="subtitle">{% block topbar_subtitle %}{% endblock %}</c-slot>
+          <c-slot name="actions">{% block topbar_actions %}{% endblock %}</c-slot>
+        </c-top-bar>
+        <c-nav-menu :user="user" :current="nav_section" />
+      {% else %}
+        <c-navbar />
+      {% endif %}
+    {% endblock %}
+    <main id="main" class="page {% block main_class %}page--wide{% endblock %}" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+    {% block dock %}
+      {% if user.is_authenticated %}<c-ask-dock :section="nav_section" />{% endif %}
+    {% endblock %}
+    {% block footer %}
+      {% if not user.is_authenticated %}<c-site-footer />{% endif %}
+    {% endblock %}
+    {# Each toast is its own live region (role status or alert), so the stack is not one. #}
+    <div class="toast-stack">
+      {% block messages %}
+        {% for message in messages %}
+          <c-toast :tone="message.level_tag">{{ message }}</c-toast>
+        {% endfor %}
+      {% endblock %}
+      {% block run_status %}{% if user.is_authenticated %}{% run_status_pill %}{% endif %}{% endblock %}
+    </div>
+    {% block overlays %}{% endblock %}
+    {% block callie %}
+      {% if user.is_authenticated and household_role != "child" %}<c-chat.panel section="{{ nav_section }}" title="{{ page_title }}" :context="callie_context" />{% endif %}
+    {% endblock %}
+    {% bootstrap_javascript %}
+    <script src="{% static 'js/base.js' %}" defer></script>
+    {% if user.is_authenticated %}<script src="{% static 'js/callie.js' %}" defer></script>{% endif %}
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

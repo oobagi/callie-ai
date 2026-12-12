@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Nutrition (#68, docs/nutrition.md). Frames: Desktop and Mobile · Nutrition, their Everyone
+boards, and the Nothing planned, No data, and Not on any meals states.
+{% endcomment %}
+{% block title %}Nutrition{% endblock %}
+{% block topbar_title %}Nutrition{% endblock %}
+{% block topbar_subtitle %}{{ range_label }}{% endblock %}
+{% block topbar_actions %}
+  <c-button variant="secondary" size="sm" icon="chevron-left" label="Previous week" href="{{ previous_url }}" />
+  <c-button variant="secondary" size="sm" icon="chevron-right" label="Next week" href="{{ next_url }}" />
+{% endblock %}
+{% block main_class %}page--narrow page--section nutrition-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/nutrition.css' %}">{% endblock %}
+{% block content %}
+  <c-page-header title="Nutrition" summary="{{ range_label }}" data-callie-refresh="plan household">
+    <c-date-nav label="{{ week_label }}" prev_href="{{ previous_url }}" next_href="{{ next_url }}" pill />
+  </c-page-header>
+
+  {% if state == "nothing_planned" %}
+    <c-empty-state icon="chart-pie" class="nutrition-state state--page" title="Nothing planned this week">
+      Plan the week to see its totals.
+      <c-slot name="actions">
+        <c-button size="xs" href="{{ generate_url }}">Plan a new week</c-button>
+        <c-button variant="secondary" size="xs" href="{{ place_url }}">Place a saved plan</c-button>
+      </c-slot>
+    </c-empty-state>
+  {% elif state == "no_data" %}
+    <c-empty-state icon="database" class="nutrition-state state--page" title="No nutrition data for this week yet">
+      None of this week's recipes have USDA ingredient data, so there's nothing to add up.
+    </c-empty-state>
+  {% else %}
+    <c-segmented-tabs label="Whose nutrition" links class="nutrition-tabs">
+      {% for tab in tabs %}
+        <c-segmented-tab href="{{ tab.url }}" checked="{% if tab.selected %}1{% endif %}">{{ tab.label }}</c-segmented-tab>
+      {% endfor %}
+    </c-segmented-tabs>
+
+    {% if state == "not_on_meals" %}
+      <c-empty-state icon="user" class="nutrition-state state--page">
+        <c-slot name="title">{% if is_you %}You aren't on any meals this week{% else %}{{ selected_name }} isn't on any meals this week{% endif %}</c-slot>
+        {% if is_you %}Add yourself to a meal on the planner to see your numbers here.{% else %}Add {{ selected_name }} to a meal on the planner to see {{ selected_name }}'s numbers here.{% endif %}
+        <c-slot name="actions"><c-button size="xs" href="{{ planner_url }}">Open planner</c-button></c-slot>
+      </c-empty-state>
+    {% elif state == "eater_no_data" %}
+      <c-empty-state icon="database" class="nutrition-state state--page" title="No nutrition data for this week yet">
+        None of these recipes have USDA ingredient data, so there's nothing to add up.
+      </c-empty-state>
+    {% else %}
+      <section class="nutrition-section" aria-labelledby="average-title" data-callie-refresh="plan household">
+        <c-section-header title="Daily average" id="average-title" />
+        {% if is_everyone %}
+          <c-nutrition.eater-rows :rows="eater_rows" />
+        {% else %}
+          <div class="nutrition-card" data-callie-item="average">
+            <p class="average-kcal"><span class="average-kcal__number">{{ average.kcal_shown|floatformat:"0g" }}</span> <span class="average-kcal__unit">kcal a day</span></p>
+            <c-nutrition.split :split="average_split" :percent="True" />
+          </div>
+        {% endif %}
+      </section>
+
+      {% if not is_everyone %}
+        <section class="nutrition-section" aria-labelledby="by-day-title" data-callie-refresh="plan household">
+          <c-section-header title="Calories by day" id="by-day-title" />
+          <div class="nutrition-card day-chart">
+            <ul class="macro-legend macro-legend--small" role="list" aria-hidden="true">
+              <li class="macro-legend__item"><span class="macro-dot macro--carbs"></span>Carbs</li>
+              <li class="macro-legend__item"><span class="macro-dot macro--protein"></span>Protein</li>
+              <li class="macro-legend__item"><span class="macro-dot macro--fat"></span>Fat</li>
+            </ul>
+            <ol class="day-chart__days" role="list">
+              {% for day in chart %}
+                <li class="day-chart__day" data-callie-item="day-{{ forloop.counter }}">
+                  <div class="day-chart__plot">
+                    {% if day.counted %}<span class="day-chart__kcal">{{ day.kcal|floatformat:"0g" }}</span>{% endif %}
+                    <div class="day-chart__stack" style="--height: {{ day.height }}" aria-hidden="true">
+                      {% for part in day.segments %}<span class="macro--{{ part.key }}" style="flex-grow: {{ part.width }}"></span>{% endfor %}
+                    </div>
+                  </div>
+                  <span class="day-chart__label">{{ day.label }}<span class="visually-hidden">: {% if day.counted %}{{ day.kcal|floatformat:"0g" }} kcal{% else %}no counted meals{% endif %}</span></span>
+                </li>
+              {% endfor %}
+            </ol>
+          </div>
+        </section>
+      {% endif %}
+
+      <section class="nutrition-section" aria-labelledby="top-title" data-callie-refresh="plan household">
+        <c-section-header title="Highest in calories" id="top-title" />
+        <ol class="list-card top-list" role="list">
+          {% for row in top %}
+            <li class="top-row" data-callie-item="top-{{ row.version.pk }}">
+              <c-recipe-thumb :version="row.version" class="top-row__thumb" />
+              <div class="top-row__text">
+                <a class="top-row__title" href="{% url 'catalog:recipe' row.version.recipe_id %}">{{ row.version.title }}</a>
+                <span class="top-row__meta">{{ row.meta }}</span>
+              </div>
+              <span class="top-row__kcal">{{ row.kcal|floatformat:"0g" }} kcal</span>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+
+      <footer class="nutrition-notes">
+        {% if partial_note %}<p>{{ partial_note }}</p>{% endif %}
+        <p>Estimates from USDA FoodData Central ingredient data. Not medical advice.</p>
+      </footer>
+    {% endif %}
+  {% endif %}
+{% endblock %}

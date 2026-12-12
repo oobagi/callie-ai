@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Callie plan · Settings{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back" href="{% url 'accounts:settings' %}" />{% endblock %}
+{% block topbar_title %}Callie plan{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
+{% block content %}
+  <div class="settings-page settings-page--form settings-page--plan">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'accounts:settings' %}">Settings</a></li>
+        <li aria-current="page">Callie plan</li>
+      </ol>
+    </nav>
+    <header class="settings-header"><h1 class="t-large-title settings-page__title">Callie plan</h1></header>
+    <p class="settings-lead settings-lead--muted">$20/month. Free while Callie is in testing. Nobody is charged.</p>
+
+    <section class="settings-group" aria-labelledby="plan-includes">
+      <c-section-header title="What it includes" id="plan-includes" />
+      <ul class="list-card">
+        <li class="settings-check"><c-icon name="check" />{{ plans_per_week }} new plans a week</li>
+        <li class="settings-check"><c-icon name="check" />Ask Callie on every page</li>
+        <li class="settings-check"><c-icon name="check" />Rotation plans from Callie</li>
+      </ul>
+    </section>
+
+    <section class="settings-group" aria-labelledby="plan-week">
+      <c-section-header title="This week" id="plan-week" />
+      <ul class="list-card" data-callie-refresh="usage">
+        {% include "settings/_usage_meters.html" %}
+      </ul>
+    </section>
+
+    <section class="settings-group" aria-labelledby="plan-own">
+      <c-section-header title="Or bring your own" id="plan-own" />
+      <ul class="list-card">
+        <li><c-settings-row label="Use your own agent" value="Claude, ChatGPT, and other apps" class="settings-row--keep-label" href="{% url 'accounts:settings_agents' %}" /></li>
+      </ul>
+    </section>
+  </div>
+{% endblock %}

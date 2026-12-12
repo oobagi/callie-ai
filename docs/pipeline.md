@@ -254,7 +254,7 @@ issue's Result line; a change to one after merge needs a note to every consumer 
 | #7 | Worker, periodic-task registration, htmx polling pattern | #27, #42 |
 | #27 | `GenerationRun`; the shared `PlanRequest` schema in `ai/requests.py`; `start_run(household, kind, request)` and `start_run(..., wait=True)`; `record_usage(run, usage)`; agent factory that returns the test model when `AI_MODEL=test` and accepts a per-agent FunctionModel; `AI_TEST_DELAY_MS`; run states | #28, #57, #30, #31, #43, #64, #70 |
 | #28 | `build_snapshot(household, request)`, `shortlist(snapshot)`; consumes `PlanRequest` | #57 |
-| #30 | `draft_preview(run)`, `save_draft(run)`, `discard_draft(run)` | #36, #43, #31 |
+| #30 | `draft_preview(run)`, `save_draft(run, actor)`, `discard_draft(run, actor)` | #36, #43, #31 |
 | #31a, #31b | Shared tool set (read, plan edits, library and calendar, shopping, household, build a plan, heavy work, `read_nutrition`); turn Undo | #64, #65, #32 |
 | #64 | `Conversation`; `start_turn(conversation, text, context)`; confirm and cancel; `callie_budget_left(household)` | #66, #70u |
 | #70d | `delete_account` | #66b, #70u, #71 |
@@ -277,6 +277,12 @@ The only PRs that change models, strictly in this order. One open at a time.
 | M6 | #41 | `Rotation`, `RotationEntry`, `RotationRun`, and any missing planning field | Domain |
 | M7 | #64 | `Conversation`; turn fields on `GenerationRun` | AI |
 | M8 | #65a | `ConnectedAgent` (and the OAuth provider app) | Domain |
+| M9 | #44 | `Rotation.anchor_week`, `Rotation.anchor_position` (nullable or defaulted) | Domain |
+| M10 | #209 | `Household.ai_plan` (defaulted, additive) | AI |
+| M11 | #210 | `Membership`, `Invite` (new tables, additive) | Domain |
+
+M10 and M11 were added by the orchestrator for #209 and #210 after all nine slots were used;
+the next model PR takes M12.
 
 - A missing field rides the owning lane's next train slot, never a new slot. Missing planning
   fields ride M6.

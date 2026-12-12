@@ -1,0 +1,626 @@
+/* Settings (#58). Shares controls with onboarding.css (chips, steppers, rows, segmented). */
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.settings-page--overview {
+  gap: var(--space-xxl);
+}
+
+/* Edit pages are one 560 px column (Penpot), centered in the page. */
+.settings-page--form {
+  width: 100%;
+  max-width: 35rem;
+  margin-inline: auto;
+}
+
+.settings-page .breadcrumbs ol {
+  margin: 0;
+}
+
+.settings-page__title {
+  margin: 0;
+}
+
+.settings-page--overview .settings-page__title {
+  margin-bottom: calc(-1 * var(--space-sm));
+}
+
+.settings-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.settings-header .page-header__summary {
+  margin: 0;
+}
+
+.settings-group .section-header {
+  margin-bottom: var(--space-md);
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.settings-form > fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-form legend.form-label {
+  float: none;
+  margin-bottom: var(--space-xs);
+}
+
+.settings-page .strict-row__name {
+  font-weight: 600;
+}
+
+.settings-page .strict-row {
+  padding-block: var(--space-lg);
+}
+
+.settings-page .strict-list .list-card > li + li {
+  border-top: 0;
+}
+
+/* The per-person panels keep their legend for screen readers; the tabs already show it. */
+.settings-page .allergen-panel__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* People rows: the compact stepper (Penpot), so the remove button fits on a phone. */
+.settings-page .eater-row .stepper {
+  width: 8.75rem;
+}
+
+.settings-page .eater-row .stepper__input {
+  width: 2.5rem;
+}
+
+.settings-page .eater-row {
+  flex-wrap: nowrap;
+}
+
+.settings-page .eater-row__text {
+  min-width: 0;
+}
+
+/* On a 320 px phone the stepper moves under the name instead of covering it. */
+@media (max-width: 22.49rem) {
+  .settings-page .eater-row {
+    flex-wrap: wrap;
+  }
+
+  .settings-page .eater-row__text {
+    min-width: 5rem;
+  }
+}
+
+.settings-page .eater-row:has(.eater-row__errors) {
+  flex-wrap: wrap;
+}
+
+/* The separator before the current page stays regular gray. */
+.settings-page .breadcrumbs [aria-current="page"]::before {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.settings-hint {
+  margin: 0;
+  padding-inline: var(--space-lg);
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.settings-form > .settings-hint,
+.settings-fieldset > .settings-hint,
+.settings-form .chip-group + .settings-hint {
+  margin-top: calc(-1 * var(--space-md));
+}
+
+/* A field and its hint or error, kept as one block in the form's gap. */
+.settings-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.settings-fieldset > fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-fieldset > .settings-hint {
+  margin-top: 0;
+}
+
+.settings-subhead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  padding-inline: var(--space-lg);
+}
+
+.settings-subhead__title {
+  margin: 0;
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 600;
+}
+
+.settings-subhead .settings-hint {
+  padding: 0;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.settings-link {
+  display: inline-block;
+  margin-top: 0;
+  padding-inline: var(--space-lg);
+  color: var(--accent-text);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.settings-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Settings rows (c-settings-row) ---------- */
+
+/* The shared rules are in base.css; these are the Settings page extras. */
+.settings-row--add {
+  gap: var(--space-sm);
+  color: var(--accent-text);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+}
+
+.settings-row--add:hover {
+  color: var(--accent-text);
+}
+
+form.settings-row {
+  margin: 0;
+}
+
+/* Rows sit 52 px apart; the row line counts toward that. */
+.list-card > li + li > .settings-row {
+  min-height: calc(3.25rem - 1px);
+}
+
+/* Phones: no row lines inside the cards (Penpot mobile Settings). */
+@media (max-width: 991.98px) {
+  .settings-group .list-card > li + li {
+    border-top: 0;
+  }
+
+  .settings-group .list-card > li + li > .settings-row {
+    min-height: 3.25rem;
+  }
+}
+
+/* The dark mode switch is a submit button, so it works without JavaScript. */
+.settings-switch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 3.25rem;
+  height: 2rem;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--skeleton);
+  cursor: pointer;
+}
+
+.settings-switch__knob {
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: var(--radius-full);
+  background: var(--static-white);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease;
+}
+
+.settings-switch[aria-checked="true"] {
+  background: var(--primary);
+}
+
+.settings-switch[aria-checked="true"] .settings-switch__knob {
+  transform: translateX(1.25rem);
+}
+
+.settings-switch:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-switch__knob {
+    transition: none;
+  }
+}
+
+/* ---------- People ---------- */
+
+.settings-person-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.settings-person-link__name {
+  font-size: var(--text-callout);
+  font-weight: 600;
+}
+
+.settings-person-link:hover .settings-person-link__name {
+  text-decoration: underline;
+}
+
+a.add-row {
+  text-decoration: none;
+}
+
+.settings-danger-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 3.25rem;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  color: var(--error);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  text-align: left;
+}
+
+.settings-danger-row:hover {
+  background: var(--surface-pressed);
+}
+
+a.settings-danger-row {
+  text-decoration: none;
+}
+
+a.settings-danger-row:hover {
+  color: var(--error);
+}
+
+/* ---------- Plan and usage, Callie plan, Delete account (#70) ---------- */
+
+.settings-lead {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+}
+
+.settings-lead--muted {
+  color: var(--text-secondary);
+}
+
+.settings-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+/* Plan and usage rows: label and amount, the bar, then a note. */
+.usage-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+}
+
+.usage-meter__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.usage-meter__label {
+  font-weight: 600;
+}
+
+.usage-meter__value {
+  color: var(--text-secondary);
+  text-align: end;
+}
+
+.usage-meter__track {
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-pressed);
+  overflow: hidden;
+}
+
+.usage-meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+}
+
+.usage-meter__note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.usage-meter__note--small {
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+/* What the plan includes: a check and a line, 52 px a row. */
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 600;
+}
+
+.settings-check .icon {
+  flex: none;
+  color: var(--accent-text);
+  font-size: var(--icon-small);
+}
+
+/* What deleting removes: icon and line in one card, no row lines. */
+.settings-effects {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: var(--space-lg);
+  list-style: none;
+  border: var(--card-border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.settings-effects li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.settings-effects .icon {
+  flex: none;
+  margin-top: 0.0625rem;
+  color: var(--text-secondary);
+  font-size: var(--icon-small);
+}
+
+.settings-form .password-field {
+  margin-bottom: 0 !important;
+}
+
+/* ---------- Email sent ---------- */
+
+.settings-sent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.settings-sent__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 600;
+}
+
+.settings-sent__title .icon {
+  color: var(--accent-text);
+  font-size: 1.25rem;
+}
+
+.settings-sent p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* ---------- Phones: no page title (the top bar has it), stacked actions, Save first ---------- */
+
+@media (max-width: 991.98px) {
+  .settings-page__title,
+  .settings-header {
+    display: none;
+  }
+
+  .settings-page--overview {
+    gap: var(--space-xl);
+  }
+
+  .settings-form {
+    gap: var(--space-lg);
+  }
+
+  .settings-page--plan {
+    gap: var(--space-lg);
+  }
+
+  .settings-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: var(--space-sm);
+  }
+
+  .settings-actions .btn {
+    width: 100%;
+  }
+
+  /* Sheets stack their buttons, the action first (Penpot "Remove Halal?"). */
+  .settings-dialog .dialog__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .settings-dialog .dialog__actions > *,
+  .settings-dialog .dialog__actions .btn {
+    width: 100%;
+  }
+}
+
+/* Equipment: four tiles a row (Penpot Settings Equipment). */
+.settings-page .equipment-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ---------- Use your own agent and Connected agents (#67) ---------- */
+
+/* Icon Row (cotton/settings/icon_row.html): badge, title over detail, optional action. */
+/* A long value wraps beside its label instead of dropping under it (Penpot "Use your own agent"). */
+.settings-row--keep-label .settings-row__text {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.settings-row--keep-label .settings-row__label {
+  flex: none;
+}
+
+/* On a 320 px phone a long value goes under the label instead of squeezing into a column. */
+@media (max-width: 22.49rem) {
+  .settings-row--keep-label .settings-row__text {
+    flex-wrap: wrap;
+  }
+}
+
+.icon-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.icon-row:has(.icon-row__action) {
+  align-items: center;
+}
+
+.icon-row__badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-muted);
+  color: var(--accent-text);
+  font-size: 1rem;
+}
+
+.icon-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+
+.icon-row__title {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+  font-weight: 600;
+}
+
+.icon-row__detail {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.icon-row__action {
+  flex: none;
+}
+
+.icon-row__action .btn {
+  --bs-btn-padding-x: var(--space-lg);
+}
+
+.agents-url {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.agents-url__field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.agents-url__field .invalid-feedback:empty {
+  display: none;
+}
+
+.agents-url__copy {
+  flex: none;
+  --bs-btn-padding-x: var(--space-lg);
+}
+
+.agents-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+}
+
+.agent-list--empty .state {
+  padding: var(--space-xxl) var(--space-lg);
+}
+
+/* ---------- Members (#210) ---------- */
+
+.member-leave {
+  margin-top: var(--space-md);
+}

@@ -1,0 +1,33 @@
+{% extends "onboarding/base.html" %}
+{% block prompt_title %}Here's what I have. Look right?{% endblock %}
+{% block prompt_body %}{% if flagged %}{{ flagged|length|pluralize:"One thing needs,Some things need" }} a look: {{ flagged|join:", "|lower }}.{% else %}Tap any row to change it.{% endif %}{% endblock %}
+{% block fields %}
+  {% for title, rows in groups %}
+    <section class="review-group" aria-labelledby="review-{{ forloop.counter }}">
+      <c-section-header title="{{ title }}" id="review-{{ forloop.counter }}" />
+      <ul class="list-card">
+        {% for step, label, value, warnings in rows %}
+          <li>
+            <c-settings-row layout="stacked" label="{{ label }}" href="{% url 'accounts:onboarding_step' step %}?return=review" :warnings="warnings">
+              <c-slot name="value">
+                {% if step == 'cooking' and equipment %}
+                  <span class="equipment-inline">{% for item in equipment %}<c-equipment-label :item="item" />{% endfor %}</span><br>
+                {% endif %}
+                {{ value }}
+              </c-slot>
+            </c-settings-row>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+  <section class="review-group" aria-labelledby="review-rules">
+    <c-section-header title="What each person never eats" id="review-rules" summary="Everyone's rules plus each person's own. Must diets count too." />
+    <ul class="list-card">
+      {% for person in restrictions %}
+        <li><c-settings-row layout="stacked" label="{{ person.name }}" value="{{ person.rules|join:' · '|default:'Nothing firm' }}" /></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}
+{% block footer_actions %}<c-onboarding.footer label="Looks good" />{% endblock %}

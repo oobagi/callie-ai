@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+The invite link (#210, accounts.member_views.invite). Laid out like Connect agent: Callie's
+question, who is signed in, then the choice. `state` picks the version: invalid, visitor,
+wrong_email, unverified, already, member_elsewhere, owner_with_members, or ready. Names and emails are user text,
+so they only go in slots and plain output.
+{% endcomment %}
+{% block title %}{% if state == "invalid" %}Invite link expired{% else %}Join {{ household_phrase }}{% endif %}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/pages/onboarding.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/connect.css' %}">
+{% endblock %}
+{% block topbar_title %}Invite{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{# A sign-in step, like Connect agent: no Ask Callie dock. #}
+{% block dock %}{% endblock %}
+{% block content %}
+<div class="connect-agent">
+  {% if state == "invalid" %}
+    <c-callie-prompt title="That invite link didn't work">{{ problem }}</c-callie-prompt>
+    {% if user.is_authenticated %}
+      <c-button href="{% url 'planning:planner' %}">Open Planner</c-button>
+    {% else %}
+      <c-button href="{% url 'account_login' %}">Log in</c-button>
+    {% endif %}
+  {% else %}
+    <c-callie-prompt>
+      <c-slot name="heading">{% if inviter %}{{ inviter }} invited you to {{ household_phrase }}{% else %}You're invited to {{ household_phrase }}{% endif %}</c-slot>
+      {% if role == "child" %}As a child, you see the plan and recipes and check off shopping and prep.{% else %}As an adult, you plan meals, edit recipes and shopping, and ask Callie.{% endif %}
+    </c-callie-prompt>
+
+    {% if state == "visitor" %}
+      <form class="connect-agent__form" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="signup">
+        <c-form-error-summary :form="signup" title="We couldn't make your login." />
+        <c-input name="email" label="Email" type="email" value="{{ invite.email }}" readonly hint="The invite is for this address." />
+        <c-input :field="signup.name" autocomplete="name" />
+        <c-password-field :field="signup.password" label="Password" autocomplete="new-password" />
+        <div class="connect-agent__actions">
+          <c-button type="submit" class="connect-agent__allow">Create login and continue</c-button>
+          <c-button variant="ghost" href="{{ login_url }}">I have a login</c-button>
+        </div>
+      </form>
+    {% else %}
+      <form class="connect-agent__account" method="post" action="{% url 'account_logout' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ login_url }}">
+        <span class="connect-agent__email">Signed in as {{ user.email }}</span>
+        <button type="submit" class="connect-agent__switch">Not you?</button>
+      </form>
+
+      {% if state == "wrong_email" %}
+        <c-alert tone="error">This invite is for {{ invite.email }}. Log out, then log in with that email.</c-alert>
+      {% elif state == "unverified" %}
+        <form class="connect-agent__form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="verify">
+          <p class="connect-agent__note">Confirm {{ invite.email }} first. We'll email you a link. After you open it, come back to this invite.</p>
+          <div class="connect-agent__actions"><c-button type="submit" class="connect-agent__allow">Send confirm link</c-button></div>
+        </form>
+      {% elif state == "already" %}
+        <p class="connect-agent__note">You're already in {{ household_phrase }}.</p>
+        <c-button href="{% url 'planning:planner' %}">Open Planner</c-button>
+      {% elif state == "member_elsewhere" %}
+        <p class="connect-agent__note">You're in another household. Leave it in Settings first, then open this invite again.</p>
+        <c-button variant="secondary" href="{% url 'accounts:settings' %}#group-members">Open Settings</c-button>
+      {% elif state == "owner_with_members" %}
+        <p class="connect-agent__note">{{ owner_with_members }}</p>
+        <c-button variant="secondary" href="{% url 'accounts:settings' %}#group-members">Open Settings</c-button>
+      {% else %}
+        <form class="connect-agent__form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="join">
+          {% if owned_phrase %}
+            <p class="connect-agent__note">You'll switch to {{ household_phrase }}. Your own household, {{ owned_phrase }}, stays saved just as it is. Leave anytime in Settings to go back to it.</p>
+          {% else %}
+            <p class="connect-agent__note">You'll see {{ household_phrase }}'s plans, recipes, and shopping list. Leave anytime in Settings.</p>
+          {% endif %}
+          <div class="connect-agent__actions">
+            <c-button type="submit" class="connect-agent__allow">Join household</c-button>
+            <c-button variant="ghost" href="{% url 'planning:planner' %}">Not now</c-button>
+          </div>
+        </form>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

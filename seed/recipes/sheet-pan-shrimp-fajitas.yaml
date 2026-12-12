@@ -1,0 +1,58 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: sheet-pan-shrimp-fajitas
+title: Sheet pan shrimp fajitas
+kind: dish
+summary: Chili-lime shrimp roasted with peppers and onion, with corn tortillas.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [mexican]
+  category: [tacos]
+ingredients:
+  - {ingredient: shrimp-raw, amount: 680, unit: g}
+  - {ingredient: bell-pepper, amount: 3, unit: count}
+  - {ingredient: red-onion, amount: 1, unit: count}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: chili-powder, amount: 8, unit: g}
+  - {ingredient: ground-cumin, amount: 4, unit: g}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: corn-tortilla, amount: 12, unit: count}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: veg
+    text: Slice the peppers and onion and toss with half the oil, spices, and salt.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: roast-veg
+    text: Roast the vegetables on the sheet pan.
+    active_minutes: 1
+    hands_off_minutes: 12
+    after: [preheat, veg]
+  - id: shrimp
+    text: Toss the shrimp with the rest of the oil, spices, and salt.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: roast-shrimp
+    text: Add the shrimp to the pan and roast until pink and opaque.
+    active_minutes: 2
+    hands_off_minutes: 8
+    after: [roast-veg, shrimp]
+  - id: finish
+    text: Squeeze the lime over everything. Pack the tortillas separately.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [roast-shrimp]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the starter collection; not kitchen-tested.
+reviewed: true

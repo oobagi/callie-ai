@@ -1,0 +1,71 @@
+{% comment %}
+The page's popups. Each comes as a dialog (or the History drawer) for desktop and a sheet for
+phones; plans.js opens the one that fits the screen. Meal edits load into #plan-edit instead.
+{% endcomment %}
+{% if not dated %}
+  <c-dialog id="plan-rename-dialog" title="Edit name">
+    {% include "plans/_rename_form.html" with suffix="dialog" %}
+    <c-slot name="actions">
+      <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+      <c-button type="submit" variant="primary" size="md" form="plan-rename-form-dialog">Save</c-button>
+    </c-slot>
+  </c-dialog>
+  <c-sheet id="plan-rename-sheet" title="Edit name">
+    {% include "plans/_rename_form.html" with suffix="sheet" %}
+    <c-slot name="actions">
+      <c-button type="submit" variant="primary" size="md" form="plan-rename-form-sheet">Save</c-button>
+      <c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Cancel</c-button>
+    </c-slot>
+  </c-sheet>
+{% endif %}
+
+{% comment %}History: a drawer from the right on desktop (Penpot "Plan · History"), a sheet on phones.{% endcomment %}
+<div class="offcanvas offcanvas-end plan-drawer" id="plan-history-dialog" tabindex="-1" aria-labelledby="plan-history-dialog_title">
+  <div class="plan-drawer__header">
+    <h2 class="plan-drawer__title" id="plan-history-dialog_title">History</h2>
+    <c-button variant="secondary" size="sm" icon="x" label="Close" data-bs-dismiss="offcanvas" />
+  </div>
+  <div class="plan-drawer__body">{% include "plans/_history_list.html" %}</div>
+</div>
+<c-sheet id="plan-history-sheet" title="History">
+  {% include "plans/_history_list.html" %}
+  <c-slot name="actions"><c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Close</c-button></c-slot>
+</c-sheet>
+
+{% if dated and not removed %}
+  <c-dialog id="plan-remove-dialog" title="Remove {{ page.name }}?">
+    Takes it off {{ page.long_range }}. Its shopping checks and prep progress go too.
+    <c-slot name="actions">
+      <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+      <c-button type="submit" variant="danger" size="md" form="plan-remove">Remove</c-button>
+    </c-slot>
+  </c-dialog>
+  <c-sheet id="plan-remove-sheet" title="Remove {{ page.name }}?">
+    Takes it off {{ page.long_range }}. Its shopping checks and prep progress go too.
+    <c-slot name="actions">
+      <c-button type="submit" variant="danger" size="md" form="plan-remove">Remove</c-button>
+      <c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Cancel</c-button>
+    </c-slot>
+  </c-sheet>
+  <form id="plan-remove" method="post" action="{% url 'planning:dated_plan_remove' plan.pk %}" hidden>{% csrf_token %}</form>
+{% endif %}
+
+{% if in_rotation %}
+  <c-dialog id="plan-archive-dialog" title="Archive {{ plan.name }}?" data-plan-open="{% if confirm_archive %}1{% endif %}">
+    It also comes off your rotation. Weeks already on your planner stay.
+    <c-slot name="actions">
+      <c-button variant="secondary" size="md" data-bs-dismiss="modal">Cancel</c-button>
+      <c-button type="submit" variant="primary" size="md" form="plan-archive-confirm">Archive</c-button>
+    </c-slot>
+  </c-dialog>
+  <c-sheet id="plan-archive-sheet" title="Archive {{ plan.name }}?" data-plan-open="{% if confirm_archive %}1{% endif %}">
+    It also comes off your rotation. Weeks already on your planner stay.
+    <c-slot name="actions">
+      <c-button type="submit" variant="primary" size="md" form="plan-archive-confirm">Archive</c-button>
+      <c-button variant="secondary" size="md" data-bs-dismiss="offcanvas">Cancel</c-button>
+    </c-slot>
+  </c-sheet>
+  <form id="plan-archive-confirm" method="post" action="{% url 'planning:plan_archive' plan.pk %}" hidden>
+    {% csrf_token %}<input type="hidden" name="remove_from_rotation" value="1">
+  </form>
+{% endif %}

@@ -1,0 +1,70 @@
+{% comment %}
+The list for one calendar week: Add an item, the household's own items, then one section per
+cook date with its store sections and Bought. htmx swaps this whole block after each change.
+{% endcomment %}
+<div id="shopping-list" class="shop-list" data-callie-refresh="shopping">
+  {% if empty %}
+    <c-empty-state icon="shopping-basket" title="Nothing to buy yet" class="shop-empty state--page">
+      Put a plan on the calendar and its groceries show up here.
+      <c-slot name="actions">
+        <c-button variant="primary" size="xs" href="{% url 'planning:generate' %}">Plan a new week</c-button>
+        <c-button variant="secondary" size="xs" href="{% url 'planning:place' %}">Place a saved plan</c-button>
+      </c-slot>
+    </c-empty-state>
+  {% else %}
+    {% include "planning/shopping/add_form.html" with sheet=False %}
+
+    {% if custom or custom_bought %}
+      <section class="shop-day" aria-labelledby="shop-day-yours">
+        <h2 class="shop-day__title" id="shop-day-yours">Your items</h2>
+        {% if custom %}
+          <ul class="shop-items" role="list">
+            {% for row in custom %}<c-shopping.item :row="row" week="{{ week }}" />{% endfor %}
+          </ul>
+        {% endif %}
+        {% if custom_bought %}
+          <section class="shop-group shop-group--bought" aria-labelledby="shop-group-bought">
+            <div class="section-header">
+              <h3 class="section-header__title" id="shop-group-bought">Bought</h3>
+              {% if can_clear %}
+                <div class="section-header__action">
+                  {# Asks first (#shopping-clear); without JavaScript it clears directly. #}
+                  <form method="post" action="{% url 'planning:shopping_clear' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="week" value="{{ week }}">
+                    <button type="submit" class="shop-clear" data-bs-toggle="modal" data-bs-target="#shopping-clear">Clear bought</button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+            <ul class="shop-items" role="list">
+              {% for row in custom_bought %}<c-shopping.item :row="row" week="{{ week }}" />{% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% for day in days %}
+      <section class="shop-day" aria-labelledby="shop-day-{{ day.key }}">
+        <h2 class="shop-day__title" id="shop-day-{{ day.key }}">{{ day.weekday }}<span class="shop-day__date">, {{ day.date }}</span></h2>
+        {% for group in day.groups %}
+          <section class="shop-group" aria-labelledby="shop-group-{{ group.key }}">
+            <div class="section-header"><h3 class="section-header__title" id="shop-group-{{ group.key }}">{{ group.label }}</h3></div>
+            <ul class="shop-items" role="list">
+              {% for row in group.rows %}<c-shopping.item :row="row" week="{{ week }}" />{% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+        {% if day.bought %}
+          <section class="shop-group shop-group--bought" aria-labelledby="shop-group-{{ day.key }}-bought">
+            <div class="section-header"><h3 class="section-header__title" id="shop-group-{{ day.key }}-bought">Bought</h3></div>
+            <ul class="shop-items" role="list">
+              {% for row in day.bought %}<c-shopping.item :row="row" week="{{ week }}" />{% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      </section>
+    {% endfor %}
+  {% endif %}
+</div>

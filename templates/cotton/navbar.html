@@ -1,0 +1,16 @@
+{% comment %}
+Signed-out top bar: logo, Log in, Get started. About is in the footer.
+/login/ and /join/ are the paths in docs/accounts.md; #5 and #33 add the pages.
+{% endcomment %}
+<header class="navbar-site">
+  <div class="navbar-site__inner">
+    <a class="brand" href="{% url 'accounts:landing' %}" aria-label="Callie AI home">
+      {% load static %}<img src="{% static 'img/callie.png' %}" width="40" height="35" alt="">
+      <span class="brand__name">Callie AI</span>
+    </a>
+    <nav class="navbar-site__links" aria-label="Site">
+      <c-button variant="ghost" size="sm" href="{% url 'account_login' %}">Log in</c-button>
+      <c-button variant="primary" size="sm" href="{% url 'account_signup' %}">Get started</c-button>
+    </nav>
+  </div>
+</header>

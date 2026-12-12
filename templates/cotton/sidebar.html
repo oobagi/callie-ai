@@ -1,0 +1,9 @@
+{% comment %}Signed-in desktop nav: logo, the five sections, and the account avatar.{% endcomment %}
+<c-vars user current="" />
+<nav class="sidebar" aria-label="Main">
+  <a class="sidebar__logo" href="{% url 'planning:planner' %}" aria-label="Callie AI, go to the Planner">
+    {% load static %}<img src="{% static 'img/callie.png' %}" width="40" height="35" alt="">
+  </a>
+  <c-nav-links variant="rail" :current="current" />
+  <c-account-menu :user="user" />
+</nav>

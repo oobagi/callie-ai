@@ -12,11 +12,11 @@ SECRET = "s3cret-key-that-must-not-leak"
 DB_PASSWORD = "db-password-that-must-not-leak"
 
 GEODATA = {
-    "success": True,
     "ip": "203.0.113.7",
     "city": "Council Bluffs",
     "region": "Iowa",
-    "country": "United States",
+    "country": "US",
+    "country_name": "United States",
     "latitude": 41.26,
     "longitude": -95.86,
     "org": "Google LLC",
@@ -86,6 +86,18 @@ def test_server_info_survives_geodata_failure(client):
 
 
 @pytest.mark.django_db
+def test_server_info_treats_an_error_body_as_unavailable(client):
+    response = mock.MagicMock()
+    response.__enter__.return_value = response
+    response.read.return_value = json.dumps(
+        {"ip": "127.0.0.1", "error": True, "reason": "Reserved IP Address"}
+    ).encode()
+    with mock.patch("config.views.urllib.request.urlopen", return_value=response):
+        data = client.get("/server_info/").json()
+    assert data["server_geodata"] == {"error": "unavailable"}
+
+
+@pytest.mark.django_db
 def test_server_info_leaks_no_secrets(client, fake_geodata, settings, monkeypatch):
     settings.SECRET_KEY = SECRET
     monkeypatch.setitem(settings.DATABASES["default"], "PASSWORD", DB_PASSWORD)
@@ -120,3 +132,20 @@ def test_production_settings_defaults(settings):
     assert settings.SESSION_ENGINE == "django.contrib.sessions.backends.db"
     assert settings.CACHES["default"]["BACKEND"] == "django.core.cache.backends.db.DatabaseCache"
     assert settings.MIDDLEWARE[0] == "config.middleware.HealthCheckMiddleware"
+
+
+@pytest.mark.django_db
+def test_server_info_names_each_cloud_run_instance(client, fake_geodata, settings, monkeypatch):
+    from config import views
+
+    settings.INSTANCE_NAME = ""
+    monkeypatch.setenv("K_REVISION", "callie-web-00042-abc")
+    views._cloud_run_instance.cache_clear()
+    response = mock.MagicMock()
+    response.__enter__.return_value.read.return_value = b"0087244a80a1b2c3d4e5f6"
+    with mock.patch("config.views.urllib.request.urlopen", return_value=response) as urlopen:
+        assert client.get("/server_info/").json()["instance"] == (
+            "callie-web-00042-abc/0087244a80a1"
+        )
+    assert urlopen.call_args_list[0].args[0].get_header("Metadata-flavor") == "Google"
+    views._cloud_run_instance.cache_clear()

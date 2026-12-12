@@ -1,0 +1,9 @@
+<form class="favorite-form" method="post" action="{% url 'catalog:recipe_favorite' recipe.pk %}" hx-post="{% url 'catalog:recipe_favorite' recipe.pk %}" hx-swap="outerHTML">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next|default:request.get_full_path }}">
+  <input type="hidden" name="size" value="{{ size }}">
+  <input type="hidden" name="title" value="{{ title }}">
+  <button type="submit" class="favorite-toggle{% if size == 'sm' %} favorite-toggle--sm{% elif size == 'bar' %} favorite-toggle--bar{% endif %}" aria-pressed="{% if is_favorite %}true{% else %}false{% endif %}" aria-label="Favorite {{ title }}">
+    <c-icon name="heart" filled="{% if is_favorite %}1{% endif %}" />
+  </button>
+</form>

@@ -1,0 +1,17 @@
+<section id="recipe-results" class="recipe-results" aria-label="Recipes">
+  {% if cards %}
+    <ul class="recipe-grid" role="list">
+      {% for card in cards %}
+        <li><c-recipes.card :card="card" /></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <c-empty-state
+      icon="{% if query %}search{% elif show == 'favorites' %}heart{% elif show == 'mine' %}chef-hat{% else %}search{% endif %}"
+      title="{% if query %}No recipes match “{{ query }}”{% elif show == 'favorites' %}No favorites yet{% elif show == 'mine' %}No recipes of your own yet{% else %}No matches{% endif %}">
+      {% if query %}Try another word, or clear the search.{% elif show == "favorites" %}Tap the heart on a recipe to keep it here.{% elif show == "mine" %}Edit a recipe or write a new one, and it shows up here.{% else %}Try another filter.{% endif %}
+      {% if query or show != "all" %}<c-slot name="actions"><c-button variant="secondary" size="xs" href="{% url 'catalog:recipes' %}">Show all recipes</c-button></c-slot>{% endif %}
+    </c-empty-state>
+  {% endif %}
+</section>
+{% if request.htmx %}<p id="recipe-count" hx-swap-oob="innerHTML">{% include "recipes/_count.html" %}</p>{% endif %}

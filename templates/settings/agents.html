@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+Use your own agent (#67): the /mcp server URL, how to add it to Claude or ChatGPT, what each
+scope can do, and the connected agents with Revoke.
+{% endcomment %}
+{% block title %}{{ title }} · Settings{% endblock %}
+{% block topbar_start %}<c-button variant="secondary" size="sm" icon="chevron-left" label="Back" href="{% url 'accounts:settings' %}" />{% endblock %}
+{% block topbar_title %}Your own agent{% endblock %}
+{% block main_class %}page--narrow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/settings.css' %}">{% endblock %}
+{% block content %}
+  <div class="settings-page settings-page--form agents-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'accounts:settings' %}">Settings</a></li>
+        <li aria-current="page">{{ title }}</li>
+      </ol>
+    </nav>
+    <h1 class="t-large-title settings-page__title">{{ title }}</h1>
+    <p class="settings-lead settings-lead--muted">Use Claude or ChatGPT with your household. It runs on your own plan, so it doesn't use Callie's weekly limits.</p>
+
+    <div class="agents-url">
+      <c-input name="mcp_url" label="Server URL" value="{{ mcp_url }}" readonly spellcheck="false" class="agents-url__field" />
+      <button type="button" class="btn btn-secondary btn-md agents-url__copy" data-copy-target="id_mcp_url">Copy</button>
+    </div>
+
+    <div class="agents-block">
+      <section class="settings-group" aria-labelledby="group-connect">
+        <c-section-header title="How to connect" id="group-connect" />
+        <ul class="list-card">
+          <li><c-settings.icon-row icon="sparkles"><c-slot name="title">Claude</c-slot>Settings → Connectors → Add custom connector. Paste the URL.</c-settings.icon-row></li>
+          <li><c-settings.icon-row icon="message-circle"><c-slot name="title">ChatGPT</c-slot>Settings → Apps → Create. Paste the URL.</c-settings.icon-row></li>
+        </ul>
+      </section>
+      <p class="settings-hint">Then log in with your Callie account and pick what it can do.</p>
+    </div>
+
+    <section class="settings-group" aria-labelledby="group-scopes">
+      <c-section-header title="What it can do" id="group-scopes" />
+      <ul class="list-card">
+        <li><c-settings.icon-row icon="eye"><c-slot name="title">Read only</c-slot>Sees your household, plans, recipes, and lists.</c-settings.icon-row></li>
+        <li><c-settings.icon-row icon="pencil"><c-slot name="title">Read and write</c-slot>Can also make changes. Account changes always ask you first.</c-settings.icon-row></li>
+      </ul>
+    </section>
+
+    {% include "settings/_agents.html" %}
+  </div>
+  <template id="copied-toast"><c-toast tone="success">Server URL copied</c-toast></template>
+{% endblock %}
+{% block overlays %}{% include "settings/_revoke_agents.html" with back=request.path %}{% endblock %}
+{% block extra_js %}<script src="{% static 'js/agents.js' %}" defer></script>{% endblock %}

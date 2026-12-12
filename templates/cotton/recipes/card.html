@@ -1,0 +1,24 @@
+{% comment %}
+One recipe in the grid: title, time and yield, private badge, and the favorite toggle.
+  card   a RecipeCard from catalog.services.recipes
+{% endcomment %}
+{% load quantities recipes %}
+<c-vars card />
+<article class="recipe-card">
+  <c-recipe-thumb size="tile" kind="{{ card.recipe.kind }}" class="recipe-card__art" />
+  <div class="recipe-card__text">
+    <h2 class="recipe-card__title"><a class="recipe-card__link" href="{% url 'catalog:recipe' card.recipe.pk %}">{{ card.version.title }}</a></h2>
+    <p class="recipe-card__meta">
+      {% if card.total_minutes %}{{ card.total_minutes }} min · {% endif %}{% if card.recipe.kind == "component" %}Makes {% quantity card.version.yield_amount card.version.yield_unit|unit_dimension %}{% else %}Serves {{ card.version.yield_amount|floatformat:"-2" }}{% endif %}
+    </p>
+    {% if card.is_private or card.missing_equipment %}
+      <p class="recipe-card__tags">
+        {% if card.is_private %}<c-status-pill tone="green" icon="user">Your copy</c-status-pill>{% endif %}
+        {% if card.missing_equipment %}<c-equipment-warning :items="card.missing_equipment" :compact="True" />{% endif %}
+      </p>
+    {% endif %}
+  </div>
+  <div class="recipe-card__favorite">
+    {% include "recipes/_favorite.html" with recipe=card.recipe title=card.version.title is_favorite=card.is_favorite size="sm" %}
+  </div>
+</article>
