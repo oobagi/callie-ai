@@ -208,6 +208,38 @@ def test_dont_skip_before_the_week_places_afresh_after_a_removal_by_hand(sp):
     assert run.result == RunResult.PLACED and run.meal_plan != plan
 
 
+def test_dont_skip_on_a_started_week_keeps_prep_and_shopping_checks(sp):
+    # #217: Don't skip rebuilt prep and shopping and cleared every check.
+    from decimal import Decimal
+
+    from planning.models import PrepTask
+    from rotation.services.edits import unskip_week
+
+    rotation = rotate(sp, sp.template)
+    [placed] = place_due_weeks(rotation, DUE)
+    plan = placed.meal_plan
+    task = PrepTask.objects.filter(batch__plan=plan).order_by("id").first()
+    task.checked = True
+    task.save()
+    line, other = plan.shopping_items.order_by("id")[:2]
+    line.checked, line.user_amount = True, Decimal("750")
+    line.save()
+    keys = lambda row: (row.cook_date, row.ingredient_id, row.unit_dimension)  # noqa: E731
+    skip_week(rotation, STARTED, confirm=True, today=STARTED + DAY)
+    assert not plan.shopping_items.exists()
+
+    [run] = unskip_week(rotation, STARTED, today=STARTED + 2 * DAY)
+
+    assert run.meal_plan == plan
+    rows = {keys(row): row for row in plan.shopping_items.all()}
+    assert rows[keys(line)].checked and rows[keys(line)].user_amount == Decimal("750")
+    assert not rows[keys(other)].checked
+    checked = PrepTask.objects.filter(batch__plan=plan, checked=True)
+    assert [(t.kind, t.step_id, t.meal_id) for t in checked] == [
+        (task.kind, task.step_id, task.meal_id)
+    ]
+
+
 def test_planner_undo_cant_put_back_a_skipped_plan(sp):
     from planning.services.placement import restore_plan
 

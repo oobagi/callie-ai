@@ -63,6 +63,7 @@ from planning.services.edits import (
     EditError,
     _check_revision,
     _lock,
+    _restore_marks,
     _Target,
     apply_edit,
     snapshot,
@@ -536,8 +537,9 @@ def restore_plan(
     plan: MealPlan, revision: int | str, actor: Actor, *, removal: str = PLANNER_REMOVED_SUMMARY
 ) -> MealPlan:
     """Undo one removal while it is the plan's latest change: the plan goes back on the calendar
-    with its meals, cook days, batches, prep, and shopping lines. Prep and shopping checks start
-    over. `revision` is the plan revision the caller read.
+    with its meals, cook days, batches, prep, and shopping lines. Shopping checks and edited
+    amounts and checked prep tasks come back on the lines and tasks the rebuild recreates, from
+    the removal's snapshot. `revision` is the plan revision the caller read.
 
     `removal` names the removal to undo: `PLANNER_REMOVED_SUMMARY` (the default) for `remove_meal`
     taking a plan's last meal off, or `SKIPPED_SUMMARY` for Don't skip on a rotation week whose
@@ -579,6 +581,8 @@ def restore_plan(
         row.save(update_fields=["state", "revision", "updated_at"])
         rebuild_prep(row)
         rebuild_shopping(row)
+        # A removed plan has no lines or tasks of its own, so every snapshot mark goes back.
+        _restore_marks(row, last.before, set(), set())
     if isinstance(plan, MealPlan):
         plan.state, plan.revision = row.state, row.revision
     return row
