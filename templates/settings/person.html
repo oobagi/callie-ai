@@ -18,12 +18,17 @@
   <div class="settings-fieldset">
     <fieldset class="chip-group"{% if errors.diet %} aria-describedby="diet_error"{% endif %}>
       <legend class="form-label">Diet</legend>
+      {# Each picked diet has an x: tap it to take the diet off, then Save (#235). #}
       {% for entry in values.diet %}
-        <c-chip name="diet" value="{{ entry.name }}" selected="1" class="chip--{{ entry.tone }}" data-strict-toggle="{{ forloop.counter0 }}">{{ entry.name }}</c-chip>
+        <label class="chip chip--{{ entry.tone }} chip--toned-removable" data-strict-toggle="{{ forloop.counter0 }}">
+          <input class="chip__input" type="checkbox" name="diet" value="{{ entry.name }}" checked aria-label="Keep {{ entry.name }}">
+          <span class="chip__label">{{ entry.name }}</span><c-icon name="x" />
+        </label>
       {% endfor %}
       <c-onboarding.chip-add name="diet_new" action="add-diet" label="Add an eating pattern" text="{% if values.diet %}Add{% else %}Add a pattern{% endif %}" placeholder="Like pescatarian" />
     </fieldset>
     <c-onboarding.field-error id="diet_error" message="{{ errors.diet }}" />
+    {% if values.diet %}<p class="settings-hint">Tap × on a diet to remove it.</p>{% endif %}
     {% if values.diet %}
       <div class="strict-list" data-strict-list>
       <ul class="list-card">

@@ -11,7 +11,7 @@
 
     {% for key, title, rows in groups %}
       <section class="settings-group" aria-labelledby="group-{{ key }}">
-        <c-section-header title="{{ title }}" id="group-{{ key }}" />
+        <c-section-header title="{{ title }}" id="group-{{ key }}" summary="{% if key == 'people' %}Their portions and food rules. No login needed.{% endif %}" />
         <ul class="list-card">
           {% include "settings/_rows.html" %}
           {% if key == "people" and can_add_person %}
@@ -19,9 +19,11 @@
           {% endif %}
         </ul>
       </section>
+      {# Logins sit right under the people they cook for, so the two read as a pair. #}
+      {% if key == "people" %}{% include "settings/_members.html" %}{% endif %}
+    {% empty %}
+      {% include "settings/_members.html" %}
     {% endfor %}
-
-    {% include "settings/_members.html" %}
 
     <section class="settings-group" aria-labelledby="group-account">
       <c-section-header title="Account" id="group-account" />

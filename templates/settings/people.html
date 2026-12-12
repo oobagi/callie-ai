@@ -1,32 +1,33 @@
 {% extends "settings/_edit.html" %}
+{% block summary %}<p class="page-header__summary">Callie plans a portion for each of them. They don't need a login.</p>{% endblock %}
 {% block fields %}
-  <ul class="eater-list" aria-label="People">
+  {# One card, one row per person: avatar, name and portion, stepper, remove. Every row keeps the remove column so the steppers line up. #}
+  <ul class="list-card people-list" aria-label="People you cook for">
     {% for row in rows %}
-      <li class="eater-row{% if row.portion_error %} is-invalid{% endif %}">
-        <span class="eater-row__avatar" aria-hidden="true">{{ row.name|first|upper }}</span>
-        <a class="eater-row__text settings-person-link" href="{% url 'accounts:settings_person' row.member_id %}" data-settings-leave>
+      <li class="people-row{% if row.portion_error %} is-invalid{% endif %}">
+        <span class="people-row__avatar" aria-hidden="true">{{ row.name|first|upper }}</span>
+        <a class="people-row__text settings-person-link" href="{% url 'accounts:settings_person' row.member_id %}" data-settings-leave>
           <span class="settings-person-link__name">{% if row.is_owner %}You{% else %}{{ row.name }}{% endif %}</span>
-          <span class="eater-row__portion" id="portion-label-{{ forloop.counter0 }}" data-portion-label>{{ row.label }}</span>
+          <span class="people-row__portion" id="portion-label-{{ forloop.counter0 }}" data-portion-label>{{ row.label }}</span>
         </a>
         <c-number-stepper name="portion-{{ forloop.counter0 }}" value="{{ row.portion }}" label="Portion for {{ row.name }}" min="0.25" max="5" step="0.25" :fraction="True" describes="portion-label-{{ forloop.counter0 }}" error="{{ row.portion_error }}" />
-        {% if not row.is_owner %}
-          <button type="button" class="btn btn-ghost btn-md btn-icon eater-row__remove" data-bs-toggle="modal" data-bs-target="#remove-person-{{ row.member_id }}" aria-label="Remove {{ row.name }}"><c-icon name="trash" /></button>
+        {% if row.is_owner %}
+          <span class="people-row__remove" aria-hidden="true"></span>
+        {% else %}
+          <button type="button" class="btn btn-ghost btn-sm btn-icon people-row__remove" data-bs-toggle="modal" data-bs-target="#remove-person-{{ row.member_id }}" aria-label="Remove {{ row.name }}"><c-icon name="trash" /></button>
         {% endif %}
         {% if row.portion_error %}
-          <div class="eater-row__errors">
+          <div class="people-row__errors">
             <c-onboarding.field-error id="id_portion-{{ forloop.counter0 }}_error" message="{{ row.portion_error }}" />
           </div>
         {% endif %}
       </li>
     {% endfor %}
+    {% if can_add_person %}
+      <li><a class="settings-row settings-row--add" href="{% url 'accounts:settings_person_add' %}" data-settings-leave><c-icon name="plus" /><span>Add person</span></a></li>
+    {% endif %}
   </ul>
-  {% if can_add_person %}
-    <a class="add-row" href="{% url 'accounts:settings_person_add' %}" data-settings-leave>
-      <span class="add-row__icon" aria-hidden="true"><c-icon name="plus" /></span>
-      <span>Add a person</span>
-    </a>
-  {% endif %}
-  <p class="settings-hint">1 is a standard adult serving. Up to 8 people. Tap a name to edit their food rules.</p>
+  <p class="settings-hint">1 is a standard adult serving. Up to 8 people. Tap a name for their food rules. To give someone their own login, invite them under Who can sign in.</p>
 {% endblock %}
 {% block more_overlays %}
   {% for row in rows %}

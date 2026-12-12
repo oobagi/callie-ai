@@ -1,33 +1,33 @@
 {% comment %}
-Members (#210): every login in the household with its role. The Owner also sees pending invites,
-Manage on each member, and Invite someone; everyone else gets Leave. Names and emails are user
-text, so they only go in slots. Dialogs are in settings/_member_dialogs.html.
+Who can sign in (#210, #238): every login in the household with its role. People without a login
+are under People you cook for. The Owner also sees pending invites, can open each member's row
+to change the role or remove them, and gets Invite someone; everyone else gets Leave. Names and
+emails are user text, so they only go in Django variables, never cotton attributes. Dialogs are in
+settings/_member_dialogs.html.
 {% endcomment %}
 <section class="settings-group" aria-labelledby="group-members">
-  <c-section-header title="Members" id="group-members" />
+  <c-section-header title="Who can sign in" id="group-members" summary="Each login sees this household's plans, recipes, and shopping." />
   <ul class="list-card member-list">
     {% for login in logins %}
       <li>
-        <c-settings.icon-row icon="user">
-          <c-slot name="title">{{ login.name }}{% if login.user == user %} (you){% endif %}</c-slot>
-          {{ login.role.label }}
-          {% if can_manage and login.membership_id %}
-            <c-slot name="action">
-              <button type="button" class="btn btn-secondary btn-xs" data-bs-toggle="modal" data-bs-target="#member-{{ login.membership_id }}">Manage<span class="visually-hidden"> {{ login.name }}</span></button>
-            </c-slot>
-          {% endif %}
-        </c-settings.icon-row>
+        {% if can_manage and login.membership_id %}
+          <button type="button" class="settings-row settings-row--inline settings-row--button" data-bs-toggle="modal" data-bs-target="#member-{{ login.membership_id }}">
+            <span class="settings-row__text"><span class="settings-row__label">{{ login.name }}</span><span class="settings-row__value">{{ login.role.label }}</span></span>
+            <c-icon name="chevron-right" class="settings-row__chevron" /><span class="visually-hidden">Manage {{ login.name }}</span>
+          </button>
+        {% else %}
+          <div class="settings-row settings-row--inline">
+            <span class="settings-row__text"><span class="settings-row__label">{{ login.name }}{% if login.user == user %} (you){% endif %}</span><span class="settings-row__value">{{ login.role.label }}</span></span>
+          </div>
+        {% endif %}
       </li>
     {% endfor %}
     {% for invite in invites %}
       <li>
-        <c-settings.icon-row icon="mail">
-          <c-slot name="title">{{ invite.email }}</c-slot>
-          Invited as {{ invite.get_role_display|lower }} · Expires {{ invite.expires_at|date:"M j" }}
-          <c-slot name="action">
-            <button type="button" class="btn btn-secondary btn-xs" data-bs-toggle="modal" data-bs-target="#revoke-invite-{{ invite.pk }}">Revoke<span class="visually-hidden"> invite to {{ invite.email }}</span></button>
-          </c-slot>
-        </c-settings.icon-row>
+        <button type="button" class="settings-row settings-row--inline settings-row--button" data-bs-toggle="modal" data-bs-target="#revoke-invite-{{ invite.pk }}">
+          <span class="settings-row__text"><span class="settings-row__label">{{ invite.email }}</span><span class="settings-row__value">Invited · {{ invite.get_role_display }}</span></span>
+          <c-icon name="chevron-right" class="settings-row__chevron" /><span class="visually-hidden">Revoke invite to {{ invite.email }}</span>
+        </button>
       </li>
     {% endfor %}
     {% if can_manage %}

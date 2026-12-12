@@ -624,3 +624,111 @@ a.settings-danger-row:hover {
 .member-leave {
   margin-top: var(--space-md);
 }
+
+/* ---------- People you cook for (#238) ---------- */
+
+/* One card of people: avatar, name and portion, stepper, and a remove column every row keeps,
+   so the steppers line up. Rows match the 52 px settings rows plus the stepper's height. */
+.people-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.people-row.is-invalid {
+  flex-wrap: wrap;
+}
+
+.people-row__avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-muted);
+  color: var(--accent-text);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+}
+
+.people-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.people-row__text .settings-person-link__name {
+  font-size: var(--text-footnote);
+  line-height: var(--leading-footnote);
+}
+
+.people-row__portion {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.people-row .stepper {
+  width: 8.75rem;
+  align-self: center;
+}
+
+.people-row .stepper__input {
+  width: 2.5rem;
+}
+
+.people-row__remove {
+  flex: none;
+  width: 2rem;
+}
+
+.people-row__errors {
+  flex-basis: 100%;
+}
+
+.people-row__errors .onboarding-error {
+  padding-inline: 0;
+}
+
+@media (max-width: 22.49rem) {
+  .people-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* A picked diet keeps its color and gets an x; unchecked, it fades and is removed on Save. */
+.chip--toned-removable {
+  gap: var(--space-sm);
+}
+
+.chip--toned-removable .icon {
+  opacity: 0.7;
+}
+
+.chip--toned-removable:not(:has(.chip__input:checked)) {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* ---------- Who can sign in (#238) ---------- */
+
+/* A member or invite row is a settings row that opens its dialog. */
+.settings-row--button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.settings-row--button:hover {
+  background: var(--surface-pressed);
+}
+
+.settings-row--button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -0.25rem;
+}
