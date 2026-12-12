@@ -2,7 +2,8 @@
   "name": "Callie AI (Python 3.14, Django 6.1)",
   "image": "mcr.microsoft.com/devcontainers/python:3.14-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/sshd:1": {}
   },
   "postCreateCommand": "pip install --user uv && cp -n .env.example .env && make setup && sudo .venv/bin/playwright install-deps chromium",
   "postStartCommand": "make db",
