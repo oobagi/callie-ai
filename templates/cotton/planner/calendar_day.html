@@ -1,11 +1,14 @@
 {% comment %}
 Calendar Day (Penpot "Calendar Day"): one day's column body in the week grid: the cook day
-chip, then its meals. The grid draws the header and the column background.
+chip, then its meals. The grid draws the header and the column background. Each slot the week
+uses is a row of the grid (a subgrid), so a slot's chips line up and share a height across days.
   day       a planning.views.Day
   column    1 (Monday) to 7
+  cook_row  some day this week has a cook day: keep its row, empty here if this day has none
+  next      this page's URL, for the meal menus
 {% endcomment %}
-<c-vars day column="1" />
+<c-vars day column="1" :cook_row="False" next="" />
 <div class="calendar-day" style="grid-column: {{ column }};">
-  {% if day.cook %}<c-planner.cook-day-chip :cook="day.cook" align="{% if column|add:0 > 4 %}end{% else %}start{% endif %}" />{% endif %}
-  {% for item in day.meals %}<c-planner.meal-chip :item="item" :past="day.is_past" align="{% if column|add:0 > 4 %}end{% else %}start{% endif %}" />{% endfor %}
+  {% if cook_row %}<div class="calendar-day__cell">{% if day.cook %}<c-planner.cook-day-chip :cook="day.cook" align="{% if column|add:0 > 4 %}end{% else %}start{% endif %}" />{% endif %}</div>{% endif %}
+  {% for cell in day.cells %}<div class="calendar-day__cell">{% for item in cell %}<c-planner.meal-chip :item="item" :past="day.is_past" align="{% if column|add:0 > 4 %}end{% else %}start{% endif %}" :menu="True" next="{{ next }}" />{% endfor %}</div>{% endfor %}
 </div>
