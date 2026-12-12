@@ -47,10 +47,13 @@ def test_callie_filling_an_empty_rotation_shows_the_rows(page, home):
     page.goto(page.base_url + "/rotation/")
     page.evaluate("window.notReloaded = true")
     expect(page.get_by_text("No rotation yet")).to_be_visible()
-    # On desktop the empty state sits right under the header (#222), refresh wrapper or not.
+    # The skeleton starts right under the header and the message sits in its middle (#236).
     empty = page.locator(".rotation-empty").bounding_box()
+    skeleton = page.locator(".state-skeleton").bounding_box()
     header = page.locator("#main > .page-header").bounding_box()
-    assert 0 <= empty["y"] - (header["y"] + header["height"]) <= 32
+    assert 0 <= skeleton["y"] - (header["y"] + header["height"]) <= 32
+    middle = skeleton["y"] + skeleton["height"] / 2
+    assert abs(empty["y"] + empty["height"] / 2 - middle) <= 2
 
     rotation = Rotation.objects.create(household=home)
     template = PlanTemplate.objects.create(household=home, name="Weeknight bowls", days=1)

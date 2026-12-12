@@ -4,15 +4,20 @@ Empty State (Penpot "Empty State"): a round icon, a title, a line of help, and a
   title     named slot; slots escape user text, so a search query is safe there. A plain
             title="..." attribute works too.
   level     heading level, 2 (default) or 1 when it is the page's heading
+  skeleton  "list" or "cards": a page's own empty state draws a faded outline of the page's
+            content behind the message, like the empty Planner week (#236)
   actions   named slot for one or two buttons (size="xs", primary first)
 The default slot is the help line.
 {% endcomment %}
-<c-vars icon="inbox" level="2" class="" />
-<div class="state {{ class }}">
+<c-vars icon="inbox" level="2" class="" skeleton="" />
+{% if skeleton %}<div class="state-skeleton state-skeleton--{{ skeleton }}">
+  <div class="state-skeleton__ghost" aria-hidden="true">{% for i in "12345678" %}<span class="state-skeleton__item"><span class="state-skeleton__thumb"></span><span class="state-skeleton__lines"><span></span><span></span></span></span>{% endfor %}</div>
+{% endif %}<div class="state {{ class }}">
   <span class="state__icon" aria-hidden="true"><c-icon name="{{ icon }}" /></span>
   <div class="state__text">
     <h{{ level }} class="state__title">{{ title }}</h{{ level }}>
     {% if slot.strip %}<p class="state__body">{{ slot }}</p>{% endif %}
   </div>
   {% if actions.strip %}<div class="state__actions">{{ actions }}</div>{% endif %}
-</div>
+</div>{% if skeleton %}
+</div>{% endif %}

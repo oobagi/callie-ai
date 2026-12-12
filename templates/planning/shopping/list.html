@@ -4,7 +4,7 @@ cook date with its store sections and Bought. htmx swaps this whole block after 
 {% endcomment %}
 <div id="shopping-list" class="shop-list" data-callie-refresh="shopping">
   {% if empty %}
-    <c-empty-state icon="shopping-basket" title="Nothing to buy yet" class="shop-empty state--page">
+    <c-empty-state icon="shopping-basket" title="Nothing to buy yet" class="shop-empty state--page" skeleton="list">
       Put a plan on the calendar and its groceries show up here.
       <c-slot name="actions">
         <c-button variant="primary" size="xs" href="{% url 'planning:generate' %}">Plan a new week</c-button>

@@ -70,6 +70,26 @@ next cook day on the right.
         <c-button variant="secondary" size="xs" href="{{ place_url }}" hx-get="{{ place_url }}" hx-target="#place-dialog-body" hx-push-url="false">Place a saved plan</c-button>
       </c-slot>
     </c-empty-state>
+    {# Desktop: the day's sections stay in place as placeholders under the empty week (#236). #}
+    <div class="planner-day planner-day--placeholder" aria-hidden="true">
+      <div class="planner-day__main">
+        <div class="planner-day__heading">
+          <p class="planner-day__title">{{ selected_word }}</p>
+          <p class="planner-day__date">{{ selected_label }}</p>
+        </div>
+        <ul class="list-card planner-ghost">{% for i in "123" %}<li><span class="state-skeleton__thumb"></span><span class="state-skeleton__lines"><span></span><span></span></span></li>{% endfor %}</ul>
+      </div>
+      <div class="planner-day__side">
+        <div>
+          <p class="planner-section-title">Today's nutrition</p>
+          <ul class="list-card planner-ghost">{% for i in "12" %}<li><span class="state-skeleton__thumb"></span><span class="state-skeleton__lines"><span></span><span></span></span></li>{% endfor %}</ul>
+        </div>
+        <div>
+          <p class="planner-section-title">Next cook day</p>
+          <ul class="list-card planner-ghost"><li><span class="state-skeleton__thumb"></span><span class="state-skeleton__lines"><span></span><span></span></span></li></ul>
+        </div>
+      </div>
+    </div>
   {% else %}
     <div class="planner-day{% if day_is_empty %} planner-day--empty{% endif %}">
       <div class="planner-day__main">

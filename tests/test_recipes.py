@@ -203,6 +203,8 @@ def test_search_filters_and_quick_and_freezer_chips(client, me, rule, soba):
     ]
     empty = client.get(reverse("catalog:recipes"), {"q": "zzz"})
     assert "No recipes match" in empty.content.decode()
+    # A page empty state, centered under the header and filters (#236).
+    assert 'class="state state--page"' in empty.content.decode()
 
 
 def test_search_with_htmx_returns_only_results(client, me, soba):
