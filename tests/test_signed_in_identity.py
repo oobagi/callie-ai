@@ -96,4 +96,6 @@ def test_settings_overview_and_allergens_mark_the_signed_in_login(home):
         people = next(rows for key, _title, rows in groups if key == "people")
         assert [label for _url, label, _value in people] == expected
         page = client.get(reverse("accounts:settings_section", args=["allergens"]))
-        assert [r["name"] if not r["is_you"] else "You" for r in page.context["restrictions"]] == expected
+        assert [
+            r["name"] if not r["is_you"] else "You" for r in page.context["restrictions"]
+        ] == expected
