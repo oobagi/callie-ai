@@ -87,7 +87,8 @@ in the `make run` terminal.
 ## Run it in Codespaces
 
 Open the repo on GitHub, then **Code**, **Codespaces**, **Create codespace on main**. The first
-boot installs uv, copies `.env.example` to `.env`, and runs `make setup`. Every start runs
+boot installs uv, copies `.env.example` to `.env`, runs `make setup`, and installs the system
+libraries headless Chromium needs for the browser tests. Every start runs
 `make db`. No secrets are needed.
 
 Codespaces serves port 8000 at an `https://<codespace>-8000.app.github.dev` address. The dev
