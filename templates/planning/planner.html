@@ -27,7 +27,7 @@ next cook day on the right.
 {% endblock %}
 {% block content %}
   {{ callie_context|json_script:"callie-context" }}
-  <c-page-header title="Planner" summary="{{ week_label }}">
+  <c-page-header title="Planner"{% if week_word %} summary="{{ week_label }}"{% endif %}>
     <c-date-nav label="{{ week_word|default:week_label }}" prev_href="{{ prev_week_url }}" next_href="{{ next_week_url }}" pill />
     <c-button variant="secondary" size="md" href="{% url 'planning:saved_plans' %}">Saved plans</c-button>
     {% if not week_is_empty %}<c-button size="md" icon="sparkles" href="{% url 'planning:generate' %}">New plan</c-button>{% endif %}
@@ -107,7 +107,7 @@ next cook day on the right.
           {% if up_next %}<div class="planner-day__next"><c-planner.meal-card :item="up_next" kicker="Up next" /></div>{% endif %}
           <div class="planner-day__heading">
             <h2 class="planner-day__title"><span class="planner-day__title-desktop">{{ selected_word }}</span><span class="planner-day__title-phone">Meals {% if is_today or selected_word == "Tomorrow" %}{{ selected_word|lower }}{% else %}on {{ selected_word }}{% endif %}</span></h2>
-            <p class="planner-day__date">{{ selected_label }}</p>
+            <p class="planner-day__date">{{ selected_day.date|date:"M j" }}</p>
           </div>
           <ul class="meal-list" data-callie-refresh="plan">
             {% for item in selected_day.meals %}<c-planner.meal-row :item="item" next="{{ request.get_full_path }}" />{% endfor %}
@@ -124,7 +124,7 @@ next cook day on the right.
             <c-nutrition.eater-rows :rows="today_nutrition" />
           </section>
         {% endif %}
-        {% if next_cook %}
+        {% if next_cook and not selected_day.cook or next_cook and next_cook.date != selected_day.date %}
           <section class="next-cook">
             <h2 class="planner-section-title">Next cook day</h2>
             <c-planner.cook-day-card :cook="next_cook" />
