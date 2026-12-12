@@ -249,7 +249,9 @@ async def skip_rotation_week(ctx: RunContext[CallieDeps], week_start: Week) -> S
 
 @callie_tools.tool
 async def unskip_rotation_week(ctx: RunContext[CallieDeps], week_start: Week) -> Step:
-    """Don't skip a week, so it lands as usual. Only before the week starts."""
+    """Don't skip a week, so it lands as usual. A week whose skip took its plan off the planner
+    gets that plan back, checks and all, until the week ends; any other week only before it
+    starts."""
 
     def unskip():
         return edits.unskip_week(

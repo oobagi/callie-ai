@@ -48,8 +48,8 @@ A login is in one household at a time. The Owner is `Household.owner`; Adults an
 1. The Owner enters an email and a role (Adult by default) in Settings > Members. Their own
    email must be verified first; until then the page offers allauth's confirm link instead. A
    pending invite for the same address is replaced. A household sends at most 10 invite emails
-   a day, and one per address an hour, and one IP sends at most 20 an hour; past that the page
-   says so and sends nothing.
+   a day, and one per address an hour. One address gets at most 3 an hour from all households,
+   and one IP sends at most 20 an hour; past that the page says so and sends nothing.
 2. The app's normal mail sender sends a link with a random token. Only its SHA-256 is stored.
    It works once, for 7 days, until revoked.
 3. The link's page says who invited you, to what, and as what role.

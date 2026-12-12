@@ -32,6 +32,7 @@ MAX_PENDING_INVITES = 20
 # Each send makes an Invite row (a re-invite too), so rows count the emails sent.
 MAX_SENDS_PER_DAY = 10
 RESEND_AFTER = datetime.timedelta(hours=1)
+MAX_SENDS_PER_ADDRESS = 3  # invite emails one address gets an hour, from all households
 TOO_MANY_SENDS = "You've sent 10 invites today. Try again tomorrow."
 RESEND_WAIT = "An invite went to that address in the last hour. Wait before sending another."
 OWNER_WITH_MEMBERS = (
@@ -113,8 +114,8 @@ def create_invite(household: Household, invited_by, email: str, role) -> tuple[I
 
     Inviting the same address again replaces its pending invite. Raises `InviteError` for a bad
     address, a bad role, someone already in the household, too many pending invites, or a send
-    limit: 10 emails per household a day, and one per address an hour. The sender's own email
-    must be verified.
+    limit: 10 emails per household a day, one per address an hour, and 3 an hour to one address
+    from all households. The sender's own email must be verified.
     """
     email = (email or "").strip().lower()
     try:
@@ -133,6 +134,9 @@ def create_invite(household: Household, invited_by, email: str, role) -> tuple[I
         raise InviteError(TOO_MANY_SENDS)
     if sent.filter(email=email, created_at__gt=now - RESEND_AFTER).exists():
         raise InviteError(RESEND_WAIT)
+    to_address = Invite.objects.filter(email=email, created_at__gt=now - RESEND_AFTER)
+    if to_address.count() >= MAX_SENDS_PER_ADDRESS:
+        raise InviteError(RESEND_WAIT)  # same words, so it doesn't say other households invited
     household.invites.filter(email=email, accepted_at=None, revoked_at=None).update(revoked_at=now)
     if len(pending_invites(household, now)) >= MAX_PENDING_INVITES:
         raise InviteError("Too many pending invites. Revoke some first.")
