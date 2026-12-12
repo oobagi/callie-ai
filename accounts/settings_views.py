@@ -54,6 +54,7 @@ from .forms import (
 from .households import household_logins, pending_invites
 from .models import Household, HouseholdMember
 from .onboarding import Theme, Units
+from .profiles import profile_id
 from .scoping import Action, can, current_role, get_household
 from .services import (
     PEOPLE,
@@ -154,7 +155,7 @@ def _count(items, noun, plural=None):
     return f"{len(items)} {word}"
 
 
-def _overview(answers, member_ids):
+def _overview(answers, member_ids, you_id=None):
     """Settings groups as (key, title, rows); each row is (link, label, current value)."""
     a = answers
     goal_names = {str(v): label for v, label, _ in GOAL_CHOICES}
@@ -186,10 +187,10 @@ def _overview(answers, member_ids):
             [
                 (
                     reverse("accounts:settings_person", args=[member_id]),
-                    "You" if i == 0 else person.name,
+                    "You" if member_id == you_id else person.name,
                     f"Portion · {serving_label(person.portion_size)}",
                 )
-                for i, (person, member_id) in enumerate(zip(a.people, member_ids, strict=True))
+                for person, member_id in zip(a.people, member_ids, strict=True)
             ],
         ),
         (
@@ -262,7 +263,7 @@ def settings_index(request):
     }
     if context["can_edit"]:
         answers, member_ids = household_answers(household)
-        context["groups"] = _overview(answers, member_ids)
+        context["groups"] = _overview(answers, member_ids, profile_id(request.user))
         context["can_add_person"] = len(member_ids) < 8
         context["usage"] = plan_usage(household)
     if context["can_manage"]:
@@ -323,7 +324,11 @@ def settings_section(request, section):
     if section == "household":
         context["timezones"] = _timezones()
     if section == "allergens":
-        context["restrictions"] = restrictions(answers)
+        you_id = profile_id(request.user)
+        context["restrictions"] = [
+            {**row, "is_you": member_id == you_id}
+            for row, member_id in zip(restrictions(answers), member_ids, strict=True)
+        ]
     if section == "diet":
         context["firm_diets"] = [e.name for e in answers.diet or [] if e.firm]
     return _page(request, f"settings/{section}.html", context, 400 if form.errors else 200)

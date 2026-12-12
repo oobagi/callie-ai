@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils.http import urlencode
 
 from accounts.models import HouseholdMember
+from accounts.profiles import is_you, member_label
 from accounts.scoping import get_for_household_or_404, get_household
 from planning.models import MealSlot
 from planning.services import nutrition
@@ -52,10 +53,6 @@ def _url(start, eater):
     return (
         f"{reverse('planning:nutrition')}?{urlencode({'week': start.isoformat(), 'eater': eater})}"
     )
-
-
-def _member_label(member):
-    return "You" if member.is_owner else member.name
 
 
 def _chart(week):
@@ -105,30 +102,30 @@ def _partial_note(week):
     return note
 
 
-def _members(household):
-    """The household's eaters, the account holder's profile first ("You"), then by name."""
+def _members(household, user):
+    """The household's eaters, the signed-in login's own profile first ("You"), then by name."""
     return sorted(
         HouseholdMember.objects.filter(household=household),
-        key=lambda member: (not member.is_owner, member.name.casefold(), member.pk),
+        key=lambda member: (not is_you(member, user), member.name.casefold(), member.pk),
     )
 
 
-def _eater_row(member, macros, on_meals):
+def _eater_row(member, macros, on_meals, user):
     """One eater in the Daily average card (Everyone) or Planner's Today's nutrition."""
     return {
         "member": member,
-        "label": _member_label(member),
+        "label": member_label(member, user),
         "kcal": macros.kcal_shown if macros else None,
         "split": macros.legend if macros else None,
         "on_meals": on_meals,
     }
 
 
-def today_rows(household, date):
+def today_rows(household, date, user):
     """Planner's "Today's nutrition": one row per eater on the day's meals, scaled by their
     portion. Empty when none of the day's meals have data, so the card hides instead of
     showing zeros."""
-    members = _members(household)
+    members = _members(household, user)
     by_eater, _ = nutrition.week_nutrition_by_eater(household, week_start(date), members)
     rows = []
     for member, week in zip(members, by_eater, strict=True):
@@ -137,7 +134,7 @@ def today_rows(household, date):
             continue
         counted = [meal.macros for meal in meals if meal.has_data]
         total = sum(counted, nutrition.ZERO) if counted else None
-        rows.append(_eater_row(member, total, on_meals=True))
+        rows.append(_eater_row(member, total, on_meals=True, user=user))
     return rows if any(row["split"] for row in rows) else []
 
 
@@ -147,7 +144,7 @@ def nutrition_page(request):
     today = household_today(household)
     this_week = week_start(today)
     start = _week_from(request.GET.get("week"), today)
-    members = _members(household)
+    members = _members(household, request.user)
     if not members:
         raise Http404
 
@@ -187,7 +184,7 @@ def nutrition_page(request):
         "next_url": _url(start + WEEK, eater_key),
         "tabs": [
             {
-                "label": _member_label(member),
+                "label": member_label(member, request.user),
                 "url": _url(start, str(member.pk)),
                 "selected": member == selected,
             }
@@ -196,7 +193,7 @@ def nutrition_page(request):
         + [{"label": "Everyone", "url": _url(start, EVERYONE), "selected": selected is None}],
         "state": state,
         "is_everyone": selected is None,
-        "is_you": selected is not None and selected.is_owner,
+        "is_you": is_you(selected, request.user),
         "selected_name": None if selected is None else selected.name,
         "planner_url": reverse("planning:planner"),
         "place_url": reverse("planning:place"),
@@ -213,7 +210,12 @@ def nutrition_page(request):
         )
         if selected is None:
             context["eater_rows"] = [
-                _eater_row(member, eater_week.daily_average, bool(eater_week.total_meals))
+                _eater_row(
+                    member,
+                    eater_week.daily_average,
+                    bool(eater_week.total_meals),
+                    request.user,
+                )
                 for member, eater_week in zip(members, by_eater, strict=True)
             ]
     return render(request, "nutrition/page.html", context)

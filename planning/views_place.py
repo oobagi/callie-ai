@@ -32,6 +32,7 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
 
+from accounts.profiles import member_label
 from accounts.scoping import StaleRevision, get_household
 from catalog.models import Recipe, RecipeKind
 from catalog.services.recipes import RecipeFilters, recipe_list
@@ -357,12 +358,11 @@ def _existing_for(household, days):
     return found
 
 
-def _servings(household):
+def _servings(household, user):
     members = list(household.members.all())
     total = sum((member.portion_size for member in members), Decimal(0))
     parts = ", ".join(
-        f"{'You' if member.is_owner else member.name} {_amount(member.portion_size)}"
-        for member in members
+        f"{member_label(member, user)} {_amount(member.portion_size)}" for member in members
     )
     return members, f"Makes {_amount(total)} serving{'s' if total != 1 else ''} ({parts})"
 
@@ -489,7 +489,7 @@ def _panel_context(request, household, picked, today, base_url, *, choices=None,
         ),
     )
     if picked.recipe:
-        members, servings = _servings(household)
+        members, servings = _servings(household, request.user)
         context.update(members=members, servings=servings)
     return context
 

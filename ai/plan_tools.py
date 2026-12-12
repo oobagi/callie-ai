@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 from pydantic_ai import RunContext
 
 from accounts.models import Household
+from accounts.profiles import profile_id
 from catalog.models import Ingredient, OwnedEquipment, RecipeVersion, StorageRule
 from catalog.services.recipes import (
     IngredientLine,
@@ -227,12 +228,14 @@ async def _edit_step(ctx: RunContext[CallieDeps], plan_id, saved, revision, make
 
 @reads(callie_tools)
 async def read_household(ctx: RunContext[CallieDeps]) -> Step:
-    """The household: members (with their IDs, portion sizes, diets, and allergies), shared diets
-    and allergies, dislikes, cook days, meals and snacks, and owned equipment."""
+    """The household: members (with their IDs, portion sizes, diets, and allergies; `is_you`
+    marks the person you're talking to), shared diets and allergies, dislikes, cook days, meals
+    and snacks, and owned equipment."""
 
     def read():
         household = ctx.deps.household
         members = household.members.order_by("position", "id")
+        you = profile_id(ctx.deps.actor)
         equipment = OwnedEquipment.objects.filter(household=household).select_related("equipment")
         return {
             "name": household.name,
@@ -240,6 +243,7 @@ async def read_household(ctx: RunContext[CallieDeps]) -> Step:
                 {
                     "member_id": member.pk,
                     "name": member.name,
+                    "is_you": member.pk == you,
                     "portion_size": float(member.portion_size),
                     "diet": member.diet or [],
                     "allergens": member.allergens or [],

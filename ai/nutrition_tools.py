@@ -12,11 +12,11 @@ from pydantic import Field
 from pydantic_ai import RunContext
 
 from accounts.models import HouseholdMember
+from accounts.profiles import member_label
 from planning.models import MealSlot
 from planning.nutrition_views import (
     EARLIEST,
     LATEST,
-    _member_label,
     _members,
     _partial_note,
     _range_label,
@@ -57,11 +57,11 @@ def _macros(macros: nutrition.Macros | None) -> dict | None:
     }
 
 
-def _view(week: nutrition.WeekNutrition, member: HouseholdMember | None) -> dict:
+def _view(week: nutrition.WeekNutrition, member: HouseholdMember | None, actor) -> dict:
     slots = dict(MealSlot.choices)
     view = {
-        # The page's tab label ("You" for the account holder), and the member's own name.
-        "eater": "Everyone" if member is None else _member_label(member),
+        # The page's tab label ("You" for whoever is chatting), and the member's own name.
+        "eater": "Everyone" if member is None else member_label(member, actor),
         "name": None if member is None else member.name,
         "member_id": None if member is None else member.pk,
         "meals": week.total_meals,
@@ -107,12 +107,12 @@ async def read_nutrition(
     """Estimated calories, carbs, protein, and fat for a Monday to Sunday week of dated meals, as
     the Nutrition page shows them: each eater's daily average, calories by day, and highest
     calorie recipes, plus Everyone in household totals. Quote these numbers; never estimate."""
-    household = ctx.deps.household
+    household, actor = ctx.deps.household, ctx.deps.actor
     one = None if member_id is None else await owned(ctx, HouseholdMember, pk=member_id)
 
     def read():
         start = _week(week, _today(household))
-        members = [one] if one else _members(household)
+        members = [one] if one else _members(household, actor)
         by_eater, everyone = nutrition.week_nutrition_by_eater(household, start, members)
         data = {
             "week": _range_label(start),
@@ -127,10 +127,11 @@ async def read_nutrition(
             data["note"] = "No nutrition data for this week yet."
             return data
         data["eaters"] = [
-            _view(eater_week, member) for member, eater_week in zip(members, by_eater, strict=True)
+            _view(eater_week, member, actor)
+            for member, eater_week in zip(members, by_eater, strict=True)
         ]
         if one is None:
-            data["everyone"] = _view(everyone, None)
+            data["everyone"] = _view(everyone, None, actor)
         return data
 
     data = await service(read)

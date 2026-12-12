@@ -7,7 +7,7 @@
       <li class="people-row{% if row.portion_error %} is-invalid{% endif %}">
         <span class="people-row__avatar" aria-hidden="true">{{ row.name|first|upper }}</span>
         <a class="people-row__text settings-person-link" href="{% url 'accounts:settings_person' row.member_id %}" data-settings-leave>
-          <span class="settings-person-link__name">{% if row.is_owner %}You{% else %}{{ row.name }}{% endif %}</span>
+          <span class="settings-person-link__name">{% if row.member_id == you_profile_id %}You{% else %}{{ row.name }}{% endif %}</span>
           <span class="people-row__portion" id="portion-label-{{ forloop.counter0 }}" data-portion-label>{{ row.label }}</span>
         </a>
         <c-number-stepper name="portion-{{ forloop.counter0 }}" value="{{ row.portion }}" label="Portion for {{ row.name }}" min="0.25" max="5" step="0.25" :fraction="True" describes="portion-label-{{ forloop.counter0 }}" error="{{ row.portion_error }}" />
