@@ -1,6 +1,7 @@
-"""Section layout on desktop (#222). The five tabs share one header line; Shopping, Rotation and
-Nutrition center their reading-width content in the pane, with the Ask Callie dock on the same
-center and an empty state right under the header. Skipped without Playwright's Chromium."""
+"""Section layout on desktop (#222, #236). The five tabs share one header line; Shopping, Rotation
+and Nutrition center their reading-width content in the pane, with the Ask Callie dock on the same
+center. An empty state sits centered over a content skeleton that fills the space under the
+header. Skipped without Playwright's Chromium."""
 
 import os
 from pathlib import Path
@@ -44,7 +45,7 @@ BOXES = """selectors => Object.fromEntries(Object.entries(selectors).map(([name,
   const el = document.querySelector(selector);
   const box = el && el.getBoundingClientRect();
   return [name, box && box.width ? {x: box.x, y: box.y, width: box.width, height: box.height,
-    center: box.x + box.width / 2, bottom: box.bottom} : null];
+    center: box.x + box.width / 2, middle: box.y + box.height / 2, bottom: box.bottom} : null];
 }))"""
 
 
@@ -89,15 +90,28 @@ def browse(live_server, user):
 
 @pytest.mark.parametrize("width", [1440, 992])
 @pytest.mark.parametrize("path,state", NARROW.items())
-def test_empty_state_sits_under_the_header_centered_with_the_dock(browse, width, path, state):
-    b = browse(width, path, {"header": "#main > .page-header", "state": state, "dock": ".ask-dock"})
-    assert 0 <= b["state"]["y"] - b["header"]["bottom"] <= 32
-    assert b["state"]["bottom"] < 450
-    assert b["state"]["width"] <= 720
+def test_empty_state_is_centered_over_its_skeleton(browse, width, path, state):
+    b = browse(
+        width,
+        path,
+        {
+            "header": "#main > .page-header",
+            "skeleton": ".state-skeleton",
+            "state": state,
+            "dock": ".ask-dock",
+        },
+    )
+    # The skeleton fills the space from the header down to the dock.
+    assert 0 <= b["skeleton"]["y"] - b["header"]["bottom"] <= 32
+    assert b["skeleton"]["bottom"] <= b["dock"]["y"]
+    assert b["skeleton"]["width"] <= 720
+    # The message sits in its middle, not under the header (#236).
+    assert abs(b["state"]["middle"] - b["skeleton"]["middle"]) <= 2
+    assert b["state"]["y"] - b["header"]["bottom"] > 100
     # Content and dock share the pane's center; the header spans the wide frame.
     assert abs(b["state"]["center"] - b["main"]["center"]) <= 1
     assert abs(b["dock"]["center"] - b["main"]["center"]) <= 1
-    assert b["header"]["width"] > b["state"]["width"]
+    assert b["header"]["width"] > b["skeleton"]["width"]
 
 
 @pytest.mark.parametrize("width", [1440, 992])
@@ -132,7 +146,7 @@ def test_phone_keeps_the_empty_state_and_fits(browse, path, state):
 def test_sub_pages_keep_title_breadcrumb_and_content_on_one_edge(browse, user, width, page):
     household = Household.objects.get(owner=user)
     path, content = {
-        "past": ("/rotation/past/", ".rotation-empty"),
+        "past": ("/rotation/past/", ".state-skeleton"),
         "ingredient": (
             f"/ingredients/{ingredient('oat-milk', owner=household, name='Oat milk').pk}/edit/",
             ".recipe-panel",
