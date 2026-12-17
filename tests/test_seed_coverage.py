@@ -81,7 +81,7 @@ def report() -> dict:
 
 
 def test_counts():
-    assert report()["counts"] == {"component": 12, "snack": 12, "dish": 24}
+    assert report()["counts"] == {"component": 20, "snack": 16, "dish": 92}
 
 
 def test_storage_scenario_8():
@@ -132,10 +132,10 @@ if __name__ == "__main__":
     print("counts:", r["counts"])
     print(f"no freezer days ({len(r['no_freeze'])}):", ", ".join(r["no_freeze"]))
     print(f"fridge life <= 3 days: {len(r['fridge_3_or_less'])} recipes")
-    print("dishes free of each allergen after flattening (of 24):")
+    print("dishes free of each allergen after flattening (of 92):")
     for a, n in r["allergen_free_dishes"].items():
         print(f"  {a}: {n}")
     print(f"non-basic equipment ({len(r['non_basic'])}):", ", ".join(r["non_basic"]))
     print("dishes using each component:", r["component_reuse"])
-    print(f"dishes built on components: {r['dishes_with_components']} of 24")
+    print(f"dishes built on components: {r['dishes_with_components']} of 92")
     print("cuisine tags:", dict(r["cuisines"].most_common()))

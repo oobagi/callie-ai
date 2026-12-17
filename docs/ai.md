@@ -189,6 +189,9 @@ stronger model.
    exclusions and equipment checked in Python. Pass compact summaries (including fridge days and
    whether it freezes) and IDs so the plan respects storage limits; fetch full
    instructions only for chosen recipes. Never inject the whole library or history.
+   At most 40 summaries; ties rotate daily per household so a large library doesn't always
+   show the same alphabetical few, and breakfast recipes keep 6 places when breakfast is
+   covered (and drop out when it isn't).
 3. **Plan manifest:** the model returns meals (day, slot, recipe, eaters), cook days, and
    requests for missing recipes. Every meal's recipe is required in the output schema: a
    shortlisted recipe ID or a requested recipe's key.

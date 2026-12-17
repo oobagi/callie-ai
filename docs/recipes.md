@@ -44,7 +44,7 @@ household-private recipes.
 
 ## Starter collection
 
-48 reviewed records: 12 reusable components, 24 complete dishes, and 12 simple snacks.
+128 reviewed records: 20 reusable components (8 of them sides), 92 complete dishes (breakfast, lunch, and dinner), and 16 simple snacks. The first 48 and the Dec 2026 expansion of 80 are outlined in `seed/OUTLINE.md`.
 Cover varied cuisines, shared staples, different prep methods, and clearly described dietary
 variants. Not a prerequisite for building the engine.
 
