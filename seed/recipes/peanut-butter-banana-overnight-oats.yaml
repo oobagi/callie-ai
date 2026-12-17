@@ -1,0 +1,47 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: peanut-butter-banana-overnight-oats
+title: Peanut butter banana overnight oats
+kind: dish
+summary: No-cook jars of oats soaked in soy milk with peanut butter, banana, and chia.
+yield: {amount: 4, unit: count}
+storage_rule: overnight-oats
+equipment: []
+tags:
+  cuisine: [american]
+  category: [breakfast, oats]
+ingredients:
+  - {ingredient: rolled-oats, amount: 180, unit: g}
+  - {ingredient: soy-milk-unsweetened, amount: 480, unit: mL}
+  - {ingredient: peanut-butter, amount: 64, unit: g}
+  - {ingredient: banana, amount: 2, unit: count}
+  - {ingredient: chia-seeds, amount: 24, unit: g}
+  - {ingredient: maple-syrup, amount: 30, unit: mL}
+  - {ingredient: ground-cinnamon, amount: 1, unit: g}
+  - {ingredient: salt, amount: 1, unit: g}
+components: []
+steps:
+  - id: mix
+    text: Whisk the soy milk, peanut butter, maple syrup, cinnamon, and salt until smooth.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: combine
+    text: Stir in the oats and chia seeds.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [mix]
+  - id: portion
+    text: Slice the bananas. Divide the oats among four jars and top with the banana.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [combine]
+  - id: chill
+    text: Cover and refrigerate at least 6 hours or overnight.
+    active_minutes: 1
+    hands_off_minutes: 360
+    after: [portion]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

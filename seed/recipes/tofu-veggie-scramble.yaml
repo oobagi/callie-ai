@@ -1,0 +1,48 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: tofu-veggie-scramble
+title: Tofu veggie scramble
+kind: dish
+summary: Crumbled tofu cooked with turmeric, peppers, onion, and spinach.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [american]
+  category: [breakfast, scramble]
+ingredients:
+  - {ingredient: tofu-firm, amount: 800, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: yellow-onion, amount: 0.5, unit: count}
+  - {ingredient: spinach, amount: 120, unit: g}
+  - {ingredient: ground-turmeric, amount: 2, unit: g}
+  - {ingredient: garlic-powder, amount: 2, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: prep
+    text: Drain the tofu and pat it dry. Dice the onion and pepper.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: soften
+    text: Cook the onion and pepper in the oil over medium heat until soft.
+    active_minutes: 2
+    hands_off_minutes: 6
+    after: [prep]
+  - id: crumble
+    text: Crumble in the tofu with the turmeric, garlic powder, salt, and pepper, and cook, stirring, until hot and lightly dry.
+    active_minutes: 3
+    hands_off_minutes: 6
+    after: [soften]
+  - id: spinach
+    text: Stir in the spinach until wilted, then divide into four containers.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [crumble]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

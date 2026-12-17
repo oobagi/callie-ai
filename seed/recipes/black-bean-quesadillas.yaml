@@ -1,0 +1,53 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: black-bean-quesadillas
+title: Black bean quesadillas
+kind: dish
+summary: Crisp tortillas filled with smashed black beans, corn, cilantro, and cheddar.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [lunch, quesadilla]
+ingredients:
+  - {ingredient: flour-tortilla, amount: 4, unit: count}
+  - {ingredient: black-beans-canned, amount: 400, unit: g}
+  - {ingredient: cheddar-cheese, amount: 160, unit: g}
+  - {ingredient: frozen-corn, amount: 150, unit: g}
+  - {ingredient: ground-cumin, amount: 3, unit: g}
+  - {ingredient: cilantro, amount: 15, unit: g}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: canola-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 2, unit: g}
+components: []
+steps:
+  - id: mash
+    text: Drain and rinse the beans, then mash half of them with the cumin, lime juice, and salt and stir in the rest.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: corn
+    text: Thaw the corn under warm water and drain it well. Chop the cilantro.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: fill
+    text: Spread the beans over half of each tortilla, top with the corn, cilantro, and cheddar, and fold.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [mash, corn]
+  - id: crisp
+    text: Cook in the oiled skillet over medium heat until golden and the cheese melts, about 3 minutes a side.
+    active_minutes: 3
+    hands_off_minutes: 10
+    after: [fill]
+  - id: cut
+    text: Cool slightly and cut into wedges.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: [crisp]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

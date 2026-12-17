@@ -1,0 +1,56 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: turkey-cobb-salad
+title: Turkey Cobb salad
+kind: dish
+summary: Romaine with rows of turkey, hard-cooked egg, tomato, cheddar, and avocado, with a mustard vinaigrette.
+yield: {amount: 4, unit: count}
+storage_rule: leafy-green-salad
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [american]
+  category: [lunch, salad]
+ingredients:
+  - {ingredient: romaine-lettuce, amount: 400, unit: g}
+  - {ingredient: deli-turkey-sliced, amount: 300, unit: g}
+  - {ingredient: egg-large, amount: 4, unit: count}
+  - {ingredient: avocado, amount: 2, unit: count}
+  - {ingredient: tomato, amount: 250, unit: g}
+  - {ingredient: cheddar-cheese, amount: 80, unit: g}
+  - {ingredient: red-wine-vinegar, amount: 30, unit: mL}
+  - {ingredient: yellow-mustard, amount: 5, unit: g}
+  - {ingredient: olive-oil, amount: 60, unit: mL}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+  - {ingredient: water, amount: 1000, unit: mL}
+components: []
+steps:
+  - id: boil
+    text: Bring the water to a boil, lower in the eggs, and simmer for 11 minutes.
+    active_minutes: 2
+    hands_off_minutes: 13
+    after: []
+  - id: cool
+    text: Cool the eggs in cold water, then peel and chop.
+    active_minutes: 6
+    hands_off_minutes: 5
+    after: [boil]
+  - id: chop
+    text: Chop the romaine, turkey, and tomatoes, and dice the cheddar.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: dressing
+    text: Whisk the oil, vinegar, mustard, salt, and pepper.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: pack
+    text: Divide the romaine among four containers and arrange the turkey, egg, tomato, and cheddar on top. Pack the dressing on the side and slice in the avocado just before eating.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [cool, chop, dressing]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

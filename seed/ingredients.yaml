@@ -2017,6 +2017,300 @@ ingredients:
       url: https://fdc.nal.usda.gov/food-details/169094/nutrients
     reviewed: true
 
+  - slug: whole-wheat-bread
+    name: Whole wheat bread
+    aliases: [whole wheat sandwich bread, wheat bread]
+    category: bakery
+    dimension: count
+    exclusion_tags: [wheat, gluten]
+    nutrients:
+      fdc_id: 172688
+      data_type: sr_legacy
+      fdc_description: "Bread, whole-wheat, commercially prepared"
+      per: 1 count
+      portion: {description: 1 slice, grams: 32}
+      # FDC per 100 g (252 kcal, 42.71 g carbs, 12.45 g protein, 3.5 g fat) x 32 g / 100 g.
+      kcal: 80.64
+      carbs_g: 13.67
+      protein_g: 3.98
+      fat_g: 1.12
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/172688/nutrients
+    reviewed: false
+
+  - slug: soy-milk-unsweetened
+    name: Unsweetened soy milk
+    aliases: [soy milk, soymilk]
+    category: dairy-eggs
+    dimension: volume
+    exclusion_tags: [soy]
+    nutrients:
+      fdc_id: 175215
+      data_type: sr_legacy
+      fdc_description: "Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D"
+      per: 100 mL
+      portion: {description: 1 cup, grams: 243, ml: 236.5882}
+      # FDC per 100 g (33 kcal, 1.74 g carbs, 2.86 g protein, 1.61 g fat) x 243 g / 236.5882 mL.
+      kcal: 33.89
+      carbs_g: 1.79
+      protein_g: 2.94
+      fat_g: 1.65
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/175215/nutrients
+    reviewed: false
+
+  - slug: granola
+    name: Granola
+    aliases: [oat granola]
+    category: grains-pasta
+    dimension: mass
+    exclusion_tags: [gluten, tree-nut]
+    nutrients:
+      fdc_id: 171646
+      data_type: sr_legacy
+      fdc_description: "Cereals ready-to-eat, granola, homemade"
+      per: 100 g
+      kcal: 489
+      carbs_g: 53.88
+      protein_g: 13.67
+      fat_g: 24.31
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/171646/nutrients
+    reviewed: false
+
+  - slug: strawberries
+    name: Strawberries
+    aliases: [strawberry]
+    category: produce
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 167762
+      data_type: sr_legacy
+      fdc_description: "Strawberries, raw"
+      per: 100 g
+      kcal: 32
+      carbs_g: 7.68
+      protein_g: 0.67
+      fat_g: 0.3
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/167762/nutrients
+    reviewed: false
+
+  - slug: all-purpose-flour
+    name: All-purpose flour
+    aliases: [flour, plain flour]
+    category: baking
+    dimension: mass
+    exclusion_tags: [wheat, gluten]
+    nutrients:
+      fdc_id: 168894
+      data_type: sr_legacy
+      fdc_description: "Wheat flour, white, all-purpose, enriched, bleached"
+      per: 100 g
+      kcal: 364
+      carbs_g: 76.31
+      protein_g: 10.33
+      fat_g: 0.98
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/168894/nutrients
+    reviewed: false
+
+  - slug: ham-sliced
+    name: Sliced deli ham
+    aliases: [ham, deli ham]
+    category: meat-seafood
+    dimension: mass
+    exclusion_tags: [meat, pork, animal-product]
+    nutrients:
+      fdc_id: 173864
+      data_type: sr_legacy
+      fdc_description: "Ham, sliced, regular (approximately 11% fat)"
+      per: 100 g
+      kcal: 164
+      carbs_g: 3.63
+      protein_g: 16.6
+      fat_g: 8.8
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/173864/nutrients
+    reviewed: false
+
+  - slug: english-muffin
+    name: English muffin
+    aliases: [english muffins]
+    category: bakery
+    dimension: count
+    exclusion_tags: [wheat, gluten]
+    nutrients:
+      fdc_id: 175063
+      data_type: sr_legacy
+      fdc_description: "English muffins, plain, enriched, without calcium propionate(includes sourdough)"
+      per: 1 count
+      portion: {description: 1 muffin, grams: 57}
+      # FDC per 100 g (235 kcal, 46 g carbs, 7.7 g protein, 1.8 g fat) x 57 g / 100 g.
+      kcal: 133.95
+      carbs_g: 26.22
+      protein_g: 4.39
+      fat_g: 1.03
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/175063/nutrients
+    reviewed: false
+
+  - slug: pork-breakfast-sausage
+    name: Pork breakfast sausage
+    aliases: [breakfast sausage, sausage patties]
+    category: meat-seafood
+    dimension: mass
+    exclusion_tags: [meat, pork, animal-product]
+    nutrients:
+      fdc_id: 172934
+      data_type: sr_legacy
+      fdc_description: "Pork sausage, link/patty, unprepared"
+      per: 100 g
+      kcal: 288
+      carbs_g: 0.93
+      protein_g: 15.39
+      fat_g: 24.8
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/172934/nutrients
+    reviewed: false
+
+  - slug: cottage-cheese
+    name: Cottage cheese, 2%
+    aliases: [cottage cheese]
+    category: dairy-eggs
+    dimension: mass
+    exclusion_tags: [milk, animal-product]
+    nutrients:
+      fdc_id: 172182
+      data_type: sr_legacy
+      fdc_description: "Cheese, cottage, lowfat, 2% milkfat"
+      per: 100 g
+      kcal: 81
+      carbs_g: 4.76
+      protein_g: 10.45
+      fat_g: 2.27
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/172182/nutrients
+    reviewed: false
+
+  - slug: balsamic-vinegar
+    name: Balsamic vinegar
+    aliases: [balsamic]
+    category: oils-vinegars
+    dimension: volume
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 172241
+      data_type: sr_legacy
+      fdc_description: "Vinegar, balsamic"
+      per: 100 mL
+      portion: {description: 1 tbsp, grams: 16, ml: 14.7868}
+      # FDC per 100 g (88 kcal, 17.03 g carbs, 0.49 g protein, 0 g fat) x 16 g / 14.7868 mL.
+      kcal: 95.22
+      carbs_g: 18.43
+      protein_g: 0.53
+      fat_g: 0
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/172241/nutrients
+    reviewed: false
+
+  - slug: rice-vinegar
+    name: Rice vinegar, unseasoned
+    aliases: [rice wine vinegar]
+    category: oils-vinegars
+    dimension: volume
+    exclusion_tags: []
+    provenance:
+      source: Callie team
+      notes: No FoodData Central SR Legacy match for rice vinegar; nutrients left blank.
+    reviewed: false
+
+  - slug: sriracha
+    name: Sriracha
+    aliases: [sriracha sauce, hot chili sauce]
+    category: condiments-sauces
+    dimension: volume
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 171186
+      data_type: sr_legacy
+      fdc_description: "Sauce, hot chile, sriracha"
+      per: 100 mL
+      portion: {description: 1 tsp, grams: 6.5, ml: 4.9289}
+      # FDC per 100 g (93 kcal, 19.16 g carbs, 1.93 g protein, 0.93 g fat) x 6.5 g / 4.9289 mL.
+      kcal: 122.64
+      carbs_g: 25.27
+      protein_g: 2.55
+      fat_g: 1.23
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/171186/nutrients
+    reviewed: false
+
+  - slug: egg-noodles-dry
+    name: Egg noodles, dry
+    aliases: [egg noodles]
+    category: grains-pasta
+    dimension: mass
+    exclusion_tags: [wheat, gluten, egg, animal-product]
+    nutrients:
+      fdc_id: 169731
+      data_type: sr_legacy
+      fdc_description: "Noodles, egg, dry, enriched"
+      per: 100 g
+      kcal: 384
+      carbs_g: 71.27
+      protein_g: 14.16
+      fat_g: 4.44
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/169731/nutrients
+    reviewed: false
+
+  - slug: pita-bread
+    name: Pita bread, 6.5-inch
+    aliases: [pita, pitas]
+    category: bakery
+    dimension: count
+    exclusion_tags: [wheat, gluten]
+    nutrients:
+      fdc_id: 174915
+      data_type: sr_legacy
+      fdc_description: "Bread, pita, white, enriched"
+      per: 1 count
+      portion: {description: "1 pita, large (6-1/2\" dia)", grams: 60}
+      # FDC per 100 g (275 kcal, 55.7 g carbs, 9.1 g protein, 1.2 g fat) x 60 g / 100 g.
+      kcal: 165
+      carbs_g: 33.42
+      protein_g: 5.46
+      fat_g: 0.72
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/174915/nutrients
+    reviewed: false
+
+  - slug: nori-sheets
+    name: Nori sheets
+    aliases: [nori, roasted seaweed sheets]
+    category: other
+    dimension: count
+    exclusion_tags: []
+    provenance:
+      source: Callie team
+      notes: SR Legacy has only raw laver, not dried nori sheets; nutrients left blank.
+    reviewed: false
+
   - slug: water
     name: Water
     aliases: [tap water]

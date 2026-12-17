@@ -1,0 +1,46 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: bean-and-cheese-burritos
+title: Bean and cheese burritos
+kind: dish
+summary: Freezer-friendly burritos with spiced black beans, rice, and cheddar.
+yield: {amount: 6, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [lunch, burrito]
+ingredients:
+  - {ingredient: flour-tortilla, amount: 6, unit: count}
+  - {ingredient: cheddar-cheese, amount: 180, unit: g}
+  - {ingredient: ground-cumin, amount: 2, unit: g}
+  - {ingredient: chili-powder, amount: 3, unit: g}
+  - {ingredient: cilantro, amount: 10, unit: g}
+components:
+  - {recipe: slow-cooker-black-beans, amount: 700, unit: g}
+  - {recipe: steamed-white-rice, amount: 450, unit: g}
+steps:
+  - id: mash
+    text: Warm the beans with the cumin and chili powder in the skillet, mashing about half of them.
+    active_minutes: 4
+    hands_off_minutes: 5
+    after: []
+  - id: cool
+    text: Let the beans cool so the tortillas don't steam. Chop the cilantro.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [mash]
+  - id: roll
+    text: Fill each tortilla with rice, beans, cheddar, and cilantro, fold in the sides, and roll tight.
+    active_minutes: 12
+    hands_off_minutes: 0
+    after: [cool]
+  - id: wrap
+    text: Wrap each burrito for the fridge or freezer.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [roll]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

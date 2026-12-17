@@ -1,0 +1,41 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: hummus-veggie-wraps
+title: Hummus veggie wraps
+kind: dish
+summary: Tortillas spread with hummus and rolled with spinach, cucumber, carrot, pepper, and onion.
+yield: {amount: 4, unit: count}
+storage_rule: sandwiches
+equipment: []
+tags:
+  cuisine: [mediterranean]
+  category: [lunch, wrap]
+ingredients:
+  - {ingredient: flour-tortilla, amount: 4, unit: count}
+  - {ingredient: hummus, amount: 240, unit: g}
+  - {ingredient: spinach, amount: 80, unit: g}
+  - {ingredient: cucumber, amount: 200, unit: g}
+  - {ingredient: carrot, amount: 150, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: red-onion, amount: 0.25, unit: count}
+components: []
+steps:
+  - id: prep
+    text: Cut the cucumber and pepper into thin strips, grate the carrot, and thinly slice the onion.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Spread each tortilla with hummus, layer the spinach and vegetables, and roll tight.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: [prep]
+  - id: wrap
+    text: Wrap each one and cut in half before packing.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [assemble]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

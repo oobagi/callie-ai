@@ -1,0 +1,44 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: berry-chia-pudding
+title: Berry chia pudding
+kind: dish
+summary: Chia seeds set overnight in maple soy milk and topped with blueberries.
+yield: {amount: 4, unit: count}
+storage_rule: overnight-oats
+equipment: []
+tags:
+  cuisine: []
+  category: [breakfast, pudding]
+ingredients:
+  - {ingredient: chia-seeds, amount: 100, unit: g}
+  - {ingredient: soy-milk-unsweetened, amount: 600, unit: mL}
+  - {ingredient: maple-syrup, amount: 45, unit: mL}
+  - {ingredient: ground-cinnamon, amount: 1, unit: g}
+  - {ingredient: blueberries, amount: 300, unit: g}
+components: []
+steps:
+  - id: whisk
+    text: Whisk the soy milk, maple syrup, and cinnamon, then whisk in the chia seeds.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: rest
+    text: Rest 10 minutes and whisk again to break up any clumps.
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: [whisk]
+  - id: portion
+    text: Divide among four jars and top with the blueberries.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [rest]
+  - id: chill
+    text: Cover and refrigerate at least 4 hours, until thick.
+    active_minutes: 1
+    hands_off_minutes: 240
+    after: [portion]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

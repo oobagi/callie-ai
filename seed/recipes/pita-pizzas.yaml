@@ -1,0 +1,51 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: pita-pizzas
+title: Pita pizzas
+kind: dish
+summary: Pitas baked crisp with marinara, spinach, mozzarella, peppers, and olives.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [italian]
+  category: [lunch, pizza]
+ingredients:
+  - {ingredient: pita-bread, amount: 4, unit: count}
+  - {ingredient: mozzarella-part-skim, amount: 200, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: black-olives-canned, amount: 60, unit: g}
+  - {ingredient: spinach, amount: 60, unit: g}
+  - {ingredient: dried-oregano, amount: 1, unit: g}
+components:
+  - {recipe: marinara-sauce, amount: 250, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: prep
+    text: Slice the pepper and olives and chop the spinach.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: top
+    text: Lay the pitas on the sheet pan and top with the marinara, spinach, mozzarella, pepper, olives, and oregano.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [prep]
+  - id: bake
+    text: Bake until the cheese melts and the edges crisp.
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: [preheat, top]
+  - id: cool
+    text: Cool on a rack before packing so the crust stays crisp.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false
