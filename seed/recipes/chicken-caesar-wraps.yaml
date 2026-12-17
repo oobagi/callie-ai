@@ -1,0 +1,48 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: chicken-caesar-wraps
+title: Chicken Caesar wraps
+kind: dish
+summary: Roasted chicken and romaine tossed in a quick garlicky Caesar dressing, rolled in tortillas.
+yield: {amount: 4, unit: count}
+storage_rule: sandwiches
+equipment: []
+tags:
+  cuisine: [american]
+  category: [lunch, wrap]
+ingredients:
+  - {ingredient: flour-tortilla, amount: 4, unit: count}
+  - {ingredient: romaine-lettuce, amount: 240, unit: g}
+  - {ingredient: parmesan-grated, amount: 40, unit: g}
+  - {ingredient: mayonnaise, amount: 90, unit: g}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 1, unit: count}
+  - {ingredient: yellow-mustard, amount: 5, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: roasted-chicken-thighs, amount: 600, unit: g}
+steps:
+  - id: dressing
+    text: Mince the garlic and whisk it with the mayonnaise, lemon juice, mustard, pepper, and half the parmesan.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: slice
+    text: Slice the chicken and chop the romaine.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss the romaine with the dressing and the rest of the parmesan.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [dressing, slice]
+  - id: assemble
+    text: Fill each tortilla with chicken and salad, roll tight, and wrap.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: [toss]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

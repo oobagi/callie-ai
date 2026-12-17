@@ -1,0 +1,42 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: greek-chickpea-salad
+title: Greek chickpea salad
+kind: dish
+summary: Chickpeas, cucumber, tomato, pepper, onion, and olives with lemon herb vinaigrette.
+yield: {amount: 4, unit: count}
+storage_rule: leafy-green-salad
+equipment: []
+tags:
+  cuisine: [mediterranean]
+  category: [lunch, salad]
+ingredients:
+  - {ingredient: chickpeas-canned, amount: 500, unit: g}
+  - {ingredient: cucumber, amount: 300, unit: g}
+  - {ingredient: tomato, amount: 300, unit: g}
+  - {ingredient: red-onion, amount: 0.5, unit: count}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: black-olives-canned, amount: 80, unit: g}
+  - {ingredient: dried-oregano, amount: 1, unit: g}
+components:
+  - {recipe: lemon-herb-vinaigrette, amount: 120, unit: mL}
+steps:
+  - id: chop
+    text: Drain and rinse the chickpeas. Dice the cucumber, tomatoes, onion, and pepper, and slice the olives.
+    active_minutes: 12
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss everything with the oregano.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [chop]
+  - id: pack
+    text: Divide among four containers with the vinaigrette on the side.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [toss]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

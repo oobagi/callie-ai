@@ -1,0 +1,38 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: yogurt-granola-bowl
+title: Yogurt granola bowl
+kind: dish
+summary: Greek yogurt with blueberries and honey, with granola packed on the side to stay crunchy.
+yield: {amount: 4, unit: count}
+storage_rule: yogurt-with-berries
+equipment: []
+tags:
+  cuisine: [american]
+  category: [breakfast, bowl]
+ingredients:
+  - {ingredient: greek-yogurt-plain-nonfat, amount: 680, unit: g}
+  - {ingredient: blueberries, amount: 300, unit: g}
+  - {ingredient: granola, amount: 160, unit: g}
+  - {ingredient: honey, amount: 40, unit: g}
+components: []
+steps:
+  - id: rinse
+    text: Rinse the blueberries and pat them dry.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: portion
+    text: Divide the yogurt among four containers and top with the blueberries and a drizzle of honey.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [rinse]
+  - id: granola
+    text: Pack the granola in small separate containers and add it just before eating.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

@@ -1,0 +1,56 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: minestrone-soup
+title: Minestrone soup
+kind: dish
+summary: A hearty vegetable, white bean, and pasta soup in a tomato broth.
+yield: {amount: 6, unit: count}
+storage_rule: soups-and-stews
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [italian]
+  category: [lunch, soup]
+ingredients:
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: carrot, amount: 150, unit: g}
+  - {ingredient: celery, amount: 100, unit: g}
+  - {ingredient: zucchini, amount: 200, unit: g}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: diced-tomatoes-canned, amount: 800, unit: g}
+  - {ingredient: vegetable-broth, amount: 1500, unit: mL}
+  - {ingredient: cannellini-beans-canned, amount: 250, unit: g}
+  - {ingredient: penne-pasta-dry, amount: 120, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Dice the onion, carrot, celery, and zucchini, and mince the garlic.
+    active_minutes: 12
+    hands_off_minutes: 0
+    after: []
+  - id: soften
+    text: Cook the onion, carrot, and celery in the oil over medium heat until soft, adding the garlic for the last minute.
+    active_minutes: 3
+    hands_off_minutes: 8
+    after: [chop]
+  - id: simmer
+    text: Add the tomatoes, broth, salt, and pepper, bring to a boil, and simmer.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: [soften]
+  - id: pasta
+    text: Add the zucchini, drained beans, and pasta, and simmer until the pasta is tender.
+    active_minutes: 2
+    hands_off_minutes: 12
+    after: [simmer]
+  - id: cool
+    text: Cool, then divide into six containers.
+    active_minutes: 3
+    hands_off_minutes: 20
+    after: [pasta]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

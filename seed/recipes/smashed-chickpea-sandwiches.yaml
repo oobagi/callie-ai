@@ -1,0 +1,49 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: smashed-chickpea-sandwiches
+title: Smashed chickpea sandwiches
+kind: dish
+summary: A lemony tahini chickpea salad with celery and onion, packed with bread and spinach.
+yield: {amount: 4, unit: count}
+storage_rule: sandwiches
+equipment: []
+tags:
+  cuisine: [american]
+  category: [lunch, sandwich]
+ingredients:
+  - {ingredient: chickpeas-canned, amount: 500, unit: g}
+  - {ingredient: tahini, amount: 60, unit: g}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: yellow-mustard, amount: 8, unit: g}
+  - {ingredient: celery, amount: 60, unit: g}
+  - {ingredient: red-onion, amount: 0.25, unit: count}
+  - {ingredient: whole-wheat-bread, amount: 8, unit: count}
+  - {ingredient: spinach, amount: 60, unit: g}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: mash
+    text: Drain and rinse the chickpeas and smash them with a fork until chunky.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: chop
+    text: Finely dice the celery and onion.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: mix
+    text: Stir in the tahini, lemon juice, mustard, celery, onion, salt, and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [mash, chop]
+  - id: pack
+    text: Pack the filling with the bread and spinach on the side, and make the sandwiches when eating.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [mix]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

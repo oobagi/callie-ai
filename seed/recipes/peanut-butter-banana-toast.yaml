@@ -1,0 +1,34 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: peanut-butter-banana-toast
+title: Peanut butter banana toast
+kind: dish
+summary: Whole wheat toast with peanut butter, sliced banana, chia, and cinnamon.
+yield: {amount: 2, unit: count}
+storage_rule: sandwiches
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [american]
+  category: [breakfast, toast]
+ingredients:
+  - {ingredient: whole-wheat-bread, amount: 4, unit: count}
+  - {ingredient: peanut-butter, amount: 64, unit: g}
+  - {ingredient: banana, amount: 2, unit: count}
+  - {ingredient: chia-seeds, amount: 6, unit: g}
+  - {ingredient: ground-cinnamon, amount: 0.5, unit: g}
+components: []
+steps:
+  - id: toast
+    text: Toast the bread in the dry skillet over medium heat, about 2 minutes a side.
+    active_minutes: 1
+    hands_off_minutes: 4
+    after: []
+  - id: top
+    text: Spread the toast with peanut butter, top with sliced banana, and sprinkle with chia and cinnamon.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [toast]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

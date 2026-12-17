@@ -1,0 +1,48 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: cold-sesame-noodles
+title: Cold sesame noodles
+kind: dish
+summary: Chilled rice noodles in a tahini soy sesame sauce with cucumber and scallions.
+yield: {amount: 4, unit: count}
+storage_rule: leafy-green-salad
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [chinese]
+  category: [lunch, noodles]
+ingredients:
+  - {ingredient: rice-noodles-dry, amount: 340, unit: g}
+  - {ingredient: tahini, amount: 90, unit: g}
+  - {ingredient: soy-sauce, amount: 60, unit: mL}
+  - {ingredient: rice-vinegar, amount: 30, unit: mL}
+  - {ingredient: maple-syrup, amount: 20, unit: mL}
+  - {ingredient: sesame-oil, amount: 15, unit: mL}
+  - {ingredient: cucumber, amount: 250, unit: g}
+  - {ingredient: scallions, amount: 30, unit: g}
+  - {ingredient: water, amount: 3000, unit: mL}
+components: []
+steps:
+  - id: boil
+    text: Bring the water to a boil and cook the noodles as the package directs, then rinse under cold water and drain well.
+    active_minutes: 3
+    hands_off_minutes: 12
+    after: []
+  - id: sauce
+    text: Whisk the tahini, soy sauce, vinegar, maple syrup, and sesame oil, thinning with a splash of water until pourable.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: veg
+    text: Cut the cucumber into matchsticks and slice the scallions.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss the noodles with the sauce and top with the cucumber and scallions.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [boil, sauce, veg]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

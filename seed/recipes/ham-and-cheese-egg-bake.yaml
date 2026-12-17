@@ -1,0 +1,59 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: ham-and-cheese-egg-bake
+title: Ham and cheese egg bake
+kind: dish
+summary: A sliceable bread and egg bake with ham, cheddar, and scallions.
+yield: {amount: 6, unit: count}
+storage_rule: casseroles-with-eggs
+equipment: [oven, baking-dish]
+tags:
+  cuisine: [american]
+  category: [breakfast, casserole]
+ingredients:
+  - {ingredient: egg-large, amount: 10, unit: count}
+  - {ingredient: milk-2-percent, amount: 240, unit: mL}
+  - {ingredient: ham-sliced, amount: 200, unit: g}
+  - {ingredient: cheddar-cheese, amount: 150, unit: g}
+  - {ingredient: whole-wheat-bread, amount: 4, unit: count}
+  - {ingredient: scallions, amount: 20, unit: g}
+  - {ingredient: yellow-mustard, amount: 5, unit: g}
+  - {ingredient: butter, amount: 10, unit: g}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 350°F (175°C) and butter a 9 by 13 inch baking dish.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: []
+  - id: prep
+    text: Cube the bread, chop the ham, and slice the scallions.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: whisk
+    text: Whisk the eggs, milk, mustard, salt, and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Spread the bread, ham, scallions, and cheddar in the dish and pour the eggs over.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [preheat, prep, whisk]
+  - id: bake
+    text: Bake until puffed and set in the center, 160°F (71°C).
+    active_minutes: 1
+    hands_off_minutes: 35
+    after: [assemble]
+  - id: cool
+    text: Cool 10 minutes, then cut into six pieces.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

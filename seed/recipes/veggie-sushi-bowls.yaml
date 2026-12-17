@@ -1,0 +1,50 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: veggie-sushi-bowls
+title: Veggie sushi bowls
+kind: dish
+summary: Seasoned rice topped with edamame, cucumber, carrot, avocado, and nori strips.
+yield: {amount: 4, unit: count}
+storage_rule: leafy-green-salad
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [japanese]
+  category: [lunch, bowl]
+ingredients:
+  - {ingredient: rice-vinegar, amount: 45, unit: mL}
+  - {ingredient: brown-sugar, amount: 10, unit: g}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: cucumber, amount: 200, unit: g}
+  - {ingredient: carrot, amount: 150, unit: g}
+  - {ingredient: avocado, amount: 2, unit: count}
+  - {ingredient: edamame-shelled-frozen, amount: 200, unit: g}
+  - {ingredient: nori-sheets, amount: 2, unit: count}
+  - {ingredient: soy-sauce, amount: 40, unit: mL}
+  - {ingredient: water, amount: 1000, unit: mL}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: season
+    text: Stir the vinegar, sugar, and salt until dissolved, then fold it into the rice.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: edamame
+    text: Boil the edamame in the water for 4 minutes, then drain and cool.
+    active_minutes: 2
+    hands_off_minutes: 8
+    after: []
+  - id: veg
+    text: Cut the cucumber and carrot into matchsticks and the nori into strips.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Divide the rice among four containers and top with the edamame, vegetables, and nori. Pack the soy sauce on the side and slice in the avocado just before eating.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: [season, edamame, veg]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

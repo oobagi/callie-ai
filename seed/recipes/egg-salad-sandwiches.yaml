@@ -1,0 +1,55 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: egg-salad-sandwiches
+title: Egg salad sandwiches
+kind: dish
+summary: Classic creamy egg salad with celery and scallions, packed with bread and romaine.
+yield: {amount: 4, unit: count}
+storage_rule: sandwiches
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [american]
+  category: [lunch, sandwich]
+ingredients:
+  - {ingredient: egg-large, amount: 8, unit: count}
+  - {ingredient: mayonnaise, amount: 90, unit: g}
+  - {ingredient: yellow-mustard, amount: 8, unit: g}
+  - {ingredient: celery, amount: 60, unit: g}
+  - {ingredient: scallions, amount: 15, unit: g}
+  - {ingredient: whole-wheat-bread, amount: 8, unit: count}
+  - {ingredient: romaine-lettuce, amount: 60, unit: g}
+  - {ingredient: paprika, amount: 1, unit: g}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+  - {ingredient: water, amount: 1500, unit: mL}
+components: []
+steps:
+  - id: boil
+    text: Bring the water to a boil, lower in the eggs, and simmer for 11 minutes.
+    active_minutes: 2
+    hands_off_minutes: 13
+    after: []
+  - id: cool
+    text: Move the eggs to cold water for 5 minutes, then peel.
+    active_minutes: 6
+    hands_off_minutes: 5
+    after: [boil]
+  - id: chop
+    text: Finely dice the celery and slice the scallions.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: mix
+    text: Chop the eggs and mix with the mayonnaise, mustard, celery, scallions, paprika, salt, and pepper.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [cool, chop]
+  - id: pack
+    text: Pack the egg salad with the bread and romaine on the side, and make the sandwiches when eating.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [mix]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

@@ -1,0 +1,62 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: french-toast-bake
+title: French toast bake
+kind: dish
+summary: Cubed bread soaked in cinnamon maple custard and baked with blueberries.
+yield: {amount: 6, unit: count}
+storage_rule: casseroles-with-eggs
+equipment: [oven, baking-dish]
+tags:
+  cuisine: [american]
+  category: [breakfast, casserole]
+ingredients:
+  - {ingredient: whole-wheat-bread, amount: 12, unit: count}
+  - {ingredient: egg-large, amount: 6, unit: count}
+  - {ingredient: milk-2-percent, amount: 480, unit: mL}
+  - {ingredient: maple-syrup, amount: 60, unit: mL}
+  - {ingredient: ground-cinnamon, amount: 3, unit: g}
+  - {ingredient: butter, amount: 15, unit: g}
+  - {ingredient: blueberries, amount: 150, unit: g}
+  - {ingredient: salt, amount: 1, unit: g}
+components: []
+steps:
+  - id: grease
+    text: Butter a 9 by 13 inch baking dish.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: cube
+    text: Cut the bread into cubes and spread them in the dish.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [grease]
+  - id: whisk
+    text: Whisk the eggs, milk, maple syrup, cinnamon, and salt.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: soak
+    text: Pour the eggs over the bread, press down, scatter the blueberries, and let soak.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [cube, whisk]
+  - id: preheat
+    text: Heat the oven to 350°F (175°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: bake
+    text: Bake until golden and set in the center, 160°F (71°C).
+    active_minutes: 1
+    hands_off_minutes: 40
+    after: [soak, preheat]
+  - id: cool
+    text: Cool 10 minutes, then cut into six pieces.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false
