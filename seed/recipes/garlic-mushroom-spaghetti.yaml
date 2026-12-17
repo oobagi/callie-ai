@@ -1,0 +1,59 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: garlic-mushroom-spaghetti
+title: Garlic mushroom spaghetti
+kind: dish
+summary: Spaghetti tossed with browned cremini mushrooms, garlic, spinach, and lemon.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [large-pot, skillet, stovetop]
+tags:
+  cuisine: [italian]
+  category: [dinner, pasta]
+ingredients:
+  - {ingredient: spaghetti-dry, amount: 340, unit: g}
+  - {ingredient: cremini-mushrooms, amount: 450, unit: g}
+  - {ingredient: garlic, amount: 6, unit: count}
+  - {ingredient: spinach, amount: 150, unit: g}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: cayenne-pepper, amount: 0.5, unit: g}
+  - {ingredient: olive-oil, amount: 60, unit: mL}
+  - {ingredient: water, amount: 4000, unit: mL}
+  - {ingredient: salt, amount: 18, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: boil-water
+    text: Bring the water and salt to a rolling boil in the large pot.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: []
+  - id: slice
+    text: Slice the mushrooms and garlic.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: mushrooms
+    text: Cook the mushrooms in half the oil in the skillet over medium-high heat until browned, then season with 3 g of the salt and the pepper.
+    active_minutes: 4
+    hands_off_minutes: 8
+    after: [slice]
+  - id: pasta
+    text: Cook the spaghetti until al dente. Save 1 cup (240 mL) of the pasta water, then drain.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [boil-water]
+  - id: garlic
+    text: Lower the heat, add the rest of the oil, the garlic, and the cayenne, and cook until fragrant.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [mushrooms]
+  - id: toss
+    text: Add the spaghetti, spinach, lemon juice, and a splash of pasta water and toss until the spinach wilts.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [garlic, pasta]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

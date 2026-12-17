@@ -1,0 +1,46 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: savory-rice-porridge
+title: Savory rice porridge (congee)
+kind: dish
+summary: Silky rice cooker congee with ginger, topped with scallions, soy sauce, and sesame oil.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [rice-cooker]
+tags:
+  cuisine: [chinese]
+  category: [breakfast, porridge]
+ingredients:
+  - {ingredient: white-rice-long-grain-raw, amount: 150, unit: g}
+  - {ingredient: water, amount: 1500, unit: mL}
+  - {ingredient: ginger-root, amount: 15, unit: g}
+  - {ingredient: scallions, amount: 40, unit: g}
+  - {ingredient: soy-sauce, amount: 30, unit: mL}
+  - {ingredient: sesame-oil, amount: 10, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+components: []
+steps:
+  - id: rinse
+    text: Rinse the rice until the water runs mostly clear. Slice the ginger into coins.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: cook
+    text: Put the rice, water, ginger, and salt in the rice cooker and run the porridge setting.
+    active_minutes: 2
+    hands_off_minutes: 90
+    after: [rinse]
+  - id: scallions
+    text: Thinly slice the scallions.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: finish
+    text: Stir the porridge, remove the ginger, and divide into four containers. Top with the scallions, soy sauce, and sesame oil.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [cook, scallions]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

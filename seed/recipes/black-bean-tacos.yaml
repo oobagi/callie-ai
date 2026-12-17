@@ -1,0 +1,50 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: black-bean-tacos
+title: Black bean tacos with lime slaw
+kind: dish
+summary: Smoky mashed black beans in corn tortillas with a crunchy cabbage, cilantro, and lime slaw.
+yield: {amount: 4, unit: count}
+storage_rule: cooked-meal-with-raw-salad
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [dinner, tacos]
+ingredients:
+  - {ingredient: black-beans-canned, amount: 500, unit: g}
+  - {ingredient: corn-tortilla, amount: 12, unit: count}
+  - {ingredient: green-cabbage, amount: 250, unit: g}
+  - {ingredient: lime, amount: 2, unit: count}
+  - {ingredient: cilantro, amount: 15, unit: g}
+  - {ingredient: red-onion, amount: 0.5, unit: count}
+  - {ingredient: ground-cumin, amount: 3, unit: g}
+  - {ingredient: chili-powder, amount: 4, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: water, amount: 60, unit: mL}
+  - {ingredient: salt, amount: 3, unit: g}
+components: []
+steps:
+  - id: slaw
+    text: Thinly shred the cabbage, chop the cilantro, and toss with the juice of one lime and a pinch of the salt.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: beans
+    text: Dice the onion and cook it in the oil until soft. Add the drained, rinsed beans, cumin, chili powder, water, and the rest of the salt. Mash about half the beans and simmer until thick.
+    active_minutes: 7
+    hands_off_minutes: 8
+    after: []
+  - id: tortillas
+    text: Warm the tortillas in the dry skillet and wrap them in a towel.
+    active_minutes: 3
+    hands_off_minutes: 3
+    after: [beans]
+  - id: assemble
+    text: Fill the tortillas with beans and slaw, or pack the beans, slaw, tortillas, and lime wedges separately.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [slaw, beans, tortillas]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

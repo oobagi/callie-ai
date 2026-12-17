@@ -1,0 +1,59 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: sausage-potato-sheet-pan
+title: Sausage and potato sheet pan
+kind: dish
+summary: Smoked sausage, potatoes, peppers, and onion roasted on one pan with paprika, with creamy coleslaw.
+yield: {amount: 4, unit: count}
+storage_rule: cooked-meal-with-raw-salad
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [american]
+  category: [dinner, sheet pan]
+ingredients:
+  - {ingredient: smoked-sausage, amount: 400, unit: g}
+  - {ingredient: russet-potato, amount: 4, unit: count}
+  - {ingredient: bell-pepper, amount: 2, unit: count}
+  - {ingredient: red-onion, amount: 1, unit: count}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: paprika, amount: 4, unit: g}
+  - {ingredient: garlic-powder, amount: 3, unit: g}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: creamy-coleslaw, amount: 400, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: cut-potatoes
+    text: Scrub the potatoes and cut them into 3/4-inch (2 cm) cubes.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: roast-potatoes
+    text: Toss the potatoes with half the oil, half the spices, and the salt on the sheet pan and roast.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: [preheat, cut-potatoes]
+  - id: cut-rest
+    text: Slice the sausage into coins and cut the peppers and onion into strips.
+    active_minutes: 7
+    hands_off_minutes: 0
+    after: []
+  - id: roast-all
+    text: Add the sausage, peppers, and onion with the rest of the oil and spices, toss, and roast until the potatoes are tender and the sausage is browned.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [roast-potatoes, cut-rest]
+  - id: pack
+    text: Divide among four containers and pack the coleslaw separately.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [roast-all]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

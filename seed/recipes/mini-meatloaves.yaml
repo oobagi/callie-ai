@@ -1,0 +1,71 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: mini-meatloaves
+title: Mini meatloaves
+kind: dish
+summary: Beef meatloaves baked in a muffin tin with a sweet ketchup glaze, with maple roasted carrots.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, muffin-tin]
+tags:
+  cuisine: [american]
+  category: [dinner, meatloaf]
+ingredients:
+  - {ingredient: ground-beef-85-lean-raw, amount: 680, unit: g}
+  - {ingredient: breadcrumbs-dry, amount: 50, unit: g}
+  - {ingredient: egg-large, amount: 1, unit: count}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: ketchup, amount: 120, unit: g}
+  - {ingredient: brown-sugar, amount: 15, unit: g}
+  - {ingredient: yellow-mustard, amount: 10, unit: g}
+  - {ingredient: garlic-powder, amount: 3, unit: g}
+  - {ingredient: olive-oil, amount: 5, unit: mL}
+  - {ingredient: salt, amount: 5, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: roasted-carrots, amount: 500, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 375°F (190°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: chop
+    text: Finely dice the onion.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: mix
+    text: Gently mix the beef, breadcrumbs, egg, onion, 40 g of the ketchup, garlic powder, salt, and pepper.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [chop]
+  - id: fill
+    text: Oil the 12 muffin cups and divide the meat mixture among them.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [mix]
+  - id: glaze
+    text: Stir the rest of the ketchup with the brown sugar and mustard.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: bake
+    text: Spoon the glaze over the meatloaves and bake until they reach 160°F (71°C).
+    active_minutes: 2
+    hands_off_minutes: 22
+    after: [preheat, fill, glaze]
+  - id: rest
+    text: Rest in the tin before lifting out.
+    active_minutes: 1
+    hands_off_minutes: 5
+    after: [bake]
+  - id: pack
+    text: Pack three meatloaves per container with the roasted carrots.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [rest]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

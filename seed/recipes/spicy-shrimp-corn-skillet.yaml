@@ -1,0 +1,55 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: spicy-shrimp-corn-skillet
+title: Spicy shrimp and corn skillet
+kind: dish
+summary: Chili-spiced shrimp with charred corn and peppers over cilantro lime rice.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [dinner, skillet]
+ingredients:
+  - {ingredient: shrimp-raw, amount: 450, unit: g}
+  - {ingredient: frozen-corn, amount: 400, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: chili-powder, amount: 6, unit: g}
+  - {ingredient: cayenne-pepper, amount: 1, unit: g}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: cilantro, amount: 10, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+components:
+  - {recipe: cilantro-lime-rice, amount: 600, unit: g}
+steps:
+  - id: prep
+    text: Pat the peeled shrimp dry and toss with the chili powder, cayenne, and salt. Dice the pepper and mince the garlic.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: corn
+    text: Cook the corn and pepper in half the oil over high heat until charred in spots.
+    active_minutes: 3
+    hands_off_minutes: 6
+    after: [prep]
+  - id: shrimp
+    text: Push the vegetables aside, add the rest of the oil, the shrimp, and the garlic, and cook until the shrimp are pink and opaque.
+    active_minutes: 3
+    hands_off_minutes: 3
+    after: [corn]
+  - id: finish
+    text: Stir in the lime juice and chopped cilantro.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [shrimp]
+  - id: pack
+    text: Divide the rice among four containers and top with the shrimp and corn.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [finish]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

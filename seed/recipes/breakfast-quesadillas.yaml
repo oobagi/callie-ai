@@ -1,0 +1,52 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: breakfast-quesadillas
+title: Breakfast quesadillas
+kind: dish
+summary: Crisp tortillas folded around scrambled eggs, peppers, scallions, and cheddar.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [breakfast, quesadilla]
+ingredients:
+  - {ingredient: flour-tortilla, amount: 4, unit: count}
+  - {ingredient: egg-large, amount: 6, unit: count}
+  - {ingredient: cheddar-cheese, amount: 120, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: scallions, amount: 20, unit: g}
+  - {ingredient: canola-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: black-pepper, amount: 0.5, unit: g}
+components: []
+steps:
+  - id: prep
+    text: Dice the pepper, slice the scallions, and whisk the eggs with the salt and pepper.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: scramble
+    text: Soften the pepper in a little of the oil over medium heat, then add the eggs and stir until fully set with no runny egg left.
+    active_minutes: 4
+    hands_off_minutes: 3
+    after: [prep]
+  - id: fill
+    text: Spread the eggs, scallions, and cheddar over half of each tortilla and fold.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [scramble]
+  - id: crisp
+    text: Cook the quesadillas in the rest of the oil until golden and the cheese melts, about 3 minutes a side.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: [fill]
+  - id: cut
+    text: Cool slightly, then cut into wedges.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: [crisp]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

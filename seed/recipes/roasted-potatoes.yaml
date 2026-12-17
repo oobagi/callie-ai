@@ -1,0 +1,46 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: roasted-potatoes
+title: Roasted potatoes
+kind: component
+summary: Russet potato chunks roasted with olive oil, garlic powder, and paprika until crisp.
+yield: {amount: 600, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: []
+  category: [side, vegetable]
+ingredients:
+  - {ingredient: russet-potato, amount: 4, unit: count}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: garlic-powder, amount: 3, unit: g}
+  - {ingredient: paprika, amount: 2, unit: g}
+  - {ingredient: salt, amount: 5, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: cut
+    text: Scrub the potatoes and cut them into 1-inch (2.5 cm) chunks.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss with the oil, garlic powder, paprika, salt, and pepper and spread in one layer.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [cut]
+  - id: roast
+    text: Roast until golden and crisp at the edges, turning once halfway.
+    active_minutes: 2
+    hands_off_minutes: 35
+    after: [preheat, toss]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

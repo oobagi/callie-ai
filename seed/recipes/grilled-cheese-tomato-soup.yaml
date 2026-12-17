@@ -1,0 +1,54 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: grilled-cheese-tomato-soup
+title: Grilled cheese and tomato soup
+kind: dish
+summary: A quick basil tomato soup with cheddar grilled cheese packed on the side.
+yield: {amount: 4, unit: count}
+storage_rule: soups-and-stews
+equipment: [saucepan-with-lid, skillet, stovetop]
+tags:
+  cuisine: [american]
+  category: [lunch, soup, sandwich]
+ingredients:
+  - {ingredient: crushed-tomatoes-canned, amount: 800, unit: g}
+  - {ingredient: vegetable-broth, amount: 500, unit: mL}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 2, unit: count}
+  - {ingredient: basil, amount: 10, unit: g}
+  - {ingredient: butter, amount: 50, unit: g}
+  - {ingredient: whole-wheat-bread, amount: 8, unit: count}
+  - {ingredient: cheddar-cheese, amount: 200, unit: g}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: soften
+    text: Dice the onion, mince the garlic, and soften both in 20 g of the butter in the saucepan.
+    active_minutes: 5
+    hands_off_minutes: 6
+    after: []
+  - id: simmer
+    text: Add the tomatoes, broth, salt, and pepper, cover, and simmer.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [soften]
+  - id: basil
+    text: Tear in the basil and taste for salt.
+    active_minutes: 1
+    hands_off_minutes: 0
+    after: [simmer]
+  - id: sandwiches
+    text: Make four cheddar sandwiches, butter the outsides with the rest of the butter, and cook in the skillet over medium-low heat until golden and melted, about 4 minutes a side.
+    active_minutes: 8
+    hands_off_minutes: 8
+    after: []
+  - id: pack
+    text: Cut the sandwiches in half and pack them apart from the soup.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [basil, sandwiches]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

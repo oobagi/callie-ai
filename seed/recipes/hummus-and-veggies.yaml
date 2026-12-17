@@ -1,0 +1,33 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: hummus-and-veggies
+title: Hummus and veggies
+kind: snack
+summary: Carrot, cucumber, and bell pepper sticks packed with hummus for dipping.
+yield: {amount: 4, unit: count}
+storage_rule: hummus-with-raw-vegetables
+equipment: []
+tags:
+  cuisine: [middle eastern]
+  category: [dip, vegetable]
+ingredients:
+  - {ingredient: hummus, amount: 300, unit: g}
+  - {ingredient: carrot, amount: 250, unit: g}
+  - {ingredient: cucumber, amount: 250, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+components: []
+steps:
+  - id: cut
+    text: Peel the carrots and cut the carrots, cucumber, and bell pepper into sticks.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: pack
+    text: Divide the hummus among four small containers and pack the vegetables alongside.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [cut]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

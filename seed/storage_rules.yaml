@@ -266,3 +266,200 @@ storage_rules:
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Salad dressing (vinaigrette): Refrigerate after opening 4-4 Weeks. Freezing not recommended."
     reviewed: true
+
+  - slug: leafy-green-salad
+    food_type: Salads and cold bowls with raw greens or vegetables, dressing on the side
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Serve cold. Dress just before eating.
+    sources:
+      - title: "USDA FoodKeeper data, product 291: Lettuce, leaf, spinach"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Lettuce (leaf, spinach): Refrigerate from date of purchase 3-7 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 290: Lettuce, iceberg, romaine"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Lettuce (iceberg, romaine): Refrigerate from date of purchase 1-2 Weeks; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 283: Cucumbers"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cucumbers: Refrigerate from date of purchase 4-6 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 250: Avocados"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Avocados: Refrigerate 3-4 Days; Freeze Not Recommended. Timeline for refrigerator applies to ripe fruit."
+      - title: "USDA FoodKeeper data, product 174: Leftovers, without meat, fish, poultry, or egg"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Leftovers (without meat, fish, poultry, or egg (such as cooked vegitables, rice, or potatoes)): Refrigerate 3-4 Days; Freeze 1-2 Months."
+      - title: "USDA FoodKeeper data, product 514: Turkey, pre-packaged luncheon/deli meat"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Turkey (pre-packaged, luncheon/deli meat): Refrigerate from date of purchase 2-2 Weeks; Refrigerate after opening 3-5 Days; Freeze from date of purchase 1-2 Months. Freezing not recommended."
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Hard-cooked eggs: 1 week (refrigerator); Do not freeze (freezer)."
+    reviewed: true
+
+  - slug: sandwiches
+    food_type: Cold sandwiches, toasts, and wraps
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Serve cold. Pack wet fillings apart from the bread when you can.
+    sources:
+      - title: "FoodSafety.gov: Cold Food Storage Chart"
+        url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
+        says: "Luncheon meat: Opened package or deli sliced: 3 to 5 days (refrigerator); 1 to 2 months (freezer). Salad: Egg, chicken, ham, tuna, and macaroni salads: 3 to 4 days (refrigerator); Does not freeze well (freezer)."
+      - title: "USDA FoodKeeper data, product 135: Cooked poultry dishes"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cooked poultry dishes: Refrigerate 3-4 Days; Freeze 4-6 Months."
+      - title: "USDA FoodKeeper data, product 181: Hummus, commercial"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Hummus (commercial (pasteurized, with preservatives)): Refrigerate from date of purchase 3-3 Months; Refrigerate after opening 7-7 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 291: Lettuce, leaf, spinach"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Lettuce (leaf, spinach): Refrigerate from date of purchase 3-7 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 250: Avocados"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Avocados: Refrigerate 3-4 Days; Freeze Not Recommended. Timeline for refrigerator applies to ripe fruit."
+      - title: "USDA FoodKeeper data, product 251: Bananas"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Bananas: Refrigerate 3-3 Days; Freeze 2-3 Months. Timeline for refrigerator applies to ripe fruit; skin will blacken."
+    reviewed: true
+
+  - slug: baked-goods
+    food_type: Muffins, pancakes, and quick breads
+    fridge_days: 3
+    freezer_days: 60
+    reheat_note: Keep muffins covered at room temperature. Warm pancakes until hot; thaw frozen ones in the fridge or toaster.
+    sources:
+      - title: "USDA FoodKeeper data, product 451: Muffin, homemade"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Muffin (homemade - including bran, blueberry, banana, corn, chocolate chip): Pantry 3-7 Days; Refrigeration not recommended - muffin will quickly dry out and become stale; Freeze 2-3 Months."
+      - title: "USDA FSIS: Leftovers and Food Safety"
+        url: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
+        says: "Leftovers can be kept in the refrigerator for 3 to 4 days or frozen for 3 to 4 months."
+    reviewed: true
+
+  - slug: overnight-oats
+    food_type: Overnight oats and chia pudding
+    fridge_days: 3
+    freezer_days: 30
+    reheat_note: Serve cold, or warm in the microwave and stir.
+    sources:
+      - title: "USDA FoodKeeper data, product 174: Leftovers, without meat, fish, poultry, or egg"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Leftovers (without meat, fish, poultry, or egg (such as cooked vegitables, rice, or potatoes)): Refrigerate 3-4 Days; Freeze 1-2 Months."
+      - title: "USDA FoodKeeper data, product 421: Soy milk"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Soy milk: Keep refrigerated; Refrigerate after opening 7-10 Days."
+      - title: "USDA FoodKeeper data, product 251: Bananas"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Bananas: Refrigerate 3-3 Days; Freeze 2-3 Months. Timeline for refrigerator applies to ripe fruit; skin will blacken."
+      - title: "USDA FoodKeeper data, product 254: Blueberries"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Blueberries: Refrigerate from date of purchase 1-2 Weeks; Freeze 8-12 Months."
+    reviewed: true
+
+  - slug: smoothies
+    food_type: Fruit smoothies
+    fridge_days: 2
+    freezer_days: 60
+    reheat_note: Serve cold. Shake or re-blend; thaw frozen jars in the fridge overnight.
+    sources:
+      - title: "USDA FoodKeeper data, product 481: Strawberries"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Strawberries: Refrigerate from date of purchase 2-3 Days; Freeze 8-12 Months."
+      - title: "USDA FoodKeeper data, product 251: Bananas"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Bananas: Refrigerate 3-3 Days; Freeze 2-3 Months. Timeline for refrigerator applies to ripe fruit; skin will blacken."
+      - title: "USDA FoodKeeper data, product 421: Soy milk"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Soy milk: Keep refrigerated; Refrigerate after opening 7-10 Days."
+      - title: "USDA FoodKeeper data, product 254: Blueberries"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Blueberries: Refrigerate from date of purchase 1-2 Weeks; Freeze 8-12 Months."
+    reviewed: true
+
+  - slug: cottage-cheese-with-fruit
+    food_type: Cottage cheese with fresh fruit
+    fridge_days: 2
+    freezer_days: null
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 9: Cottage cheese"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cottage cheese: Refrigerate from date of purchase 2-2 Weeks; Refrigerate after opening 1-1 Weeks; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 481: Strawberries"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Strawberries: Refrigerate from date of purchase 2-3 Days; Freeze 8-12 Months."
+    reviewed: true
+
+  - slug: cooked-meal-with-raw-salad
+    food_type: Cooked dishes packed with raw lettuce, salad, or slaw
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Reheat the cooked part to 165 °F, covered. Keep the lettuce, salad, or slaw cold and add it after reheating.
+    sources:
+      - title: "USDA FoodKeeper data, product 173: Leftovers, with meat, fish, poultry, or egg"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Leftovers (with meat, fish, poultry, or egg): Refrigerate 3-4 Days; Freeze 2-3 Months."
+      - title: "USDA FoodKeeper data, product 174: Leftovers, without meat, fish, poultry, or egg"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Leftovers (without meat, fish, poultry, or egg (such as cooked vegitables, rice, or potatoes)): Refrigerate 3-4 Days; Freeze 1-2 Months."
+      - title: "USDA FoodKeeper data, product 291: Lettuce, leaf, spinach"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Lettuce (leaf, spinach): Refrigerate from date of purchase 3-7 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 283: Cucumbers"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cucumbers: Refrigerate from date of purchase 4-6 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 603: Coleslaw, homemade, prepared"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Coleslaw (homemade, prepared): Refrigerate 3-5 Days."
+    reviewed: true
+
+  - slug: dressed-vegetable-salads
+    food_type: Coleslaw and dressed raw-vegetable salads
+    fridge_days: 3
+    freezer_days: null
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 603: Coleslaw, homemade, prepared"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Coleslaw (homemade, prepared): Refrigerate 3-5 Days."
+      - title: "USDA FoodKeeper data, product 283: Cucumbers"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cucumbers: Refrigerate from date of purchase 4-6 Days; Freeze Not Recommended."
+    reviewed: true
+
+  - slug: hummus-with-raw-vegetables
+    food_type: Hummus with cut raw vegetables
+    fridge_days: 4
+    freezer_days: null
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 181: Hummus, commercial"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Hummus (commercial (pasteurized, with preservatives)): Refrigerate from date of purchase 3-3 Months; Refrigerate after opening 7-7 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 283: Cucumbers"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Cucumbers: Refrigerate from date of purchase 4-6 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 279: Carrots, parsnips"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Carrots, parsnips: Refrigerate from date of purchase 2-3 Weeks; Freeze from date of purchase 10-12 Months."
+      - title: "USDA FoodKeeper data, product 296: Peppers"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Peppers: Refrigerate from date of purchase 4-14 Days; Freeze from date of purchase 6-8 Months."
+    reviewed: true
+
+  - slug: apples-and-peanut-butter
+    food_type: Cut apples with portioned peanut butter
+    fridge_days: 4
+    freezer_days: null
+    reheat_note: Serve cold.
+    sources:
+      - title: "USDA FoodKeeper data, product 179: Fruit, cut"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Fruit, cut: Refrigerate after opening 4-4 Days; Freeze Not Recommended."
+      - title: "USDA FoodKeeper data, product 248: Apples"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Apples: Pantry from date of purchase 3-3 Weeks; Refrigerate from date of purchase 4-6 Weeks; Freeze 8-8 Months. Freezing guidance applies to cooked product."
+      - title: "USDA FoodKeeper data, product 387: Peanut butter, commercial"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Peanut butter (commercial): Pantry from date of purchase 6-24 Months; Pantry after opening 2-3 Months."
+    reviewed: true

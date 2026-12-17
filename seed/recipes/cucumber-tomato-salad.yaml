@@ -1,0 +1,38 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: cucumber-tomato-salad
+title: Cucumber tomato salad
+kind: component
+summary: Cucumber, tomato, and red onion in a red wine vinegar and oregano dressing.
+yield: {amount: 950, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: dressed-vegetable-salads
+equipment: []
+tags:
+  cuisine: [mediterranean]
+  category: [side, salad]
+ingredients:
+  - {ingredient: cucumber, amount: 500, unit: g}
+  - {ingredient: tomato, amount: 400, unit: g}
+  - {ingredient: red-onion, amount: 0.5, unit: count}
+  - {ingredient: red-wine-vinegar, amount: 20, unit: mL}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: dried-oregano, amount: 1, unit: g}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Cut the cucumber and tomatoes into bite-size pieces and thinly slice the onion.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: dress
+    text: Toss with the vinegar, oil, oregano, salt, and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [chop]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

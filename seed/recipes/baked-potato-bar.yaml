@@ -1,0 +1,53 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: baked-potato-bar
+title: Baked potato bar
+kind: dish
+summary: Crisp-skinned baked russets with cheddar, broccoli, Greek yogurt, and scallions to pile on.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [american]
+  category: [dinner, potatoes]
+ingredients:
+  - {ingredient: russet-potato, amount: 4, unit: count}
+  - {ingredient: cheddar-cheese, amount: 120, unit: g}
+  - {ingredient: greek-yogurt-plain-nonfat, amount: 170, unit: g}
+  - {ingredient: scallions, amount: 30, unit: g}
+  - {ingredient: butter, amount: 30, unit: g}
+  - {ingredient: olive-oil, amount: 10, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: steamed-broccoli, amount: 360, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: prep
+    text: Scrub the potatoes, prick them all over with a fork, and rub with the oil and salt.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: bake
+    text: Bake on the sheet pan until a knife slides in easily.
+    active_minutes: 1
+    hands_off_minutes: 55
+    after: [preheat, prep]
+  - id: toppings
+    text: Grate the cheddar, slice the scallions, and portion the yogurt and butter.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: serve
+    text: Split the potatoes, season with pepper, and top with butter, broccoli, cheddar, yogurt, and scallions, or pack the toppings separately.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [bake, toppings]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

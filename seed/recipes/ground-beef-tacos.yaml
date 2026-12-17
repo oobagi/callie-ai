@@ -1,0 +1,54 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: ground-beef-tacos
+title: Ground beef tacos
+kind: dish
+summary: Seasoned ground beef in corn tortillas with lettuce, tomato, and cheddar.
+yield: {amount: 4, unit: count}
+storage_rule: cooked-meal-with-raw-salad
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [dinner, tacos]
+ingredients:
+  - {ingredient: ground-beef-85-lean-raw, amount: 450, unit: g}
+  - {ingredient: chili-powder, amount: 8, unit: g}
+  - {ingredient: ground-cumin, amount: 4, unit: g}
+  - {ingredient: garlic-powder, amount: 2, unit: g}
+  - {ingredient: corn-tortilla, amount: 12, unit: count}
+  - {ingredient: cheddar-cheese, amount: 100, unit: g}
+  - {ingredient: romaine-lettuce, amount: 150, unit: g}
+  - {ingredient: tomato, amount: 200, unit: g}
+  - {ingredient: water, amount: 120, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+components: []
+steps:
+  - id: brown
+    text: Cook the beef in the skillet over medium-high heat, breaking it up, until no pink remains and it reaches 160°F (71°C). Drain off excess fat.
+    active_minutes: 3
+    hands_off_minutes: 7
+    after: []
+  - id: season
+    text: Stir in the chili powder, cumin, garlic powder, salt, and water and simmer until thick.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: [brown]
+  - id: toppings
+    text: Shred the lettuce, dice the tomato, and grate the cheddar.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: tortillas
+    text: Warm the tortillas in a dry skillet and wrap them in a towel.
+    active_minutes: 3
+    hands_off_minutes: 3
+    after: [season]
+  - id: pack
+    text: Fill the tortillas to serve, or pack the beef, toppings, and tortillas in separate containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [season, toppings, tortillas]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

@@ -1,0 +1,48 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: turkey-avocado-wraps
+title: Turkey avocado wraps
+kind: dish
+summary: Flour tortillas rolled with sliced turkey, lime avocado, romaine, tomato, and mustard.
+yield: {amount: 4, unit: count}
+storage_rule: sandwiches
+equipment: []
+tags:
+  cuisine: [american]
+  category: [lunch, wrap]
+ingredients:
+  - {ingredient: flour-tortilla, amount: 4, unit: count}
+  - {ingredient: deli-turkey-sliced, amount: 340, unit: g}
+  - {ingredient: avocado, amount: 2, unit: count}
+  - {ingredient: romaine-lettuce, amount: 120, unit: g}
+  - {ingredient: tomato, amount: 200, unit: g}
+  - {ingredient: yellow-mustard, amount: 20, unit: g}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: salt, amount: 1, unit: g}
+  - {ingredient: black-pepper, amount: 0.5, unit: g}
+components: []
+steps:
+  - id: prep
+    text: Shred the romaine and slice the tomatoes.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: mash
+    text: Mash the avocados with the lime juice, salt, and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Spread each tortilla with avocado and mustard, layer the turkey, romaine, and tomato, and roll tight.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: [prep, mash]
+  - id: wrap
+    text: Wrap each one and cut in half before packing.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [assemble]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

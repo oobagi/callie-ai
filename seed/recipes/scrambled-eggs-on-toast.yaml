@@ -1,0 +1,46 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: scrambled-eggs-on-toast
+title: Scrambled eggs on toast
+kind: dish
+summary: Soft buttery scrambled eggs with scallions over whole wheat toast.
+yield: {amount: 2, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [american]
+  category: [breakfast, eggs]
+ingredients:
+  - {ingredient: egg-large, amount: 4, unit: count}
+  - {ingredient: milk-2-percent, amount: 30, unit: mL}
+  - {ingredient: butter, amount: 10, unit: g}
+  - {ingredient: whole-wheat-bread, amount: 4, unit: count}
+  - {ingredient: scallions, amount: 10, unit: g}
+  - {ingredient: salt, amount: 1, unit: g}
+  - {ingredient: black-pepper, amount: 0.5, unit: g}
+components: []
+steps:
+  - id: whisk
+    text: Whisk the eggs, milk, salt, and pepper. Slice the scallions.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: toast
+    text: Toast the bread in the dry skillet over medium heat, about 2 minutes a side, then set aside.
+    active_minutes: 1
+    hands_off_minutes: 4
+    after: []
+  - id: scramble
+    text: Melt the butter in the skillet over medium-low heat and stir the eggs slowly until fully set with no runny egg left.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [whisk, toast]
+  - id: serve
+    text: Spoon the eggs over the toast and top with the scallions.
+    active_minutes: 1
+    hands_off_minutes: 0
+    after: [scramble]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

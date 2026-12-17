@@ -1,0 +1,60 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: shakshuka
+title: Shakshuka
+kind: dish
+summary: Eggs cooked in a cumin and paprika spiced tomato and pepper sauce, finished with feta.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [middle eastern]
+  category: [dinner, eggs]
+ingredients:
+  - {ingredient: egg-large, amount: 8, unit: count}
+  - {ingredient: crushed-tomatoes-canned, amount: 800, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: ground-cumin, amount: 4, unit: g}
+  - {ingredient: paprika, amount: 4, unit: g}
+  - {ingredient: feta-cheese, amount: 60, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Dice the onion and pepper and mince the garlic.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: saute
+    text: Cook the onion and pepper in the oil in the skillet until soft.
+    active_minutes: 3
+    hands_off_minutes: 7
+    after: [chop]
+  - id: spices
+    text: Stir in the garlic, cumin, and paprika and cook until fragrant.
+    active_minutes: 1
+    hands_off_minutes: 1
+    after: [saute]
+  - id: simmer
+    text: Add the tomatoes, salt, and pepper and simmer until slightly thick.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [spices]
+  - id: eggs
+    text: Make eight wells, crack in the eggs, cover, and cook on low until the whites and yolks are firm.
+    active_minutes: 2
+    hands_off_minutes: 8
+    after: [simmer]
+  - id: finish
+    text: Crumble the feta over the top and divide into four portions.
+    active_minutes: 1
+    hands_off_minutes: 0
+    after: [eggs]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

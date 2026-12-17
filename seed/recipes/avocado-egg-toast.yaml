@@ -1,0 +1,52 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: avocado-egg-toast
+title: Avocado egg toast
+kind: dish
+summary: Whole wheat toast with lemony smashed avocado and sliced hard-cooked eggs.
+yield: {amount: 2, unit: count}
+storage_rule: leftovers-with-hard-cooked-egg
+equipment: [saucepan-with-lid, skillet, stovetop]
+tags:
+  cuisine: [american]
+  category: [breakfast, toast]
+ingredients:
+  - {ingredient: egg-large, amount: 4, unit: count}
+  - {ingredient: whole-wheat-bread, amount: 4, unit: count}
+  - {ingredient: avocado, amount: 1, unit: count}
+  - {ingredient: lemon, amount: 0.5, unit: count}
+  - {ingredient: paprika, amount: 0.5, unit: g}
+  - {ingredient: salt, amount: 1, unit: g}
+  - {ingredient: black-pepper, amount: 0.5, unit: g}
+  - {ingredient: water, amount: 1000, unit: mL}
+components: []
+steps:
+  - id: boil
+    text: Bring the water to a boil, lower in the eggs, and simmer for 10 minutes.
+    active_minutes: 2
+    hands_off_minutes: 12
+    after: []
+  - id: cool
+    text: Move the eggs to cold water, then peel and slice.
+    active_minutes: 4
+    hands_off_minutes: 5
+    after: [boil]
+  - id: toast
+    text: Toast the bread in the dry skillet over medium heat, about 2 minutes a side.
+    active_minutes: 1
+    hands_off_minutes: 4
+    after: []
+  - id: mash
+    text: Mash the avocado with the lemon juice, salt, and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Spread the avocado on the toast, top with the eggs, and sprinkle with paprika.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [cool, toast, mash]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

@@ -1,0 +1,59 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: sheet-pan-pancakes
+title: Sheet pan blueberry pancakes
+kind: dish
+summary: One pan of fluffy blueberry pancake squares, baked instead of flipped.
+yield: {amount: 6, unit: count}
+storage_rule: baked-goods
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [american]
+  category: [breakfast, pancakes]
+ingredients:
+  - {ingredient: all-purpose-flour, amount: 300, unit: g}
+  - {ingredient: baking-powder, amount: 12, unit: g}
+  - {ingredient: brown-sugar, amount: 25, unit: g}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: milk-2-percent, amount: 420, unit: mL}
+  - {ingredient: egg-large, amount: 2, unit: count}
+  - {ingredient: canola-oil, amount: 45, unit: mL}
+  - {ingredient: butter, amount: 15, unit: g}
+  - {ingredient: blueberries, amount: 150, unit: g}
+  - {ingredient: maple-syrup, amount: 120, unit: mL}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C) with the butter on the sheet pan to melt.
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: dry
+    text: Whisk the flour, baking powder, sugar, and salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: wet
+    text: Whisk the milk, eggs, and oil, then stir into the flour until just combined.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [dry]
+  - id: pour
+    text: Tilt the pan to coat it with the butter, pour in the batter, and scatter the blueberries on top.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [preheat, wet]
+  - id: bake
+    text: Bake until golden and a toothpick comes out clean.
+    active_minutes: 1
+    hands_off_minutes: 15
+    after: [pour]
+  - id: cut
+    text: Cool a few minutes, cut into 12 squares, and serve with the maple syrup.
+    active_minutes: 3
+    hands_off_minutes: 5
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

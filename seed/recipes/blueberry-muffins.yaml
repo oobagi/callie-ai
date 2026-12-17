@@ -1,0 +1,63 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: blueberry-muffins
+title: Blueberry muffins
+kind: dish
+summary: A dozen tender blueberry muffins, two per serving.
+yield: {amount: 6, unit: count}
+storage_rule: baked-goods
+equipment: [oven, muffin-tin]
+tags:
+  cuisine: [american]
+  category: [breakfast, muffins]
+ingredients:
+  - {ingredient: all-purpose-flour, amount: 300, unit: g}
+  - {ingredient: brown-sugar, amount: 130, unit: g}
+  - {ingredient: baking-powder, amount: 10, unit: g}
+  - {ingredient: ground-cinnamon, amount: 1, unit: g}
+  - {ingredient: salt, amount: 2, unit: g}
+  - {ingredient: egg-large, amount: 2, unit: count}
+  - {ingredient: milk-2-percent, amount: 240, unit: mL}
+  - {ingredient: canola-oil, amount: 90, unit: mL}
+  - {ingredient: blueberries, amount: 200, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 375°F (190°C) and oil the 12 cups of the muffin tin.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: []
+  - id: dry
+    text: Whisk the flour, sugar, baking powder, cinnamon, and salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: wet
+    text: Whisk the eggs, milk, and the rest of the oil.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: mix
+    text: Stir the wet into the dry until just combined, then fold in the blueberries.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [dry, wet]
+  - id: fill
+    text: Divide the batter among the cups.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [preheat, mix]
+  - id: bake
+    text: Bake until golden and a toothpick comes out clean.
+    active_minutes: 1
+    hands_off_minutes: 20
+    after: [fill]
+  - id: cool
+    text: Cool 5 minutes in the tin, then on a rack.
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

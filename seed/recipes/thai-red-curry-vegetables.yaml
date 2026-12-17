@@ -1,0 +1,60 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: thai-red-curry-vegetables
+title: Thai red curry with tofu and vegetables
+kind: dish
+summary: Tofu, broccoli, peppers, and carrots in coconut red curry with basil, served over rice.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [thai]
+  category: [dinner, curry]
+ingredients:
+  - {ingredient: tofu-firm, amount: 400, unit: g}
+  - {ingredient: red-curry-paste, amount: 50, unit: g}
+  - {ingredient: coconut-milk-canned, amount: 400, unit: mL}
+  - {ingredient: bell-pepper, amount: 2, unit: count}
+  - {ingredient: broccoli, amount: 300, unit: g}
+  - {ingredient: carrot, amount: 150, unit: g}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: basil, amount: 10, unit: g}
+  - {ingredient: canola-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 2, unit: g}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: press
+    text: Drain the tofu, wrap it in a towel under something heavy to press out water, then cut into cubes.
+    active_minutes: 5
+    hands_off_minutes: 10
+    after: []
+  - id: chop
+    text: Cut the broccoli into florets, slice the peppers into strips, and thinly slice the carrots.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: brown
+    text: Brown the tofu in the oil in the skillet over medium-high heat, then set aside.
+    active_minutes: 3
+    hands_off_minutes: 8
+    after: [press]
+  - id: curry
+    text: Fry the curry paste for a minute, stir in the coconut milk and carrots, and simmer. Add the broccoli and peppers and simmer until just tender.
+    active_minutes: 4
+    hands_off_minutes: 10
+    after: [brown, chop]
+  - id: finish
+    text: Return the tofu, then stir in the lime juice, torn basil, and salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [curry]
+  - id: pack
+    text: Divide the rice and curry among four containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [finish]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

@@ -1,0 +1,54 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: loaded-sweet-potatoes
+title: Loaded sweet potatoes
+kind: dish
+summary: Roasted sweet potatoes stuffed with spiced black beans and corn and a fresh tomato salsa.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan, saucepan-with-lid, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [lunch, potato]
+ingredients:
+  - {ingredient: sweet-potato, amount: 1000, unit: g}
+  - {ingredient: black-beans-canned, amount: 250, unit: g}
+  - {ingredient: frozen-corn, amount: 150, unit: g}
+  - {ingredient: tomato, amount: 200, unit: g}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: cilantro, amount: 15, unit: g}
+  - {ingredient: chili-powder, amount: 3, unit: g}
+  - {ingredient: ground-cumin, amount: 2, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 3, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 400°F (200°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: roast
+    text: Scrub and prick the sweet potatoes, rub with the oil, and roast on the sheet pan until very tender.
+    active_minutes: 3
+    hands_off_minutes: 50
+    after: [preheat]
+  - id: beans
+    text: Warm the drained beans and the corn with the chili powder, cumin, and salt in the saucepan.
+    active_minutes: 3
+    hands_off_minutes: 5
+    after: []
+  - id: salsa
+    text: Dice the tomato, chop the cilantro, and mix with the lime juice.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: fill
+    text: Split the potatoes, fluff the insides, and top with the beans and corn and the salsa.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [roast, beans, salsa]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

@@ -1,0 +1,46 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: apple-cinnamon-oatmeal
+title: Apple cinnamon oatmeal
+kind: dish
+summary: Stovetop oats simmered with diced apple, cinnamon, and maple syrup.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: [american]
+  category: [breakfast, oats]
+ingredients:
+  - {ingredient: rolled-oats, amount: 200, unit: g}
+  - {ingredient: water, amount: 480, unit: mL}
+  - {ingredient: soy-milk-unsweetened, amount: 480, unit: mL}
+  - {ingredient: apple, amount: 300, unit: g}
+  - {ingredient: ground-cinnamon, amount: 3, unit: g}
+  - {ingredient: maple-syrup, amount: 45, unit: mL}
+  - {ingredient: salt, amount: 1, unit: g}
+components: []
+steps:
+  - id: dice
+    text: Core and dice the apples.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: simmer
+    text: Bring the water, soy milk, apples, cinnamon, and salt to a simmer.
+    active_minutes: 2
+    hands_off_minutes: 6
+    after: [dice]
+  - id: oats
+    text: Stir in the oats and cook, stirring often, until thick and creamy.
+    active_minutes: 4
+    hands_off_minutes: 4
+    after: [simmer]
+  - id: finish
+    text: Stir in the maple syrup and divide into four containers.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [oats]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

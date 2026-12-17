@@ -1,0 +1,39 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: berry-banana-smoothie
+title: Berry banana smoothie
+kind: dish
+summary: A thick strawberry, blueberry, and banana smoothie blended with soy milk and chia.
+yield: {amount: 2, unit: count}
+storage_rule: smoothies
+equipment: [blender]
+tags:
+  cuisine: []
+  category: [breakfast, smoothie]
+ingredients:
+  - {ingredient: banana, amount: 2, unit: count}
+  - {ingredient: strawberries, amount: 200, unit: g}
+  - {ingredient: blueberries, amount: 100, unit: g}
+  - {ingredient: soy-milk-unsweetened, amount: 360, unit: mL}
+  - {ingredient: chia-seeds, amount: 12, unit: g}
+components: []
+steps:
+  - id: prep
+    text: Hull the strawberries and peel the bananas.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: blend
+    text: Blend everything until smooth.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [prep]
+  - id: pour
+    text: Pour into two jars and refrigerate.
+    active_minutes: 1
+    hands_off_minutes: 0
+    after: [blend]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

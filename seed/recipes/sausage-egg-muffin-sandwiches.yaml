@@ -1,0 +1,61 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: sausage-egg-muffin-sandwiches
+title: Sausage egg muffin sandwiches
+kind: dish
+summary: Freezer-friendly English muffins with sausage patties, baked eggs, and cheddar.
+yield: {amount: 6, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, muffin-tin, skillet, stovetop]
+tags:
+  cuisine: [american]
+  category: [breakfast, sandwich]
+ingredients:
+  - {ingredient: english-muffin, amount: 6, unit: count}
+  - {ingredient: pork-breakfast-sausage, amount: 340, unit: g}
+  - {ingredient: egg-large, amount: 6, unit: count}
+  - {ingredient: cheddar-cheese, amount: 90, unit: g}
+  - {ingredient: canola-oil, amount: 10, unit: mL}
+  - {ingredient: salt, amount: 1, unit: g}
+  - {ingredient: black-pepper, amount: 0.5, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 350°F (175°C) and oil six cups of the muffin tin.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: []
+  - id: eggs
+    text: Crack one egg into each oiled cup, break the yolks, and season with salt and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [preheat]
+  - id: bake
+    text: Bake until the eggs are set, 160°F (71°C).
+    active_minutes: 1
+    hands_off_minutes: 18
+    after: [eggs]
+  - id: patties
+    text: Shape the sausage into six thin patties and cook in the skillet over medium heat until browned and 160°F (71°C), about 4 minutes a side.
+    active_minutes: 4
+    hands_off_minutes: 8
+    after: []
+  - id: toast
+    text: Split the muffins and toast them in the skillet.
+    active_minutes: 2
+    hands_off_minutes: 4
+    after: [patties]
+  - id: assemble
+    text: Layer each muffin with a patty, an egg, and a slice of cheddar.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [bake, toast]
+  - id: wrap
+    text: Cool, then wrap each sandwich for the fridge or freezer.
+    active_minutes: 4
+    hands_off_minutes: 10
+    after: [assemble]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

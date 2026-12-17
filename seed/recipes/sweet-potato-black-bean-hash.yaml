@@ -1,0 +1,49 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: sweet-potato-black-bean-hash
+title: Sweet potato black bean hash
+kind: dish
+summary: Browned sweet potato cubes with peppers, onion, black beans, cumin, and lime.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [breakfast, hash]
+ingredients:
+  - {ingredient: sweet-potato, amount: 800, unit: g}
+  - {ingredient: black-beans-canned, amount: 250, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: chili-powder, amount: 4, unit: g}
+  - {ingredient: ground-cumin, amount: 3, unit: g}
+  - {ingredient: lime, amount: 1, unit: count}
+  - {ingredient: cilantro, amount: 15, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+components: []
+steps:
+  - id: prep
+    text: Peel the sweet potatoes and cut into 1/2 inch cubes. Dice the onion and pepper. Drain and rinse the beans.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: potatoes
+    text: Cook the sweet potatoes in the oil over medium heat, stirring now and then, until tender and browned.
+    active_minutes: 4
+    hands_off_minutes: 18
+    after: [prep]
+  - id: veg
+    text: Add the onion, pepper, chili powder, cumin, and salt, and cook until soft.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: [potatoes]
+  - id: beans
+    text: Stir in the beans until hot, then finish with the lime juice and chopped cilantro.
+    active_minutes: 3
+    hands_off_minutes: 2
+    after: [veg]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

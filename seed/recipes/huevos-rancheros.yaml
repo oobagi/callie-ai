@@ -1,0 +1,59 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: huevos-rancheros
+title: Huevos rancheros
+kind: dish
+summary: Fried eggs over warm corn tortillas with a simple tomato and black bean sauce.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [saucepan-with-lid, skillet, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [breakfast, eggs]
+ingredients:
+  - {ingredient: corn-tortilla, amount: 8, unit: count}
+  - {ingredient: egg-large, amount: 8, unit: count}
+  - {ingredient: black-beans-canned, amount: 250, unit: g}
+  - {ingredient: diced-tomatoes-canned, amount: 400, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 2, unit: count}
+  - {ingredient: chili-powder, amount: 4, unit: g}
+  - {ingredient: cilantro, amount: 15, unit: g}
+  - {ingredient: canola-oil, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 3, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Dice the onion and mince the garlic.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: sauce
+    text: Soften the onion and garlic in half the oil in the saucepan, then add the tomatoes, chili powder, and salt and simmer until slightly thick.
+    active_minutes: 3
+    hands_off_minutes: 12
+    after: [chop]
+  - id: beans
+    text: Drain and rinse the beans and stir them into the sauce to heat through.
+    active_minutes: 2
+    hands_off_minutes: 3
+    after: [sauce]
+  - id: tortillas
+    text: Warm the tortillas in the dry skillet and stack them under a towel.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: []
+  - id: eggs
+    text: Fry the eggs in the rest of the oil over medium heat until the whites and yolks are set, in batches.
+    active_minutes: 4
+    hands_off_minutes: 8
+    after: [tortillas]
+  - id: assemble
+    text: Layer two tortillas per container with the bean sauce and two eggs, and top with chopped cilantro.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [beans, eggs]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

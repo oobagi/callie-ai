@@ -1,0 +1,48 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: caprese-pasta-salad
+title: Caprese pasta salad
+kind: dish
+summary: Cold penne with mozzarella, tomatoes, and basil in a garlicky balsamic dressing.
+yield: {amount: 4, unit: count}
+storage_rule: deli-salads
+equipment: []
+tags:
+  cuisine: [italian]
+  category: [lunch, pasta, salad]
+ingredients:
+  - {ingredient: mozzarella-part-skim, amount: 200, unit: g}
+  - {ingredient: tomato, amount: 300, unit: g}
+  - {ingredient: basil, amount: 20, unit: g}
+  - {ingredient: olive-oil, amount: 45, unit: mL}
+  - {ingredient: balsamic-vinegar, amount: 30, unit: mL}
+  - {ingredient: garlic, amount: 1, unit: count}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: cooked-penne, amount: 600, unit: g}
+steps:
+  - id: chop
+    text: Cube the mozzarella, dice the tomatoes, and tear the basil.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: dress
+    text: Mince the garlic and whisk it with the oil, vinegar, salt, and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss the penne with the dressing, mozzarella, tomatoes, and basil.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [chop, dress]
+  - id: chill
+    text: Chill before packing into four containers.
+    active_minutes: 2
+    hands_off_minutes: 30
+    after: [toss]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

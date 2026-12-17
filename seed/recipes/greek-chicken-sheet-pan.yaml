@@ -1,0 +1,61 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: greek-chicken-sheet-pan
+title: Greek chicken sheet pan
+kind: dish
+summary: Lemon, garlic, and oregano chicken thighs roasted with zucchini, peppers, and onion, topped with feta, with cucumber tomato salad.
+yield: {amount: 4, unit: count}
+storage_rule: cooked-meal-with-raw-salad
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [greek]
+  category: [dinner, sheet pan]
+ingredients:
+  - {ingredient: chicken-thigh-boneless-raw, amount: 700, unit: g}
+  - {ingredient: zucchini, amount: 400, unit: g}
+  - {ingredient: bell-pepper, amount: 2, unit: count}
+  - {ingredient: red-onion, amount: 1, unit: count}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: dried-oregano, amount: 3, unit: g}
+  - {ingredient: feta-cheese, amount: 80, unit: g}
+  - {ingredient: olive-oil, amount: 45, unit: mL}
+  - {ingredient: salt, amount: 5, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: cucumber-tomato-salad, amount: 600, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: marinade
+    text: Zest and juice the lemon, mince the garlic, and whisk with the oil, oregano, salt, and pepper in a large bowl.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: cut
+    text: Cut the chicken into large pieces and the zucchini, peppers, and onion into chunks.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss the chicken and vegetables in the marinade and spread out on the sheet pan.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [marinade, cut]
+  - id: roast
+    text: Roast until the chicken reaches 165°F (74°C) and the vegetables are browned.
+    active_minutes: 2
+    hands_off_minutes: 25
+    after: [preheat, toss]
+  - id: finish
+    text: Crumble the feta over the top and divide among four containers, packing the cucumber tomato salad separately.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [roast]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

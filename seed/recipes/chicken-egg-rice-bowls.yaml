@@ -1,0 +1,47 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: chicken-egg-rice-bowls
+title: Chicken and egg rice bowls (oyakodon)
+kind: dish
+summary: Chicken and onion simmered in a sweet soy broth, set with egg and served over rice.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [japanese]
+  category: [dinner, bowl]
+ingredients:
+  - {ingredient: chicken-thigh-boneless-raw, amount: 450, unit: g}
+  - {ingredient: egg-large, amount: 6, unit: count}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: chicken-broth, amount: 240, unit: mL}
+  - {ingredient: soy-sauce, amount: 60, unit: mL}
+  - {ingredient: brown-sugar, amount: 20, unit: g}
+  - {ingredient: scallions, amount: 20, unit: g}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: prep
+    text: Thinly slice the onion, cut the chicken into small pieces, slice the scallions, and lightly beat the eggs.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: simmer
+    text: Simmer the broth, soy sauce, sugar, and onion in the skillet until the onion softens, then add the chicken and simmer until cooked through.
+    active_minutes: 3
+    hands_off_minutes: 8
+    after: [prep]
+  - id: eggs
+    text: Pour the eggs over evenly, cover, and cook on low until fully set.
+    active_minutes: 2
+    hands_off_minutes: 4
+    after: [simmer]
+  - id: pack
+    text: Divide the rice among four containers, slide the chicken and egg on top, and sprinkle with scallions.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [eggs]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

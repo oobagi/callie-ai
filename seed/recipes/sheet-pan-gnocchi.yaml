@@ -1,0 +1,55 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: sheet-pan-gnocchi
+title: Sheet pan gnocchi with vegetables
+kind: dish
+summary: Shelf-stable gnocchi roasted crisp with tomatoes, zucchini, pepper, and onion, finished with parmesan.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [italian]
+  category: [dinner, sheet pan]
+ingredients:
+  - {ingredient: gnocchi-shelf-stable, amount: 1000, unit: g}
+  - {ingredient: tomato, amount: 400, unit: g}
+  - {ingredient: zucchini, amount: 400, unit: g}
+  - {ingredient: red-onion, amount: 1, unit: count}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: dried-oregano, amount: 2, unit: g}
+  - {ingredient: garlic-powder, amount: 3, unit: g}
+  - {ingredient: parmesan-grated, amount: 40, unit: g}
+  - {ingredient: olive-oil, amount: 45, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: cut
+    text: Cut the tomatoes, zucchini, onion, and pepper into bite-size chunks.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss the uncooked gnocchi and vegetables with the oil, oregano, garlic powder, salt, and pepper and spread out on the sheet pan, using two pans if crowded.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [cut]
+  - id: roast
+    text: Roast until the gnocchi are golden and the vegetables are soft, stirring halfway.
+    active_minutes: 2
+    hands_off_minutes: 25
+    after: [preheat, toss]
+  - id: finish
+    text: Sprinkle with the parmesan and divide into four portions.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [roast]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

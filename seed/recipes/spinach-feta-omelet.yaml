@@ -1,0 +1,46 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: spinach-feta-omelet
+title: Spinach feta omelet
+kind: dish
+summary: Two folded omelets filled with wilted spinach, tomato, and feta.
+yield: {amount: 2, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [mediterranean]
+  category: [breakfast, eggs]
+ingredients:
+  - {ingredient: egg-large, amount: 6, unit: count}
+  - {ingredient: spinach, amount: 80, unit: g}
+  - {ingredient: feta-cheese, amount: 60, unit: g}
+  - {ingredient: tomato, amount: 120, unit: g}
+  - {ingredient: butter, amount: 15, unit: g}
+  - {ingredient: salt, amount: 1, unit: g}
+  - {ingredient: black-pepper, amount: 0.5, unit: g}
+components: []
+steps:
+  - id: prep
+    text: Chop the spinach and tomato and crumble the feta. Whisk the eggs with the salt and pepper.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: wilt
+    text: Melt a little of the butter in the skillet, wilt the spinach, and set it aside.
+    active_minutes: 2
+    hands_off_minutes: 2
+    after: [prep]
+  - id: cook
+    text: For each omelet, melt half the remaining butter over medium-low heat, add half the eggs, and stir gently until almost set.
+    active_minutes: 4
+    hands_off_minutes: 4
+    after: [wilt]
+  - id: fill
+    text: Scatter half the spinach, tomato, and feta over one side, fold, and cook until set through.
+    active_minutes: 2
+    hands_off_minutes: 2
+    after: [cook]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

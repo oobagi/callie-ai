@@ -1,0 +1,45 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: roasted-carrots
+title: Maple roasted carrots
+kind: component
+summary: Carrot sticks roasted with olive oil and a little maple syrup.
+yield: {amount: 500, unit: g}
+serving_amount: {amount: 125, unit: g}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: []
+  category: [side, vegetable]
+ingredients:
+  - {ingredient: carrot, amount: 700, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: maple-syrup, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: cut
+    text: Peel the carrots and cut them into sticks about 3 inches (8 cm) long.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss with the oil, maple syrup, salt, and pepper and spread in one layer.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [cut]
+  - id: roast
+    text: Roast until tender and browned at the edges, turning once halfway.
+    active_minutes: 2
+    hands_off_minutes: 25
+    after: [preheat, toss]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

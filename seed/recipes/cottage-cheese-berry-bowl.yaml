@@ -1,0 +1,34 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: cottage-cheese-berry-bowl
+title: Cottage cheese berry bowl
+kind: dish
+summary: Cottage cheese topped with sliced strawberries, almonds, honey, and cinnamon.
+yield: {amount: 4, unit: count}
+storage_rule: cottage-cheese-with-fruit
+equipment: []
+tags:
+  cuisine: []
+  category: [breakfast, bowl]
+ingredients:
+  - {ingredient: cottage-cheese, amount: 900, unit: g}
+  - {ingredient: strawberries, amount: 400, unit: g}
+  - {ingredient: almonds, amount: 60, unit: g}
+  - {ingredient: honey, amount: 40, unit: g}
+  - {ingredient: ground-cinnamon, amount: 1, unit: g}
+components: []
+steps:
+  - id: slice
+    text: Hull and slice the strawberries and roughly chop the almonds.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: portion
+    text: Divide the cottage cheese among four containers and top with the strawberries, almonds, honey, and cinnamon.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [slice]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

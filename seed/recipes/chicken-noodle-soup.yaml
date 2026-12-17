@@ -1,0 +1,61 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: chicken-noodle-soup
+title: Chicken noodle soup
+kind: dish
+summary: Chicken thighs simmered with carrots, celery, and onion, then shredded back in with egg noodles.
+yield: {amount: 6, unit: count}
+storage_rule: soups-and-stews
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [american]
+  category: [lunch, soup]
+ingredients:
+  - {ingredient: chicken-thigh-boneless-raw, amount: 600, unit: g}
+  - {ingredient: vegetable-broth, amount: 1500, unit: mL}
+  - {ingredient: water, amount: 500, unit: mL}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: carrot, amount: 200, unit: g}
+  - {ingredient: celery, amount: 150, unit: g}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: egg-noodles-dry, amount: 200, unit: g}
+  - {ingredient: dried-oregano, amount: 1, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 5, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Dice the onion, slice the carrots and celery, and mince the garlic.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: soften
+    text: Soften the vegetables in the oil over medium heat.
+    active_minutes: 2
+    hands_off_minutes: 6
+    after: [chop]
+  - id: simmer
+    text: Add the broth, water, oregano, salt, pepper, and whole chicken thighs, and simmer until the chicken reaches 165°F (74°C).
+    active_minutes: 2
+    hands_off_minutes: 20
+    after: [soften]
+  - id: shred
+    text: Lift out the chicken and shred it with two forks.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [simmer]
+  - id: noodles
+    text: Add the noodles and simmer until tender, then stir the chicken back in.
+    active_minutes: 2
+    hands_off_minutes: 8
+    after: [shred]
+  - id: cool
+    text: Cool, then divide into six containers.
+    active_minutes: 3
+    hands_off_minutes: 20
+    after: [noodles]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

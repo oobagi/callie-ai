@@ -1,9 +1,11 @@
 """Recipe shortlist (#28): compatible recipes only, checked in Python on flattened ingredients."""
 
 import shutil
+from datetime import date
 from decimal import Decimal
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from django.conf import settings
@@ -13,7 +15,14 @@ from django.test.utils import CaptureQueriesContext
 
 from accounts.models import HouseholdMember
 from ai.requests import PlanRequest
-from ai.shortlist import COMPONENT_SLOTS, MAX_SUMMARIES, RecipeSummary, current_versions, shortlist
+from ai.shortlist import (
+    BREAKFAST_SLOTS,
+    COMPONENT_SLOTS,
+    MAX_SUMMARIES,
+    RecipeSummary,
+    current_versions,
+    shortlist,
+)
 from ai.snapshot import build_snapshot
 from catalog.models import (
     Equipment,
@@ -72,6 +81,7 @@ def version(
     equipment=(),
     sealed=True,
     cuisine=(),
+    category=(),
     summary="",
 ):
     component = rec.kind == "component"
@@ -86,6 +96,7 @@ def version(
         serving_amount=Decimal("100") if component else None,
         storage_rule=rule,
         cuisine_tags=list(cuisine),
+        category_tags=list(category),
         content_hash=hash_content([rec.slug, number]),
     )
     for item in ingredients:
@@ -316,7 +327,36 @@ def test_at_most_forty(home, eater, rule):
     result = shortlist(snapshot(home))
 
     assert len(result) == MAX_SUMMARIES
-    assert [s.title for s in result] == sorted(s.title for s in result)
+    assert len(set(ids(result))) == MAX_SUMMARIES
+    assert ids(shortlist(snapshot(home))) == ids(result)  # stable within a day
+
+
+def test_large_library_rotates_by_day_not_alphabet(home, eater, rule):
+    for n in range(MAX_SUMMARIES * 2):
+        dish(f"dish-{n:03}", rule)
+
+    with patch("ai.shortlist.date") as fake:
+        fake.today.return_value = date(2026, 12, 1)
+        monday = ids(shortlist(snapshot(home)))
+        fake.today.return_value = date(2026, 12, 2)
+        tuesday = ids(shortlist(snapshot(home)))
+
+    titles = [s.title for s in shortlist(snapshot(home))]
+    assert titles != sorted(titles)
+    assert set(monday) != set(tuesday)
+
+
+def test_breakfast_keeps_places_and_drops_out_without_breakfast(home, eater, rule):
+    for n in range(MAX_SUMMARIES + 5):
+        dish(f"dinner-{n:02}", rule)
+    oats = [dish(f"oats-{n}", rule, category=["breakfast"]) for n in range(BREAKFAST_SLOTS + 2)]
+    oat_ids = {v.recipe_id for v in oats}
+
+    with_breakfast = ids(shortlist(snapshot(home, meals=["breakfast", "dinner"])))
+    dinner_only = ids(shortlist(snapshot(home)))
+
+    assert len(oat_ids & set(with_breakfast)) >= BREAKFAST_SLOTS
+    assert not oat_ids & set(dinner_only)
 
 
 def test_components_keep_places_among_many_dishes(home, eater, rule):
@@ -329,14 +369,16 @@ def test_components_keep_places_among_many_dishes(home, eater, rule):
     assert len(result) == MAX_SUMMARIES
     kinds = [s.kind for s in result]
     assert kinds == ["dish"] * (MAX_SUMMARIES - COMPONENT_SLOTS) + ["component"] * COMPONENT_SLOTS
-    assert ids(result[-COMPONENT_SLOTS:]) == [v.recipe_id for v in sauces[:COMPONENT_SLOTS]]
+    assert set(ids(result[-COMPONENT_SLOTS:])) < {v.recipe_id for v in sauces}
 
 
 def test_components_fill_places_dishes_leave(home, eater, rule):
     meal = dish("only-dish", rule)
     sauces = [component(f"sauce-{n:02}", rule) for n in range(COMPONENT_SLOTS + 2)]
 
-    assert ids(shortlist(snapshot(home))) == [meal.recipe_id, *(v.recipe_id for v in sauces)]
+    result = ids(shortlist(snapshot(home)))
+    assert result[0] == meal.recipe_id
+    assert sorted(result[1:]) == sorted(v.recipe_id for v in sauces)
 
 
 def _count_queries(household):
@@ -383,7 +425,7 @@ def test_seed_matches_the_graph_service(tmp_path, home, eater):
     for item in kit:
         OwnedEquipment.objects.create(household=home, equipment=item)
 
-    snap = snapshot(home, meals=["dinner", "snack"])
+    snap = snapshot(home, meals=["breakfast", "dinner", "snack"])
     result = {s.version_id for s in shortlist(snap, limit=1000)}
 
     owned = set(kit.values_list("pk", flat=True))

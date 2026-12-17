@@ -1,0 +1,48 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: pork-chops-green-beans
+title: Pork chops with garlic green beans
+kind: dish
+summary: Pan-seared paprika pork chops with garlic green beans and mashed sweet potatoes.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [american]
+  category: [dinner, pork]
+ingredients:
+  - {ingredient: pork-loin-chop-raw, amount: 4, unit: count}
+  - {ingredient: garlic-powder, amount: 3, unit: g}
+  - {ingredient: paprika, amount: 3, unit: g}
+  - {ingredient: butter, amount: 20, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: garlic-green-beans, amount: 480, unit: g}
+  - {recipe: mashed-sweet-potatoes, amount: 600, unit: g}
+steps:
+  - id: season
+    text: Pat the chops dry and rub with the garlic powder, paprika, salt, and pepper.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: sear
+    text: Cook the chops in the oil in the skillet over medium-high heat, turning once, until they reach 145°F (63°C).
+    active_minutes: 4
+    hands_off_minutes: 6
+    after: [season]
+  - id: baste
+    text: Add the butter, spoon it over the chops, then rest them off the heat.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: [sear]
+  - id: pack
+    text: Divide the chops, green beans, and mashed sweet potatoes among four containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [baste]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

@@ -1,0 +1,59 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: chicken-tortilla-soup
+title: Chicken tortilla soup
+kind: dish
+summary: Chili-spiced chicken soup with black beans, corn, and tomatoes, topped with crushed tortilla chips.
+yield: {amount: 4, unit: count}
+storage_rule: soups-and-stews
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [mexican]
+  category: [dinner, soup]
+ingredients:
+  - {ingredient: chicken-breast-boneless-raw, amount: 450, unit: g}
+  - {ingredient: chicken-broth, amount: 1400, unit: mL}
+  - {ingredient: diced-tomatoes-canned, amount: 400, unit: g}
+  - {ingredient: black-beans-canned, amount: 250, unit: g}
+  - {ingredient: frozen-corn, amount: 250, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: chili-powder, amount: 10, unit: g}
+  - {ingredient: tortilla-chips, amount: 100, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+components: []
+steps:
+  - id: dice
+    text: Dice the onion and drain and rinse the beans.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: saute
+    text: Cook the onion in the oil in the pot until soft.
+    active_minutes: 2
+    hands_off_minutes: 6
+    after: [dice]
+  - id: simmer
+    text: Add the broth, tomatoes, chili powder, and whole chicken breasts and simmer until the chicken reaches 165°F (74°C).
+    active_minutes: 3
+    hands_off_minutes: 18
+    after: [saute]
+  - id: shred
+    text: Lift out the chicken, shred it with two forks, and return it to the pot.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [simmer]
+  - id: finish
+    text: Add the beans, corn, and salt and simmer until hot.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: [shred]
+  - id: pack
+    text: Divide into four containers and pack the tortilla chips separately to crush on top.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [finish]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

@@ -1,0 +1,44 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: tofu-banh-mi-bowls
+title: Tofu banh mi bowls
+kind: dish
+summary: Rice bowls with baked tofu, quick-pickled carrot and cucumber, cilantro, and sriracha lime sauce.
+yield: {amount: 4, unit: count}
+storage_rule: leafy-green-salad
+equipment: []
+tags:
+  cuisine: [vietnamese]
+  category: [lunch, bowl]
+ingredients:
+  - {ingredient: carrot, amount: 200, unit: g}
+  - {ingredient: cucumber, amount: 200, unit: g}
+  - {ingredient: rice-vinegar, amount: 120, unit: mL}
+  - {ingredient: brown-sugar, amount: 20, unit: g}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: cilantro, amount: 15, unit: g}
+  - {ingredient: sriracha, amount: 30, unit: mL}
+  - {ingredient: lime, amount: 1, unit: count}
+components:
+  - {recipe: baked-tofu, amount: 480, unit: g}
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: pickle
+    text: Whisk the vinegar, sugar, and salt until dissolved. Cut the carrot and cucumber into matchsticks, toss them in, and let stand.
+    active_minutes: 8
+    hands_off_minutes: 20
+    after: []
+  - id: sauce
+    text: Mix the sriracha with the lime juice.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Divide the rice and tofu among four containers, add the drained pickles, and top with cilantro and the sriracha sauce.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [pickle, sauce]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true

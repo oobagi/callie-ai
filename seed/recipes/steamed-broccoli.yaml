@@ -1,0 +1,43 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: steamed-broccoli
+title: Steamed broccoli
+kind: component
+summary: Broccoli florets steamed until bright green and tender-crisp.
+yield: {amount: 560, unit: g}
+serving_amount: {amount: 120, unit: g}
+storage_rule: leftovers-without-meat
+equipment: [saucepan-with-lid, stovetop]
+tags:
+  cuisine: []
+  category: [side, vegetable]
+ingredients:
+  - {ingredient: broccoli, amount: 600, unit: g}
+  - {ingredient: water, amount: 250, unit: mL}
+  - {ingredient: salt, amount: 2, unit: g}
+components: []
+steps:
+  - id: cut
+    text: Cut the broccoli into bite-size florets and peel and slice the stem.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: boil
+    text: Bring the water to a boil in the saucepan.
+    active_minutes: 1
+    hands_off_minutes: 5
+    after: []
+  - id: steam
+    text: Add the broccoli, cover, and cook until bright green and tender-crisp.
+    active_minutes: 1
+    hands_off_minutes: 5
+    after: [cut, boil]
+  - id: season
+    text: Drain well and toss with the salt.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [steam]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: true
