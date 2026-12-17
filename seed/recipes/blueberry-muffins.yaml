@@ -10,7 +10,7 @@ tags:
   cuisine: [american]
   category: [breakfast, muffins]
 ingredients:
-  - {ingredient: all-purpose-flour, amount: 250, unit: g}
+  - {ingredient: all-purpose-flour, amount: 300, unit: g}
   - {ingredient: brown-sugar, amount: 130, unit: g}
   - {ingredient: baking-powder, amount: 10, unit: g}
   - {ingredient: ground-cinnamon, amount: 1, unit: g}
@@ -60,4 +60,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

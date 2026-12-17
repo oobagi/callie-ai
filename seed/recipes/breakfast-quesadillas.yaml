@@ -26,7 +26,7 @@ steps:
     hands_off_minutes: 0
     after: []
   - id: scramble
-    text: Soften the pepper in a little of the oil over medium heat, then add the eggs and stir until just set.
+    text: Soften the pepper in a little of the oil over medium heat, then add the eggs and stir until fully set with no runny egg left.
     active_minutes: 4
     hands_off_minutes: 3
     after: [prep]
@@ -37,8 +37,8 @@ steps:
     after: [scramble]
   - id: crisp
     text: Cook the quesadillas in the rest of the oil until golden and the cheese melts, about 3 minutes a side.
-    active_minutes: 3
-    hands_off_minutes: 10
+    active_minutes: 10
+    hands_off_minutes: 0
     after: [fill]
   - id: cut
     text: Cool slightly, then cut into wedges.
@@ -49,4 +49,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

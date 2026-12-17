@@ -38,8 +38,8 @@ steps:
     after: [mash, corn]
   - id: crisp
     text: Cook in the oiled skillet over medium heat until golden and the cheese melts, about 3 minutes a side.
-    active_minutes: 3
-    hands_off_minutes: 10
+    active_minutes: 10
+    hands_off_minutes: 0
     after: [fill]
   - id: cut
     text: Cool slightly and cut into wedges.
@@ -50,4 +50,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

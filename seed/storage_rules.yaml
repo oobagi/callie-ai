@@ -294,7 +294,7 @@ storage_rules:
       - title: "FoodSafety.gov: Cold Food Storage Chart"
         url: https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts
         says: "Hard-cooked eggs: 1 week (refrigerator); Do not freeze (freezer)."
-    reviewed: false
+    reviewed: true
 
   - slug: sandwiches
     food_type: Cold sandwiches, toasts, and wraps
@@ -320,7 +320,7 @@ storage_rules:
       - title: "USDA FoodKeeper data, product 251: Bananas"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Bananas: Refrigerate 3-3 Days; Freeze 2-3 Months. Timeline for refrigerator applies to ripe fruit; skin will blacken."
-    reviewed: false
+    reviewed: true
 
   - slug: baked-goods
     food_type: Muffins, pancakes, and quick breads
@@ -334,7 +334,7 @@ storage_rules:
       - title: "USDA FSIS: Leftovers and Food Safety"
         url: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
         says: "Leftovers can be kept in the refrigerator for 3 to 4 days or frozen for 3 to 4 months."
-    reviewed: false
+    reviewed: true
 
   - slug: overnight-oats
     food_type: Overnight oats and chia pudding
@@ -354,7 +354,7 @@ storage_rules:
       - title: "USDA FoodKeeper data, product 254: Blueberries"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Blueberries: Refrigerate from date of purchase 1-2 Weeks; Freeze 8-12 Months."
-    reviewed: false
+    reviewed: true
 
   - slug: smoothies
     food_type: Fruit smoothies
@@ -374,7 +374,7 @@ storage_rules:
       - title: "USDA FoodKeeper data, product 254: Blueberries"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Blueberries: Refrigerate from date of purchase 1-2 Weeks; Freeze 8-12 Months."
-    reviewed: false
+    reviewed: true
 
   - slug: cottage-cheese-with-fruit
     food_type: Cottage cheese with fresh fruit
@@ -388,7 +388,7 @@ storage_rules:
       - title: "USDA FoodKeeper data, product 481: Strawberries"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Strawberries: Refrigerate from date of purchase 2-3 Days; Freeze 8-12 Months."
-    reviewed: false
+    reviewed: true
 
   - slug: cooked-meal-with-raw-salad
     food_type: Cooked dishes packed with raw lettuce, salad, or slaw
@@ -411,7 +411,7 @@ storage_rules:
       - title: "USDA FoodKeeper data, product 603: Coleslaw, homemade, prepared"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Coleslaw (homemade, prepared): Refrigerate 3-5 Days."
-    reviewed: false
+    reviewed: true
 
   - slug: dressed-vegetable-salads
     food_type: Coleslaw and dressed raw-vegetable salads
@@ -425,7 +425,7 @@ storage_rules:
       - title: "USDA FoodKeeper data, product 283: Cucumbers"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Cucumbers: Refrigerate from date of purchase 4-6 Days; Freeze Not Recommended."
-    reviewed: false
+    reviewed: true
 
   - slug: hummus-with-raw-vegetables
     food_type: Hummus with cut raw vegetables
@@ -445,18 +445,21 @@ storage_rules:
       - title: "USDA FoodKeeper data, product 296: Peppers"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Peppers: Refrigerate from date of purchase 4-14 Days; Freeze from date of purchase 6-8 Months."
-    reviewed: false
+    reviewed: true
 
   - slug: apples-and-peanut-butter
-    food_type: Whole apples with portioned peanut butter
-    fridge_days: 28
+    food_type: Cut apples with portioned peanut butter
+    fridge_days: 4
     freezer_days: null
-    reheat_note: Serve cold. Slice the apple just before eating.
+    reheat_note: Serve cold.
     sources:
+      - title: "USDA FoodKeeper data, product 179: Fruit, cut"
+        url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
+        says: "Fruit, cut: Refrigerate after opening 4-4 Days; Freeze Not Recommended."
       - title: "USDA FoodKeeper data, product 248: Apples"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Apples: Pantry from date of purchase 3-3 Weeks; Refrigerate from date of purchase 4-6 Weeks; Freeze 8-8 Months. Freezing guidance applies to cooked product."
       - title: "USDA FoodKeeper data, product 387: Peanut butter, commercial"
         url: https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json
         says: "Peanut butter (commercial): Pantry from date of purchase 6-24 Months; Pantry after opening 2-3 Months."
-    reviewed: false
+    reviewed: true

@@ -30,7 +30,7 @@ steps:
     hands_off_minutes: 4
     after: []
   - id: scramble
-    text: Melt the butter in the skillet over medium-low heat and stir the eggs slowly until just set.
+    text: Melt the butter in the skillet over medium-low heat and stir the eggs slowly until fully set with no runny egg left.
     active_minutes: 4
     hands_off_minutes: 0
     after: [whisk, toast]
@@ -43,4 +43,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

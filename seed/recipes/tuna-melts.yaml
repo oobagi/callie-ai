@@ -38,11 +38,11 @@ steps:
     after: [mix]
   - id: griddle
     text: Cook in the skillet over medium-low heat until golden and the cheese melts, about 4 minutes a side.
-    active_minutes: 4
+    active_minutes: 8
     hands_off_minutes: 8
     after: [assemble]
 provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true
