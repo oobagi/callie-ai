@@ -45,7 +45,7 @@ steps:
   - id: bake
     text: Bake until puffed and set in the center, 160°F (71°C).
     active_minutes: 1
-    hands_off_minutes: 35
+    hands_off_minutes: 40
     after: [assemble]
   - id: cool
     text: Cool 10 minutes, then cut into six pieces.
@@ -56,4 +56,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

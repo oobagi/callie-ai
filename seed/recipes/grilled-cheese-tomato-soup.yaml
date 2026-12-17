@@ -39,8 +39,8 @@ steps:
     after: [simmer]
   - id: sandwiches
     text: Make four cheddar sandwiches, butter the outsides with the rest of the butter, and cook in the skillet over medium-low heat until golden and melted, about 4 minutes a side.
-    active_minutes: 6
-    hands_off_minutes: 10
+    active_minutes: 8
+    hands_off_minutes: 8
     after: []
   - id: pack
     text: Cut the sandwiches in half and pack them apart from the soup.
@@ -51,4 +51,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

@@ -2037,7 +2037,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172688/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: soy-milk-unsweetened
     name: Unsweetened soy milk
@@ -2059,7 +2059,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/175215/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: granola
     name: Granola
@@ -2079,7 +2079,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171646/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: strawberries
     name: Strawberries
@@ -2099,7 +2099,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/167762/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: all-purpose-flour
     name: All-purpose flour
@@ -2119,7 +2119,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168894/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: ham-sliced
     name: Sliced deli ham
@@ -2139,7 +2139,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/173864/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: english-muffin
     name: English muffin
@@ -2161,7 +2161,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/175063/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: pork-breakfast-sausage
     name: Pork breakfast sausage
@@ -2181,7 +2181,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172934/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: cottage-cheese
     name: Cottage cheese, 2%
@@ -2201,7 +2201,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172182/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: balsamic-vinegar
     name: Balsamic vinegar
@@ -2223,7 +2223,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172241/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: rice-vinegar
     name: Rice vinegar, unseasoned
@@ -2234,7 +2234,7 @@ ingredients:
     provenance:
       source: Callie team
       notes: No FoodData Central SR Legacy match for rice vinegar; nutrients left blank.
-    reviewed: false
+    reviewed: true
 
   - slug: sriracha
     name: Sriracha
@@ -2256,7 +2256,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/171186/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: egg-noodles-dry
     name: Egg noodles, dry
@@ -2276,7 +2276,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169731/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: pita-bread
     name: Pita bread, 6.5-inch
@@ -2298,7 +2298,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174915/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: nori-sheets
     name: Nori sheets
@@ -2309,7 +2309,7 @@ ingredients:
     provenance:
       source: Callie team
       notes: SR Legacy has only raw laver, not dried nori sheets; nutrients left blank.
-    reviewed: false
+    reviewed: true
 
   - slug: water
     name: Water

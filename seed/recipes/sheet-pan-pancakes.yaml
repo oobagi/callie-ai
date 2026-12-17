@@ -10,11 +10,11 @@ tags:
   cuisine: [american]
   category: [breakfast, pancakes]
 ingredients:
-  - {ingredient: all-purpose-flour, amount: 250, unit: g}
+  - {ingredient: all-purpose-flour, amount: 300, unit: g}
   - {ingredient: baking-powder, amount: 12, unit: g}
   - {ingredient: brown-sugar, amount: 25, unit: g}
   - {ingredient: salt, amount: 3, unit: g}
-  - {ingredient: milk-2-percent, amount: 480, unit: mL}
+  - {ingredient: milk-2-percent, amount: 420, unit: mL}
   - {ingredient: egg-large, amount: 2, unit: count}
   - {ingredient: canola-oil, amount: 45, unit: mL}
   - {ingredient: butter, amount: 15, unit: g}
@@ -56,4 +56,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true
