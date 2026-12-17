@@ -19,18 +19,18 @@ steps:
     active_minutes: 3
     hands_off_minutes: 0
     after: []
-  - id: wash
-    text: Wash and dry the apples and keep them whole in the fridge.
-    active_minutes: 2
+  - id: slice
+    text: Wash the apples, then core and slice them. Pack the slices in a sealed container; they may brown a little, which is harmless.
+    active_minutes: 8
     hands_off_minutes: 0
     after: []
-  - id: slice
-    text: Core and slice one apple just before eating and serve with a container of peanut butter.
-    active_minutes: 2
+  - id: serve
+    text: Serve a quarter of the apple slices with one container of peanut butter for dipping.
+    active_minutes: 1
     hands_off_minutes: 0
-    after: [wash]
+    after: [portion, slice]
 provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

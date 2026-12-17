@@ -9,7 +9,7 @@ storage_rule: leftovers-without-meat
 equipment: [skillet, stovetop]
 tags:
   cuisine: []
-  category: [vegetable, side]
+  category: [side, vegetable]
 ingredients:
   - {ingredient: green-beans, amount: 680, unit: g}
   - {ingredient: garlic, amount: 3, unit: count}
@@ -38,4 +38,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

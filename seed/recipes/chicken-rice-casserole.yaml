@@ -12,7 +12,7 @@ tags:
 ingredients:
   - {ingredient: chicken-breast-boneless-raw, amount: 680, unit: g}
   - {ingredient: white-rice-long-grain-raw, amount: 300, unit: g}
-  - {ingredient: chicken-broth, amount: 900, unit: mL}
+  - {ingredient: chicken-broth, amount: 700, unit: mL}
   - {ingredient: broccoli, amount: 300, unit: g}
   - {ingredient: yellow-onion, amount: 1, unit: count}
   - {ingredient: cheddar-cheese, amount: 150, unit: g}
@@ -57,4 +57,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

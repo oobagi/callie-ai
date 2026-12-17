@@ -1855,7 +1855,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169736/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: elbow-macaroni-dry
     name: Elbow macaroni, dry
@@ -1875,7 +1875,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169736/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: gnocchi-shelf-stable
     name: Potato gnocchi, shelf-stable
@@ -1886,7 +1886,7 @@ ingredients:
     provenance:
       source: Callie team
       notes: No FoodData Central match; nutrients left blank. Made with wheat flour; check the label, as some brands also contain egg or milk.
-    reviewed: false
+    reviewed: true
 
   - slug: breadcrumbs-dry
     name: Dry breadcrumbs, plain
@@ -1906,7 +1906,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174928/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: smoked-sausage
     name: Smoked pork sausage
@@ -1926,7 +1926,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174584/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: pork-loin-chop-raw
     name: Pork loin chop, boneless
@@ -1948,7 +1948,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168286/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: chicken-broth
     name: Chicken broth
@@ -1970,7 +1970,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174536/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: heavy-cream
     name: Heavy cream
@@ -1992,7 +1992,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170859/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: russet-potato
     name: Russet potato
@@ -2014,7 +2014,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170027/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: green-cabbage
     name: Green cabbage
@@ -2034,7 +2034,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169975/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: cremini-mushrooms
     name: Cremini mushrooms
@@ -2054,7 +2054,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168434/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: green-beans
     name: Green beans
@@ -2074,7 +2074,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/169961/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: kidney-beans-canned
     name: Canned kidney beans
@@ -2094,7 +2094,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/174285/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: raisins
     name: Raisins
@@ -2114,7 +2114,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168165/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: ketchup
     name: Ketchup
@@ -2134,14 +2134,14 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/168556/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: hoisin-sauce
     name: Hoisin sauce
     aliases: [hoisin]
     category: condiments-sauces
     dimension: mass
-    exclusion_tags: [soy, wheat, gluten]
+    exclusion_tags: [soy, wheat, gluten, sesame]
     nutrients:
       fdc_id: 172886
       data_type: sr_legacy
@@ -2154,7 +2154,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/172886/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: red-curry-paste
     name: Thai red curry paste, vegan
@@ -2165,7 +2165,7 @@ ingredients:
     provenance:
       source: Callie team
       notes: No FoodData Central match; nutrients left blank. Tags assume a vegan paste (chili, garlic, lemongrass, galangal, spices) without shrimp paste or fish sauce; check the label.
-    reviewed: false
+    reviewed: true
 
   - slug: cayenne-pepper
     name: Cayenne pepper
@@ -2185,7 +2185,7 @@ ingredients:
     provenance:
       source: USDA FoodData Central
       url: https://fdc.nal.usda.gov/food-details/170932/nutrients
-    reviewed: false
+    reviewed: true
 
   - slug: butter
     name: Butter

@@ -9,7 +9,7 @@ storage_rule: dressed-vegetable-salads
 equipment: []
 tags:
   cuisine: [mediterranean]
-  category: [salad, side]
+  category: [side, salad]
 ingredients:
   - {ingredient: cucumber, amount: 500, unit: g}
   - {ingredient: tomato, amount: 400, unit: g}
@@ -35,4 +35,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

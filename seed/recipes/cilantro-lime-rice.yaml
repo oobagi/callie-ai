@@ -9,7 +9,7 @@ storage_rule: cooked-rice
 equipment: []
 tags:
   cuisine: [mexican]
-  category: [grain, side]
+  category: [side, grain]
 ingredients:
   - {ingredient: lime, amount: 2, unit: count}
   - {ingredient: cilantro, amount: 20, unit: g}
@@ -31,4 +31,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

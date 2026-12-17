@@ -9,7 +9,7 @@ storage_rule: leftovers-without-meat
 equipment: [saucepan-with-lid, stovetop]
 tags:
   cuisine: []
-  category: [vegetable, side]
+  category: [side, vegetable]
 ingredients:
   - {ingredient: broccoli, amount: 600, unit: g}
   - {ingredient: water, amount: 250, unit: mL}
@@ -40,4 +40,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

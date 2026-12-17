@@ -4,7 +4,7 @@ title: Black bean tacos with lime slaw
 kind: dish
 summary: Smoky mashed black beans in corn tortillas with a crunchy cabbage, cilantro, and lime slaw.
 yield: {amount: 4, unit: count}
-storage_rule: leftovers-without-meat
+storage_rule: cooked-meal-with-raw-salad
 equipment: [skillet, stovetop]
 tags:
   cuisine: [mexican]
@@ -47,4 +47,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

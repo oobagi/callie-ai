@@ -9,7 +9,7 @@ storage_rule: leftovers-without-meat
 equipment: [oven, sheet-pan]
 tags:
   cuisine: []
-  category: [vegetable, side]
+  category: [side, vegetable]
 ingredients:
   - {ingredient: russet-potato, amount: 4, unit: count}
   - {ingredient: olive-oil, amount: 30, unit: mL}
@@ -43,4 +43,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true
