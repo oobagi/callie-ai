@@ -128,6 +128,15 @@ FDC_FOODS = {
     "sesame-seeds": (170150, None),
     # Drinks
     "orange-juice": (169098, "cup"),
+    "butter": (173410, None),
+    "black-beans-canned": (175238, None),
+    "cannellini-beans-canned": (175204, None),
+    "brown-lentils-dry": (172420, None),
+    "chia-seeds": (170554, None),
+    "sweet-potato": (168482, None),
+    "romaine-lettuce": (169247, None),
+    "hummus": (174289, None),
+    "black-olives-canned": (169094, None),
     "water": (175103, "liter"),
 }
 

@@ -121,3 +121,94 @@ chickpea-shawarma-bowl. Vegan among those: chana-masala, peanut-tofu-noodle-bowl
 red-lentil-soup, tofu-vegetable-stir-fry, chickpea-shawarma-bowl. Gluten-free: the 13
 wheat-free dishes above except banana-baked-oatmeal (oats carry `gluten`), so 12. Pork: pork-carnitas-tacos. Beef: beef-and-broccoli,
 korean-beef-rice-bowl.
+
+## Expansion: 80 more recipes (Dec 2026)
+
+Goal: more variety and more simple meals. Two writers split the list: **Batch A** (breakfast and
+lunch, 40) and **Batch B** (dinners, sides, snacks, 40). Same format, validators, and review
+bar as the starter 48. Rules for both:
+
+- Simple: most dishes 30 minutes or less of active time, about 8 ingredients or fewer (salt,
+  pepper, oil, water don't count). Plain home cooking, nothing fussy.
+- Equipment: only slugs already in `equipment.yaml` (every slug needs its own catalog PNG).
+  Prefer stovetop, oven, and the basic pans.
+- `tags.category` starts with the meal: `breakfast`, `lunch`, or `dinner` for dishes, then the
+  type (`sandwich`, `wrap`, `soup`, `pasta`, `sheet pan`, ...). Sides are components tagged
+  `side`. The AI shortlist keeps places for `breakfast` recipes and leaves them out of
+  requests with no breakfast, so tag breakfast dishes `breakfast` and nothing else for meals
+  that also suit lunch.
+- Reuse existing components where natural (`steamed-white-rice`, `cooked-penne`,
+  `marinara-sauce`, `roasted-chicken-thighs`, `baked-tofu`, `hard-cooked-eggs` is a snack so
+  it can't nest; use egg-large instead).
+- Shared new ingredients already added: `butter`, `black-beans-canned`,
+  `cannellini-beans-canned`, `brown-lentils-dry`, `chia-seeds`, `sweet-potato`,
+  `romaine-lettuce`, `hummus`, `black-olives-canned`. Each batch adds its own other new
+  ingredients (FDC values via `scripts/fdc_nutrients.py`, never typed) and storage rules
+  (cited sources). Use the canonical slugs below when one is listed. If you need a new
+  ingredient the other batch owns, pick a different one instead.
+- About a third of the lunches and dinners are vegan (no `animal-product` after flattening).
+
+### Batch A: breakfast (20)
+
+Category `breakfast`. Slugs: `peanut-butter-banana-overnight-oats` (vegan),
+`scrambled-eggs-on-toast`, `avocado-egg-toast`, `yogurt-granola-bowl`, `sheet-pan-pancakes`,
+`tofu-veggie-scramble` (vegan), `breakfast-quesadillas`, `apple-cinnamon-oatmeal` (vegan,
+stovetop), `berry-chia-pudding` (vegan), `ham-and-cheese-egg-bake`, `french-toast-bake`,
+`peanut-butter-banana-toast` (vegan), `sausage-egg-muffin-sandwiches`,
+`sweet-potato-black-bean-hash` (vegan), `berry-banana-smoothie` (vegan, blender),
+`cottage-cheese-berry-bowl`, `huevos-rancheros`, `spinach-feta-omelet`, `blueberry-muffins`
+(muffin-tin), `savory-rice-porridge` (chinese congee, rice-cooker).
+
+### Batch A: lunch (20)
+
+Category `lunch`. Slugs: `turkey-avocado-wraps`, `hummus-veggie-wraps` (vegan),
+`chicken-caesar-wraps` (uses `roasted-chicken-thighs`), `grilled-cheese-tomato-soup`,
+`caprese-pasta-salad` (uses `cooked-penne`), `black-bean-quesadillas`,
+`greek-chickpea-salad` (vegan, uses `lemon-herb-vinaigrette`), `cold-sesame-noodles` (vegan),
+`egg-salad-sandwiches`, `smashed-chickpea-sandwiches` (vegan, tahini not mayo), `tuna-melts`,
+`minestrone-soup` (vegan), `loaded-sweet-potatoes` (vegan), `tofu-banh-mi-bowls` (vegan,
+vietnamese, uses `baked-tofu` and `steamed-white-rice`), `chicken-noodle-soup`,
+`pita-pizzas` (uses `marinara-sauce`), `turkey-cobb-salad`, `lentil-salad` (vegan),
+`bean-and-cheese-burritos` (freezer friendly, uses `slow-cooker-black-beans`),
+`veggie-sushi-bowls` (vegan, japanese, uses `steamed-white-rice`).
+
+Batch A new ingredient slugs: `whole-wheat-bread`, `soy-milk-unsweetened`, `granola`,
+`strawberries`, `all-purpose-flour`, `ham-sliced`, `english-muffin`, `pork-breakfast-sausage`,
+`cottage-cheese`, `balsamic-vinegar`, `rice-vinegar`, `sriracha`, `egg-noodles-dry`,
+`pita-bread`, `nori-sheets`. Batch A storage rule slugs: `leafy-green-salad`, `sandwiches`,
+`baked-goods`, `overnight-oats` (also chia pudding), `smoothies`.
+
+### Batch B: dinner (28)
+
+Category `dinner`. Slugs: `spaghetti-meat-sauce` (uses `marinara-sauce`),
+`garlic-parmesan-spaghetti`, `sausage-potato-sheet-pan`, `one-pot-mac-and-cheese`,
+`turkey-meatballs-marinara` (uses `marinara-sauce`, `cooked-penne`), `mini-meatloaves`
+(muffin-tin), `honey-garlic-chicken` (uses `steamed-white-rice`, `steamed-broccoli`),
+`black-bean-tacos` (vegan, cabbage and lime slaw),
+`thai-red-curry-vegetables` (vegan, tofu, uses `steamed-white-rice`), `lentil-bolognese`
+(vegan), `vegetable-fried-rice` (vegan, tofu, uses `steamed-white-rice`),
+`sweet-potato-chickpea-sheet-pan` (vegan), `garlic-mushroom-spaghetti` (vegan),
+`three-bean-chili` (vegan), `tofu-lettuce-wraps` (vegan), `greek-chicken-sheet-pan`,
+`lemon-salmon-potatoes` (uses `roasted-potatoes`), `spicy-shrimp-corn-skillet` (uses
+`cilantro-lime-rice`), `pork-chops-green-beans` (uses `garlic-green-beans`),
+`ground-beef-tacos`, `chicken-tortilla-soup`, `butter-chicken` (indian, uses
+`steamed-white-rice`), `chicken-egg-rice-bowls` (japanese oyakodon), `sheet-pan-gnocchi`,
+`baked-potato-bar`, `vegetable-lo-mein` (vegan), `shakshuka`, `chicken-rice-casserole`.
+
+### Batch B: sides (8 components)
+
+Category `side`. Slugs: `garlic-green-beans`, `roasted-potatoes`, `cilantro-lime-rice`,
+`steamed-broccoli`, `creamy-coleslaw`, `mashed-sweet-potatoes` (vegan, olive oil),
+`roasted-carrots`, `cucumber-tomato-salad`. Most vegan. Give each a `serving_amount`.
+
+### Batch B: snacks (4)
+
+`apple-slices-peanut-butter`, `hummus-and-veggies`, `trail-mix` (almonds, raisins),
+`oat-energy-bites` (oats, peanut butter, honey, chia).
+
+Batch B new ingredient slugs: `spaghetti-dry`, `smoked-sausage`, `russet-potato`,
+`elbow-macaroni-dry`, `breadcrumbs-dry`, `ketchup`, `green-cabbage`, `red-curry-paste`,
+`cremini-mushrooms`, `kidney-beans-canned`, `hoisin-sauce`, `cayenne-pepper`,
+`pork-loin-chop-raw`, `green-beans`, `chicken-broth`, `gnocchi-shelf-stable`, `raisins`.
+Batch B storage rule slugs: whatever new ones it needs (not the Batch A slugs above); prefer
+the existing `leftovers-with-meat`, `leftovers-without-meat`, `soups-and-stews`, `deli-salads`.

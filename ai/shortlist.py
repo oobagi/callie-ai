@@ -20,8 +20,10 @@ Summaries carry IDs and short facts, not steps or ingredient lines.
 
 from __future__ import annotations
 
+import hashlib
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import date
 
 from django.db.models import F, Sum
 from pydantic import BaseModel, ConfigDict
@@ -45,6 +47,10 @@ MAX_SUMMARIES = 40
 # Slots kept for components, so a large library of dishes never crowds them all out and new
 # recipes can still nest the household's components.
 COMPONENT_SLOTS = 8
+# Places kept for breakfast recipes when the request covers breakfast, so dinners never crowd
+# them out. Breakfast-only recipes are left out when it doesn't.
+BREAKFAST_SLOTS = 6
+BREAKFAST = "breakfast"
 SUMMARY_CHARS = 160
 
 
@@ -76,14 +82,20 @@ def shortlist(snapshot: RequestSnapshot, limit: int = MAX_SUMMARIES) -> list[Rec
     """At most `limit` recipes compatible with the snapshot, best first.
 
     Order: dishes and snacks before components, then recipes without a disliked ingredient,
-    favorites, the household's own recipes and edits, preferred cuisines, title, and ID. Up to
-    COMPONENT_SLOTS of the places go to the best components even when there are more dishes than
-    places. Snacks are left out when the request covers no snacks.
+    favorites, the household's own recipes and edits, preferred cuisines, then a daily shuffle
+    (stable for one household on one day) so a large library rotates instead of always showing
+    the same alphabetical first few. Up to COMPONENT_SLOTS of the places go to the best
+    components even when there are more dishes than places, and up to BREAKFAST_SLOTS to the
+    best breakfast recipes when the request covers breakfast. Snacks are left out when the
+    request covers no snacks, and breakfast recipes when it covers no breakfast.
     """
     household = Household.objects.get(pk=snapshot.household_id)
     versions = current_versions(household)
     if MealSlot.SNACK not in snapshot.coverage.meals:
         versions = [v for v in versions if v.recipe.kind != RecipeKind.SNACK]
+    wants_breakfast = MealSlot.BREAKFAST in snapshot.coverage.meals
+    if not wants_breakfast:
+        versions = [v for v in versions if not _is_breakfast(v)]
 
     graph = _Closure.load(household, versions)
     excluded_tags = set(snapshot.excluded_tags)
@@ -114,7 +126,7 @@ def shortlist(snapshot: RequestSnapshot, limit: int = MAX_SUMMARIES) -> list[Rec
             version.recipe_id not in favorites,
             version.household_id is None,
             -cuisine_hits,
-            version.title.casefold(),
+            _shuffle_key(household.pk, version.recipe_id),
             version.recipe_id,
         )
 
@@ -122,10 +134,29 @@ def shortlist(snapshot: RequestSnapshot, limit: int = MAX_SUMMARIES) -> list[Rec
     components = [v for v in ranked if v.recipe.kind == RecipeKind.COMPONENT]
     meals = [v for v in ranked if v.recipe.kind != RecipeKind.COMPONENT]
     kept = min(len(components), COMPONENT_SLOTS, limit)
-    meals = meals[: limit - kept]
+    room = limit - kept
+    if wants_breakfast:
+        breakfasts = [v for v in meals if _is_breakfast(v)][: min(BREAKFAST_SLOTS, room)]
+        others = [v for v in meals if not _is_breakfast(v)][: room - len(breakfasts)]
+        picked = {v.pk for v in breakfasts + others}
+        meals = [v for v in meals if v.pk in picked]
+        spare = [v for v in ranked if v.recipe.kind != RecipeKind.COMPONENT and v.pk not in picked]
+        meals = sorted(meals + spare[: room - len(meals)], key=rank)
+    else:
+        meals = meals[:room]
     chosen = meals + components[: limit - len(meals)]
     minutes = _minutes([v.pk for v in chosen])
     return [_summary(v, minutes.get(v.pk, (0, 0)), v.recipe_id in favorites) for v in chosen]
+
+
+def _is_breakfast(version: RecipeVersion) -> bool:
+    return BREAKFAST in {tag.casefold() for tag in version.category_tags}
+
+
+def _shuffle_key(household_id: int, recipe_id: int) -> str:
+    """A tie-breaker that is stable for a household within a day and changes day to day."""
+    seed = f"{household_id}:{date.today().isoformat()}:{recipe_id}"
+    return hashlib.sha256(seed.encode()).hexdigest()
 
 
 def current_versions(household: Household) -> list[RecipeVersion]:

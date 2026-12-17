@@ -1837,6 +1837,186 @@ ingredients:
       url: https://fdc.nal.usda.gov/food-details/169098/nutrients
     reviewed: true
 
+  - slug: butter
+    name: Butter
+    aliases: [salted butter]
+    category: dairy-eggs
+    dimension: mass
+    exclusion_tags: [milk, animal-product]
+    nutrients:
+      fdc_id: 173410
+      data_type: sr_legacy
+      fdc_description: "Butter, salted"
+      per: 100 g
+      kcal: 717
+      carbs_g: 0.06
+      protein_g: 0.85
+      fat_g: 81.11
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/173410/nutrients
+    reviewed: true
+
+  - slug: black-beans-canned
+    name: Canned black beans
+    aliases: [black beans, canned]
+    category: canned-jarred
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 175238
+      data_type: sr_legacy
+      fdc_description: "Beans, black, mature seeds, canned, low sodium"
+      per: 100 g
+      kcal: 91
+      carbs_g: 16.55
+      protein_g: 6.03
+      fat_g: 0.29
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/175238/nutrients
+    reviewed: true
+
+  - slug: cannellini-beans-canned
+    name: Canned cannellini beans
+    aliases: [white beans, cannellini beans]
+    category: canned-jarred
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 175204
+      data_type: sr_legacy
+      fdc_description: "Beans, white, mature seeds, canned"
+      per: 100 g
+      kcal: 114
+      carbs_g: 21.2
+      protein_g: 7.26
+      fat_g: 0.29
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/175204/nutrients
+    reviewed: true
+
+  - slug: brown-lentils-dry
+    name: Dry brown lentils
+    aliases: [lentils, green lentils]
+    category: grains-pasta
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 172420
+      data_type: sr_legacy
+      fdc_description: "Lentils, raw"
+      per: 100 g
+      kcal: 352
+      carbs_g: 63.35
+      protein_g: 24.63
+      fat_g: 1.06
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/172420/nutrients
+    reviewed: true
+
+  - slug: chia-seeds
+    name: Chia seeds
+    aliases: [chia]
+    category: baking
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 170554
+      data_type: sr_legacy
+      fdc_description: "Seeds, chia seeds, dried"
+      per: 100 g
+      kcal: 486
+      carbs_g: 42.12
+      protein_g: 16.54
+      fat_g: 30.74
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/170554/nutrients
+    reviewed: true
+
+  - slug: sweet-potato
+    name: Sweet potato
+    aliases: [sweet potatoes, yam]
+    category: produce
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 168482
+      data_type: sr_legacy
+      fdc_description: "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)"
+      per: 100 g
+      kcal: 86
+      carbs_g: 20.12
+      protein_g: 1.57
+      fat_g: 0.05
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/168482/nutrients
+    reviewed: true
+
+  - slug: romaine-lettuce
+    name: Romaine lettuce
+    aliases: [romaine, lettuce]
+    category: produce
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 169247
+      data_type: sr_legacy
+      fdc_description: "Lettuce, cos or romaine, raw"
+      per: 100 g
+      kcal: 17
+      carbs_g: 3.29
+      protein_g: 1.23
+      fat_g: 0.3
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/169247/nutrients
+    reviewed: true
+
+  - slug: hummus
+    name: Hummus
+    aliases: [store-bought hummus]
+    category: condiments-sauces
+    dimension: mass
+    exclusion_tags: [sesame]
+    nutrients:
+      fdc_id: 174289
+      data_type: sr_legacy
+      fdc_description: "Hummus, commercial"
+      per: 100 g
+      kcal: 237
+      carbs_g: 15
+      protein_g: 7.78
+      fat_g: 17.82
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/174289/nutrients
+    reviewed: true
+
+  - slug: black-olives-canned
+    name: Canned black olives
+    aliases: [olives, ripe olives]
+    category: canned-jarred
+    dimension: mass
+    exclusion_tags: []
+    nutrients:
+      fdc_id: 169094
+      data_type: sr_legacy
+      fdc_description: "Olives, ripe, canned (small-extra large)"
+      per: 100 g
+      kcal: 116
+      carbs_g: 6.04
+      protein_g: 0.84
+      fat_g: 10.9
+    provenance:
+      source: USDA FoodData Central
+      url: https://fdc.nal.usda.gov/food-details/169094/nutrients
+    reviewed: true
+
   - slug: water
     name: Water
     aliases: [tap water]
