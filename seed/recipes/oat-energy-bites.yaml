@@ -1,0 +1,39 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: oat-energy-bites
+title: Peanut butter oat energy bites
+kind: snack
+summary: No-bake bites of oats, peanut butter, honey, and chia seeds.
+yield: {amount: 8, unit: count}
+storage_rule: leftovers-without-meat
+equipment: []
+tags:
+  cuisine: [american]
+  category: [snack bites]
+ingredients:
+  - {ingredient: rolled-oats, amount: 120, unit: g}
+  - {ingredient: peanut-butter, amount: 130, unit: g}
+  - {ingredient: honey, amount: 85, unit: g}
+  - {ingredient: chia-seeds, amount: 20, unit: g}
+  - {ingredient: salt, amount: 1, unit: g}
+components: []
+steps:
+  - id: mix
+    text: Stir the oats, peanut butter, honey, chia seeds, and salt in a bowl until evenly combined.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: chill
+    text: Cover and chill so the mixture firms up and is easier to roll.
+    active_minutes: 1
+    hands_off_minutes: 30
+    after: [mix]
+  - id: roll
+    text: Roll into 16 bites, about 1 tablespoon each, and pack two per serving.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: [chill]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

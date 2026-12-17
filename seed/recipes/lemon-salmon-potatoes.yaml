@@ -1,0 +1,53 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: lemon-salmon-potatoes
+title: Lemon salmon with potatoes and green beans
+kind: dish
+summary: Lemon garlic salmon baked with green beans, served with roasted potatoes.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [mediterranean]
+  category: [dinner, fish]
+ingredients:
+  - {ingredient: salmon-fillet-raw, amount: 600, unit: g}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 2, unit: count}
+  - {ingredient: dried-oregano, amount: 1, unit: g}
+  - {ingredient: green-beans, amount: 300, unit: g}
+  - {ingredient: olive-oil, amount: 20, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: roasted-potatoes, amount: 600, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: season
+    text: Mince the garlic and mix it with half the oil, the juice of half the lemon, the oregano, 3 g of the salt, and the pepper. Rub over the salmon.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: beans
+    text: Trim the green beans and toss them with the rest of the oil and salt.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: bake
+    text: Lay the salmon and green beans on the sheet pan, top the salmon with slices of the remaining lemon, and bake until the salmon flakes and reaches 145°F (63°C).
+    active_minutes: 2
+    hands_off_minutes: 12
+    after: [preheat, season, beans]
+  - id: pack
+    text: Divide the salmon, green beans, and roasted potatoes among four containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [bake]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

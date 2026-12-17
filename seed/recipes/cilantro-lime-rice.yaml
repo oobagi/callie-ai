@@ -1,0 +1,34 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: cilantro-lime-rice
+title: Cilantro lime rice
+kind: component
+summary: Steamed white rice tossed with lime zest, lime juice, and chopped cilantro.
+yield: {amount: 1040, unit: g}
+serving_amount: {amount: 150, unit: g}
+storage_rule: cooked-rice
+equipment: []
+tags:
+  cuisine: [mexican]
+  category: [grain, side]
+ingredients:
+  - {ingredient: lime, amount: 2, unit: count}
+  - {ingredient: cilantro, amount: 20, unit: g}
+  - {ingredient: salt, amount: 3, unit: g}
+components:
+  - {recipe: steamed-white-rice, amount: 1000, unit: g}
+steps:
+  - id: prep
+    text: Finely chop the cilantro. Zest one lime and juice both.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Fold the zest, juice, cilantro, and salt into the warm rice with a fork.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [prep]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

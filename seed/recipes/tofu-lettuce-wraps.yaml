@@ -1,0 +1,53 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: tofu-lettuce-wraps
+title: Hoisin tofu lettuce wraps
+kind: dish
+summary: Crumbled tofu cooked with hoisin, garlic, ginger, and carrot, spooned into crisp lettuce leaves.
+yield: {amount: 4, unit: count}
+storage_rule: cooked-meal-with-raw-salad
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [chinese]
+  category: [dinner, wraps]
+ingredients:
+  - {ingredient: tofu-firm, amount: 800, unit: g}
+  - {ingredient: hoisin-sauce, amount: 80, unit: g}
+  - {ingredient: soy-sauce, amount: 30, unit: mL}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: ginger-root, amount: 10, unit: g}
+  - {ingredient: carrot, amount: 150, unit: g}
+  - {ingredient: scallions, amount: 40, unit: g}
+  - {ingredient: romaine-lettuce, amount: 300, unit: g}
+  - {ingredient: canola-oil, amount: 30, unit: mL}
+components: []
+steps:
+  - id: press
+    text: Drain the tofu and press it in a towel under something heavy to remove water.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: []
+  - id: prep
+    text: Grate the carrot, slice the scallions, mince the garlic and ginger, and wash and dry the lettuce leaves.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: cook-tofu
+    text: Crumble the tofu into the oil in the skillet and cook over medium-high heat, stirring now and then, until golden and dry.
+    active_minutes: 4
+    hands_off_minutes: 10
+    after: [press]
+  - id: flavor
+    text: Add the garlic and ginger for a minute, then the hoisin, soy sauce, and carrot, and toss until hot and glossy. Stir in the scallions.
+    active_minutes: 3
+    hands_off_minutes: 2
+    after: [cook-tofu, prep]
+  - id: pack
+    text: Divide the filling among four containers and pack the lettuce leaves separately, wrapped in a paper towel.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [flavor]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

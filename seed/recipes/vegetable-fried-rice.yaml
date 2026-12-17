@@ -1,0 +1,53 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: vegetable-fried-rice
+title: Vegetable fried rice with tofu
+kind: dish
+summary: Day-old rice stir-fried with crisp tofu, peas and carrots, scallions, garlic, and ginger.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [chinese]
+  category: [dinner, rice]
+ingredients:
+  - {ingredient: tofu-firm, amount: 400, unit: g}
+  - {ingredient: frozen-peas-and-carrots, amount: 300, unit: g}
+  - {ingredient: scallions, amount: 40, unit: g}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: ginger-root, amount: 10, unit: g}
+  - {ingredient: soy-sauce, amount: 45, unit: mL}
+  - {ingredient: sesame-oil, amount: 15, unit: mL}
+  - {ingredient: canola-oil, amount: 30, unit: mL}
+components:
+  - {recipe: steamed-white-rice, amount: 900, unit: g}
+steps:
+  - id: prep
+    text: Pat the tofu dry and cut into small cubes. Slice the scallions, keeping the whites and greens apart, and mince the garlic and ginger.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: tofu
+    text: Brown the tofu in half the canola oil over medium-high heat, then set aside.
+    active_minutes: 3
+    hands_off_minutes: 8
+    after: [prep]
+  - id: vegetables
+    text: Add the rest of the canola oil, the garlic, ginger, scallion whites, and peas and carrots and cook until hot.
+    active_minutes: 3
+    hands_off_minutes: 3
+    after: [tofu]
+  - id: rice
+    text: Add the cold rice, breaking up clumps, and fry, pressing it against the pan, until hot and toasted in spots.
+    active_minutes: 4
+    hands_off_minutes: 4
+    after: [vegetables]
+  - id: finish
+    text: Stir in the soy sauce, sesame oil, tofu, and scallion greens.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [rice]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

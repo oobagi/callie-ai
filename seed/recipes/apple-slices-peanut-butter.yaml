@@ -1,0 +1,36 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: apple-slices-peanut-butter
+title: Apple slices with peanut butter
+kind: snack
+summary: Crisp apple slices with a portion of peanut butter for dipping.
+yield: {amount: 4, unit: count}
+storage_rule: apples-and-peanut-butter
+equipment: []
+tags:
+  cuisine: [american]
+  category: [fruit]
+ingredients:
+  - {ingredient: apple, amount: 720, unit: g}
+  - {ingredient: peanut-butter, amount: 128, unit: g}
+components: []
+steps:
+  - id: portion
+    text: Spoon the peanut butter into four small lidded containers.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: wash
+    text: Wash and dry the apples and keep them whole in the fridge.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: slice
+    text: Core and slice one apple just before eating and serve with a container of peanut butter.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: [wash]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

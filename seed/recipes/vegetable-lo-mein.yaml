@@ -1,0 +1,61 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: vegetable-lo-mein
+title: Vegetable lo mein
+kind: dish
+summary: Spaghetti stir-fried with cabbage, carrot, pepper, and scallions in a soy hoisin sauce.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [large-pot, skillet, stovetop]
+tags:
+  cuisine: [chinese]
+  category: [dinner, noodles]
+ingredients:
+  - {ingredient: spaghetti-dry, amount: 340, unit: g}
+  - {ingredient: green-cabbage, amount: 250, unit: g}
+  - {ingredient: carrot, amount: 150, unit: g}
+  - {ingredient: bell-pepper, amount: 1, unit: count}
+  - {ingredient: scallions, amount: 40, unit: g}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: soy-sauce, amount: 60, unit: mL}
+  - {ingredient: hoisin-sauce, amount: 40, unit: g}
+  - {ingredient: sesame-oil, amount: 15, unit: mL}
+  - {ingredient: canola-oil, amount: 15, unit: mL}
+  - {ingredient: water, amount: 4000, unit: mL}
+  - {ingredient: salt, amount: 15, unit: g}
+components: []
+steps:
+  - id: boil-water
+    text: Bring the water and salt to a rolling boil in the large pot.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: []
+  - id: prep
+    text: Shred the cabbage, cut the carrot and pepper into thin strips, slice the scallions, and mince the garlic.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: sauce
+    text: Whisk the soy sauce, hoisin, and sesame oil.
+    active_minutes: 2
+    hands_off_minutes: 0
+    after: []
+  - id: noodles
+    text: Cook the spaghetti 1 minute less than the package says, then drain and rinse.
+    active_minutes: 2
+    hands_off_minutes: 9
+    after: [boil-water]
+  - id: stir-fry
+    text: Stir-fry the vegetables and garlic in the canola oil over high heat until crisp-tender.
+    active_minutes: 3
+    hands_off_minutes: 3
+    after: [prep]
+  - id: toss
+    text: Add the noodles and sauce and toss over the heat until coated and hot.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [stir-fry, noodles, sauce]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

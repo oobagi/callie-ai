@@ -1,0 +1,41 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: garlic-green-beans
+title: Garlic green beans
+kind: component
+summary: Green beans steamed in a skillet, then tossed with garlic and olive oil.
+yield: {amount: 600, unit: g}
+serving_amount: {amount: 120, unit: g}
+storage_rule: leftovers-without-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: []
+  category: [vegetable, side]
+ingredients:
+  - {ingredient: green-beans, amount: 680, unit: g}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: water, amount: 60, unit: mL}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: trim
+    text: Trim the ends of the green beans and thinly slice the garlic.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: []
+  - id: steam
+    text: Add the beans and water to the skillet, cover, and cook over medium-high heat until bright green and just tender.
+    active_minutes: 2
+    hands_off_minutes: 5
+    after: [trim]
+  - id: garlic
+    text: Uncover and let any water cook off. Add the oil and garlic and cook, stirring, until the garlic is fragrant. Season with the salt and pepper.
+    active_minutes: 4
+    hands_off_minutes: 2
+    after: [steam]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

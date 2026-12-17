@@ -1,0 +1,61 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: lentil-bolognese
+title: Lentil bolognese
+kind: dish
+summary: A hearty tomato sauce of brown lentils, carrot, and celery over spaghetti.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [saucepan-with-lid, large-pot, stovetop]
+tags:
+  cuisine: [italian]
+  category: [dinner, pasta]
+ingredients:
+  - {ingredient: brown-lentils-dry, amount: 200, unit: g}
+  - {ingredient: crushed-tomatoes-canned, amount: 800, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: carrot, amount: 150, unit: g}
+  - {ingredient: celery, amount: 100, unit: g}
+  - {ingredient: garlic, amount: 3, unit: count}
+  - {ingredient: dried-oregano, amount: 2, unit: g}
+  - {ingredient: spaghetti-dry, amount: 340, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: water, amount: 4750, unit: mL}
+  - {ingredient: salt, amount: 20, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: chop
+    text: Finely dice the onion, carrot, and celery, mince the garlic, and rinse the lentils.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: saute
+    text: Cook the onion, carrot, and celery in the oil in the saucepan until soft, then stir in the garlic.
+    active_minutes: 3
+    hands_off_minutes: 8
+    after: [chop]
+  - id: simmer
+    text: Add the lentils, tomatoes, 750 mL of the water, oregano, 5 g of the salt, and the pepper. Cover and simmer, stirring now and then, until the lentils are tender.
+    active_minutes: 3
+    hands_off_minutes: 35
+    after: [saute]
+  - id: boil-water
+    text: Bring the rest of the water and salt to a rolling boil in the large pot.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: []
+  - id: pasta
+    text: Cook the spaghetti until al dente, then drain.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [boil-water]
+  - id: serve
+    text: Divide the spaghetti among four containers and top with the sauce.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [simmer, pasta]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

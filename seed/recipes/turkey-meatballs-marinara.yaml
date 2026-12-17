@@ -1,0 +1,60 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: turkey-meatballs-marinara
+title: Turkey meatballs marinara
+kind: dish
+summary: Baked turkey parmesan meatballs simmered in marinara and served over penne.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, sheet-pan, saucepan-with-lid, stovetop]
+tags:
+  cuisine: [italian]
+  category: [dinner, pasta]
+ingredients:
+  - {ingredient: ground-turkey-raw, amount: 450, unit: g}
+  - {ingredient: breadcrumbs-dry, amount: 40, unit: g}
+  - {ingredient: egg-large, amount: 1, unit: count}
+  - {ingredient: parmesan-grated, amount: 30, unit: g}
+  - {ingredient: garlic, amount: 2, unit: count}
+  - {ingredient: dried-oregano, amount: 2, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components:
+  - {recipe: marinara-sauce, amount: 750, unit: g}
+  - {recipe: cooked-penne, amount: 600, unit: g}
+steps:
+  - id: preheat
+    text: Heat the oven to 400°F (200°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: mix
+    text: Mince the garlic and gently mix it with the turkey, breadcrumbs, egg, parmesan, oregano, salt, and pepper.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: shape
+    text: Oil the sheet pan and roll the mixture into 16 meatballs.
+    active_minutes: 8
+    hands_off_minutes: 0
+    after: [mix]
+  - id: bake
+    text: Bake until cooked through to 165°F (74°C).
+    active_minutes: 1
+    hands_off_minutes: 18
+    after: [preheat, shape]
+  - id: simmer
+    text: Warm the marinara in the saucepan, add the meatballs, and simmer, covered.
+    active_minutes: 2
+    hands_off_minutes: 8
+    after: [bake]
+  - id: serve
+    text: Divide the penne among four containers and top with the meatballs and sauce.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [simmer]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

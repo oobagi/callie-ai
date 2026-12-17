@@ -1,0 +1,41 @@
+# Snack. Format: docs/recipes.md#seed-format
+slug: trail-mix
+title: Almond raisin trail mix
+kind: snack
+summary: Toasted almonds and raisins portioned into grab-and-go bags.
+yield: {amount: 8, unit: count}
+storage_rule: roasted-nuts
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: []
+  category: [nuts, fruit]
+ingredients:
+  - {ingredient: almonds, amount: 160, unit: g}
+  - {ingredient: raisins, amount: 120, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 350°F (175°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: toast
+    text: Spread the almonds on the sheet pan and toast until fragrant, shaking once.
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: [preheat]
+  - id: cool
+    text: Let the almonds cool completely on the pan.
+    active_minutes: 1
+    hands_off_minutes: 15
+    after: [toast]
+  - id: mix
+    text: Mix the almonds and raisins and divide among eight small bags or containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [cool]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

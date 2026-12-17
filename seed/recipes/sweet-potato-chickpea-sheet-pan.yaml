@@ -1,0 +1,60 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: sweet-potato-chickpea-sheet-pan
+title: Sweet potato and chickpea sheet pan
+kind: dish
+summary: Roasted cumin-spiced sweet potatoes, chickpeas, and red onion with a lemon tahini drizzle.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [oven, sheet-pan]
+tags:
+  cuisine: [mediterranean]
+  category: [dinner, sheet pan]
+ingredients:
+  - {ingredient: sweet-potato, amount: 900, unit: g}
+  - {ingredient: chickpeas-canned, amount: 480, unit: g}
+  - {ingredient: red-onion, amount: 1, unit: count}
+  - {ingredient: ground-cumin, amount: 4, unit: g}
+  - {ingredient: paprika, amount: 4, unit: g}
+  - {ingredient: tahini, amount: 60, unit: g}
+  - {ingredient: lemon, amount: 1, unit: count}
+  - {ingredient: olive-oil, amount: 45, unit: mL}
+  - {ingredient: water, amount: 30, unit: mL}
+  - {ingredient: salt, amount: 6, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 425°F (220°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: cut
+    text: Cut the sweet potatoes into 3/4-inch (2 cm) cubes and the onion into wedges. Drain, rinse, and pat dry the chickpeas.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss with the oil, cumin, paprika, 5 g of the salt, and the pepper and spread out on the sheet pan, using two pans if crowded.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [cut]
+  - id: roast
+    text: Roast until the sweet potatoes are tender and browned, stirring once.
+    active_minutes: 2
+    hands_off_minutes: 30
+    after: [preheat, toss]
+  - id: sauce
+    text: Whisk the tahini, lemon juice, water, and the rest of the salt until smooth.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: pack
+    text: Divide among four containers and pack the tahini sauce on the side.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [roast, sauce]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false
