@@ -1,0 +1,42 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: one-pot-mac-and-cheese
+title: One-pot mac and cheese
+kind: dish
+summary: Elbow macaroni cooked in milk and water, then stirred with sharp cheddar.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [large-pot, stovetop]
+tags:
+  cuisine: [american]
+  category: [dinner, pasta]
+ingredients:
+  - {ingredient: elbow-macaroni-dry, amount: 340, unit: g}
+  - {ingredient: milk-2-percent, amount: 500, unit: mL}
+  - {ingredient: water, amount: 500, unit: mL}
+  - {ingredient: cheddar-cheese, amount: 200, unit: g}
+  - {ingredient: butter, amount: 20, unit: g}
+  - {ingredient: yellow-mustard, amount: 5, unit: g}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: shred
+    text: Grate the cheddar.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: simmer
+    text: Bring the milk, water, and salt to a simmer, add the macaroni, and cook, stirring often, until tender and most of the liquid is absorbed.
+    active_minutes: 8
+    hands_off_minutes: 4
+    after: []
+  - id: finish
+    text: Take off the heat and stir in the butter, mustard, pepper, and cheddar until melted and creamy.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [shred, simmer]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

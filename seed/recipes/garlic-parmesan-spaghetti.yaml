@@ -1,0 +1,53 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: garlic-parmesan-spaghetti
+title: Garlic parmesan spaghetti
+kind: dish
+summary: Spaghetti in garlic butter with parmesan, black pepper, and wilted spinach.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-without-meat
+equipment: [large-pot, skillet, stovetop]
+tags:
+  cuisine: [italian]
+  category: [dinner, pasta]
+ingredients:
+  - {ingredient: spaghetti-dry, amount: 340, unit: g}
+  - {ingredient: butter, amount: 40, unit: g}
+  - {ingredient: olive-oil, amount: 30, unit: mL}
+  - {ingredient: garlic, amount: 6, unit: count}
+  - {ingredient: parmesan-grated, amount: 60, unit: g}
+  - {ingredient: spinach, amount: 150, unit: g}
+  - {ingredient: black-pepper, amount: 2, unit: g}
+  - {ingredient: water, amount: 4000, unit: mL}
+  - {ingredient: salt, amount: 15, unit: g}
+components: []
+steps:
+  - id: boil-water
+    text: Bring the water and salt to a rolling boil in the large pot.
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: []
+  - id: mince
+    text: Mince the garlic and roughly chop the spinach.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: []
+  - id: pasta
+    text: Cook the spaghetti until al dente. Save 1 cup (240 mL) of the pasta water, then drain.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [boil-water]
+  - id: garlic-butter
+    text: Melt the butter with the oil in the skillet over medium-low heat and cook the garlic until fragrant but not browned.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: [mince]
+  - id: toss
+    text: Add the spaghetti, spinach, parmesan, pepper, and a splash of pasta water and toss until glossy and the spinach wilts.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [pasta, garlic-butter]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

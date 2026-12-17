@@ -1,0 +1,42 @@
+# Reusable component. Format: docs/recipes.md#seed-format
+slug: creamy-coleslaw
+title: Creamy coleslaw
+kind: component
+summary: Shredded cabbage and carrot in a tangy mayonnaise dressing.
+yield: {amount: 800, unit: g}
+serving_amount: {amount: 100, unit: g}
+storage_rule: dressed-vegetable-salads
+equipment: []
+tags:
+  cuisine: [american]
+  category: [salad, side]
+ingredients:
+  - {ingredient: green-cabbage, amount: 600, unit: g}
+  - {ingredient: carrot, amount: 100, unit: g}
+  - {ingredient: mayonnaise, amount: 120, unit: g}
+  - {ingredient: red-wine-vinegar, amount: 15, unit: mL}
+  - {ingredient: brown-sugar, amount: 8, unit: g}
+  - {ingredient: salt, amount: 3, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: shred
+    text: Thinly slice the cabbage and coarsely grate the carrot.
+    active_minutes: 10
+    hands_off_minutes: 0
+    after: []
+  - id: dressing
+    text: Whisk the mayonnaise, vinegar, sugar, salt, and pepper in a large bowl.
+    active_minutes: 3
+    hands_off_minutes: 0
+    after: []
+  - id: toss
+    text: Toss the vegetables in the dressing, cover, and chill so the cabbage softens.
+    active_minutes: 2
+    hands_off_minutes: 30
+    after: [shred, dressing]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

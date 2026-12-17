@@ -1,0 +1,54 @@
+# Complete dish that uses components. Format: docs/recipes.md#seed-format
+slug: honey-garlic-chicken
+title: Honey garlic chicken
+kind: dish
+summary: Bite-size chicken thighs in a sticky honey garlic sauce with rice and steamed broccoli.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [chinese]
+  category: [dinner, bowl]
+ingredients:
+  - {ingredient: chicken-thigh-boneless-raw, amount: 700, unit: g}
+  - {ingredient: honey, amount: 85, unit: g}
+  - {ingredient: soy-sauce, amount: 60, unit: mL}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: cornstarch, amount: 8, unit: g}
+  - {ingredient: scallions, amount: 20, unit: g}
+  - {ingredient: water, amount: 60, unit: mL}
+  - {ingredient: canola-oil, amount: 15, unit: mL}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+  - {recipe: steamed-broccoli, amount: 480, unit: g}
+steps:
+  - id: cut
+    text: Cut the chicken into bite-size pieces.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: sauce
+    text: Mince the garlic and whisk it with the honey, soy sauce, water, and cornstarch.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: []
+  - id: brown
+    text: Cook the chicken in the oil over medium-high heat until browned and cooked through.
+    active_minutes: 4
+    hands_off_minutes: 8
+    after: [cut]
+  - id: glaze
+    text: Stir the sauce, pour it in, and simmer, stirring, until thick and glossy.
+    active_minutes: 3
+    hands_off_minutes: 2
+    after: [brown, sauce]
+  - id: pack
+    text: Divide the rice, broccoli, and chicken among four containers and top with sliced scallions.
+    active_minutes: 5
+    hands_off_minutes: 0
+    after: [glaze]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

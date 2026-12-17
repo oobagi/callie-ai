@@ -1,0 +1,60 @@
+# Complete dish. Format: docs/recipes.md#seed-format
+slug: chicken-rice-casserole
+title: Cheesy chicken and rice casserole
+kind: dish
+summary: Chicken, rice, and broccoli baked in broth, then topped with melted cheddar.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [oven, baking-dish]
+tags:
+  cuisine: [american]
+  category: [dinner, casserole]
+ingredients:
+  - {ingredient: chicken-breast-boneless-raw, amount: 680, unit: g}
+  - {ingredient: white-rice-long-grain-raw, amount: 300, unit: g}
+  - {ingredient: chicken-broth, amount: 900, unit: mL}
+  - {ingredient: broccoli, amount: 300, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: cheddar-cheese, amount: 150, unit: g}
+  - {ingredient: garlic-powder, amount: 3, unit: g}
+  - {ingredient: paprika, amount: 2, unit: g}
+  - {ingredient: olive-oil, amount: 15, unit: mL}
+  - {ingredient: salt, amount: 4, unit: g}
+  - {ingredient: black-pepper, amount: 1, unit: g}
+components: []
+steps:
+  - id: preheat
+    text: Heat the oven to 375°F (190°C).
+    active_minutes: 1
+    hands_off_minutes: 10
+    after: []
+  - id: prep
+    text: Dice the onion, cut the chicken into bite-size pieces, cut the broccoli into small florets, and grate the cheddar.
+    active_minutes: 12
+    hands_off_minutes: 0
+    after: []
+  - id: assemble
+    text: Oil the baking dish. Spread the rice and onion in it and pour in the broth. Toss the chicken with the garlic powder, paprika, salt, and pepper and scatter it over the top. Cover tightly with foil.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [prep]
+  - id: bake
+    text: Bake covered.
+    active_minutes: 1
+    hands_off_minutes: 45
+    after: [preheat, assemble]
+  - id: broccoli
+    text: Stir in the broccoli, cover again, and bake until the rice is tender and the chicken reaches 165°F (74°C).
+    active_minutes: 2
+    hands_off_minutes: 15
+    after: [bake]
+  - id: cheese
+    text: Uncover, sprinkle with the cheddar, and bake until melted. Rest before dividing into four portions.
+    active_minutes: 2
+    hands_off_minutes: 10
+    after: [broccoli]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false

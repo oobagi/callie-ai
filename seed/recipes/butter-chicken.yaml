@@ -1,0 +1,59 @@
+# Complete dish that uses a component. Format: docs/recipes.md#seed-format
+slug: butter-chicken
+title: Butter chicken
+kind: dish
+summary: Chicken thighs in a creamy, gently spiced tomato butter sauce, served with rice.
+yield: {amount: 4, unit: count}
+storage_rule: leftovers-with-meat
+equipment: [skillet, stovetop]
+tags:
+  cuisine: [indian]
+  category: [dinner, curry]
+ingredients:
+  - {ingredient: chicken-thigh-boneless-raw, amount: 700, unit: g}
+  - {ingredient: butter, amount: 40, unit: g}
+  - {ingredient: yellow-onion, amount: 1, unit: count}
+  - {ingredient: garlic, amount: 4, unit: count}
+  - {ingredient: ginger-root, amount: 15, unit: g}
+  - {ingredient: garam-masala, amount: 10, unit: g}
+  - {ingredient: crushed-tomatoes-canned, amount: 400, unit: g}
+  - {ingredient: heavy-cream, amount: 120, unit: mL}
+  - {ingredient: salt, amount: 5, unit: g}
+components:
+  - {recipe: steamed-white-rice, amount: 600, unit: g}
+steps:
+  - id: cut
+    text: Cut the chicken into bite-size pieces and toss with half the garam masala and 2 g of the salt.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: aromatics
+    text: Dice the onion and grate the garlic and ginger.
+    active_minutes: 6
+    hands_off_minutes: 0
+    after: []
+  - id: brown
+    text: Brown the chicken in half the butter in the skillet over medium-high heat, then set aside.
+    active_minutes: 4
+    hands_off_minutes: 6
+    after: [cut]
+  - id: sauce
+    text: Melt the rest of the butter, cook the onion until soft, then add the garlic, ginger, and the rest of the garam masala. Stir in the tomatoes and simmer.
+    active_minutes: 4
+    hands_off_minutes: 10
+    after: [brown, aromatics]
+  - id: finish
+    text: Return the chicken, stir in the cream and the rest of the salt, and simmer until the chicken is cooked through.
+    active_minutes: 2
+    hands_off_minutes: 8
+    after: [sauce]
+  - id: pack
+    text: Divide the rice and butter chicken among four containers.
+    active_minutes: 4
+    hands_off_minutes: 0
+    after: [finish]
+provenance:
+  source: original
+  author: Callie team
+  notes: Written for the expansion collection; not kitchen-tested.
+reviewed: false
