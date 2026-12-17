@@ -9,7 +9,7 @@ storage_rule: leftovers-without-meat
 equipment: [oven, sheet-pan]
 tags:
   cuisine: []
-  category: [vegetable, side]
+  category: [side, vegetable]
 ingredients:
   - {ingredient: carrot, amount: 700, unit: g}
   - {ingredient: olive-oil, amount: 15, unit: mL}
@@ -42,4 +42,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

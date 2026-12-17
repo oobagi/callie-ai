@@ -2,7 +2,7 @@
 slug: three-bean-chili
 title: Three-bean chili
 kind: dish
-summary: A thick vegan chili of black, kidney, and white beans with tomatoes, peppers, and cumin.
+summary: A thick vegan chili of black, kidney, and white beans with tomatoes, chili powder, and cumin.
 yield: {amount: 4, unit: count}
 storage_rule: soups-and-stews
 equipment: [large-pot, stovetop]
@@ -15,7 +15,6 @@ ingredients:
   - {ingredient: cannellini-beans-canned, amount: 250, unit: g}
   - {ingredient: diced-tomatoes-canned, amount: 800, unit: g}
   - {ingredient: yellow-onion, amount: 1, unit: count}
-  - {ingredient: bell-pepper, amount: 1, unit: count}
   - {ingredient: garlic, amount: 3, unit: count}
   - {ingredient: chili-powder, amount: 15, unit: g}
   - {ingredient: ground-cumin, amount: 6, unit: g}
@@ -25,12 +24,12 @@ ingredients:
 components: []
 steps:
   - id: chop
-    text: Dice the onion and bell pepper, mince the garlic, and drain and rinse the beans.
+    text: Dice the onion, mince the garlic, and drain and rinse the beans.
     active_minutes: 8
     hands_off_minutes: 0
     after: []
   - id: saute
-    text: Cook the onion and pepper in the oil in the pot until soft.
+    text: Cook the onion in the oil in the pot until soft.
     active_minutes: 3
     hands_off_minutes: 7
     after: [chop]
@@ -53,4 +52,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

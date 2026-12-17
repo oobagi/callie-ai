@@ -23,7 +23,7 @@ ingredients:
 components: []
 steps:
   - id: brown
-    text: Cook the beef in the skillet over medium-high heat, breaking it up, until no pink remains. Drain off excess fat.
+    text: Cook the beef in the skillet over medium-high heat, breaking it up, until no pink remains and it reaches 160°F (71°C). Drain off excess fat.
     active_minutes: 3
     hands_off_minutes: 7
     after: []
@@ -51,4 +51,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

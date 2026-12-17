@@ -44,7 +44,7 @@ steps:
     hands_off_minutes: 10
     after: [spices]
   - id: eggs
-    text: Make eight wells, crack in the eggs, cover, and cook on low until the whites are set. For packed meals, cook until the yolks are firm.
+    text: Make eight wells, crack in the eggs, cover, and cook on low until the whites and yolks are firm.
     active_minutes: 2
     hands_off_minutes: 8
     after: [simmer]
@@ -57,4 +57,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

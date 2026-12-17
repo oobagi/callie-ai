@@ -32,7 +32,7 @@ steps:
     hands_off_minutes: 0
     after: []
   - id: brown
-    text: Cook the beef and onion in the oil in the skillet over medium-high heat, breaking up the meat, until no pink remains. Drain off excess fat and stir in the garlic.
+    text: Cook the beef and onion in the oil in the skillet over medium-high heat, breaking up the meat, until no pink remains and it reaches 160°F (71°C). Drain off excess fat and stir in the garlic.
     active_minutes: 5
     hands_off_minutes: 8
     after: [chop]
@@ -55,4 +55,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

@@ -12,7 +12,7 @@ tags:
 ingredients:
   - {ingredient: elbow-macaroni-dry, amount: 340, unit: g}
   - {ingredient: milk-2-percent, amount: 500, unit: mL}
-  - {ingredient: water, amount: 500, unit: mL}
+  - {ingredient: water, amount: 700, unit: mL}
   - {ingredient: cheddar-cheese, amount: 200, unit: g}
   - {ingredient: butter, amount: 20, unit: g}
   - {ingredient: yellow-mustard, amount: 5, unit: g}
@@ -39,4 +39,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

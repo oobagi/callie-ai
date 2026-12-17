@@ -9,7 +9,7 @@ storage_rule: dressed-vegetable-salads
 equipment: []
 tags:
   cuisine: [american]
-  category: [salad, side]
+  category: [side, salad]
 ingredients:
   - {ingredient: green-cabbage, amount: 600, unit: g}
   - {ingredient: carrot, amount: 100, unit: g}
@@ -39,4 +39,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true

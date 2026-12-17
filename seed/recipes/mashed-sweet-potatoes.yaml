@@ -9,7 +9,7 @@ storage_rule: leftovers-without-meat
 equipment: [large-pot, stovetop]
 tags:
   cuisine: []
-  category: [vegetable, side]
+  category: [side, vegetable]
 ingredients:
   - {ingredient: sweet-potato, amount: 1000, unit: g}
   - {ingredient: olive-oil, amount: 45, unit: mL}
@@ -37,4 +37,4 @@ provenance:
   source: original
   author: Callie team
   notes: Written for the expansion collection; not kitchen-tested.
-reviewed: false
+reviewed: true
